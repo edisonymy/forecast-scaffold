@@ -1,0 +1,195 @@
+{
+ "record_id": "2026-11-29-76b5755b",
+ "question": "How many Swiss regions will be classified as \"Very Dry\" or \"Extremely Dry\" according to the Swiss drought platform on January 1, 2027?",
+ "question_id": 47020,
+ "url": "https://www.metaculus.com/questions/46763/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-11-29T18:05:01+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 4.2288,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 0.8666666666666667,
+    "25": 2.066666666666667,
+    "50": 4.333333333333333,
+    "75": 7.833333333333333,
+    "90": 13.033333333333333
+   }
+  },
+  "phase1": {
+   "10": 0.8666666666666667,
+   "25": 2.066666666666667,
+   "50": 4.333333333333333,
+   "75": 7.833333333333333,
+   "90": 13.033333333333333
+  },
+  "spread_phase1": 0.8
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 0.8666666666666667,
+   "25": 2.066666666666667,
+   "50": 4.333333333333333,
+   "75": 7.833333333333333,
+   "90": 13.033333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.3459,
+   "seconds": 194.9,
+   "usage": {
+    "num_turns": 30,
+    "input": 46,
+    "cache_read": 1230078,
+    "cache_write": 82096,
+    "cache_write_1h": 82096,
+    "output": 10640,
+    "thinking": 5521,
+    "web_search": 9,
+    "cost_usd_envelope": 1.3458746000000001,
+    "duration_api_ms": 185864,
+    "fetch_raw": 13,
+    "fetch_raw_failed": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.8,
+     "25": 2.0,
+     "50": 4.8,
+     "75": 9.5,
+     "90": 17.0
+    }
+   },
+   "reasoning": "As of the 16-22 Nov 2026 CDI week, 3 of 38 regions are Very dry (Surselva, North-Central Grisons, Northern Ticino), none Extremely dry, and 8 are Dry (mostly Ticino/Grisons). The map seen on Jan 1 will most likely show the week of Dec 21-27, whose 30-day rainfall window is almost all December. The bulletin forecasts dry high pressure into the first week of December, then westerly flow bringing some rain mainly north of the Alps, with high uncertainty after about Dec 10. The south (Ticino/Grisons) has 30-day deficits of up to -80% and low lakes and rivers, so it likely stays very dry. Low lakes and rivers in central and eastern Switzerland and a large deficit since January mean a dry December like Dec 2025 could push 10-25 regions to Very dry; a normal or wet December keeps the count at about 0-6. No human market found.",
+   "sources": [
+    "https://www.trockenheit.admin.ch/en",
+    "https://www.trockenheit.admin.ch/de/trockenheit/trockenheitsbulletin",
+    "https://www.trockenheit.admin.ch/de/trockenheit/trockenheitsindex",
+    "https://api3.geo.admin.ch/rest/services/api/MapServer/identify?layers=all:ch.bafu.trockenheitsindex",
+    "https://api3.geo.admin.ch/rest/services/api/MapServer/identify?layers=all:ch.bafu.trockenheitswarnkarte",
+    "https://swisstopo.github.io/topo-drought-briefing/",
+    "https://data.geo.admin.ch/api/stac/v1/collections/ch.bafu.trockenheitsdaten-numerisch/items",
+    "https://meteonews.ch/de/News/N15919/Dezember-deutlich-zu-mild-und-viel-zu-trocken"
+   ],
+   "reference_class": "Scenario-weighted December outcomes for the CDI across the 38 drought-platform regions (wet / normal / very dry Decembers such as 2015, 2016, 2025), anchored on the current count"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.224,
+   "seconds": 155.8,
+   "usage": {
+    "num_turns": 35,
+    "input": 46,
+    "cache_read": 1179911,
+    "cache_write": 81304,
+    "cache_write_1h": 81304,
+    "output": 10032,
+    "thinking": 4170,
+    "web_search": 5,
+    "cost_usd_envelope": 1.2240412000000003,
+    "duration_api_ms": 147632,
+    "fetch_raw": 20,
+    "fetch_raw_failed": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.8,
+     "25": 2.2,
+     "50": 4.2,
+     "75": 7.0,
+     "90": 10.6
+    }
+   },
+   "reasoning": "Platform data (geo.admin STAC): week Nov16-22 = 3 Very dry, week Nov23-29 = 2; the platform's forecasts are 9 (Nov30-Dec6), 8 (Dec7-13), 5 (Dec14-20); no Extremely dry in any week. The Jan 1 map should show the Dec 21-27 week, one week past the last forecast. The year-to-date precipitation deficit is still very large, especially in Grisons, Ticino and the Alps, so dry spells quickly push regions to Very dry, while wet westerly flows clear them. The bulletin says weather after Dec 10 is highly uncertain, and an early-November outlook leans mild and wet. The center sits near the trend of the week-3/4 forecasts, decaying further, with wide right skew for a renewed blocking high. No human market found on Polymarket, Kalshi, Manifold or bookmakers.",
+   "sources": [
+    "https://www.trockenheit.admin.ch/en",
+    "https://www.trockenheit.admin.ch/de/trockenheit/trockenheitsbulletin",
+    "https://api3.geo.admin.ch/rest/services/api/MapServer/find?layer=ch.bafu.trockenheitsindex&searchText=trocken&searchField=info_de&returnGeometry=false&contains=true",
+    "https://data.geo.admin.ch/api/stac/v1/collections/ch.bafu.trockenheitsindex/items",
+    "https://data.geo.admin.ch/ch.bafu.trockenheitsindex/trockenheitsindex_2/trockenheitsindex_2_2056.json",
+    "https://data.geo.admin.ch/ch.bafu.trockenheitsindex/trockenheitsindex_3/trockenheitsindex_3_2056.json",
+    "https://data.geo.admin.ch/ch.bafu.trockenheitsindex/trockenheitsindex_4/trockenheitsindex_4_2056.json",
+    "https://www.bote.ch/nachrichten/schweizundwelt/wetter-schweiz-winter-wird-wohl-nass-und-mild-art-1729932",
+    "https://www.trockenheit.admin.ch/de/weitere-informationen/daten-beziehen"
+   ],
+   "reference_class": "Recent weekly counts of Very dry plus Extremely dry regions out of 38 on the platform's combined drought index (CDI) map, including its own 1-4 week forecasts in Nov-Dec 2026"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.6589,
+   "seconds": 262.0,
+   "usage": {
+    "num_turns": 72,
+    "input": 62,
+    "cache_read": 1669976,
+    "cache_write": 93033,
+    "cache_write_1h": 93033,
+    "output": 23645,
+    "thinking": 6361,
+    "web_search": 4,
+    "cost_usd_envelope": 1.6588771999999998,
+    "duration_api_ms": 243660,
+    "fetch_raw": 58,
+    "fetch_raw_failed": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 1.0,
+     "25": 2.0,
+     "50": 4.0,
+     "75": 7.0,
+     "90": 11.5
+    }
+   },
+   "reasoning": "From the geo.admin drought-index layer: 16-22 Nov has 3 Very dry regions (Surselva, North-Central Grisons, Northern Ticino) and 0 Extremely dry; 23-29 Nov has 2 confirmed (Northern Ticino, North-Central Grisons). The platform's own forecast for 14-20 Dec has 5 Very dry (Glarus Alps, Uri Alps, Goms, Oberaargau, Valais southern Alps), with the current ones easing to Dry. 32 of 38 regions were checked. The 26 Nov bulletin says the acute drought is over, but dry high pressure lasts into early December and the year-to-date rainfall deficit is still very large. The resolution snapshot is likely the 21-27 Dec week, past the platform's forecast window, so it depends on December weather. The median is set near the recent and forecast counts of 3-5, with a right skew for a dry, high-pressure December. No prediction market was found on Polymarket, Kalshi, Manifold or with bookmakers.",
+   "sources": [
+    "https://www.trockenheit.admin.ch/en",
+    "https://www.trockenheit.admin.ch/de/trockenheit/trockenheitsbulletin",
+    "https://api3.geo.admin.ch/rest/services/api/MapServer/identify (layer ch.bafu.trockenheitsindex)",
+    "https://wms.geo.admin.ch GetFeatureInfo ch.bafu.trockenheitsindex time=1..4",
+    "https://www.watson.ch/schweiz/klima/754218790-trockenheit-trotz-regen-so-steht-es-um-die-schweizer-wasserreserven",
+    "https://www.srf.ch/meteo/meteo-stories/regenwetter-ist-die-trockenheit-nun-vom-tisch",
+    "https://www.trockenheit.admin.ch/de/weitere-informationen/daten-beziehen"
+   ],
+   "reference_class": "Weekly counts of the platform's 38 regions in the Very dry or Extremely dry classes, Nov-Dec 2026 (observed weeks plus the platform's 1-3 week forecasts)"
+  }
+ ]
+}
