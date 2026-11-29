@@ -1,0 +1,188 @@
+{
+ "record_id": "2026-11-29-893cdf09",
+ "question": "What will be the lowest temperature at Summit, Greenland during December 2026?",
+ "question_id": 47018,
+ "url": "https://www.metaculus.com/questions/46761/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-11-29T03:06:06+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 3.0704,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -61.46666666666667,
+    "25": -59.1,
+    "50": -56.800000000000004,
+    "75": -54.6,
+    "90": -52.5
+   }
+  },
+  "phase1": {
+   "10": -61.46666666666667,
+   "25": -59.1,
+   "50": -56.800000000000004,
+   "75": -54.6,
+   "90": -52.5
+  },
+  "spread_phase1": 1.8
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -61.46666666666667,
+   "25": -59.1,
+   "50": -56.800000000000004,
+   "75": -54.6,
+   "90": -52.5
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.6378,
+   "seconds": 318.9,
+   "usage": {
+    "num_turns": 91,
+    "input": 74,
+    "cache_read": 1913754,
+    "cache_write": 84694,
+    "cache_write_1h": 84694,
+    "output": 24706,
+    "thinking": 9126,
+    "web_search": 3,
+    "cost_usd_envelope": 1.6377777999999996,
+    "duration_api_ms": 269273,
+    "fetch_raw": 73,
+    "fetch_raw_failed": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -61.3,
+     "25": -58.4,
+     "50": -55.8,
+     "75": -53.6,
+     "90": -51.4
+    }
+   },
+   "reasoning": "Reference class: NOAA 2m minute-data December minima at Summit 2010-2025, extracted from the NOAA archive: 2010 ~-54, 2011 ~-62, 2012 ~-63, 2013 ~-56.5, 2014 ~-58.5, 2015 ~-63.5, 2016 ~-55.5, 2017 ~-57.5, 2018 ~-55.5, 2019 ~-53, 2020 ~-55.5, 2021 ~-51, 2022 ~-57.5, 2023 ~-59.5, 2024 ~-56.3, 2025 ~-50.5. Median ~-56.4, SD ~3.9; the last decade is slightly warmer (median ~-55.5), consistent with winter warming, so the center shifts to ~-55.8. Meteomanz SYNOP December minima 2000-2009 are similar (~-53 to -61). Current conditions (Nov 29, about -33 C) give no strong cold signal, and El Nino or polar-vortex effects on Summit are ambiguous. Tails: the coldest NOAA December is ~-63.5 C (2015); the DMI 1991-2020 December record is -63.0 C. Below -65 is ~1-2%; above -45 would need a data outage. No human market matches this question (the harness candidates are Tokyo daily-low Polymarket contracts only).",
+   "sources": [
+    "https://www.gml.noaa.gov/aftp/data/meteorology/in-situ/sum/ (minute files met_sum_insitu_1_obop_minute_YYYY_12.txt, 2010-2025)",
+    "https://www.gml.noaa.gov/aftp/data/meteorology/in-situ/sum/README",
+    "https://www.gml.noaa.gov/dv/site/sum/met_english.html",
+    "http://www.meteomanz.com/sy3?l=1&cou=4040&ind=04416 (SYNOP monthly summaries 2000-2020)",
+    "https://en.wikipedia.org/wiki/Summit_Camp",
+    "https://www.climatestotravel.com/climate/greenland/summit-camp"
+   ],
+   "reference_class": "NOAA GML Summit 2m December monthly minimum temperatures, 2010-2025 (minute data), supplemented by SYNOP 04416 December minima 2000-2009"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8029,
+   "seconds": 192.8,
+   "usage": {
+    "num_turns": 28,
+    "input": 48,
+    "cache_read": 859337,
+    "cache_write": 44596,
+    "cache_write_1h": 44596,
+    "output": 8169,
+    "thinking": 3035,
+    "web_search": 5,
+    "cost_usd_envelope": 0.8029434,
+    "duration_api_ms": 123342,
+    "fetch_raw": 11,
+    "fetch_raw_failed": 6
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -61.5,
+     "25": -59.3,
+     "50": -57.0,
+     "75": -54.8,
+     "90": -52.8
+    }
+   },
+   "reasoning": "Reference class: December absolute minima at Summit (Meteomanz SYNOP, 2008-2019): -57.2,-55.3,-53.3,-60.6,-61.1,-56.4,-59.4,-60.0,-53.9,-57.7,-56.6,-52.5; plus -59.8 on 26 Dec 2023. Median ~-57.2, SD ~2.8. The NOAA 2m minute-resolution sensor should catch somewhat colder extremes than gappy SYNOP (~1C colder), but the season has started mild (-23C on Nov 21) and yr.no forecasts lows only to -41C through Dec 7, so about a week is unlikely to produce the minimum; a super El Nino is ongoing with unclear Greenland effect. Net: centered near the historical median. No matching human market found (only Polymarket Tokyo daily-low contracts, not relevant). NOAA archive itself unreachable this run (gml.noaa.gov connection refused).",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Summit_Camp",
+    "https://www.meteomanz.com/sy3?l=1&cou=6040&ind=04416&m1=12&y1=2008&m2=12&y2=2020",
+    "https://www.meteomanz.com/sy4?l=1&cou=6040&ind=04416&m1=01&y1=2008&m2=12&y2=2020",
+    "https://www.climatestotravel.com/climate/greenland/summit-camp",
+    "https://www.yr.no/en/forecast/daily-table/2-6949601/Greenland/Summit%20Camp",
+    "https://www.theweather.com/news/trending/greenland-records-the-lowest-temperature-this-winter-so-far-in-the-northern-hemisphere.html",
+    "https://web.archive.org/web/20250526023255/https://gml.noaa.gov/aftp/data/meteorology/in-situ/sum/"
+   ],
+   "reference_class": "December monthly absolute minimum temperature at Summit Station, Greenland, 2008-2019 and 2023"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6297,
+   "seconds": 90.5,
+   "usage": {
+    "num_turns": 26,
+    "input": 32,
+    "cache_read": 518800,
+    "cache_write": 38894,
+    "cache_write_1h": 38894,
+    "output": 6335,
+    "thinking": 1984,
+    "web_search": 4,
+    "cost_usd_envelope": 0.62968,
+    "duration_api_ms": 85466,
+    "fetch_raw": 14,
+    "fetch_raw_failed": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -61.6,
+     "25": -59.6,
+     "50": -57.6,
+     "75": -55.4,
+     "90": -53.3
+    }
+   },
+   "reasoning": "Reference class: December monthly minima at Summit (WMO 04416 SYNOP, meteomanz) 2011-2019 plus 2023 (-59.8 per Meteored): mean about -57.8C, SD about 2.8C. NOAA's 2 m sensor reports more often than SYNOP, so its extremes are probably about 0.5-1C colder. Offsetting that: a mild late November, a yr.no forecast with lows of only -33 to -41C for Dec 1-7, a slight warming trend and milder 2016-2019 values. Net median about -57.6C. No human market found; the Polymarket Tokyo daily-low contracts the harness suggested don't match. NOAA archive unreachable this run.",
+   "sources": [
+    "http://www.meteomanz.com/sy2?l=1&cou=4120&ind=04416 (Dec 2011-2019 daily data)",
+    "https://www.theweather.com/news/trending/greenland-records-the-lowest-temperature-this-winter-so-far-in-the-northern-hemisphere.html",
+    "https://www.climatestotravel.com/climate/greenland/summit-camp",
+    "https://www.yr.no/en/forecast/daily-table/2-6949601/Greenland/Summit%20Camp"
+   ],
+   "reference_class": "December monthly minimum temperature at Summit Station, Greenland (SYNOP 04416), 2011-2019 and 2023"
+  }
+ ]
+}
