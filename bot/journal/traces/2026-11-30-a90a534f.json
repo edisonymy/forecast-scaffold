@@ -1,0 +1,170 @@
+{
+ "record_id": "2026-11-30-a90a534f",
+ "question": "How many US banks will fail in December 2026?",
+ "question_id": 47021,
+ "url": "https://www.metaculus.com/questions/46764/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "multiple_choice",
+ "forecast_at": "2026-11-30T03:01:45+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_mc(angles=P,P,P)",
+ "cost_usd": 1.2758,
+ "pools": {
+  "pooled_runs": {
+   "Zero": 0.6002315596377278,
+   "One": 0.29010437388097915,
+   "Two": 0.07964136485940297,
+   "Greater than two": 0.030022701621890108
+  },
+  "phase1": {
+   "Zero": 0.6002315596377278,
+   "One": 0.29010437388097915,
+   "Two": 0.07964136485940297,
+   "Greater than two": 0.030022701621890108
+  },
+  "spread_phase1": 0.04
+ },
+ "submitted": {
+  "probabilities": {
+   "Zero": 0.6002315596377278,
+   "One": 0.29010437388097915,
+   "Two": 0.07964136485940297,
+   "Greater than two": 0.030022701621890108
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4309,
+   "seconds": 80.8,
+   "usage": {
+    "num_turns": 10,
+    "input": 16,
+    "cache_read": 216502,
+    "cache_write": 22800,
+    "cache_write_1h": 22800,
+    "output": 4412,
+    "thinking": 1768,
+    "web_search": 4,
+    "cost_usd_envelope": 0.4308563999999999,
+    "duration_api_ms": 82801,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "Zero": 0.58,
+    "One": 0.3,
+    "Two": 0.09,
+    "Greater than two": 0.03
+   },
+   "reasoning": "FDIC list shows 7 failures in 2026 through Nov 27 (United Fidelity, $5.9B), about 0.64 per month. A Poisson model at December's slightly lower effective rate (only Dec 4, 11, 18 look usable as closing Fridays; Dec 25 is a holiday) gives about 55-58% zero. The problem bank list is low (39 banks, 0.9%) and the last three Decembers had no failures. Old Glory Bank is significantly undercapitalized under an FDIC PCA directive after its merger was blocked, which adds a small upward bump, though it claims about 90% liquidity and plans another capital raise. Manifold's '8+ US bank failures in 2026' market (same FDIC source; at 7 already, roughly a bet on at least one more failure by year-end) sits at 47% but has only 6 traders and 13 trades, so it is weak evidence, not an anchor. No matching Polymarket or Kalshi contract was found; the Polymarket candidates concern specific large banks failing.",
+   "sources": [
+    "https://www.fdic.gov/resources/resolutions/bank-failures/failed-bank-list",
+    "https://www.npr.org/2026/11/28/nx-s1-6056410/united-fidelity-bank-failure-first-citizens",
+    "https://www.fdic.gov/news/speeches/2026/fdic-quarterly-banking-profile-third-quarter-2026",
+    "https://www.bankingdive.com/news/fdic-prompt-corrective-action-old-glory-bank-significantly-undercapitalized/831505/",
+    "https://crypto.news/old-glory-bank-crypto-banking-2027/",
+    "https://manifold.markets/bessarabov/will-8-or-more-us-banks-fail-in-202-ztANdUl5CU"
+   ],
+   "reference_class": "US FDIC bank failures per calendar month, 2023-2026 (2026 run-rate about 0.64/month), adjusted for December's fewer usable closing Fridays and the 2023-2025 Decembers (all zero)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.488,
+   "seconds": 76.4,
+   "usage": {
+    "num_turns": 12,
+    "input": 16,
+    "cache_read": 220831,
+    "cache_write": 24857,
+    "cache_write_1h": 24857,
+    "output": 3896,
+    "thinking": 1193,
+    "web_search": 6,
+    "cost_usd_envelope": 0.48797820000000003,
+    "duration_api_ms": 87760,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "Zero": 0.62,
+    "One": 0.28,
+    "Two": 0.07,
+    "Greater than two": 0.03
+   },
+   "reasoning": "FDIC Failed Bank List shows 7 failures in 2026 through Nov 30 (~0.64/month), the latest United Fidelity Bank on Nov 27. 2024-2025 ran ~2/year, and 2017-2025 Decembers were nearly all zero (only Dec 2017). December has 3 usable Fridays before Christmas. The known critically undercapitalized bank (United Fidelity) is already closed, Old Glory Bank is back to adequately capitalized (Nov 2026), and the Q3 Problem Bank List fell 47->39. Poisson with lambda ~0.45 gives ~64/29/6/1; I widened the tails for clustering. The thin Manifold 'Will 8 or more US banks fail in 2026?' market (6 traders) at 47% implies P(>=1 in Dec)~0.47; I gave it some weight but no market anchors this. Kalshi/Polymarket: no matching contract found.",
+   "sources": [
+    "https://www.fdic.gov/resources/resolutions/bank-failures/failed-bank-list",
+    "https://finance.yahoo.com/economy/policy/articles/fdic-clamps-down-significantly-undercapitalized-153846104.html",
+    "https://www.bankingdive.com/news/fdic-old-glory-amended-directive-adequately-capitalized-terminated-merger/873469/",
+    "https://manifold.markets/bessarabov/will-8-or-more-us-banks-fail-in-202-ztANdUl5CU",
+    "https://www.npr.org/2026/11/28/nx-s1-6056410/united-fidelity-bank-failure-first-citizens",
+    "https://energynewsbeat.co/bankruptcy/seven-bank-failures-in-2026-and-one-1-83-billion-hit-is-this-the-start-of-a-trend/"
+   ],
+   "reference_class": "Monthly US FDIC bank failure counts, 2024-2026 (weighted toward 2026's ~0.64/month), adjusted for December holiday seasonality from 2017-2025 Decembers"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.357,
+   "seconds": 57.0,
+   "usage": {
+    "num_turns": 9,
+    "input": 12,
+    "cache_read": 151293,
+    "cache_write": 20788,
+    "cache_write_1h": 20788,
+    "output": 3446,
+    "thinking": 1102,
+    "web_search": 3,
+    "cost_usd_envelope": 0.3569696,
+    "duration_api_ms": 63504,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "Zero": 0.6,
+    "One": 0.29,
+    "Two": 0.08,
+    "Greater than two": 0.03
+   },
+   "reasoning": "FDIC list shows 7 failures in 2026 (latest United Fidelity, Nov 27), none in December yet. Reference class: December windows 2017-2025 had a failure in 1 of 9; monthly rate ~0.3-0.5. 2026 is elevated (~0.64/month, four failures in Q3), but the problem bank list is low (39, 0.9% of institutions) and the Q3 profile shows industry resilience. Using lambda ~0.45 with slight overdispersion gives ~60/29/8/3. Prediction markets: Kalshi and Polymarket have no matching contract. Manifold's thin calendar-year markets ('8+' at 47%, '9+' at 22%; 7+ already resolved YES) imply higher odds, but they are near-miss contracts with ~13 trades, so treated as weak evidence and nudged up only slightly.",
+   "sources": [
+    "https://www.fdic.gov/resources/resolutions/bank-failures/failed-bank-list",
+    "https://www.wfyi.org/statewide/2026-11-29/federal-regulators-close-indianas-united-fidelity-in-biggest-u-s-bank-closure-since-2024",
+    "https://www.fdic.gov/news/speeches/2026/fdic-quarterly-banking-profile-third-quarter-2026",
+    "https://manifold.markets/bessarabov/will-8-or-more-us-banks-fail-in-202-ztANdUl5CU"
+   ],
+   "reference_class": "Monthly US FDIC-insured bank failure counts, especially December windows 2017-2025, adjusted for the 2026 elevated rate"
+  }
+ ]
+}
