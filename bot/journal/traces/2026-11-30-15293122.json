@@ -1,0 +1,181 @@
+{
+ "record_id": "2026-11-30-15293122",
+ "question": "What will the U.S. federal budget deficit for November 2026 be, as reported in the Monthly Treasury Statement (in billions of dollars)?",
+ "question_id": 47095,
+ "url": "https://www.metaculus.com/questions/46837/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-11-30T18:37:58+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 3.2545,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 179.33333333333334,
+    "25": 189.33333333333334,
+    "50": 198.33333333333334,
+    "75": 207.66666666666666,
+    "90": 219.33333333333334
+   }
+  },
+  "phase1": {
+   "10": 179.33333333333334,
+   "25": 189.33333333333334,
+   "50": 198.33333333333334,
+   "75": 207.66666666666666,
+   "90": 219.33333333333334
+  },
+  "spread_phase1": 3.0
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 179.33333333333334,
+   "25": 189.33333333333334,
+   "50": 198.33333333333334,
+   "75": 207.66666666666666,
+   "90": 219.33333333333334
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9694,
+   "seconds": 208.3,
+   "usage": {
+    "num_turns": 18,
+    "input": 28,
+    "cache_read": 490137,
+    "cache_write": 42051,
+    "cache_write_1h": 42051,
+    "output": 16926,
+    "thinking": 10512,
+    "web_search": 2,
+    "cost_usd_envelope": 0.9693554000000002,
+    "duration_api_ms": 213953,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 181.0,
+     "25": 191.0,
+     "50": 200.0,
+     "75": 209.0,
+     "90": 220.0
+    }
+   },
+   "reasoning": "DTS through Nov 25 2026: deposits ex-debt 375.7bn, withdrawals ex-debt 592.5bn => cash deficit 216.8bn, of which interest 121.0bn (inflated by Oct-31 coupons paid Nov 2). MTS books interest on accrual (Oct 2026: DTS 11.6 vs MTS 103.1), so use DTS primary (~95.8, ~91 after the final two days Nov 27/30, which last year netted a small surplus ex-SSA) + MTS net interest ~99.5 (Nov 2025 87.9 x 1.13) + MTS-DTS non-interest gap (Nov23 +9, Nov24 -7, Nov25 +23, Oct25 +19, Oct26 +1; mean ~9). Point ~200bn, vs 173.3 in calendar-similar Nov 2025. No human market found (Kalshi only has an FY deficit/GDP contract).",
+   "sources": [
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash (DTS 2026-11-25, 2026-10-30, 2025-11-25, 2025-11-28, 2025-10-31, 2024-11-29, 2023-11-30)",
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_9 (MTS net interest/receipts/outlays Nov 2023-2025, Oct 2025-2026)",
+    "https://247wallst.com/investing/2026/11/13/the-u-s-just-ran-its-biggest-october-deficit-ever-404-billion/",
+    "https://probsee.com/predictions/event/kalshi/kxdefgdp-26oct20"
+   ],
+   "reference_class": "Past November MTS deficits reconstructed from same-month DTS cash flows plus the MTS-vs-DTS gap (Nov 2023-2025, Oct 2025-2026)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.2508,
+   "seconds": 215.4,
+   "usage": {
+    "num_turns": 25,
+    "input": 40,
+    "cache_read": 1007178,
+    "cache_write": 68498,
+    "cache_write_1h": 68498,
+    "output": 21569,
+    "thinking": 13969,
+    "web_search": 3,
+    "cost_usd_envelope": 1.2508086,
+    "duration_api_ms": 211122,
+    "fetch_raw": 15
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 177.0,
+     "25": 188.0,
+     "50": 198.0,
+     "75": 208.0,
+     "90": 220.0
+    }
+   },
+   "reasoning": "DTS through Nov 25, 2026: non-debt net -216.8bn incl. 121.0bn cash interest (Oct 31 coupons paid Nov 2), so ex-interest -95.8bn; adding Nov 27 (~+8) and Nov 30 (~0) gives ~-88bn vs -62.1bn in Nov 2025. MTS books interest on an accrual basis (Oct 2026 MTS net interest 103.1bn vs 11.6bn DTS cash), so I add ~100bn accrued net interest (Nov 2025 87.9bn, Oct 2026 103.1bn) instead of cash interest. MTS-minus-DTS ex-interest gap over recent months: Nov23 +9, Nov24 -7, Oct25 +19, Nov25 +23, Oct26 +1 (mean ~9). Estimate ~88+9+100 ≈ 197-198bn. Calendar matches Nov 2025 (no Dec 1 payments pulled forward). No human market found on Kalshi/Polymarket/Manifold.",
+   "sources": [
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash (DTS Nov 2026 through 11-25, Nov 2025, Nov 2024, Nov 2023, Oct 2025, Oct 2026)",
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_9 (MTS net interest by month)",
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_1 (MTS monthly deficits)",
+    "https://www.mtsinsights.com/summaries/6267/",
+    "https://www.cbo.gov/publication/61986"
+   ],
+   "reference_class": "Recent monthly MTS deficits reconstructed from DTS non-debt cash flows (ex-interest) plus MTS accrued net interest plus the historical MTS-DTS reconciliation gap (Oct/Nov 2023-2026)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.0343,
+   "seconds": 245.4,
+   "usage": {
+    "num_turns": 22,
+    "input": 34,
+    "cache_read": 634327,
+    "cache_write": 46155,
+    "cache_write_1h": 46155,
+    "output": 18906,
+    "thinking": 11743,
+    "web_search": 2,
+    "cost_usd_envelope": 1.0342984000000002,
+    "duration_api_ms": 251802,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 180.0,
+     "25": 189.0,
+     "50": 197.0,
+     "75": 206.0,
+     "90": 218.0
+    }
+   },
+   "reasoning": "DTS through Nov 25, 2026: deposits ex-debt $375.7bn, withdrawals ex-debt $592.5bn, deficit $216.8bn incl. $121.0bn cash interest (inflated by Oct 31 Saturday coupon shift) -> non-interest cash deficit $95.8bn; all SSA Wednesday payments already in. Add ~$3bn for Nov 27/30. MTS records interest on an accrual-type basis, not DTS cash (Oct 2026: DTS interest $11.6bn vs MTS net interest $103.1bn), so add estimated MTS net interest ~$99.5bn (Nov 2025 $87.9bn grown ~12-13%; Nov/Oct seasonal ratio ~0.97-0.99). Calibrated model MTS = DTS non-interest + MTS net interest + residual on Nov24/Oct25/Nov25/Aug26/Sep26/Oct26: residuals -6.9, +18.7, +23.3, -10.3, -1.8, +1.2 (large positives were shutdown months). Central ~197bn, consistent with Nov 2025 calendar ($173.3bn) plus defense/entitlement growth and tariff-refund drag. No human market found (Kalshi/Polymarket/Manifold checked).",
+   "sources": [
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash (DTS 2026-11-25, 2026-10-30, 2026-09-30, 2026-08-31, 2025-11-25, 2025-11-28, 2025-10-31, 2024-11-29)",
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_1",
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_9 (Net Interest by month)",
+    "https://cryptobriefing.com/kalshi-us-government-shutdown-odds-december/ (market search; no deficit market found)"
+   ],
+   "reference_class": "Recent November MTS deficits with no December-1 payment pull-forward (Nov 2021 $193bn, Nov 2022 $248bn, Nov 2025 $173bn), adjusted by DTS-to-MTS reconciliation over 6 recent months"
+  }
+ ]
+}
