@@ -1,0 +1,196 @@
+{
+ "record_id": "2026-11-30-1ebc79d7",
+ "question": "What will SpaceX's (SPCX) closing price be on December 11, 2026?",
+ "question_id": 47107,
+ "url": "https://www.metaculus.com/questions/46849/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-11-30T22:51:42+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.2621,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 115.66666666666667,
+    "25": 125.16666666666667,
+    "50": 135.66666666666666,
+    "75": 146.66666666666666,
+    "90": 158.33333333333334
+   },
+   "p_below_lower": 0.011666666666666667,
+   "p_above_upper": 0.01
+  },
+  "phase1": {
+   "10": 115.66666666666667,
+   "25": 125.16666666666667,
+   "50": 135.66666666666666,
+   "75": 146.66666666666666,
+   "90": 158.33333333333334
+  },
+  "spread_phase1": 1.0
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 115.66666666666667,
+   "25": 125.16666666666667,
+   "50": 135.66666666666666,
+   "75": 146.66666666666666,
+   "90": 158.33333333333334
+  },
+  "p_below_lower": 0.011666666666666667,
+  "p_above_upper": 0.01
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4097,
+   "seconds": 66.6,
+   "usage": {
+    "num_turns": 10,
+    "input": 12,
+    "cache_read": 161045,
+    "cache_write": 23451,
+    "cache_write_1h": 23451,
+    "output": 3241,
+    "thinking": 857,
+    "web_search": 3,
+    "cost_usd_envelope": 0.4096870000000001,
+    "duration_api_ms": 81475,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 116.0,
+     "25": 125.5,
+     "50": 136.0,
+     "75": 147.0,
+     "90": 158.5
+    },
+    "p_below_lower": 0.015,
+    "p_above_upper": 0.01
+   },
+   "reasoning": "Spot close Nov 30 is $137.92 (Yahoo), up 3.24% on a WSJ report that SpaceX-Tesla are nearing an all-stock merger. 9 trading days remain. Reference class: lognormal random walk at option-implied vol (~57% annualized, ~11% over horizon), with fat tails. Median shaded ~1.5% below spot for the Dec 8 unlock of up to 797.6M shares (5.9%), first tradeable Dec 9. Academic unlock studies show about -1.5% abnormal return; SPCX's Oct 22 unlock came with a ~9% one-day drop. Merger headlines add two-sided jump risk. No matching human market: Polymarket end-of-December strikes have only ~$41 of volume and imply a median near $138, consistent with spot, so they are not an anchor.",
+   "sources": [
+    "https://finance.yahoo.com/quote/SPCX/history/",
+    "https://journalarta.com/en/2026/12/01/spacex-shares-face-143-50-resistance-after-3-24-gain/",
+    "https://orbiteconomics.com/spacex-lockup-schedule/",
+    "https://polymarket.com/market/spcx-above-160-on-december-31-2026",
+    "https://stockanalysis.com/news/spacex-tesla-merger-close-all-stock-deal/"
+   ],
+   "reference_class": "9-trading-day log returns of a high-volatility mega-cap recent IPO (implied vol ~55-60%) around a lock-up expiry"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4087,
+   "seconds": 64.4,
+   "usage": {
+    "num_turns": 9,
+    "input": 10,
+    "cache_read": 129161,
+    "cache_write": 23220,
+    "cache_write_1h": 23220,
+    "output": 3427,
+    "thinking": 946,
+    "web_search": 4,
+    "cost_usd_envelope": 0.4086802,
+    "duration_api_ms": 77739,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 115.0,
+     "25": 124.5,
+     "50": 135.0,
+     "75": 146.0,
+     "90": 157.5
+    },
+    "p_below_lower": 0.01,
+    "p_above_upper": 0.01
+   },
+   "reasoning": "Starting point is the Nov 30 close of about $137 (Yahoo shows $137.92; the question text says $135.77). Random-walk prior with a 9-day log SD of about 12.5%, between realized November daily volatility (~5%/day) and the high-50s options-implied volatility. Small negative tilt for the 797.6M-share 180-day lock-up that becomes tradeable Dec 9 (the Oct 22 unlock came with a ~9% one-day drop), partly offset because the date is well known and eligible shares need not be sold. A possible SpaceX-acquires-Tesla all-stock deal adds two-sided risk. Nothing prices Dec 11 directly; Polymarket's thin Dec-31 close ladder implies a median near $137, consistent with this centre.",
+   "sources": [
+    "https://finance.yahoo.com/quote/SPCX/history/",
+    "https://www.coingecko.com/en/stocks/spacex",
+    "https://everything-pr.com/spacex-lockup-calendar",
+    "https://electrek.co/2026/11/30/tesla-tsla-stock-spacex-merger-january-rush/",
+    "https://thenextweb.com/news/spacex-tesla-merger-eu-china-scrutiny-20-percent-premium",
+    "https://polymarket.com/market/spcx-above-160-on-december-31-2026",
+    "https://qz.com/spcx-stock-debut-price-swings-lockup"
+   ],
+   "reference_class": "9-trading-day returns of SPCX since its June 2026 IPO (high-volatility recent mega-cap IPO), centred on the current price"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4437,
+   "seconds": 69.5,
+   "usage": {
+    "num_turns": 11,
+    "input": 14,
+    "cache_read": 197486,
+    "cache_write": 24791,
+    "cache_write_1h": 24791,
+    "output": 3400,
+    "thinking": 1047,
+    "web_search": 4,
+    "cost_usd_envelope": 0.4437172000000001,
+    "duration_api_ms": 81566,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 116.0,
+     "25": 125.5,
+     "50": 136.0,
+     "75": 147.0,
+     "90": 159.0
+    },
+    "p_below_lower": 0.01,
+    "p_above_upper": 0.01
+   },
+   "reasoning": "Nov 30 close was $137.92 (Yahoo/JournalArta; the question background's $135.77 looks intraday). Base: random walk from spot over 9 trading days, IV ~57% -> ~11.5% 1-sigma. Small negative drift (~-1.5%) for the Dec 8 798M-share 180-day lock-up release (well-known, mostly priced in; the Oct 22 drop coincided with Q3 results). The WSJ-reported SpaceX-Tesla all-stock merger could be announced by year-end and is two-sided, adding tail width. Polymarket's Dec SPCX strike markets are extremely thin ($41 volume) and resolve Dec 31; their implied ~$135-140 median is consistent but not an anchor. No matching Kalshi/Manifold market found.",
+   "sources": [
+    "https://finance.yahoo.com/quote/SPCX/history/",
+    "https://journalarta.com/en/2026/12/01/spacex-shares-face-143-50-resistance-after-3-24-gain/",
+    "https://polymarket.com/market/spcx-above-160-on-december-31-2026",
+    "https://everything-pr.com/spacex-lockup-calendar",
+    "https://thenextweb.com/news/spacex-tesla-merger-eu-china-scrutiny-20-percent-premium",
+    "https://www.investing.com/equities/spacex"
+   ],
+   "reference_class": "9-trading-day returns of high-volatility recent mega-cap IPO stocks (IV 50-60%) around lock-up expiries"
+  }
+ ]
+}
