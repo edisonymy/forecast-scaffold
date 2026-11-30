@@ -1,0 +1,186 @@
+{
+ "record_id": "2026-11-30-56a12760",
+ "question": "What will be the ending value of the UST 10Y Yield for these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46240,
+ "url": "https://www.metaculus.com/questions/46014/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-11-30T17:03:34+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.1551,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 4.68,
+    "25": 4.823333333333333,
+    "50": 4.963333333333334,
+    "75": 5.1033333333333335,
+    "90": 5.253333333333333
+   },
+   "p_below_lower": 0.01
+  },
+  "phase1": {
+   "10": 4.68,
+   "25": 4.823333333333333,
+   "50": 4.963333333333334,
+   "75": 5.1033333333333335,
+   "90": 5.253333333333333
+  },
+  "spread_phase1": 0.01
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 4.68,
+   "25": 4.823333333333333,
+   "50": 4.963333333333334,
+   "75": 5.1033333333333335,
+   "90": 5.253333333333333
+  },
+  "p_below_lower": 0.01
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3844,
+   "seconds": 75.3,
+   "usage": {
+    "num_turns": 13,
+    "input": 18,
+    "cache_read": 268796,
+    "cache_write": 16923,
+    "cache_write_1h": 16923,
+    "output": 4339,
+    "thinking": 1247,
+    "web_search": 3,
+    "cost_usd_envelope": 0.38436620000000005,
+    "duration_api_ms": 67314,
+    "fetch_raw": 1,
+    "fetch_raw_failed": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 4.67,
+     "25": 4.81,
+     "50": 4.96,
+     "75": 5.11,
+     "90": 5.26
+    }
+   },
+   "reasoning": "FRED DGS10 last print 4.85 (Nov 25); market quotes Nov 30 ~4.93-4.98. Random-walk anchor at ~4.95 with no strong drift: Fed 25bp hike Dec 9 fully priced, three more hikes expected by mid-2027. Kalshi year-end ladder (thin, ~$72K) implies median ~5.0. Realized vol is elevated (Sept-Nov swings of 20-50bp/month), so 10-90 width ~0.59 over 14 trading days. Upside risks: 50bp hike talk (Waller), hot CPI/payrolls, oil; downside: tech selloff flight-to-safety, weak jobs. No escape mass declared: 4.255 lower bound is ~70bp away (~1-2%).",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+    "https://www.wol.com/2026/11/30/us-treasurys-bonds-yields-html/",
+    "https://tradingeconomics.com/united-states/government-bond-yield/news/605548",
+    "https://probsee.com/predictions/event/kalshi/kxnote10y-26dec31",
+    "https://247wallst.com/investing/2026/11/28/the-fed-enters-its-blackout-period-this-weekend-with-a-december-rate-hike-100-priced-in/"
+   ],
+   "reference_class": "14-trading-day changes in DGS10 during the 2025-2026 regime, centered on the current spot level (random walk with no drift)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4555,
+   "seconds": 77.7,
+   "usage": {
+    "num_turns": 14,
+    "input": 22,
+    "cache_read": 347826,
+    "cache_write": 19608,
+    "cache_write_1h": 19608,
+    "output": 6229,
+    "thinking": 2441,
+    "web_search": 3,
+    "cost_usd_envelope": 0.45554419999999995,
+    "duration_api_ms": 78445,
+    "fetch_raw": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 4.68,
+     "25": 4.83,
+     "50": 4.97,
+     "75": 5.11,
+     "90": 5.27
+    },
+    "p_below_lower": 0.01
+   },
+   "reasoning": "Random-walk anchor on current level: 10Y ~4.97% intraday Nov 30 (CNBC/Tradeweb; Nov 27 close 4.934; FRED last 4.85 on Nov 25). Fed in a hiking cycle with a Dec 9 25bp hike reportedly fully priced and core PCE 3.3%. Before Dec 18 we get NFP (Dec 4), the FOMC (Dec 9) and CPI, so I kept realized vol (~5.7bp/day) unshrunk. Kalshi's thin year-end market (P>=5.00 = 56%, P>=5.25 = 20%) is consistent with a ~4.97-5.0 median and a slightly fat right tail, so the upper tail is skewed a bit. Lower-bound escape (a >70bp drop) needs a flight-to-quality shock, ~1%.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2025-10-01",
+    "https://www.cnbc.com/quotes/US10Y",
+    "https://tradingeconomics.com/united-states/government-bond-yield/news/605548",
+    "https://www.wol.com/2026/11/30/us-treasurys-bonds-yields-html/",
+    "https://probsee.com/predictions/event/kalshi/kxnote10y-26dec31"
+   ],
+   "reference_class": "16-day changes in DGS10 during the elevated-vol Sep-Nov 2026 regime, centred on the current level (random walk)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3152,
+   "seconds": 50.5,
+   "usage": {
+    "num_turns": 9,
+    "input": 14,
+    "cache_read": 196561,
+    "cache_write": 15110,
+    "cache_write_1h": 15110,
+    "output": 3682,
+    "thinking": 1303,
+    "web_search": 3,
+    "cost_usd_envelope": 0.3151522,
+    "duration_api_ms": 53831,
+    "fetch_raw": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 4.69,
+     "25": 4.83,
+     "50": 4.96,
+     "75": 5.09,
+     "90": 5.23
+    }
+   },
+   "reasoning": "Random-walk anchor on the current level (~4.95-4.98% intraday Nov 30; FRED last 4.85 on Nov 25). The window holds the Dec 4 jobs report, the Dec 8-9 FOMC (25bp hike priced ~99%) and November CPI, so volatility is elevated and taken from the post-September regime (~6bp/day). Center ~4.96, roughly in line with Kalshi's year-end ladder (median ~4.97). Upside tail: hawkish dots or a hot CPI bringing back the 5.15-5.3 highs. Downside tail: a weak payrolls print or risk-off. Neither tail pushes past the open bounds with meaningful probability.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2025-11-01",
+    "https://tradingeconomics.com/united-states/government-bond-yield/news/605548",
+    "https://kalshi.com/markets/kxnote10y/10y-ust/kxnote10y-26dec31",
+    "https://thetape2.substack.com/p/week-ahead-nov-30-dec-6"
+   ],
+   "reference_class": "DGS10 changes over ~14-trading-day windows, 2025-2026, with the high-volatility Sep-Nov 2026 regime weighted most"
+  }
+ ]
+}

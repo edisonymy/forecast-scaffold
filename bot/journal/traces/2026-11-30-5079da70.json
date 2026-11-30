@@ -1,0 +1,197 @@
+{
+ "record_id": "2026-11-30-5079da70",
+ "question": "How much will Crude Oil Futures total price returns exceed S&P 500 Futures in these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46204,
+ "url": "https://www.metaculus.com/questions/46007/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-11-30T17:12:50+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.4976,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -11.833333333333334,
+    "25": -5.6000000000000005,
+    "50": -0.3666666666666667,
+    "75": 5.1000000000000005,
+    "90": 11.200000000000001
+   },
+   "p_below_lower": 0.02,
+   "p_above_upper": 0.024999999999999998
+  },
+  "phase1": {
+   "10": -11.833333333333334,
+   "25": -5.6000000000000005,
+   "50": -0.3666666666666667,
+   "75": 5.1000000000000005,
+   "90": 11.200000000000001
+  },
+  "spread_phase1": 0.2
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -11.833333333333334,
+   "25": -5.6000000000000005,
+   "50": -0.3666666666666667,
+   "75": 5.1000000000000005,
+   "90": 11.200000000000001
+  },
+  "p_below_lower": 0.02,
+  "p_above_upper": 0.024999999999999998
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4589,
+   "seconds": 85.3,
+   "usage": {
+    "num_turns": 15,
+    "input": 22,
+    "cache_read": 330755,
+    "cache_write": 21372,
+    "cache_write_1h": 21372,
+    "output": 7216,
+    "thinking": 3413,
+    "web_search": 3,
+    "cost_usd_envelope": 0.45889399999999997,
+    "duration_api_ms": 88060,
+    "fetch_raw": 5
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -11.0,
+     "25": -5.0,
+     "50": -0.5,
+     "75": 4.5,
+     "90": 10.5
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.03
+   },
+   "reasoning": "Base rate: CL-minus-ES 2-week return spread in the current Iran-war oil regime. CL 2-week returns over the last 3 months ranged about -15% to +12% (SD ~9%); ES is calm at ~2.5%. No strong drift: November's ~19% oil drop, recovering Mideast exports and IEA surplus expectations vs EIA's ~$99 Brent December forecast, tanker/Saudi attack risk, and OPEC+ postponing its 2027 baseline decision on Nov 29. Median slightly negative for ES drift and a small chance that a Jan-to-Feb contract switch inside the window shaves ~1.2% off CL. Tail escape priced for Hormuz/Saudi shocks (up) and a peace/supply-glut collapse (down). No human market found on Polymarket, Manifold, Kalshi or bookmakers.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=1y&interval=1wk",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=1y&interval=1wk",
+    "https://commodity-board.com/wti-and-brent-rally-at-front-curve-turns-steeply-backwardated",
+    "https://www.cnbc.com/2026/11/30/oil-prices-brent-wti-opec-iran-war.html",
+    "https://energynow.com/2026/11/oil-prices-rise-on-middle-east-supply-risks-but-head-for-steep-november-losses-of-nearly-20/",
+    "https://www.eia.gov/outlooks/steo/report/global_oil.php"
+   ],
+   "reference_class": "Biweekly (10-trading-day) CL=F minus ES=F return spreads, Dec 2025 - Nov 2026, Yahoo weekly closes"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4254,
+   "seconds": 80.6,
+   "usage": {
+    "num_turns": 12,
+    "input": 16,
+    "cache_read": 224605,
+    "cache_write": 17650,
+    "cache_write_1h": 17650,
+    "output": 6382,
+    "thinking": 2800,
+    "web_search": 4,
+    "cost_usd_envelope": 0.42543200000000003,
+    "duration_api_ms": 93017,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -13.0,
+     "25": -6.3,
+     "50": -0.3,
+     "75": 5.8,
+     "90": 12.3
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.03
+   },
+   "reasoning": "Reference class: 10-trading-day CL minus ES return differences; the base rate is centered near 0 with spread set by oil vol. Current regime: Iran war/Hormuz tanker attacks, WTI ~$84 after a ~20% November drop, OVX ~46-55, VIX ~24, Fed hike ~91% priced for Dec 9. Spread SD ~10-11pp, roughly symmetric. Small negative tilt from Yahoo CL=F roll risk (Jan WTI expires ~Dec 21; an early roll into a backwardated Feb contract would subtract a few points) and the downtrend in oil. Tails priced for escalation spikes (+) and a supply glut or ceasefire (-). No human market found (harness found none on Polymarket/Manifold; Kalshi/bookmakers not searched).",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=3mo&interval=1d",
+    "https://www.cnbc.com/2026/11/30/oil-prices-brent-wti-opec-iran-war.html",
+    "WebSearch: OVX Nov 2026 levels (Yahoo ^OVX / investing.com snippets)",
+    "WebSearch: S&P 500 futures/VIX/Fed Dec 2026 (avaloncapitalresearch, marketsunrise snippets)",
+    "WebSearch: WTI Nov 2026 weekly summary (energynow.com, unbiasednews substack snippets)"
+   ],
+   "reference_class": "Biweekly (10-trading-day) CL=F minus ES=F percent return differences in high-volatility oil regimes (2022, 2026 Iran-war period)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6133,
+   "seconds": 128.4,
+   "usage": {
+    "num_turns": 14,
+    "input": 20,
+    "cache_read": 309153,
+    "cache_write": 24097,
+    "cache_write_1h": 24097,
+    "output": 10672,
+    "thinking": 6523,
+    "web_search": 5,
+    "cost_usd_envelope": 0.6132556000000001,
+    "duration_api_ms": 138162,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -11.5,
+     "25": -5.5,
+     "50": -0.3,
+     "75": 5.0,
+     "90": 10.8
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.015
+   },
+   "reasoning": "Two-week CL-minus-ES spread in a war regime: Hormuz has been closed for ~274 days and WTI fell ~20% in November to ~$83. OVX is ~48, implying ~9.6% 10-day sd for CL. ES realized vol is ~2%/day after very large swings in November. Oil-equity correlation is roughly zero to slightly negative in a supply-shock regime, giving a spread sd of ~10pp with fat tails. There is no reliable drift, so the median sits near 0. I tilted it slightly negative for the small chance Yahoo rolls CL=F into a backwardated next contract before Dec 18; I expect no roll artifact since the Jan CL contract stops trading Dec 21 and ESZ26 expires Dec 18 (final settlement). Escape mass beyond +/-25 reflects a Hormuz reopening deal (oil crash) or a major escalation (spike). No matching human market exists: Kalshi only has WTI price-level ladders (year-end centred ~$80-85, wide), and the harness found nothing on Polymarket or Manifold.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=6mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=3mo&interval=1d",
+    "https://www.hawaiitribune-herald.com/2026/11/28/nation-world-news/oil-notches-first-weekly-gain-in-november-on-supply-fears/",
+    "https://www.cnbc.com/amp/2026/11/30/oil-middle-east-exports-wti-brent-hormuz.html",
+    "https://marketintellabs.com/research/week-in-review-2026-11-28",
+    "https://finance.yahoo.com/quote/%5EOVX/history/",
+    "https://kalshi.com/markets/kxwtidiry/wtidiry/kxwtidiry-26dec31h1430"
+   ],
+   "reference_class": "Biweekly (10-trading-day) CL=F minus ES=F percent-return differences during high-volatility oil regimes (e.g., 2020, 2022, and the 2026 Iran war period)"
+  }
+ ]
+}

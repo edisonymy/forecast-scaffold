@@ -1,0 +1,195 @@
+{
+ "record_id": "2026-11-30-e50ef2f5",
+ "question": "How much will Nasdaq-100 Futures total price returns exceed S&P 500 Futures in these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46222,
+ "url": "https://www.metaculus.com/questions/46011/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-11-30T17:08:36+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.7821,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -2.733333333333333,
+    "25": -1.2333333333333334,
+    "50": 0.09999999999999999,
+    "75": 1.3666666666666665,
+    "90": 2.766666666666667
+   },
+   "p_below_lower": 0.02666666666666667,
+   "p_above_upper": 0.021666666666666667
+  },
+  "phase1": {
+   "10": -2.733333333333333,
+   "25": -1.2333333333333334,
+   "50": 0.09999999999999999,
+   "75": 1.3666666666666665,
+   "90": 2.766666666666667
+  },
+  "spread_phase1": 0.1
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -2.733333333333333,
+   "25": -1.2333333333333334,
+   "50": 0.09999999999999999,
+   "75": 1.3666666666666665,
+   "90": 2.766666666666667
+  },
+  "p_below_lower": 0.02666666666666667,
+  "p_above_upper": 0.021666666666666667
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6375,
+   "seconds": 108.5,
+   "usage": {
+    "num_turns": 11,
+    "input": 20,
+    "cache_read": 348144,
+    "cache_write": 37212,
+    "cache_write_1h": 37212,
+    "output": 11030,
+    "thinking": 5087,
+    "web_search": 2,
+    "cost_usd_envelope": 0.6375038000000001,
+    "duration_api_ms": 106917,
+    "fetch_raw": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -2.8,
+     "25": -1.25,
+     "50": 0.05,
+     "75": 1.3,
+     "90": 2.75
+    },
+    "p_below_lower": 0.03,
+    "p_above_upper": 0.025
+   },
+   "reasoning": "Two-week NQ-minus-ES return gaps have historically centred near 0 (base rate 0). The current regime has unusually high relative volatility: the NQ/ES ratio fell from ~4.00 in late October to ~3.62 in late November, and daily ratio swings were ~1.1%. I assume partial calming, to a ~2.15pp SD over 10 days, with fat tails (a -5.7pp 10-day gap already happened this autumn), so I price ~5.5% total mass outside +/-5. Last week's tech rebound and NQ's long-run edge give a slight positive tilt, offset by this autumn's NQ underperformance, so the median is ~+0.05. Dec 18 is the December contracts' expiry; on past expiries Yahoo's last value looked like the final settlement price, so there should be no roll jump inside the window. Market check: no Polymarket, Kalshi, Manifold or bookmaker market on the NQ-ES spread; Kalshi year-end index-level markets (S&P median ~7,500, NDX ~27,200) are weak and unused.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF?range=1y&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES%3DF?range=1y&interval=1d",
+    "https://www.cnbc.com/2026/11/29/stock-market-today-live-updates.html",
+    "https://kalshi.com/financials/stock-market-predictions",
+    "https://www.home.saxo/content/articles/options/futures-run-past-the-weekly-range---options-brief---27-november-2026-27112026"
+   ],
+   "reference_class": "Historical 10-trading-day NQ=F minus ES=F return differences (Yahoo daily closes, Dec 2025 - Nov 2026, plus 2023-2025 norms)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6489,
+   "seconds": 77.2,
+   "usage": {
+    "num_turns": 10,
+    "input": 14,
+    "cache_read": 228225,
+    "cache_write": 50753,
+    "cache_write_1h": 50753,
+    "output": 7490,
+    "thinking": 4392,
+    "web_search": 2,
+    "cost_usd_envelope": 0.648921,
+    "duration_api_ms": 81148,
+    "fetch_raw": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -2.6,
+     "25": -1.15,
+     "50": 0.15,
+     "75": 1.35,
+     "90": 2.6
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.015
+   },
+   "reasoning": "Resolution uses Yahoo NQ=F and ES=F closes from Dec 4 to Dec 18, 2026. The status quo is a tech-led AI selloff: NQ is down about 15% from its high and moving like a leveraged ES (rough beta 1.5). Realized NQ-ES gap volatility is very high (about 1.08% a day; the last two 10-day windows were about -3.1pp and -1.7pp) but should fade somewhat by Dec 7-18, giving an SD of about 2pp. Median is slightly positive: the Dec-to-March roll on Yahoo's continuous contracts should favour NQ by about 0.1pp (NDX pays lower dividends) and the higher beta helps on a positive drift. Left tail is a bit heavier because the AI unwind is still live and a Fed meeting is likely in the window. No market prices this spread; Kalshi year-end NDX/SPX level medians (27,200 / 7,410) imply roughly no relative tilt.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=2y&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=2y&interval=1d",
+    "https://www.cnbc.com/2026/11/25/nvidia-ai-stock-tech-selloff.html",
+    "https://deadline.com/2026/11/tech-stocks-nasdaq-slides-ai-1237230137/",
+    "https://www.cnbc.com/2026/11/20/sp-500-8000-kalshi-odds-ai-selloff.html",
+    "https://kalshi.com/markets/kxnasdaq100y/nasdaq-yearly-range/kxnasdaq100y-26dec31h1600"
+   ],
+   "reference_class": "Biweekly (10-trading-day) NQ=F minus ES=F return differences on Yahoo over the last 2 years, scaled to the current high-volatility regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4957,
+   "seconds": 92.5,
+   "usage": {
+    "num_turns": 13,
+    "input": 18,
+    "cache_read": 277914,
+    "cache_write": 28051,
+    "cache_write_1h": 28051,
+    "output": 9588,
+    "thinking": 4584,
+    "web_search": 1,
+    "cost_usd_envelope": 0.4956708,
+    "duration_api_ms": 90745,
+    "fetch_raw": 6
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -2.8,
+     "25": -1.3,
+     "50": 0.1,
+     "75": 1.45,
+     "90": 2.95
+    },
+    "p_below_lower": 0.03,
+    "p_above_upper": 0.025
+   },
+   "reasoning": "Resolution = NQ=F return minus ES=F return, Dec 4 close to Dec 18 close (Yahoo). Base rate: 2y weekly Yahoo data show biweekly relative returns centered near 0 with SD ~1.3-1.6pp in normal regimes; current AI-led tech selloff (NQ -19% from Oct peak vs ES -12%) has doubled relative vol (daily relative SD ~1.07pp in Nov, beta ~1.45, multiple +/-2pp days). Assume partial vol decay. Center slightly positive (+0.1): Dec 18 expiry likely means the Yahoo series rolls to March inside the window (NQ carry ~0.1pp higher than ES), plus a small beta x drift tilt. Oracle/Broadcom/Micron earnings and the FOMC fall in the window and fatten both tails. Market check: no Polymarket/Manifold/Kalshi market found.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=2y&interval=1wk",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=2y&interval=1wk",
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=1mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=1mo&interval=1d",
+    "https://www.cnbc.com/2026/11/25/nvidia-ai-stock-tech-selloff.html",
+    "https://deadline.com/2026/11/tech-stocks-nasdaq-slides-ai-1237230137/"
+   ],
+   "reference_class": "Biweekly NQ=F minus ES=F percent-return differences, Yahoo continuous futures, Dec 2024-Nov 2026"
+  }
+ ]
+}

@@ -1,0 +1,196 @@
+{
+ "record_id": "2026-11-30-fdd873f8",
+ "question": "How much will Nvidia's stock price returns exceed Apple's in these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46228,
+ "url": "https://www.metaculus.com/questions/46012/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-11-30T17:06:44+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.185,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -9.733333333333334,
+    "25": -5.0,
+    "50": 0.16666666666666666,
+    "75": 5.366666666666667,
+    "90": 10.166666666666666
+   },
+   "p_below_lower": 0.04,
+   "p_above_upper": 0.041666666666666664
+  },
+  "phase1": {
+   "10": -9.733333333333334,
+   "25": -5.0,
+   "50": 0.16666666666666666,
+   "75": 5.366666666666667,
+   "90": 10.166666666666666
+  },
+  "spread_phase1": 0.3
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -9.733333333333334,
+   "25": -5.0,
+   "50": 0.16666666666666666,
+   "75": 5.366666666666667,
+   "90": 10.166666666666666
+  },
+  "p_below_lower": 0.04,
+  "p_above_upper": 0.041666666666666664
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3897,
+   "seconds": 68.1,
+   "usage": {
+    "num_turns": 11,
+    "input": 14,
+    "cache_read": 192359,
+    "cache_write": 14850,
+    "cache_write_1h": 14850,
+    "output": 5436,
+    "thinking": 2089,
+    "web_search": 4,
+    "cost_usd_envelope": 0.3897028,
+    "duration_api_ms": 78288,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.5,
+     "25": -5.0,
+     "50": 0.0,
+     "75": 5.2,
+     "90": 10.8
+    },
+    "p_below_lower": 0.04,
+    "p_above_upper": 0.045
+   },
+   "reasoning": "Median 0 because two-week relative returns have almost no predictable direction; November's huge gap (Apple +3-4%, Nvidia -26%) could reverse or continue. The spread is very wide: Nvidia vol is extreme after Huang resigned Nov 12 and was reinstated Nov 23 (+30% day), with option IV of 69-83% for early-December expiries, and a Fed hike decision on Dec 9 falls in the window. Implied spread SD is ~11pp; I haircut to ~8.5pp for the usual IV premium and fat tails, and put ~8.5% on landing outside +/-15pp, slightly more on the upside because Nvidia's percent moves skew upward. No matching human market: Polymarket's 'largest company end of Dec 2026' (>$4.5M volume, reported odds conflict between sources) settles on Dec 31 market cap, not this Dec 4-18 return gap, so it is not an anchor; the harness's Manifold candidate is unrelated.",
+   "sources": [
+    "https://www.fool.com/investing/2026/11/29/nvidia-stock-fell-below-usd150-again-even-with-jensen-huang-back-is-it-a-bargain-buy/",
+    "https://finance.yahoo.com/markets/stocks/articles/ai-chip-stocks-swung-wildly-204129003.html",
+    "https://www.cnbc.com/2026/11/12/nvidia-nvda-jensen-huang-second-affair.html",
+    "https://optioncharts.io/options/NVDA/volatility-skew",
+    "https://polymarket.com/event/largest-company-end-of-december-2026",
+    "https://stockcircle.com/feed/apple-beat-nvidia-by-about-30-points-in-november-on-track-for-its-biggest-f6eb1a35"
+   ],
+   "reference_class": "Biweekly NVDA-minus-AAPL return differences, 2024-2026, scaled to the current high-volatility regime via option-implied vol"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3825,
+   "seconds": 66.8,
+   "usage": {
+    "num_turns": 10,
+    "input": 10,
+    "cache_read": 131504,
+    "cache_write": 14305,
+    "cache_write_1h": 14305,
+    "output": 5126,
+    "thinking": 2322,
+    "web_search": 4,
+    "cost_usd_envelope": 0.3824968,
+    "duration_api_ms": 86592,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -8.9,
+     "25": -4.9,
+     "50": 0.3,
+     "75": 5.4,
+     "90": 9.5
+    },
+    "p_below_lower": 0.04,
+    "p_above_upper": 0.04
+   },
+   "reasoning": "Window is Dec 7-18 (P0 = Dec 4 close), 10 trading days. NVDA is in an extreme volatility regime after the Huang resignation (-24%) and reinstatement (+31% in one day) in Nov 2026; options imply ~51-59% forward vol for the window vs AAPL ~23%. With correlation ~0.35 the NVDA-AAPL difference has an SD of ~9-10pp; I trimmed it slightly for the IV premium. Median near zero, slightly positive: rebound, buyback and earnings strength offset the remaining scandal/export-control risk (Senate testimony Dec 3, before the window) and Apple's momentum. Fat tails justify ~4% escape mass past ±15 on each side. No matching human prediction market found.",
+   "sources": [
+    "https://optioncharts.io/options/NVDA",
+    "https://optioncharts.io/options/AAPL",
+    "https://finance.yahoo.com/markets/stocks/articles/apple-novembers-mag7-winner-nvidia-073242304.html",
+    "https://www.cnbc.com/2026/11/24/nvidia-stock-jensen-huang-return.html",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-november-30-2026/",
+    "https://www.aljazeera.com/economy/2026/11/23/nvidia-board-reinstates-jensen-huang-as-ceo"
+   ],
+   "reference_class": "Biweekly (10-trading-day) NVDA minus AAPL return differences, 2023-2026, scaled by current implied vol"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4128,
+   "seconds": 69.3,
+   "usage": {
+    "num_turns": 11,
+    "input": 14,
+    "cache_read": 198128,
+    "cache_write": 15810,
+    "cache_write_1h": 15810,
+    "output": 4397,
+    "thinking": 2152,
+    "web_search": 5,
+    "cost_usd_envelope": 0.4128176,
+    "duration_api_ms": 83947,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -9.8,
+     "25": -5.1,
+     "50": 0.2,
+     "75": 5.5,
+     "90": 10.2
+    },
+    "p_below_lower": 0.04,
+    "p_above_upper": 0.04
+   },
+   "reasoning": "Reference class: two-week NVDA minus AAPL return spreads. In normal regimes the SD is about 6-7pp and the median is near 0. This is not a normal regime. NVDA fell 47.5% from its Oct 6 peak of $239 to $125.53 on Nov 20 (amid the CEO probe and an AI/semis selloff), then rose 31.5% in one day on Huang's reinstatement and closed at $150.49 on Nov 27. NVDA 90-day IV is about 52% (up from 33%), and short-dated IV reached 85% around the Dec 1-4 congressional sessions. AAPL sits near record highs (~$358) as a safe haven, with 1-month vol around 27%, and its correlation with NVDA is lower than usual. The window is Dec 7-18, with P0 = the Dec 4 close, so it starts after the public Senate hearing. Inside the window are the Fed decision (~Dec 9) and quad witching (Dec 18), and the board probe stays open with no end date. That makes jump risk two-sided, so I centre the distribution near 0 with a very slight positive tilt and give it wide, fat tails. Market search: I found no human market on this spread. Polymarket's 'Largest company end of Dec 2026' (Apple 89%, NVDA 10%) is a near-miss contract that resolves on market-cap rank on Dec 31, not on the Dec 7-18 return spread. I treat it only as evidence that NVDA is not expected to recover sharply relative to Apple. Evidence is mostly secondary news, so I stay close to a vol-based base distribution.",
+   "sources": [
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-november-30-2026/",
+    "https://admiralmarkets.com/analytics/traders-blog/why-is-nvidia-stock-down-november-2026",
+    "https://www.tradingview.com/news/seekingalpha:fc90698b5094b:0-options-traders-repositioned-for-an-nvidia-recovery-as-volatility-rose-more-than-50/",
+    "https://www.kucoin.com/news/flash/nvidia-stock-faces-volatility-as-jensen-huang-testifies-before-congress",
+    "https://www.tradingkey.com/analysis/stocks/us-stocks/262306622-apple-record-close-356-27-tech-selloff-aapl-eyes-363-34-november-16-2026-tradingkey",
+    "https://polymarket.com/event/largest-company-end-of-december-2026"
+   ],
+   "reference_class": "Two-week (10 trading day) NVDA minus AAPL return spreads, scaled to the current elevated-volatility regime"
+  }
+ ]
+}
