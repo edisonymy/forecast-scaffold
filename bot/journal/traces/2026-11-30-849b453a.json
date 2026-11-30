@@ -1,0 +1,193 @@
+{
+ "record_id": "2026-11-30-849b453a",
+ "question": "What will the high yield be at the U.S. Treasury's 30-year bond reopening auction on December 10, 2026?",
+ "question_id": 47090,
+ "url": "https://www.metaculus.com/questions/46832/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-11-30T17:51:58+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.1207,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 5.113333333333333,
+    "25": 5.22,
+    "50": 5.331,
+    "75": 5.4433333333333325,
+    "90": 5.548333333333333
+   },
+   "p_below_lower": 0.02666666666666667,
+   "p_above_upper": 0.01
+  },
+  "phase1": {
+   "10": 5.113333333333333,
+   "25": 5.22,
+   "50": 5.331,
+   "75": 5.4433333333333325,
+   "90": 5.548333333333333
+  },
+  "spread_phase1": 0.003
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 5.113333333333333,
+   "25": 5.22,
+   "50": 5.331,
+   "75": 5.4433333333333325,
+   "90": 5.548333333333333
+  },
+  "p_below_lower": 0.02666666666666667,
+  "p_above_upper": 0.01
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3716,
+   "seconds": 61.6,
+   "usage": {
+    "num_turns": 8,
+    "input": 10,
+    "cache_read": 125480,
+    "cache_write": 21633,
+    "cache_write_1h": 21633,
+    "output": 3103,
+    "thinking": 1112,
+    "web_search": 4,
+    "cost_usd_envelope": 0.37162700000000004,
+    "duration_api_ms": 54434,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 5.1,
+     "25": 5.21,
+     "50": 5.333,
+     "75": 5.455,
+     "90": 5.56
+    },
+    "p_below_lower": 0.04,
+    "p_above_upper": 0.01
+   },
+   "reasoning": "Anchor: current 30y secondary yield ~5.31-5.34% (Nov 30) plus a typical small auction tail (~0.5bp; Nov tailed 0.4bp vs WI). Spread from 8 trading days of 30y vol with heavy event risk: Dec 4 payrolls, a Dec 8-9 FOMC where a 25bp hike is ~96% priced, and CPI the morning of the auction. November's own range (5.27-5.52) shows +/-10bp moves in a couple of days are common. No drift assumed; a hawkish hike could either flatten the long end or push yields higher on term-premium worries. Small escape mass below 5.00 (weak data plus flight to quality) and very little above 5.80. No matching human market: Kalshi only has intraday 30y contracts and Polymarket's candidates are on 10y/5y yield thresholds (near-miss, only directional evidence that markets aren't expecting a big yield spike).",
+   "sources": [
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value_month=202611",
+    "https://www.cnbc.com/amp/2026/11/30/us-treasurys-bonds-yields.html",
+    "https://www.tradingview.com/news/seekingalpha:1a42d9377094b:0-u-s-s-25b-30-year-treasury-bond-auction-tails-on-softer-demand/",
+    "https://probsee.com/predictions/event/kalshi/kx30yrrate15m-26nov301015",
+    "https://futuresearch.ai/app/p/a/ust30y-year-end-2026"
+   ],
+   "reference_class": "30-year Treasury auction high yield vs. secondary 30y yield ~8 trading days earlier (random-walk yield plus small auction tail)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3452,
+   "seconds": 63.0,
+   "usage": {
+    "num_turns": 7,
+    "input": 10,
+    "cache_read": 125338,
+    "cache_write": 20481,
+    "cache_write_1h": 20481,
+    "output": 3414,
+    "thinking": 1134,
+    "web_search": 3,
+    "cost_usd_envelope": 0.3451756,
+    "duration_api_ms": 51995,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 5.1,
+     "25": 5.215,
+     "50": 5.33,
+     "75": 5.45,
+     "90": 5.565
+    },
+    "p_below_lower": 0.03,
+    "p_above_upper": 0.01
+   },
+   "reasoning": "Anchor: the 30Y secondary yield on Nov 30, 2026 was about 5.31-5.34% (CNBC 5.344%; the par curve ranged 5.27-5.52% in November). Reopenings usually clear within a few bp of when-issued; Nov tailed 0.4bp, so add about 0.5bp of tail and 1-2bp of supply concession into auction week, giving a median of about 5.33%. Event risk before the auction (Dec 4 payrolls, Dec 9 FOMC with a ~96%-priced hike plus SEP, CPI the morning of the auction) widens the 7.5-trading-day distribution to an SD of about 18bp. No market found that matches this contract; Kalshi only has intraday/date-level 30Y yield contracts, and Polymarket's 10Y/5Y touch markets (10Y 5.5% before 2027 at 3%) suggest little priced upside tail risk.",
+   "sources": [
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value_month=202611",
+    "https://www.cnbc.com/amp/2026/11/30/us-treasurys-bonds-yields.html",
+    "https://www.tradingview.com/news/reuters.com,2026-11-12:newsml_AQN2MTDNY:0-u-s-30-year-bond-high-yield-5-441/",
+    "https://probsee.com/predictions/event/kalshi/kx30yrrate15m-26nov300915",
+    "https://polymarket.com/market/will-the-10-year-treasury-yield-hit-5pt5-before-2027-997-245"
+   ],
+   "reference_class": "30Y Treasury auction high yield vs the secondary 30Y yield ~8 trading days earlier (2026 auctions: Jun-Nov high yields 5.02-5.62%, tails 0-few bp)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4039,
+   "seconds": 74.4,
+   "usage": {
+    "num_turns": 10,
+    "input": 12,
+    "cache_read": 157222,
+    "cache_write": 22841,
+    "cache_write_1h": 22841,
+    "output": 3561,
+    "thinking": 1027,
+    "web_search": 4,
+    "cost_usd_envelope": 0.40386639999999996,
+    "duration_api_ms": 64978,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 5.14,
+     "25": 5.235,
+     "50": 5.33,
+     "75": 5.425,
+     "90": 5.52
+    },
+    "p_below_lower": 0.01
+   },
+   "reasoning": "30Y on-the-run yield on Nov 30 is ~5.31-5.34% (CNBC 5.344%; other report 5.305%; Kalshi same-day ladder implies 5.30-5.35). Auction high yield ~ WI yield at 13:00 ET Dec 10 plus small tail (Nov tailed 0.4bp, Oct tailed more; demand softening). Median ~5.33. Spread from recent realized vol (~5bp/day) over 8 trading days with FOMC hike (~96-99% priced, SEP is the risk), Dec 4 payrolls and same-morning CPI. No market prices the auction high yield itself; Kalshi/Robinhood date-specific 30Y contracts used only as level cross-check; Polymarket 10Y/5Y 'hit before 2027' contracts are different terms.",
+   "sources": [
+    "https://www.cnbc.com/amp/2026/11/30/us-treasurys-bonds-yields.html",
+    "https://robinhood.com/us/en/prediction-markets/financial/events/30y-us-treasury-yield-on-nov-30-2026-nov-02-2026/",
+    "https://probsee.com/predictions/event/kalshi/kx30yrrateevent-01dec261015",
+    "https://www.tradingview.com/news/seekingalpha:1a42d9377094b:0-u-s-s-25b-30-year-treasury-bond-auction-tails-on-softer-demand/",
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value_month=202611",
+    "https://finscans.com/news/2026/11/30/deutsche-bank-forecasts-december-fed-hike-and-two-further"
+   ],
+   "reference_class": "30-year Treasury auction high yields vs. prevailing on-the-run 30Y yield ~8 trading days earlier, 2026 auctions (high yields 5.02-5.62%)"
+  }
+ ]
+}
