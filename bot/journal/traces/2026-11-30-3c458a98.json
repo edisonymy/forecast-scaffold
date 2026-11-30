@@ -1,0 +1,196 @@
+{
+ "record_id": "2026-11-30-3c458a98",
+ "question": "What percentage of California's area will the U.S. Drought Monitor map released on December 10, 2026 show as abnormally dry or in drought (D0–D4)?",
+ "question_id": 47103,
+ "url": "https://www.metaculus.com/questions/46845/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-11-30T20:12:56+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.0575,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 10.5,
+    "25": 15.5,
+    "50": 20.666666666666668,
+    "75": 25.833333333333332,
+    "90": 30.53333333333333
+   }
+  },
+  "phase1": {
+   "10": 10.5,
+   "25": 15.5,
+   "50": 20.666666666666668,
+   "75": 25.833333333333332,
+   "90": 30.53333333333333
+  },
+  "spread_phase1": 6.5
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 10.5,
+   "25": 15.5,
+   "50": 20.666666666666668,
+   "75": 25.833333333333332,
+   "90": 30.53333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7127,
+   "seconds": 102.5,
+   "usage": {
+    "num_turns": 18,
+    "input": 20,
+    "cache_read": 348123,
+    "cache_write": 46041,
+    "cache_write_1h": 46041,
+    "output": 8172,
+    "thinking": 4330,
+    "web_search": 4,
+    "cost_usd_envelope": 0.7126766,
+    "duration_api_ms": 105177,
+    "fetch_raw": 10
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 10.5,
+     "25": 15.5,
+     "50": 20.5,
+     "75": 25.5,
+     "90": 30.0
+    }
+   },
+   "reasoning": "The Nov 24 county stats show CA D0 (32.52%) lies in: far-north interior (Modoc, Lassen, Siskiyou ~9%), Inyo/Mono/San Bernardino/Kern deserts (~9%), Shasta/Trinity/North Coast (~8.5%) and northern Sierra (~4%); SoCal is already clear. Nov 29-Dec 1 brought 1.5-2\" to the northern Sierra/foothills and ~1\" to Redding. NWS Las Vegas gives 50-70% odds of >2\" on Dec 1-2 across Death Valley, Barstow and Daggett, with flood watches for southern Owens Valley and northern San Bernardino, plus Eastern Sierra snow. More troughs come late week. Expect removal of desert-Inyo and northern Sierra/Shasta D0 (~10-14 pts) over the next two maps, while the far-north interior/northwest core (~15-18%) lingers. USDM authors tend to remove D0 gradually. No prediction market found (Kalshi/Polymarket/Manifold).",
+   "sources": [
+    "https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=06&startdate=1/1/2026&enddate=11/30/2026&statisticsType=1",
+    "https://usdmdataservices.unl.edu/api/CountyStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=CA&startdate=11/24/2026&enddate=11/24/2026&statisticsType=1",
+    "https://droughtmonitor.unl.edu/CurrentMap/StateDroughtMonitor.aspx?CA",
+    "https://droughtmonitor.unl.edu/services/data/summary/html/usdm_summary_20261124.html",
+    "https://droughtmonitor.unl.edu/services/data/summary/html/usdm_summary_20261117.html",
+    "https://forecast.weather.gov/product.php?site=sto&issuedby=STO&product=AFD",
+    "https://forecast.weather.gov/product.php?site=NWS&issuedby=MFR&product=AFD",
+    "https://forecast.weather.gov/product.php?site=NWS&issuedby=VEF&product=AFD",
+    "https://weatherwest.com/archives/44198",
+    "https://deeparrival.com/news/southern-california-storm-flash-flood-risk-december-1-2026/"
+   ],
+   "reference_class": "Week-over-week changes in California's USDM D0-D4 share during wet autumn storm sequences (Nov 2026: 0, -24.4, -15.2 pts per week), applied to a county-level decomposition of the remaining D0"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.713,
+   "seconds": 116.4,
+   "usage": {
+    "num_turns": 19,
+    "input": 24,
+    "cache_read": 421826,
+    "cache_write": 39054,
+    "cache_write_1h": 39054,
+    "output": 8174,
+    "thinking": 3893,
+    "web_search": 4,
+    "cost_usd_envelope": 0.7129672,
+    "duration_api_ms": 121705,
+    "fetch_raw": 7
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 8.0,
+     "25": 12.5,
+     "50": 17.5,
+     "75": 23.0,
+     "90": 29.0
+    }
+   },
+   "reasoning": "Current D0-D4 32.52% (Nov 24 map). County stats show all remaining dryness is in far NorCal (~20% of state: Siskiyou/Modoc/Lassen/Shasta/Trinity/Plumas/Mendocino etc.), the northern Sierra (~3%), and Inyo/Mono/E. San Bernardino (~10%); SoCal is already 0%, so the big Dec 1 SoCal storm matters little. NorCal got 1-2 in. over Thanksgiving week, 1-3 in. forecast for Nov 29-30, more troughing Dec 3-6, and CPC favors above-normal precip Dec 6-14, all feeding the Dec 1 and Dec 8 maps after -24 and -15 pt weekly drops. Holding it back: the authors keep D0 for long-term/snowpack deficits (NE Great Basin counties are partly D1, Inyo is 92% D0 despite 350% Sierra SWE, Pacific NW SWE is low), so ~15-18% is sticky. Median ~17-18%, small chance of near-full clearing or of authors holding near 25-30%. No market found on Polymarket, Kalshi, Manifold or bookmakers.",
+   "sources": [
+    "https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=06&startdate=8/1/2026&enddate=12/31/2026&statisticsType=2",
+    "https://usdmdataservices.unl.edu/api/CountyStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=CA&startdate=11/24/2026&enddate=11/24/2026&statisticsType=2",
+    "https://droughtmonitor.unl.edu/CurrentMap/StateDroughtMonitor.aspx?CA",
+    "https://droughtmonitor.unl.edu/services/data/summary/html/usdm_summary_20261124.html",
+    "https://weatherwest.com/archives/44198",
+    "https://yubanet.com/regional/minor-travel-impacts-today-into-midweek-from-rain-with-isolated-thunderstorms-gusty-winds-and-high-elevation-snowfall/",
+    "https://weatherboy.com/back-to-back-pacific-storms-target-northwest-northern-california-with-wind-rain/",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://www.yahoo.com/news/weather-news/articles/redding-sees-wild-weather-swings-113536666.html",
+    "https://www.yahoo.com/news/articles/despite-wet-weather-one-corner-194428107.html"
+   ],
+   "reference_class": "USDM California weekly D0-D4 trajectories during early-winter wet-pattern recoveries (e.g., this autumn's 72->48->33 run, the early-2026 decline to 0%, the Feb 2026 lingering D0 in the NW corner)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6318,
+   "seconds": 103.0,
+   "usage": {
+    "num_turns": 15,
+    "input": 18,
+    "cache_read": 293666,
+    "cache_write": 36903,
+    "cache_write_1h": 36903,
+    "output": 7639,
+    "thinking": 4043,
+    "web_search": 4,
+    "cost_usd_envelope": 0.6318322000000001,
+    "duration_api_ms": 105422,
+    "fetch_raw": 6
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 13.0,
+     "25": 18.5,
+     "50": 24.0,
+     "75": 29.0,
+     "90": 32.6
+    }
+   },
+   "reasoning": "Current (Nov 24) CA D0-D4 = 32.52%, all D0/D1, located in far-north counties (Siskiyou, Modoc, Lassen, Shasta, Trinity, Plumas, Mendocino ~21% of state area) and the east side (Inyo 92%, Mono 71%, parts of San Bernardino/Kern ~9%). Series is step-like: six flat weeks then -24.5 and -15.2. The Dec 1 AR is focused south of Point Conception where D0 is already gone; northern CA got moderate (below-forecast) rain Nov 29-Dec 1 with more unsettled weather late week. Expect gradual trimming in NW/Sierra over two map cycles, with NE plateau and Inyo/Mono D0 likely to persist; ~12-15% chance of no change. No prediction market found (Kalshi/Polymarket/Manifold searched).",
+   "sources": [
+    "https://usdmdataservices.unl.edu/api/StateStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=06&startdate=9/1/2026&enddate=12/31/2026&statisticsType=1",
+    "https://usdmdataservices.unl.edu/api/CountyStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=CA&startdate=11/24/2026&enddate=11/24/2026&statisticsType=2",
+    "https://droughtmonitor.unl.edu/services/data/summary/html/usdm_summary_20261124.html",
+    "https://droughtmonitor.unl.edu/CurrentMap/StateDroughtMonitor.aspx?CA",
+    "https://weatherwest.com/archives/44198",
+    "https://www.drought.gov/forecasts",
+    "https://yubanet.com/regional/minor-travel-impacts-today-into-midweek-from-rain-with-isolated-thunderstorms-gusty-winds-and-high-elevation-snowfall/",
+    "https://www.yahoo.com/news/weather-news/articles/redding-sees-wild-weather-swings-113536666.html"
+   ],
+   "reference_class": "Week-over-week and two-week changes in California USDM D0-D4 percent area during autumn wet-season onsets (this season's Sep-Nov 2026 series)"
+  }
+ ]
+}
