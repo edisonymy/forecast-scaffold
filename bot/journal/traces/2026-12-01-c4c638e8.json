@@ -1,0 +1,188 @@
+{
+ "record_id": "2026-12-01-c4c638e8",
+ "question": "What will the Coinbase WLFI/USD price be at 12:00 UTC on December 11, 2026?",
+ "question_id": 47140,
+ "url": "https://www.metaculus.com/questions/46882/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-01T09:51:32+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.3356,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 0.008433333333333333,
+    "25": 0.010633333333333333,
+    "50": 0.0128,
+    "75": 0.015233333333333333,
+    "90": 0.0188
+   },
+   "p_below_lower": 0.01
+  },
+  "phase1": {
+   "10": 0.008433333333333333,
+   "25": 0.010633333333333333,
+   "50": 0.0128,
+   "75": 0.015233333333333333,
+   "90": 0.0188
+  },
+  "spread_phase1": 0.0002
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 0.008433333333333333,
+   "25": 0.010633333333333333,
+   "50": 0.0128,
+   "75": 0.015233333333333333,
+   "90": 0.0188
+  },
+  "p_below_lower": 0.01
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4152,
+   "seconds": 61.2,
+   "usage": {
+    "num_turns": 9,
+    "input": 12,
+    "cache_read": 181133,
+    "cache_write": 29461,
+    "cache_write_1h": 29461,
+    "output": 3616,
+    "thinking": 1000,
+    "web_search": 3,
+    "cost_usd_envelope": 0.4152416,
+    "duration_api_ms": 63757,
+    "fetch_raw": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.0088,
+     "25": 0.0108,
+     "50": 0.0128,
+     "75": 0.015,
+     "90": 0.0178
+    }
+   },
+   "reasoning": "Spot on Coinbase is ~$0.0134 (Dec 1 09:00 UTC) after a ~65% weekly crash driven by the Dolomite WLFI-collateral loan defense, ETH sales, $17M long liquidations and Justin Sun's delisting call. Reference class: post-crash altcoin 10-day returns, random walk with elevated decaying vol and mild negative drift. Median set slightly below spot ($0.0128) for post-crash bleed and liquidation levels below ($0.0085, $0.0063); upside tail from heavily negative funding/high OI (squeeze) and buyback. No exact-match human market; Polymarket 'Coinbase delists WLFI by Mar 31 2027' at 24% with ~$85 volume is a near-miss with negligible liquidity, and a delisting would fall back to Binance at a near-identical price anyway. No escape mass priced: leaving the $0.002-$0.05 range needs -85% or +270% in 10 days.",
+   "sources": [
+    "https://api.exchange.coinbase.com/products/WLFI-USD/candles?granularity=3600",
+    "https://data-api.binance.vision/api/v3/klines?symbol=WLFIUSDT&interval=1d&limit=60",
+    "https://cryptobriefing.com/world-liberty-financial-wlfi-token-crash/",
+    "https://www.cnbc.com/2026/11/30/world-liberty-crypto-pool-lender-withdrawal-crunch.html",
+    "https://cointelegraph.com/news/justin-sun-calls-for-trump-family-linked-wlfi-token-to-be-delisted",
+    "https://polymarket.com/market/coinbase-delists-wlfi-by-march-31-2027"
+   ],
+   "reference_class": "10-day forward returns of mid-cap altcoins in the 1-2 weeks after a >50% crash, modeled as lognormal random walk from current spot with decaying elevated vol"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4368,
+   "seconds": 65.6,
+   "usage": {
+    "num_turns": 10,
+    "input": 14,
+    "cache_read": 217429,
+    "cache_write": 31404,
+    "cache_write_1h": 31404,
+    "output": 4749,
+    "thinking": 1345,
+    "web_search": 2,
+    "cost_usd_envelope": 0.4367618,
+    "duration_api_ms": 64151,
+    "fetch_raw": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.0084,
+     "25": 0.0106,
+     "50": 0.0127,
+     "75": 0.0151,
+     "90": 0.0188
+    }
+   },
+   "reasoning": "Coinbase WLFI-USD at ~0.01344 (09:00 UTC Dec 1) after a ~65% crash from ~0.036; it set an ATL of 0.0122-0.0125 on Nov 30 and briefly bounced to 0.0156 overnight. Prior: before the crash the token fell steadily (~0.5%/day); after a crash, extreme volatility tends to decay while the drift stays negative. Median set slightly below spot (0.0127) for continued sell pressure, unlock overhang and delisting pressure, offset by deeply negative funding (squeeze risk), buybacks and collateral top-ups. Left tail fattened for the reported liquidation levels at ~0.0085 and ~0.0063. Markets: only a near-miss Polymarket contract (Coinbase delisting by Mar 2027, 0.24, $85 volume), which is not a price anchor; delisting would switch resolution to Binance's WLFI/USDT price, which trades at about the same level.",
+   "sources": [
+    "https://api.exchange.coinbase.com/products/WLFI-USD/candles?granularity=3600",
+    "https://api.exchange.coinbase.com/products/WLFI-USD/candles?granularity=86400",
+    "https://data-api.binance.vision/api/v3/klines?symbol=WLFIUSDT&interval=1d&limit=60",
+    "https://www.cryptotimes.io/2026/11/30/wlfi-price-drops-to-0-013-despite-world-liberty-cutting-dolomite-debt-to-21-5m/",
+    "https://www.crowdfundinsider.com/2026/11/325714-world-liberty-financials-wlfi-token-price-crashes-amid-loan-defense-and-justin-sun-call-for-delisting/",
+    "https://polymarket.com/market/coinbase-delists-wlfi-by-march-31-2027"
+   ],
+   "reference_class": "WLFI's own 10-day price changes after the crash (post-crash vol regime), anchored on its pre-crash steady-decline drift"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4836,
+   "seconds": 63.6,
+   "usage": {
+    "num_turns": 10,
+    "input": 12,
+    "cache_read": 186134,
+    "cache_write": 32609,
+    "cache_write_1h": 32609,
+    "output": 3492,
+    "thinking": 926,
+    "web_search": 4,
+    "cost_usd_envelope": 0.4836117999999999,
+    "duration_api_ms": 72801,
+    "fetch_raw": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.0081,
+     "25": 0.0105,
+     "50": 0.0129,
+     "75": 0.0156,
+     "90": 0.0198
+    },
+    "p_below_lower": 0.01
+   },
+   "reasoning": "Coinbase WLFI-USD last hourly open $0.01344 (09:00 UTC Dec 1), after crashing from ~$0.042 to an ATL of $0.0123 and then bouncing to $0.0156 and fading back. Reference class: tokens after a liquidation/scandal crash usually keep drifting down with sharp relief rallies, so the median sits slightly below spot at $0.0129. The spread comes from post-crash realized vol (log-SD ~0.38 over 10 days). The lower tail is fattened for cascade levels near $0.0085 and the $0.0063 project liquidation level, plus continued treasury sales and pressure from Justin Sun. The upside reflects deeply negative funding (short-squeeze fuel) and buybacks. No human price market was found; the Polymarket delisting contracts (13% by year-end for any major exchange, 24% for Coinbase by Mar 2027) mostly matter for the Binance fallback, which tracks the same price.",
+   "sources": [
+    "https://api.exchange.coinbase.com/products/WLFI-USD/candles?granularity=3600",
+    "https://api.exchange.coinbase.com/products/WLFI-USD/candles?granularity=86400",
+    "https://www.coingabbar.com/en/wlfi-token-crash-66-percent-weekly-drop",
+    "https://www.kucoin.com/news/flash/justin-sun-calls-for-wlfi-token-delisting-amid-legal-dispute-with-world-liberty",
+    "https://www.thecoinrepublic.com/2026/12/01/wlfi-price-near-0013-as-wallets-sell-84m-in-eth-and-sol-today/"
+   ],
+   "reference_class": "Mid/large-cap crypto tokens ~10 days after a >60% liquidation- or scandal-driven crash (e.g., OM Apr 2025, LIBRA Feb 2025)"
+  }
+ ]
+}
