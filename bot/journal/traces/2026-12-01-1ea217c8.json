@@ -1,0 +1,194 @@
+{
+ "record_id": "2026-12-01-1ea217c8",
+ "question": "What will the daily international sunspot number be for 10 December 2026?",
+ "question_id": 47111,
+ "url": "https://www.metaculus.com/questions/46853/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-01T00:22:48+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.4126,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 32.0,
+    "25": 49.333333333333336,
+    "50": 69.66666666666667,
+    "75": 92.66666666666667,
+    "90": 116.66666666666667
+   },
+   "p_above_upper": 0.03333333333333333
+  },
+  "phase1": {
+   "10": 32.0,
+   "25": 49.333333333333336,
+   "50": 69.66666666666667,
+   "75": 92.66666666666667,
+   "90": 116.66666666666667
+  },
+  "spread_phase1": 11.0
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 32.0,
+   "25": 49.333333333333336,
+   "50": 69.66666666666667,
+   "75": 92.66666666666667,
+   "90": 116.66666666666667
+  },
+  "p_above_upper": 0.03333333333333333
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4601,
+   "seconds": 96.9,
+   "usage": {
+    "num_turns": 18,
+    "input": 24,
+    "cache_read": 372499,
+    "cache_write": 30557,
+    "cache_write_1h": 30557,
+    "output": 5611,
+    "thinking": 2649,
+    "web_search": 1,
+    "cost_usd_envelope": 0.4601088,
+    "duration_api_ms": 80158,
+    "fetch_raw": 13
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 28.0,
+     "25": 44.0,
+     "50": 63.0,
+     "75": 85.0,
+     "90": 108.0
+    },
+    "p_above_upper": 0.03
+   },
+   "reasoning": "Latest EISN ~54 (29 Nov), flux ~102. NOAA 27-day outlook predicts F10.7 of 110 on 10 Dec and 120 on 11 Dec, consistent with a return of the active longitude that produced NOAA SSN 115-148 on 12-18 Nov (one rotation before 10 Dec); it was also active in mid-Oct (60-80) and late Sep. A backsided east-limb CME on 30 Nov hints at an incoming active region. Against that: declining phase, regions often decay within a rotation, and 10-day swings of 2-10x are routine (Sep 8 91 -> Sep 18 6). In Nov, flux ~110 went with SSN ~60-65, so median ~63 with a wide right-skewed spread and a small (~3%) chance above 150. No prediction market found (Polymarket/Manifold/Kalshi).",
+   "sources": [
+    "https://services.swpc.noaa.gov/text/27-day-outlook.txt",
+    "https://services.swpc.noaa.gov/text/daily-solar-indices.txt",
+    "https://www.sidc.be/SILSO/INFO/sndtotcsv.php",
+    "https://www.sidc.be/products/meu",
+    "https://services.swpc.noaa.gov/text/srs.txt",
+    "https://services.swpc.noaa.gov/text/discussion.txt"
+   ],
+   "reference_class": "Daily EISN in the declining phase of SC25, Aug-Nov 2026, conditioned on a 27-day recurrence and the NOAA flux outlook"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3722,
+   "seconds": 68.4,
+   "usage": {
+    "num_turns": 13,
+    "input": 16,
+    "cache_read": 224315,
+    "cache_write": 26786,
+    "cache_write_1h": 26786,
+    "output": 4509,
+    "thinking": 1780,
+    "web_search": 1,
+    "cost_usd_envelope": 0.37222700000000003,
+    "duration_api_ms": 58841,
+    "fetch_raw": 10
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 34.0,
+     "25": 52.0,
+     "50": 74.0,
+     "75": 98.0,
+     "90": 122.0
+    },
+    "p_above_upper": 0.03
+   },
+   "reasoning": "Reference class: daily SSN on the same Carrington phase one rotation earlier. The Oct and Nov 2026 data show a clear ~27-day pattern: highs on 9-15 Oct and 5-19 Nov, lows on 24-29 Oct and 21-27 Nov. That puts 10 Dec opposite 13 Nov (SWPC SSN 118), inside the returning high stretch. Adjusted down for the declining cycle and possible region decay; NOAA's 27-day outlook gives F10.7 of only ~110 on 10 Dec, which matched SSN ~65-80 in November. An east-limb backside CME on 30 Nov points to an active region rotating in. Prediction markets: none found on Polymarket, Kalshi, Manifold or bookmakers. Kept wide because daily values routinely swing by a factor of two.",
+   "sources": [
+    "https://services.swpc.noaa.gov/text/27-day-outlook.txt",
+    "https://services.swpc.noaa.gov/text/daily-solar-indices.txt",
+    "https://services.swpc.noaa.gov/json/solar-cycle/swpc_observed_ssn.json",
+    "https://www.sidc.be/spaceweatherservices/managed/services/archive/product/meu/latest",
+    "https://www.sidc.be/SILSO/home"
+   ],
+   "reference_class": "daily sunspot number one solar rotation (~27 days) earlier, i.e. the active-longitude recurrence of the Nov 5-19 2026 high stretch, damped by cycle decline"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5803,
+   "seconds": 135.8,
+   "usage": {
+    "num_turns": 19,
+    "input": 26,
+    "cache_read": 413785,
+    "cache_write": 35158,
+    "cache_write_1h": 35158,
+    "output": 9575,
+    "thinking": 6040,
+    "web_search": 1,
+    "cost_usd_envelope": 0.580273,
+    "duration_api_ms": 122313,
+    "fetch_raw": 14
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 34.0,
+     "25": 52.0,
+     "50": 72.0,
+     "75": 95.0,
+     "90": 120.0
+    },
+    "p_above_upper": 0.04
+   },
+   "reasoning": "Dec 10 disk (central-meridian Carrington lon ~84) maps one rotation back to Nov 13 (CM ~81), when EISN was 136 (Nov 11: 122, Nov 15: 117); a rotation earlier (Oct 17) SILSO was 63. Recurrence has held well this autumn (late-Oct lull repeated as Nov 20-27 lull). NOAA 27-day outlook gives F10.7 110 on Dec 10 (120 on Dec 11), consistent with returning regions but weaker than mid-Nov 119-132; at this flux, recent EISN has run ~60-90. Returning regions (4576/4578/4580) are only simple beta and the cycle is declining, so I expect decay; a backside CME suggests an active region about to rotate in. No human market found (Polymarket/Manifold via harness, Kalshi search: none).",
+   "sources": [
+    "https://www.sidc.be/spaceweatherservices/managed/services/archive/product/meu/latest",
+    "https://www.sidc.be/spaceweatherservices/managed/services/archive/product/meu/2026/11/14",
+    "https://www.sidc.be/spaceweatherservices/managed/services/archive/product/meu/2026/11/12",
+    "https://www.sidc.be/spaceweatherservices/managed/services/archive/product/meu/2026/11/16",
+    "https://www.sidc.be/spaceweatherservices/managed/services/archive/product/meu/2026/11/09",
+    "https://services.swpc.noaa.gov/text/27-day-outlook.txt",
+    "https://services.swpc.noaa.gov/text/daily-solar-indices.txt",
+    "https://services.swpc.noaa.gov/text/srs.txt",
+    "https://services.swpc.noaa.gov/text/discussion.txt",
+    "https://www.sidc.be/SILSO/INFO/sndtotcsv.php"
+   ],
+   "reference_class": "Daily EISN values in the Solar Cycle 25 declining phase (Oct-Nov 2026), adjusted using 27-day rotational recurrence"
+  }
+ ]
+}
