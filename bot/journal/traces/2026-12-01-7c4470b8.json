@@ -1,0 +1,189 @@
+{
+ "record_id": "2026-12-01-7c4470b8",
+ "question": "What will the UKHSA weekly COVID-19 hospital admission rate for England be in the surveillance report published 10 December 2026?",
+ "question_id": 47113,
+ "url": "https://www.metaculus.com/questions/46855/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-01T01:32:06+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.8634,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 2.4499999999999997,
+    "25": 2.766666666666667,
+    "50": 3.1166666666666667,
+    "75": 3.516666666666667,
+    "90": 4.016666666666667
+   }
+  },
+  "phase1": {
+   "10": 2.4499999999999997,
+   "25": 2.766666666666667,
+   "50": 3.1166666666666667,
+   "75": 3.516666666666667,
+   "90": 4.016666666666667
+  },
+  "spread_phase1": 0.2
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 2.4499999999999997,
+   "25": 2.766666666666667,
+   "50": 3.1166666666666667,
+   "75": 3.516666666666667,
+   "90": 4.016666666666667
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6113,
+   "seconds": 87.7,
+   "usage": {
+    "num_turns": 18,
+    "input": 30,
+    "cache_read": 582221,
+    "cache_write": 40265,
+    "cache_write_1h": 40265,
+    "output": 6327,
+    "thinking": 1761,
+    "web_search": 2,
+    "cost_usd_envelope": 0.6113102,
+    "duration_api_ms": 88351,
+    "fetch_raw": 11,
+    "fetch_raw_failed": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 2.45,
+     "25": 2.75,
+     "50": 3.05,
+     "75": 3.4,
+     "90": 3.85
+    }
+   },
+   "reasoning": "Status quo: wk47 first-published 2.96/100k, up from 2.29 (wk46, revised from 2.22) after ~2.2 plateau in wk44-46. The jump coincides with trust count dropping 100->92 and flu admissions nearly doubling (more hospital testing), while hospital-setting cases were flat (2,020 vs 1,990) and positivity only creeping up (7.0->7.37->7.54% to 23 Nov), so some mean-reversion risk. Upward drivers: December seasonality, growing lineages (TK.1, PJ.2.1), flu-driven testing intensity, first-print values tend to be revised upward later. Two-week projection centred slightly above the last print. No prediction market found (Polymarket/Manifold/Kalshi/bookmakers: none).",
+   "sources": [
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-26-november-2026-week-48",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-19-november-2026-week-47",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-12-november-2026-week-46",
+    "https://api.ukhsa-dashboard.data.gov.uk (COVID-19_testing_positivity7DayRolling, England, 2026)",
+    "https://expectedvalue.co.uk/compare/kalshi-vs-polymarket-vs-manifold/"
+   ],
+   "reference_class": "Weekly UKHSA SARI Watch COVID-19 admission rate changes over 2-week horizons in early-winter 2023-2026 seasons, plus this season's week-to-week moves"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5812,
+   "seconds": 94.5,
+   "usage": {
+    "num_turns": 14,
+    "input": 18,
+    "cache_read": 259280,
+    "cache_write": 25635,
+    "cache_write_1h": 25635,
+    "output": 5856,
+    "thinking": 1967,
+    "web_search": 3,
+    "cost_usd_envelope": 0.581238,
+    "duration_api_ms": 108444,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 2.4,
+     "25": 2.7,
+     "50": 3.05,
+     "75": 3.45,
+     "90": 3.9
+    }
+   },
+   "reasoning": "Anchor: the week 47 first-published value of 2.96 (up from 2.29, after weeks 44-46 sat flat at ~2.2), projected two weeks ahead. The jump looks partly like trust-mix change and noise: hospital cases were flat (1,990 to 2,020), hospital positivity went only 7.0% to 7.1%, and reporting trusts fell from 100 to 92. But GP swabbing positivity rose (6.9% to 7.4%), TK.1/PJ.2.1 are growing, and the flu surge likely raises COVID testing of admissions, so modest growth of about 5-10% a week is plausible. Median ~3.05, skewed right toward a December wave and left toward partial reversion. First-published figures get revised by about ±7% later, which adds noise. No prediction market found (Polymarket/Manifold/Kalshi).",
+   "sources": [
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-26-november-2026-week-48",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-19-november-2026-week-47",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-12-november-2026-week-46",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-5-november-2026-week-45",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-29-october-2026-week-44",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-22-october-2026-week-43",
+    "https://christinapagel.substack.com/p/flu-is-high-and-early-and-covid-is (via search snippet)"
+   ],
+   "reference_class": "Week-on-week changes in UKHSA first-published weekly COVID-19 admission rates (England, all ages), autumn 2026 and earlier December rising phases (2023-24)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6709,
+   "seconds": 93.4,
+   "usage": {
+    "num_turns": 15,
+    "input": 26,
+    "cache_read": 516564,
+    "cache_write": 47392,
+    "cache_write_1h": 47392,
+    "output": 6176,
+    "thinking": 2401,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6708618000000002,
+    "duration_api_ms": 92467,
+    "fetch_raw": 10
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 2.5,
+     "25": 2.85,
+     "50": 3.25,
+     "75": 3.7,
+     "90": 4.3
+    }
+   },
+   "reasoning": "First-published SARI Watch COVID admission rate: w43 2.58, w44 2.23, w45 2.22, w46 2.22 (revised 2.29), w47 2.96 (92 trusts vs 100). The 33% w47 jump exceeds the ~11% rise in hospital-identified cases and the flat-to-slightly-rising hospital positivity (7.0->7.5% rolling, 16-23 Nov), so part of it is likely trust-composition/flu-driven testing noise. The underlying trend is modestly upward (positivity creeping up, TK.1/PJ.2.1 growing, flu surge raising testing, seasonal climb toward a late-Dec peak). Projecting two weeks at ~5-10%/week from a partly mean-reverted base gives a median ~3.25. No prediction market found on Polymarket/Kalshi/Manifold/bookmakers.",
+   "sources": [
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-26-november-2026-week-48",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-19-november-2026-week-47",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-12-november-2026-week-46",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-5-november-2026-week-45",
+    "https://api.ukhsa-dashboard.data.gov.uk (COVID-19_testing_positivity7DayRolling, COVID-19_healthcare_admissionByDay, England)"
+   ],
+   "reference_class": "Week-on-week trajectories of UKHSA SARI Watch COVID-19 all-levels admission rate during autumn/winter rises, 2023-2026 (2-week-ahead changes from a just-observed increase)"
+  }
+ ]
+}
