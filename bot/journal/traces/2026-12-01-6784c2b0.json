@@ -1,0 +1,193 @@
+{
+ "record_id": "2026-12-01-6784c2b0",
+ "question": "What will Bitcoin's USD price be at the close of December 11, 2026 (UTC)?",
+ "question_id": 47154,
+ "url": "https://www.metaculus.com/questions/46896/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-01T17:51:25+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.0692,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 53600.0,
+    "25": 56866.666666666664,
+    "50": 60383.333333333336,
+    "75": 64066.666666666664,
+    "90": 67833.33333333333
+   },
+   "p_below_lower": 0.004333333333333334,
+   "p_above_upper": 0.002
+  },
+  "phase1": {
+   "10": 53600.0,
+   "25": 56866.666666666664,
+   "50": 60383.333333333336,
+   "75": 64066.666666666664,
+   "90": 67833.33333333333
+  },
+  "spread_phase1": 150.0
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 53600.0,
+   "25": 56866.666666666664,
+   "50": 60383.333333333336,
+   "75": 64066.666666666664,
+   "90": 67833.33333333333
+  },
+  "p_below_lower": 0.004333333333333334,
+  "p_above_upper": 0.002
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3149,
+   "seconds": 41.2,
+   "usage": {
+    "num_turns": 10,
+    "input": 12,
+    "cache_read": 150714,
+    "cache_write": 19161,
+    "cache_write_1h": 19161,
+    "output": 3001,
+    "thinking": 666,
+    "web_search": 2,
+    "cost_usd_envelope": 0.31488479999999996,
+    "duration_api_ms": 44430,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 53900.0,
+     "25": 57000.0,
+     "50": 60450.0,
+     "75": 64000.0,
+     "90": 67600.0
+    },
+    "p_below_lower": 0.004
+   },
+   "reasoning": "Spot ~$60,580 at 2026-12-01 17:50 UTC (Kraken last $60,584, Deribit index $60,576), ~10.3 days to the Dec 11 CMC close. Random-walk prior centered on spot with log-SD from Deribit DVOL (~48-52) scaled to horizon, widened modestly for November's 3-5% daily realized moves and Dec 9 FOMC (hike ~priced) / Dec 10 CPI / Dec 11 funding deadline. Bearish skew and extreme fear roughly offset by mean-reversion/short-squeeze potential after an 8-week losing streak, so median ≈ spot. No matching human market found: Polymarket dated BTC markets only extend to Dec 7; Manifold candidates are year-end/far-OTM near-misses. Tiny lower-escape mass for exchange/contagion crash.",
+   "sources": [
+    "https://api.kraken.com/0/public/Ticker?pair=XBTUSD",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd",
+    "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&resolution=1D",
+    "https://polymarket.com/predictions/bitcoin",
+    "https://fortune.com/article/price-of-bitcoin-12-01-2026/"
+   ],
+   "reference_class": "BTC 10-day log returns in high-vol drawdown regimes (implied vol ~50-60%)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3617,
+   "seconds": 51.6,
+   "usage": {
+    "num_turns": 10,
+    "input": 14,
+    "cache_read": 185191,
+    "cache_write": 20982,
+    "cache_write_1h": 20982,
+    "output": 3876,
+    "thinking": 1342,
+    "web_search": 3,
+    "cost_usd_envelope": 0.36168520000000004,
+    "duration_api_ms": 57056,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 53300.0,
+     "25": 56700.0,
+     "50": 60400.0,
+     "75": 64300.0,
+     "90": 68300.0
+    },
+    "p_below_lower": 0.005
+   },
+   "reasoning": "Spot ~$60.5k at forecast time (CoinGecko 60,633; Deribit index 60,574) after a bounce from a $57.8k overnight low following a 23% November drawdown. Deribit implied vol ~49-55%; realized vol has been higher and FOMC (Dec 9) plus CPI (Dec 10) fall inside the window, so I used ~58% annualized over 10.26 days (~9.7% SD). Median near spot with no drift: bearish momentum (ETF outflows, 2:1 put/call through Dec 11) is offset by capitulation and put unwinding. No market prices this exact contract. Kalshi's year-end market (median ~$59.6k, middle half ~$53.8k-65k from a search snippet that a newer snippet contradicts) and its Dec 4 range market are near-miss evidence only. Polymarket's 2026 hit-price markets and the three Manifold markets the harness listed (Dec 31 $100k close, $120k touch, below $50k before July 2027) are evidence, not anchors.",
+   "sources": [
+    "https://www.coindesk.com/markets/2026/12/01/bitcoin-bounces-above-usd61-000-after-worst-month-since-2022-as-etf-outflows-hit-ninth-day",
+    "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd",
+    "https://kalshi.com/crypto/bitcoin-price-prediction (search snippet; page fetch returned 429)",
+    "https://polymarket.com/event/what-price-will-bitcoin-hit-before-2027 (search snippet)"
+   ],
+   "reference_class": "BTC 10-day log returns in high-volatility drawdown regimes (e.g., 2022 bear market), priced by implied vol"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3926,
+   "seconds": 54.1,
+   "usage": {
+    "num_turns": 10,
+    "input": 14,
+    "cache_read": 185350,
+    "cache_write": 21860,
+    "cache_write_1h": 21860,
+    "output": 3248,
+    "thinking": 1013,
+    "web_search": 4,
+    "cost_usd_envelope": 0.392615,
+    "duration_api_ms": 60880,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 53600.0,
+     "25": 56900.0,
+     "50": 60300.0,
+     "75": 63900.0,
+     "90": 67600.0
+    },
+    "p_below_lower": 0.004,
+    "p_above_upper": 0.002
+   },
+   "reasoning": "Spot ~$60.6k (CoinGecko 17:50 UTC Dec 1) after a rebound from a ~$57.8k overnight low; November -23%, extreme fear, ETF outflows continuing. Random-walk prior centered just under spot because momentum and bounce effects offset. Spread from Deribit IV ~49-55% (DVOL ~55) over ~10.3 days gives log-SD ~0.09; FOMC (Dec 9) and CPI (Dec 10) fall in window. No Polymarket/Kalshi contract for the Dec 11 close; Kalshi year-end median ~$59.8k is consistent with no drift. Escapes past $40k/$80k need >30% moves in 10 days, so they get tiny mass.",
+   "sources": [
+    "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
+    "https://www.tokenpost.com/news/investing/65813",
+    "https://en.cryptonomist.ch/2026/12/01/bitcoin-price-rebound-2/",
+    "https://www.coindesk.com/markets/2026/11/26/usd7-billion-of-bitcoin-options-expire-friday-and-the-biggest-bets-look-starkly-different-from-october",
+    "https://polymarket.com/predictions/bitcoin",
+    "https://kalshi.com/crypto/bitcoin-price-prediction",
+    "https://fortune.com/article/price-of-bitcoin-12-01-2026/"
+   ],
+   "reference_class": "BTC ~10-day log returns in high-volatility drawdown regimes (2022 bear, 2026 Q4), scaled by option-implied vol"
+  }
+ ]
+}
