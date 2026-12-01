@@ -1,0 +1,189 @@
+{
+ "record_id": "2026-12-01-7456e0df",
+ "question": "How many earthquakes of magnitude 2.0 or greater will the USGS record within 30 km of the 28 November 2026 Manhattan Beach epicenter during 10 December 2026 (UTC)?",
+ "question_id": 47114,
+ "url": "https://www.metaculus.com/questions/46856/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-01T02:22:14+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.6875,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -0.32666666666666666,
+    "25": -0.06666666666666667,
+    "50": 0.3633333333333333,
+    "75": 1.0933333333333335,
+    "90": 1.8766666666666667
+   },
+   "p_above_upper": 0.005
+  },
+  "phase1": {
+   "10": -0.32666666666666666,
+   "25": -0.06666666666666667,
+   "50": 0.3633333333333333,
+   "75": 1.0933333333333335,
+   "90": 1.8766666666666667
+  },
+  "spread_phase1": 0.15
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -0.32666666666666666,
+   "25": -0.06666666666666667,
+   "50": 0.3633333333333333,
+   "75": 1.0933333333333335,
+   "90": 1.8766666666666667
+  },
+  "p_above_upper": 0.005
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6937,
+   "seconds": 103.2,
+   "usage": {
+    "num_turns": 9,
+    "input": 14,
+    "cache_read": 243595,
+    "cache_write": 51580,
+    "cache_write_1h": 51580,
+    "output": 9271,
+    "thinking": 6315,
+    "web_search": 2,
+    "cost_usd_envelope": 0.6936749999999998,
+    "duration_api_ms": 106872,
+    "fetch_raw": 5
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.33,
+     "25": -0.07,
+     "50": 0.36,
+     "75": 1.09,
+     "90": 1.85
+    },
+    "p_above_upper": 0.005
+   },
+   "reasoning": "ComCat with the exact question filters shows the M2+ count dropping from 38 (28 Nov, partial day) to 15 (29 Nov) to 3 (30 Nov) to 0 (1 Dec through 02:20 UTC). There have also been no M1+ events since 30 Nov 17:59. The latest USGS sequence-specific Reasenberg-Jones model (a=-1.99, b=1.0, p=0.932) implies about 1.06 M2+ events on Dec 10 (t=11.3-12.3 days). It fit 29 Nov well but overpredicted 30 Nov by 2x. Fitting the faster observed decay (p of 1.2-1.5) gives 0.2-0.7 per day. Taking the geometric middle of about 0.55 aftershocks plus the 0.09/day background (34 events in the prior year) gives P(0) about 0.58, P(1) about 0.29, P(2) about 0.09, P(3+) about 0.04. A small upper tail covers a late M4+ triggering a burst. No prediction market was found.",
+   "sources": [
+    "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2026-11-20T00:00:00&endtime=2026-12-02T00:00:00&latitude=33.857&longitude=-118.46&maxradiuskm=30&minmagnitude=2.0&eventtype=earthquake",
+    "https://earthquake.usgs.gov/fdsnws/event/1/count?starttime=2025-11-28&endtime=2026-11-28&latitude=33.857&longitude=-118.46&maxradiuskm=30&minmagnitude=2.0",
+    "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2026-11-29T12:00:00&endtime=2026-12-02T00:00:00&latitude=33.857&longitude=-118.46&maxradiuskm=30&minmagnitude=1.0",
+    "https://earthquake.usgs.gov/product/oaf/ci41581136/us/1796060432302/forecast.json",
+    "https://www.nbclosangeles.com/news/earthquakes/manhattan-beach-earthquake-aftershocks/3975857/",
+    "https://www.nbcnews.com/news/us-news/5-magnitude-earthquake-hits-california-usgs-says-no-immediate-reports-rcna611686"
+   ],
+   "reference_class": "Daily M2+ counts on day ~12 of California M5 mainshock sequences under Reasenberg-Jones/Omori decay (generic CA parameters and this sequence's USGS sequence-specific fit), plus 1-year background rate within 30 km"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4254,
+   "seconds": 71.9,
+   "usage": {
+    "num_turns": 6,
+    "input": 10,
+    "cache_read": 140831,
+    "cache_write": 31713,
+    "cache_write_1h": 31713,
+    "output": 6001,
+    "thinking": 3257,
+    "web_search": 1,
+    "cost_usd_envelope": 0.4254422,
+    "duration_api_ms": 69734,
+    "fetch_raw": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.34,
+     "25": -0.1,
+     "50": 0.29,
+     "75": 0.96,
+     "90": 1.64
+    },
+    "p_above_upper": 0.005
+   },
+   "reasoning": "I ran the resolution query on the USGS FDSN service. M2+ events in the 30 km circle: 38 aftershocks on Nov 28 (6.5 hours after the mainshock), 15 on Nov 29, 3 on Nov 30, 0 so far on Dec 1, and no M1+ events after Nov 30 17:59 UTC. Fitting the decay with exponents 1.0-1.5 gives about 0.2-0.7 expected M2+ aftershocks on Dec 10 (day 11.3-12.3), centred near 0.4. The background rate in the circle is about 25 M2+ per year (272 events, 2016-2026), roughly 0.05-0.07 per day. Total lambda is about 0.45, so P(0)=0.63. A small tail allows for a late M4+ burst. No Polymarket, Kalshi, Manifold or bookmaker market found.",
+   "sources": [
+    "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2026-11-28T17:00:00&endtime=2026-12-02T00:00:00&latitude=33.857&longitude=-118.46&maxradiuskm=30&minmagnitude=2.0&eventtype=earthquake",
+    "https://earthquake.usgs.gov/fdsnws/event/1/count?starttime=2016-01-01&endtime=2026-11-28T17:00:00&latitude=33.857&longitude=-118.46&maxradiuskm=30&minmagnitude=2.0&eventtype=earthquake",
+    "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2026-11-30T00:00:00&endtime=2026-12-02T00:00:00&latitude=33.857&longitude=-118.46&maxradiuskm=30&minmagnitude=1.0&eventtype=earthquake",
+    "https://www.nbclosangeles.com/news/earthquakes/manhattan-beach-earthquake-aftershocks/3975857/",
+    "https://abc7.com/live-updates/live-50-magnitude-earthquake-rattles-manhattan-beach-area-least-40-aftershocks-recorded-seismologists-say/20096437/"
+   ],
+   "reference_class": "Omori-Utsu decay of M2+ aftershock counts in California M5 sequences, fit to this sequence's own observed daily counts in the resolution circle, plus the 2016-2026 background rate in the same circle"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5684,
+   "seconds": 85.2,
+   "usage": {
+    "num_turns": 8,
+    "input": 12,
+    "cache_read": 196751,
+    "cache_write": 44326,
+    "cache_write_1h": 44326,
+    "output": 7561,
+    "thinking": 4605,
+    "web_search": 1,
+    "cost_usd_envelope": 0.5683712,
+    "duration_api_ms": 83380,
+    "fetch_raw": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.31,
+     "25": -0.03,
+     "50": 0.44,
+     "75": 1.23,
+     "90": 2.14
+    },
+    "p_above_upper": 0.005
+   },
+   "reasoning": "Ran the exact ComCat query: background 272 M2+ events in 30 km over 2016-2026 (~0.07/day). Aftershock M2+ counts per UTC day: 38 (28 Nov, partial), 15 (29 Nov), 3 (30 Nov), 0 on 1 Dec to 02:20. USGS Reasenberg-Jones parameters (a=-1.99, b=1, p=0.932, c=0.0033, Mcat 2) give ~1.06 events for 10 Dec, but that model over-predicted 30 Nov (6.3 expected vs 3 observed), pointing to faster decay; Omori fits with p=1.0-1.2 give 0.4-0.7. Blended aftershock rate ~0.6 plus background ~0.07 gives mean ~0.67, overdispersed for secondary bursts. P(0)~53%, P(1)~30%, P(2)~11%, P(3+)~6%. No prediction market found on Polymarket, Kalshi, Manifold or bookmakers.",
+   "sources": [
+    "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2026-11-20T00:00:00&endtime=2026-12-02T00:00:00&latitude=33.857&longitude=-118.46&maxradiuskm=30&minmagnitude=2.0&eventtype=earthquake",
+    "https://earthquake.usgs.gov/fdsnws/event/1/count?starttime=2016-01-01&endtime=2026-11-28&latitude=33.857&longitude=-118.46&maxradiuskm=30&minmagnitude=2.0&eventtype=earthquake",
+    "https://earthquake.usgs.gov/product/oaf/ci41581136/us/1796060432302/forecast.json",
+    "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventid=ci41581136",
+    "https://www.nbcnews.com/science/earthquakes/aftershocks-continue-california-magnitude-5-earthquake-rcna611937"
+   ],
+   "reference_class": "Daily M2+ counts on day ~12 after moderate (M5) southern California mainshocks, using Omori/Reasenberg-Jones decay fitted to this sequence, plus the local background rate"
+  }
+ ]
+}
