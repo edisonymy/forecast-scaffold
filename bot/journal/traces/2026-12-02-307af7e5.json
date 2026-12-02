@@ -1,0 +1,195 @@
+{
+ "record_id": "2026-12-02-307af7e5",
+ "question": "How much will Gold Futures total price returns exceed S&P 500 Futures in these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46210,
+ "url": "https://www.metaculus.com/questions/46008/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-02T17:22:26+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.8391,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -6.0,
+    "25": -2.966666666666667,
+    "50": -0.3,
+    "75": 2.433333333333333,
+    "90": 5.3999999999999995
+   },
+   "p_below_lower": 0.023333333333333334,
+   "p_above_upper": 0.021666666666666667
+  },
+  "phase1": {
+   "10": -6.0,
+   "25": -2.966666666666667,
+   "50": -0.3,
+   "75": 2.433333333333333,
+   "90": 5.3999999999999995
+  },
+  "spread_phase1": 0.3
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -6.0,
+   "25": -2.966666666666667,
+   "50": -0.3,
+   "75": 2.433333333333333,
+   "90": 5.3999999999999995
+  },
+  "p_below_lower": 0.023333333333333334,
+  "p_above_upper": 0.021666666666666667
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5416,
+   "seconds": 86.2,
+   "usage": {
+    "num_turns": 13,
+    "input": 20,
+    "cache_read": 305616,
+    "cache_write": 32982,
+    "cache_write_1h": 32982,
+    "output": 7189,
+    "thinking": 3225,
+    "web_search": 3,
+    "cost_usd_envelope": 0.5415642,
+    "duration_api_ms": 84782,
+    "fetch_raw": 5
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -5.8,
+     "25": -3.0,
+     "50": -0.5,
+     "75": 2.0,
+     "90": 4.8
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.02
+   },
+   "reasoning": "P0 is the Dec 4 close and P1 the Dec 18 close (10 trading days); the Dec 8-9 FOMC, with a hike ~95-99% priced in, falls inside the window. Gold (~$3,667) is in a sharp downtrend (-6.4% in November, >30% off the January high) and the spread has been very volatile lately, with gold and ES often moving together on big days. The median is shifted down ~0.5 pp because Yahoo's ES=F rolls from the Dec contract (expires Dec 18) to March, and the March contract trades above Dec by roughly 0.6-0.75% at a ~4% Fed funds rate; the June 2025 example in the question shows the same effect. Gold is already on Feb, so it has no roll in the window. The spread itself is roughly symmetric, with fat tails from the Fed meeting and gold's high volatility. No prediction market matches this window.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=1y&interval=1d",
+    "https://tradingeconomics.com/commodity/gold",
+    "https://finscans.com/news/2026/12/01/gold-slips-64-in-november-as-december-fed-hike-odds-hit-94",
+    "https://probsee.com/predictions/event/kalshi/kxinxvsgold-26dec31"
+   ],
+   "reference_class": "10-trading-day GC=F minus ES=F return differences on Yahoo over the last ~3 months, mean near zero; windows containing an ES quarterly roll are shifted down by roughly the futures basis"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6796,
+   "seconds": 95.8,
+   "usage": {
+    "num_turns": 12,
+    "input": 18,
+    "cache_read": 313873,
+    "cache_write": 47102,
+    "cache_write_1h": 47102,
+    "output": 8108,
+    "thinking": 4314,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6795826,
+    "duration_api_ms": 99112,
+    "fetch_raw": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -5.6,
+     "25": -2.7,
+     "50": -0.2,
+     "75": 2.4,
+     "90": 5.2
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.02
+   },
+   "reasoning": "Window is Dec 4 close to Dec 18 close (10 trading days). Yahoo ES=F stays on the expiring Dec contract through expiry and prints the final settlement that day (e.g. 6796.54 on Dec 19 2025, 7657.35 in Sep 2026), so there is no roll jump; GC=F is already on Feb27. Carry effects roughly cancel, so the median is near zero, tilted slightly negative because gold is in a strong downtrend (-6 to -8% in Nov, ~-31% from the Feb peak) on a near-certain Dec 8-9 Fed hike, strong dollar and high real yields. The hike is already priced, so I avoid extrapolating the trend. Both assets are very volatile right now, so the distribution is wide with fat tails (gold fell ~11% in under a week in Jan and Mar 2026). No market prices this spread; Kalshi and Polymarket only list gold price-level contracts, which don't match this question.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=1y&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=1y&interval=1d",
+    "https://finscans.com/news/2026/12/01/gold-slips-64-in-november-as-december-fed-hike-odds-hit-94",
+    "https://www.fxstreet.com/analysis/gold-and-silver-rally-even-as-a-december-fed-hike-is-all-but-certain-202611271710",
+    "https://polymarket.com/event/what-will-gold-gc-hit-by-end-of-december"
+   ],
+   "reference_class": "Historical 10-trading-day GC minus ES percent-return spreads on Yahoo continuous futures, 2025-2026"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6179,
+   "seconds": 107.5,
+   "usage": {
+    "num_turns": 14,
+    "input": 20,
+    "cache_read": 292124,
+    "cache_write": 35197,
+    "cache_write_1h": 35197,
+    "output": 9491,
+    "thinking": 5917,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6179337999999999,
+    "duration_api_ms": 112165,
+    "fetch_raw": 5
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -6.6,
+     "25": -3.2,
+     "50": -0.2,
+     "75": 2.9,
+     "90": 6.2
+    },
+    "p_below_lower": 0.03,
+    "p_above_upper": 0.025
+   },
+   "reasoning": "Window: P0 = Dec 4 close, P1 = Dec 18 close (10 trading days), with the Dec 8-9 FOMC inside it (~94% priced for a 25bp hike). Dec 18 is ES Dec-contract expiry; per the question's Jun-2025 example, Yahoo ES=F shows the expiring contract's final settlement on expiry day, so no artificial roll jump, only ~+0.1pp from basis convergence. Gold is in a violent downtrend (-32% from the Jan peak, 15-month low of $3,425 on Nov 25, partial bounce to ~$3,667), and recent 10-day GC-ES diffs were mostly negative (-2 to -8pp). Momentum argues slightly negative, while an oversold bounce or relief after the hike argues positive, so the median is near zero at -0.2. Volatility is elevated in both assets (last month ~2.2%/day gold, ~2.0%/day ES), so tails are wide and fat; open-bound escapes are priced at about 3% low and 2.5% high. Market check: no Polymarket/Manifold market; Kalshi has only gold price-level and perp contracts, nothing on the GC-vs-ES spread, so no anchor.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=3mo&interval=1d",
+    "https://www.riotimesonline.com/gold-silver-precious-metals-tuesday-december-1-2026/",
+    "https://www.bloomberg.com/news/articles/2026-11-19/gold-set-for-worst-week-since-march-on-hawkish-fed-ai-selloff",
+    "https://kalshi.com/perps/kxgoldperp",
+    "https://fortune.com/article/current-price-of-gold-12-02-2026/"
+   ],
+   "reference_class": "Biweekly (10-trading-day) GC=F minus ES=F percent-return differences, last 3 months of Yahoo data plus the longer-run biweekly history (approximately zero-centered)"
+  }
+ ]
+}
