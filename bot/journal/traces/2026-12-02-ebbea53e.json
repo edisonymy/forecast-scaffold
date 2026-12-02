@@ -1,0 +1,186 @@
+{
+ "record_id": "2026-12-02-ebbea53e",
+ "question": "How many inches of snow will fall in Central Park in December 2026?",
+ "question_id": 46505,
+ "url": "https://www.metaculus.com/questions/46275/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-02T15:02:15+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.1842,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -0.006666666666666667,
+    "25": 0.049999999999999996,
+    "50": 0.5666666666666667,
+    "75": 2.733333333333333,
+    "90": 5.3999999999999995
+   },
+   "p_above_upper": 0.09000000000000001
+  },
+  "phase1": {
+   "10": -0.006666666666666667,
+   "25": 0.049999999999999996,
+   "50": 0.5666666666666667,
+   "75": 2.733333333333333,
+   "90": 5.3999999999999995
+  },
+  "spread_phase1": 0.6
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -0.006666666666666667,
+   "25": 0.049999999999999996,
+   "50": 0.5666666666666667,
+   "75": 2.733333333333333,
+   "90": 5.3999999999999995
+  },
+  "p_above_upper": 0.09000000000000001
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3785,
+   "seconds": 74.3,
+   "usage": {
+    "num_turns": 12,
+    "input": 18,
+    "cache_read": 233945,
+    "cache_write": 20578,
+    "cache_write_1h": 20578,
+    "output": 5608,
+    "thinking": 2181,
+    "web_search": 1,
+    "cost_usd_envelope": 0.378469,
+    "duration_api_ms": 78587,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.01,
+     "25": 0.03,
+     "50": 0.5,
+     "75": 3.0,
+     "90": 5.6
+    },
+    "p_above_upper": 0.09
+   },
+   "reasoning": "Base rate: 1980-2025 Central Park December snowfall has median ~2.1in, mean ~4.2in, 24% zero/trace, 20% >8in. The NWS OKX forecast (Dec 2) is warm with rain only through ~Dec 8, and the CPC 6-10/8-14 day outlooks favor above-normal temps in the Northeast through Dec 15, so the total effectively depends on Dec 16-31. That roughly halves the expected total and makes zero/trace (resolves 0) the single most likely outcome (~42%). Kalshi's thin December NYC snow market (~$8.6K volume, resolved on Weather Company data) prices >2in at 43-49%, >4in ~29-34% and >8in ~11-19%. That is close to climatology and seems not to discount the warm first half, so I sit below it. No Polymarket, Manifold or bookmaker market found.",
+   "sources": [
+    "https://data.rcc-acis.org/StnData (Central Park 94728 monthly Dec snowfall 1980-2025 and daily data Nov 20-Dec 2 2026)",
+    "https://forecast.weather.gov/product.php?site=OKX&issuedby=OKX&product=AFD",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://probsee.com/predictions/event/kalshi/kxnycsnowm-26dec"
+   ],
+   "reference_class": "Central Park December monthly snowfall totals 1980-2025 (ACIS/NWS), adjusted to the second-half-of-month window"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5565,
+   "seconds": 85.4,
+   "usage": {
+    "num_turns": 15,
+    "input": 24,
+    "cache_read": 334238,
+    "cache_write": 24199,
+    "cache_write_1h": 24199,
+    "output": 5250,
+    "thinking": 1704,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5565136,
+    "duration_api_ms": 92088,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.01,
+     "25": 0.02,
+     "50": 0.3,
+     "75": 2.0,
+     "90": 4.6
+    },
+    "p_above_upper": 0.05
+   },
+   "reasoning": "1975-2025 Central Park Decembers: ~22% zero/T, ~41% <=1.0in, median ~2in, 53% >2in. No snow so far (Dec 1 dry, 49F); the local NWS forecast discussion shows no frozen precipitation through ~Dec 8 with record warmth and rain, and CPC 6-10/8-14 day outlooks favor above-normal temps through Dec 15, so only ~half the month is live. A strong-to-very-strong El Nino (NOAA) is a negative signal: very strong El Nino Decembers 1982/1997/2015 gave 3.0/T/T, though 2009 (12.4) shows coastal-storm upside. The Kalshi Dec NYC market (thin, ~$8.6K volume, settles on Weather Company data) prices >2in at 43%, >8in at 11%; I am lower (~25% >2in, ~5% >8in) given the warm first half. Trace resolves as 0, so there is a point mass at 0 (~44% conditional on landing in range).",
+   "sources": [
+    "https://data.rcc-acis.org/StnData (Central Park 94728 monthly December snowfall 1975-2025 and daily Nov 25-Dec 2 2026)",
+    "https://forecast.weather.gov/product.php?site=OKX&issuedby=OKX&product=AFD&format=txt",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://probsee.com/predictions/event/kalshi/kxnycsnowm-26dec",
+    "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_disc_nov2026/ensodisc.pdf (via search summary)"
+   ],
+   "reference_class": "Central Park December snowfall 1975-2025 (ACIS), narrowed to strong El Nino Decembers and adjusted for a snow-free first week to ten days"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.2492,
+   "seconds": 57.9,
+   "usage": {
+    "num_turns": 10,
+    "input": 14,
+    "cache_read": 190282,
+    "cache_write": 6821,
+    "cache_write_1h": 6821,
+    "output": 4384,
+    "thinking": 1724,
+    "web_search": 2,
+    "cost_usd_envelope": 0.2492004,
+    "duration_api_ms": 63767,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.0,
+     "25": 0.1,
+     "50": 0.9,
+     "75": 3.2,
+     "90": 6.0
+    },
+    "p_above_upper": 0.13
+   },
+   "reasoning": "Reference class: 46 Central Park Decembers 1980-2025 (median ~2.0in, 24% zero/trace, P(>2)=52%, P(>4)=33%, P(>8)=20%). Dec 1 recorded 0.0 and the NWS 7-day is warm (highs 50-65F, rain only), so roughly the first week is lost. A forecast strong/super El Nino historically tilts NYC Decembers warm and low-snow (1997, 2015 and 2023 were trace). Kalshi Dec-2026 NYC snowfall market (same NOAA source, thin ~$8.6K volume): >2in 43%, >4in 29%, >6in 23%, >8in 11%; I sit slightly below it. Counterpoint: one coastal storm can deliver 6+in (Dec 2025 had 4.3in in one event), so the upper tail is kept at ~13% above 8in. No Polymarket/Manifold market found.",
+   "sources": [
+    "https://data.rcc-acis.org/StnData?sid=94728 (Central Park monthly Dec snow 1980-2025 and daily data Nov 25-Dec 1 2026)",
+    "https://forecast.weather.gov/MapClick.php?lat=40.7789&lon=-73.9692",
+    "https://probsee.com/predictions/event/kalshi/kxnycsnowm-26dec",
+    "https://www.foxweather.com/weather-news/new-york-city-super-el-nino-snowfall-kalshi"
+   ],
+   "reference_class": "Central Park December snowfall totals 1980-2025 (NOAA ACIS), adjusted for strong El Nino Decembers"
+  }
+ ]
+}
