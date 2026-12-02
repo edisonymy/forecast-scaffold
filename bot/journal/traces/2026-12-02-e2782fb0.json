@@ -1,0 +1,187 @@
+{
+ "record_id": "2026-12-02-e2782fb0",
+ "question": "What will be the ending value of the ICE BofA US High Yield Option-Adjusted Spread for these biweekly periods of Q4 2026? (Dec 7 - Dec 18 (wider range))",
+ "question_id": 47055,
+ "url": "https://www.metaculus.com/questions/46010/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-02T16:11:57+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.2647,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 3.09,
+    "25": 3.2566666666666664,
+    "50": 3.426666666666667,
+    "75": 3.6133333333333333,
+    "90": 3.85
+   },
+   "p_above_upper": 0.0125
+  },
+  "phase1": {
+   "10": 3.09,
+   "25": 3.2566666666666664,
+   "50": 3.426666666666667,
+   "75": 3.6133333333333333,
+   "90": 3.85
+  },
+  "spread_phase1": 0.11
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 3.09,
+   "25": 3.2566666666666664,
+   "50": 3.426666666666667,
+   "75": 3.6133333333333333,
+   "90": 3.85
+  },
+  "p_above_upper": 0.0125
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5459,
+   "seconds": 79.1,
+   "usage": {
+    "num_turns": 15,
+    "input": 20,
+    "cache_read": 322488,
+    "cache_write": 30794,
+    "cache_write_1h": 30794,
+    "output": 5701,
+    "thinking": 1124,
+    "web_search": 5,
+    "cost_usd_envelope": 0.5459236,
+    "duration_api_ms": 88062,
+    "fetch_raw": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.1,
+     "25": 3.28,
+     "50": 3.47,
+     "75": 3.68,
+     "90": 3.94
+    },
+    "p_above_upper": 0.01
+   },
+   "reasoning": "Last FRED print 3.51 (Dec 1), down from the 2026 peak of 3.77 (Nov 25-26) after a Sept-Nov widening driven by CCC/AI-debt stress. Status quo is a random walk from about 3.5 with stressed-regime volatility over 13 trading days to Dec 18. Pushing it lower: the retracement from the peak, December seasonal tightening, the equity rebound. Pushing it higher: the Fed hike expected Dec 9 (~91% priced for 25bp, 8.8% for 50bp), the 10y yield above 5%, spillover from CCC stress; payrolls Dec 4 is another catalyst. Upside skew because spreads jump up faster than they come down. Spread is computed by hand; the history script was blocked by permissions. No Polymarket/Kalshi/Manifold market exists for this series (bookmakers not checked).",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+    "https://finwire.io/news/stock-markets-news/junk-bond-spreads-widen-42bp-despite-equity-rebound-a-year-end-warning",
+    "https://github.com/maxgilbertson/bond-compass/issues/38",
+    "https://www.fixedincomenews.com.au/us-junk-bond-spreads-post-biggest-weekly-blowout-of-2026-as-cccs-lead-sell-off/",
+    "https://political.org/2026/12/02/fed-expected-to-raise-interest-rates-on-december-9-and-again-in-early-2027-economists-say/"
+   ],
+   "reference_class": "13-trading-day changes in ICE BofA US HY OAS during elevated-volatility/post-spike regimes (e.g., Oct 2025, Mar-Apr 2026, Oct-Nov 2026 episodes)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3167,
+   "seconds": 55.9,
+   "usage": {
+    "num_turns": 10,
+    "input": 14,
+    "cache_read": 208057,
+    "cache_write": 12715,
+    "cache_write_1h": 12715,
+    "output": 3725,
+    "thinking": 1082,
+    "web_search": 4,
+    "cost_usd_envelope": 0.31665740000000003,
+    "duration_api_ms": 62820,
+    "fetch_raw": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.05,
+     "25": 3.2,
+     "50": 3.36,
+     "75": 3.53,
+     "90": 3.75
+    }
+   },
+   "reasoning": "FRED BAMLH0A0HYM2 is 3.51 on Dec 1, down from a 2026 high of 3.77 (Nov 25-26) after an AI-disruption, CCC-led blowout that began from 2.66 in mid-September. Equities rallied and the VIX fell to about 19 on Dec 1, so momentum points to tightening. The reference class of 2025-26 spikes (Oct 2025, Nov 2025, Mar 2026) retraced 30-60bp within about 13 sessions, and December seasonality also favors tightening. This episode was more persistent and the CCC stress looks structural, and payrolls (Dec 4) and the FOMC (Dec 9) are upcoming risks, so the distribution leans upward. No Kalshi, Polymarket or Manifold market found.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+    "https://finwire.io/news/stock-markets-news/junk-bond-spreads-widen-42bp-despite-equity-rebound-a-year-end-warning",
+    "https://www.fixedincomenews.com.au/us-junk-bond-spreads-post-biggest-weekly-blowout-of-2026-as-cccs-lead-sell-off/",
+    "https://www.riotimesonline.com/global-economy-briefing-december-2-2026/",
+    "https://www.bloomberg.com/news/articles/2026-12-02/goldman-s-kaplan-says-credit-spreads-widening-is-healthy-sign"
+   ],
+   "reference_class": "Post-spike 13-trading-day changes in ICE BofA US HY OAS after local peaks in 2025-2026 (Oct 2025, Nov 2025, Mar 2026 episodes)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4021,
+   "seconds": 60.2,
+   "usage": {
+    "num_turns": 9,
+    "input": 14,
+    "cache_read": 190515,
+    "cache_write": 24088,
+    "cache_write_1h": 24088,
+    "output": 4064,
+    "thinking": 1303,
+    "web_search": 3,
+    "cost_usd_envelope": 0.40209500000000004,
+    "duration_api_ms": 67122,
+    "fetch_raw": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.12,
+     "25": 3.29,
+     "50": 3.45,
+     "75": 3.63,
+     "90": 3.86
+    },
+    "p_above_upper": 0.015
+   },
+   "reasoning": "Last FRED print 3.51 (Dec 1) after peaking at a 2026 high of 3.77 on Nov 25-26; the stress is concentrated in CCC bonds and private credit, with the 10y Treasury above 5%. Base anchor is a random walk from 3.51 with elevated-regime volatility (~8bp/day). The median is shaded slightly lower to ~3.45 for the post-spike reversal pattern (March 2026 peak 3.46 fell to 2.86 within ~2.5 weeks), typical December tightening, and recent tightening momentum. The right tail is fattened for jobs on Dec 4, the Fed on Dec 8-9, and AI/semis weakness. No prediction market found on Polymarket, Kalshi, Manifold or bookmakers.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2&cosd=2025-11-01",
+    "https://finwire.io/news/stock-markets-news/junk-bond-spreads-widen-42bp-despite-equity-rebound-a-year-end-warning",
+    "https://www.stocktitan.net/articles/stock-market-today-live-december-2-2026",
+    "https://www.riotimesonline.com/global-economy-briefing-december-2-2026/",
+    "https://www.bloomberg.com/news/articles/2026-12-02/goldman-s-kaplan-says-credit-spreads-widening-is-healthy-sign"
+   ],
+   "reference_class": "13-trading-day changes in ICE BofA US HY OAS (FRED BAMLH0A0HYM2) during elevated-volatility regimes 2025-2026"
+  }
+ ]
+}
