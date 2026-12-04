@@ -1,0 +1,195 @@
+{
+ "record_id": "2026-12-04-b472c32a",
+ "question": "How much will Nvidia's stock price returns exceed Apple's in these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 47169,
+ "url": "https://www.metaculus.com/questions/46915/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-04T11:04:57+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.3238,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -10.0,
+    "25": -5.133333333333333,
+    "50": 0.20000000000000004,
+    "75": 5.366666666666667,
+    "90": 10.3
+   },
+   "p_below_lower": 0.05666666666666667,
+   "p_above_upper": 0.05333333333333334
+  },
+  "phase1": {
+   "10": -10.0,
+   "25": -5.133333333333333,
+   "50": 0.20000000000000004,
+   "75": 5.366666666666667,
+   "90": 10.3
+  },
+  "spread_phase1": 0.0
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -10.0,
+   "25": -5.133333333333333,
+   "50": 0.20000000000000004,
+   "75": 5.366666666666667,
+   "90": 10.3
+  },
+  "p_below_lower": 0.05666666666666667,
+  "p_above_upper": 0.05333333333333334
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4779,
+   "seconds": 84.3,
+   "usage": {
+    "num_turns": 16,
+    "input": 22,
+    "cache_read": 346550,
+    "cache_write": 24289,
+    "cache_write_1h": 24289,
+    "output": 6564,
+    "thinking": 2970,
+    "web_search": 3,
+    "cost_usd_envelope": 0.477924,
+    "duration_api_ms": 88565,
+    "fetch_raw": 5
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.5,
+     "25": -5.6,
+     "50": 0.2,
+     "75": 5.8,
+     "90": 10.8
+    },
+    "p_below_lower": 0.07,
+    "p_above_upper": 0.06
+   },
+   "reasoning": "Calm-regime biweekly NVDA-AAPL spread SD is ~6pp, centred near 0. NVDA is now in a crisis-volatility regime (Huang scandal and reinstatement, SEC accounting probe, AI selloff; weekly closes 186->163->125->150) with options pricing ~60% IV to Dec 18, while AAPL is calm (~3-4% weekly moves). Spread SD is therefore ~10-11pp with fat tails, putting ~13% total mass beyond +/-15. No clear directional edge: negative momentum and regulatory overhang vs an oversold rebound and bullish analysts, so the median is ~0. No human market prices this spread.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=1y&interval=1wk",
+    "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=1y&interval=1wk",
+    "https://www.tradingpedia.com/2026/12/04/nvda-slips-below-key-mas-as-analysts-stay-bullish/",
+    "https://www.cnbc.com/2026/11/20/nvidias-7-week-losing-streak-is-longest-since-2008-financial-crisis.html",
+    "https://optioncharts.io/options/NVDA/volatility-skew",
+    "https://heygotrade.com/en/news/nvidia-nvda-stock-news-december-4-2026"
+   ],
+   "reference_class": "Historical biweekly NVDA minus AAPL percent-return differences (Yahoo weekly adj closes, 2025-2026), rescaled to the current option-implied volatility regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4471,
+   "seconds": 76.3,
+   "usage": {
+    "num_turns": 13,
+    "input": 18,
+    "cache_read": 267037,
+    "cache_write": 17386,
+    "cache_write_1h": 17386,
+    "output": 5167,
+    "thinking": 1900,
+    "web_search": 5,
+    "cost_usd_envelope": 0.44708939999999997,
+    "duration_api_ms": 89092,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.0,
+     "25": -5.0,
+     "50": 0.2,
+     "75": 5.3,
+     "90": 10.3
+    },
+    "p_below_lower": 0.04,
+    "p_above_upper": 0.04
+   },
+   "reasoning": "Status quo/base rate: the median 10-trading-day NVDA-minus-AAPL gap is near 0, with an SD of about 6-7pp in normal regimes. NVDA is in an extreme volatility regime: down from ~$230 in October to $150.57 on Dec 3. On Nov 20 it fell 14% on a reported SEC accounting probe, then rose 31% the next trading day. Huang's congressional hearing on China chip exports was Dec 3, and on Dec 4 NVDA was down ~4% premarket after a WSJ report of an OpenAI revenue stall. Dec-18 options imply ~60% annualized volatility for NVDA (about a 9.7% expected move); AAPL is calm. I see no directional edge: mean reversion versus continuing AI-capex fears roughly cancel, so the median is ~0. The distribution is wide and fat-tailed, with ~4% escape mass on each side. No human market prices this contract: the Manifold candidate concerns Big Tech vs Bitcoin over the 2020s and is not comparable.",
+   "sources": [
+    "https://stockanalysis.com/stocks/nvda/history/",
+    "https://stockanalysis.com/stocks/aapl/history/",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-4-2026/",
+    "WebSearch: NVDA implied volatility Dec 2026 (optioncharts.io / marketchameleon summaries)",
+    "WebSearch: Nvidia SEC probe Nov 20 2026 (247wallst, fool.com)",
+    "WebSearch: OpenAI revenue report Dec 4 2026 chip selloff (fxleaders, tipranks)"
+   ],
+   "reference_class": "Historical 10-trading-day (biweekly) NVDA minus AAPL percentage-return differences, scaled to the current options-implied volatility regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3988,
+   "seconds": 68.6,
+   "usage": {
+    "num_turns": 11,
+    "input": 16,
+    "cache_read": 230971,
+    "cache_write": 21271,
+    "cache_write_1h": 21271,
+    "output": 5894,
+    "thinking": 2072,
+    "web_search": 2,
+    "cost_usd_envelope": 0.39881320000000003,
+    "duration_api_ms": 71651,
+    "fetch_raw": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -9.5,
+     "25": -4.8,
+     "50": 0.2,
+     "75": 5.0,
+     "90": 9.8
+    },
+    "p_below_lower": 0.06,
+    "p_above_upper": 0.06
+   },
+   "reasoning": "NVDA is in an extreme volatility regime after a ~27% November crash: Huang's resignation and reinstatement, a reported SEC accounting probe, China-export hearings and talk of a US government stake. It made -14% and +31.5% single-day moves in late November, then settled to ~3% daily moves. AAPL is calm, near its highs. The 10-day return gap therefore has an SD of ~9-11pp versus ~6-7pp in normal times. I see no clear directional signal and no scheduled company catalyst Dec 7-18 (next confirmed date is the Dec 23 dividend), so the median is near zero. Fat tails from ongoing probes and policy headlines justify ~6% mass beyond each +/-15 bound. No human prediction market prices this NVDA-AAPL spread; the Manifold candidate (big tech vs Bitcoin through 2030) does not match.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=3mo&interval=1d",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-4-2026/",
+    "https://www.cnbc.com/2026/11/20/nvidias-7-week-losing-streak-is-longest-since-2008-financial-crisis.html",
+    "https://www.aljazeera.com/economy/2026/11/12/nvidia-shares-plunge-amid-reports-board-to-discuss-ceo-huangs-future"
+   ],
+   "reference_class": "Biweekly (10-trading-day) NVDA minus AAPL return differences, scaled to NVDA's current elevated post-crash volatility regime"
+  }
+ ]
+}
