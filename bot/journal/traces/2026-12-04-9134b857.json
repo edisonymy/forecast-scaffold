@@ -1,0 +1,182 @@
+{
+ "record_id": "2026-12-04-9134b857",
+ "question": "What will be the ending value of the UST 10Y Yield for these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46240,
+ "url": "https://www.metaculus.com/questions/46014/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-04T17:22:53+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 0.9189,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 4.753333333333333,
+    "25": 4.876666666666666,
+    "50": 5.0,
+    "75": 5.123333333333334,
+    "90": 5.25
+   }
+  },
+  "phase1": {
+   "10": 4.753333333333333,
+   "25": 4.876666666666666,
+   "50": 5.0,
+   "75": 5.123333333333334,
+   "90": 5.25
+  },
+  "spread_phase1": 0.0
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 4.753333333333333,
+   "25": 4.876666666666666,
+   "50": 5.0,
+   "75": 5.123333333333334,
+   "90": 5.25
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.2884,
+   "seconds": 49.8,
+   "usage": {
+    "num_turns": 9,
+    "input": 14,
+    "cache_read": 193864,
+    "cache_write": 13193,
+    "cache_write_1h": 13193,
+    "output": 3574,
+    "thinking": 950,
+    "web_search": 3,
+    "cost_usd_envelope": 0.28837280000000004,
+    "duration_api_ms": 51865,
+    "fetch_raw": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 4.76,
+     "25": 4.88,
+     "50": 5.0,
+     "75": 5.12,
+     "90": 5.25
+    }
+   },
+   "reasoning": "FRED DGS10 last 5.07 (Dec 2); Treasury 5.08 on Dec 3; Dec 4 intraday ~5.00 (down ~7bp) after -6k November payrolls. The Fed meets Dec 9, with ~87.5% priced for a 25bp hike, and November CPI is due during the window. Random-walk prior centered on ~5.00 with no drift: the weak labor data and the hawkish Fed/inflation roughly offset. Recent regime is volatile (10-15bp daily moves), giving a 10-90 width of ~0.49. No matching human market: Polymarket/Manifold not checked beyond the harness search; Kalshi's year-end market page returned HTTP 429, and a news summary said traders mostly expect the yield below 5.15% at year-end (different date, used only as a rough check).",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+    "https://www.cnbc.com/amp/2026/12/04/treasury-yields-bonds-fed.html",
+    "https://247wallst.com/investing/2026/12/04/the-10-year-treasury-now-yields-5-08-raising-the-bar-for-dividend-stocks/",
+    "https://kalshi.com/markets/kxnote10y/10y-ust/kxnote10y-26dec31"
+   ],
+   "reference_class": "10-trading-day changes in the DGS10 10Y constant-maturity yield, 2026 high-volatility regime (Sep-Dec 2026)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3092,
+   "seconds": 45.8,
+   "usage": {
+    "num_turns": 11,
+    "input": 14,
+    "cache_read": 209311,
+    "cache_write": 18090,
+    "cache_write_1h": 18090,
+    "output": 3679,
+    "thinking": 899,
+    "web_search": 2,
+    "cost_usd_envelope": 0.30918319999999994,
+    "duration_api_ms": 45245,
+    "fetch_raw": 2,
+    "fetch_raw_failed": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 4.76,
+     "25": 4.88,
+     "50": 5.0,
+     "75": 5.12,
+     "90": 5.24
+    }
+   },
+   "reasoning": "DGS10 was 5.07 on Dec 2; reports put it at ~5.00 on Dec 4 after November payrolls fell by 6k (consensus ~+86k). There are 10 trading days to Dec 18, covering the 10Y reopening auction (Dec 8), FOMC (Dec 9, 25 bp hike ~87% priced, 50 bp the rest) and November CPI (Dec 10). Realized vol has been high since September (frequent 10-15 bp days, 10-day swings of ~30 bp), so I used a random walk centred on spot with no drift: the hike is priced and the weak jobs data offsets the hawkish Fed. The range bounds are 75 bp below and 125 bp above spot, so there is negligible escape risk. Market check: Kalshi has a year-end 10Y market (Dec 31 contract); search snippets say traders mostly expect below 5.15%, but I could not load prices or volume and the date does not match this question. No Polymarket or Manifold market was found for Dec 18.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+    "https://www.cnbc.com/amp/2026/12/04/treasury-yields-bonds-fed.html",
+    "https://stockmarketwatch.com/bonds/reports/december-2026",
+    "https://kalshi.com/markets/kxnote10y/10y-ust/kxnote10y-26dec31 (search snippet only)"
+   ],
+   "reference_class": "10-trading-day changes in DGS10 over the past year, weighted to the high-vol Sep-Dec 2026 regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3213,
+   "seconds": 66.2,
+   "usage": {
+    "num_turns": 10,
+    "input": 16,
+    "cache_read": 228123,
+    "cache_write": 15517,
+    "cache_write_1h": 15517,
+    "output": 3994,
+    "thinking": 853,
+    "web_search": 2,
+    "cost_usd_envelope": 0.32133359999999994,
+    "duration_api_ms": 67611,
+    "fetch_raw": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 4.74,
+     "25": 4.87,
+     "50": 5.0,
+     "75": 5.13,
+     "90": 5.26
+    }
+   },
+   "reasoning": "DGS10 was 5.07 on Dec 2; it fell to ~5.00 on Dec 4 after November payrolls came in at -6k. The anchor is no change from the current level (random walk). Events before Dec 18: Fed meeting Dec 9 with a ~90% priced 25bp hike, 10y/30y auctions, and November CPI. The weak jobs report (yields down) and sticky inflation (yields up) roughly offset, so the median stays at 5.00. The regime is high-volatility (daily SD ~6bp), giving a 10-day SD of ~0.19 and slightly fat tails. Markets: no exact-match market; Kalshi-style contracts on Public.com (year-end >=5% at 54%) are near-misses on window and source (Treasury par curve) but consistent with a ~5.0 median. Leaving the 4.255-6.255 range would take a ~75bp move in two weeks, so no escape mass is declared.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2025-10-01",
+    "https://www.cnbc.com/amp/2026/12/04/treasury-yields-bonds-fed.html",
+    "https://public.com/prediction-markets/how-high-will-the-10y-us-treasury-yield-get-by-dec-4-2026-hr0sxy4",
+    "https://www.riotimesonline.com/global-economy-briefing-december-4-2026/",
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value_month=202612"
+   ],
+   "reference_class": "10-trading-day changes in DGS10 during the Sep-Dec 2026 high-volatility rate regime (random-walk anchor at the current level)"
+  }
+ ]
+}

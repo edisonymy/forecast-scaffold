@@ -1,0 +1,197 @@
+{
+ "record_id": "2026-12-04-5802aa5f",
+ "question": "How much will Nvidia's stock price returns exceed Microsoft's in these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46234,
+ "url": "https://www.metaculus.com/questions/46013/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-04T17:24:27+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.6464,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -10.433333333333334,
+    "25": -5.3999999999999995,
+    "50": -0.3333333333333333,
+    "75": 4.8999999999999995,
+    "90": 10.033333333333333
+   },
+   "p_below_lower": 0.06666666666666667,
+   "p_above_upper": 0.07
+  },
+  "phase1": {
+   "10": -10.433333333333334,
+   "25": -5.3999999999999995,
+   "50": -0.3333333333333333,
+   "75": 4.8999999999999995,
+   "90": 10.033333333333333
+  },
+  "spread_phase1": 0.7
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -10.433333333333334,
+   "25": -5.3999999999999995,
+   "50": -0.3333333333333333,
+   "75": 4.8999999999999995,
+   "90": 10.033333333333333
+  },
+  "p_below_lower": 0.06666666666666667,
+  "p_above_upper": 0.07
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5839,
+   "seconds": 90.7,
+   "usage": {
+    "num_turns": 14,
+    "input": 20,
+    "cache_read": 316524,
+    "cache_write": 31025,
+    "cache_write_1h": 31025,
+    "output": 7958,
+    "thinking": 3672,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5838788,
+    "duration_api_ms": 100633,
+    "fetch_raw": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.5,
+     "25": -6.0,
+     "50": -0.7,
+     "75": 4.8,
+     "90": 9.6
+    },
+    "p_below_lower": 0.07,
+    "p_above_upper": 0.07
+   },
+   "reasoning": "P0 is Dec 4 close; window is 10 trading days Dec 7-18. Calm-regime reference (Jun-Oct 2026) gives 10-day NVDA-MSFT spread SD ~6pp, but NVDA is in a crisis regime (Huang resignation/reinstatement, SEC accounting probe, Dec 3 Senate export hearing, -8% today, recent daily moves -14%/+31%), with near-term IV ~85-90%. Pricing ~10.5pp relative sigma with fat tails. Median slightly negative because NVDA's higher-vol percent returns skew upward (median below mean); no directional edge. No matching human market found (Manifold 'Big Tech vs Bitcoin 2020s' is unrelated). Tails: relief rally on probe resolution (upper) or fresh scandal/indictment (lower) can escape +/-15.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=6mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=6mo&interval=1d",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-4-2026/",
+    "https://www.moomoo.com/community/feed/nvidia-s-near-term-options-price-89-84-volatility-as-117711760523269",
+    "https://www.cnbc.com/2026/11/20/nvidias-7-week-losing-streak-is-longest-since-2008-financial-crisis.html",
+    "https://invezz.com/ca/news/2026/12/04/microsoft-stock-falls-2percent-heres-why/"
+   ],
+   "reference_class": "10-trading-day NVDA minus MSFT percent-return differences, Jun-Dec 2026 (Yahoo daily data), scaled up to current options-implied volatility regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5067,
+   "seconds": 92.8,
+   "usage": {
+    "num_turns": 14,
+    "input": 20,
+    "cache_read": 309226,
+    "cache_write": 22640,
+    "cache_write_1h": 22640,
+    "output": 7575,
+    "thinking": 3316,
+    "web_search": 3,
+    "cost_usd_envelope": 0.5066572,
+    "duration_api_ms": 101366,
+    "fetch_raw": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.3,
+     "25": -5.2,
+     "50": -0.3,
+     "75": 4.9,
+     "90": 10.0
+    },
+    "p_below_lower": 0.07,
+    "p_above_upper": 0.07
+   },
+   "reasoning": "Base: the 2-week NVDA-MSFT spread centers near 0. Its width comes from the current volatility regime: NVDA is down ~40% from its Oct 6 peak, Dec-18 ATM IV ~57% before today's ~8% drop, and recent 2-week spreads were -20.8, -24.2, -1.8, +23.7 and +0.6pp. Window catalysts: Fed and Broadcom earnings around Dec 9, Commerce export testimony Dec 17, Trump stake / DOJ-referral headlines, quad witching Dec 18. P0 is Dec 4 close, not yet final. No evidence supports a directional drift; slight negative median from the higher-vol leg's lognormal skew. Fat tails, so ~7% escape mass on each side. No matching prediction market found (Polymarket/Kalshi only list NVDA price-level and CEO markets).",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=6mo&interval=1wk",
+    "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=6mo&interval=1wk",
+    "https://247wallst.com/investing/2026/12/04/why-nvidia-stock-is-down-today-and-broadcom-oracle-and-amd-are-falling-with-it-after-a-report-that-openais-revenue-stalled-at-50-billion/",
+    "https://www.trefis.com/stock/nvda/articles/631214/what-s-next-with-nvidia-stock/2026-12-04",
+    "https://www.heygotrade.com/en/news/microsoft-msft-stock-news-december-4-2026/",
+    "WebSearch summary: NVDA implied volatility Dec 2026 (optioncharts / thetrading.tools results)",
+    "WebSearch: Polymarket/Kalshi NVDA markets (polymarket.com/predictions/nvda, kalshi.com/perps/kxnvdaperp)"
+   ],
+   "reference_class": "NVDA-minus-MSFT 10-trading-day return spreads, scaled to the current option-implied volatility regime (Oct-Dec 2026 drawdown)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5559,
+   "seconds": 92.7,
+   "usage": {
+    "num_turns": 15,
+    "input": 20,
+    "cache_read": 309925,
+    "cache_write": 27845,
+    "cache_write_1h": 27845,
+    "output": 8207,
+    "thinking": 4223,
+    "web_search": 4,
+    "cost_usd_envelope": 0.555857,
+    "duration_api_ms": 102328,
+    "fetch_raw": 5
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.5,
+     "25": -5.0,
+     "50": 0.0,
+     "75": 5.0,
+     "90": 10.5
+    },
+    "p_below_lower": 0.06,
+    "p_above_upper": 0.07
+   },
+   "reasoning": "P0 is the Dec 4 close: NVDA ~138.7 (-8% today), MSFT ~452. NVDA is in a crisis regime (SEC accounting probe reports, Huang resign/reinstate saga with markets pricing an 82-86% exit by YE, OpenAI revenue stall, -42% from the Oct high), with daily NVDA-MSFT spread moves of 3-8pp and a -14%/+31% jump pair. Normal-regime 10-day spread SD is ~6pp; the current regime implies ~9.5-10pp. Median near 0 because momentum and mean-reversion offset. Fat tails are priced as escape mass beyond +/-15pp: 7% upside (e.g. probe resolved, rebound), 6% downside (charges, more bad AI-demand news). No market prices this spread; the Manifold candidate is unrelated.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=3mo&interval=1d",
+    "https://247wallst.com/investing/2026/12/04/why-nvidia-stock-is-down-today-and-broadcom-oracle-and-amd-are-falling-with-it-after-a-report-that-openais-revenue-stalled-at-50-billion/",
+    "https://www.cnbc.com/2026/11/20/nvidias-7-week-losing-streak-is-longest-since-2008-financial-crisis.html",
+    "https://www.thetrading.tools/nvda-options",
+    "https://www.cryptotimes.io/2026/11/12/polymarket-kalshi-price-jensen-huangs-nvidia-exit-at-80-by-year-end/"
+   ],
+   "reference_class": "Biweekly (10-trading-day) NVDA minus MSFT return spreads, 2024-2026, with the high-volatility Nov 2026 regime weighted up"
+  }
+ ]
+}
