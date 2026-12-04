@@ -1,0 +1,202 @@
+{
+ "record_id": "2026-12-04-b9da3ae8",
+ "question": "How much will Nvidia's stock price returns exceed Microsoft's in these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 47173,
+ "url": "https://www.metaculus.com/questions/46919/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-04T14:04:08+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.5682,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -9.766666666666667,
+    "25": -4.966666666666667,
+    "50": 0.06666666666666667,
+    "75": 5.0,
+    "90": 9.866666666666667
+   },
+   "p_below_lower": 0.04666666666666667,
+   "p_above_upper": 0.04833333333333334
+  },
+  "phase1": {
+   "10": -9.766666666666667,
+   "25": -4.966666666666667,
+   "50": 0.06666666666666667,
+   "75": 5.0,
+   "90": 9.866666666666667
+  },
+  "spread_phase1": 0.2
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -9.766666666666667,
+   "25": -4.966666666666667,
+   "50": 0.06666666666666667,
+   "75": 5.0,
+   "90": 9.866666666666667
+  },
+  "p_below_lower": 0.04666666666666667,
+  "p_above_upper": 0.04833333333333334
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4799,
+   "seconds": 80.2,
+   "usage": {
+    "num_turns": 13,
+    "input": 16,
+    "cache_read": 234716,
+    "cache_write": 17788,
+    "cache_write_1h": 17788,
+    "output": 5086,
+    "thinking": 2319,
+    "web_search": 7,
+    "cost_usd_envelope": 0.47994919999999996,
+    "duration_api_ms": 95885,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -9.5,
+     "25": -5.2,
+     "50": 0.0,
+     "75": 5.2,
+     "90": 9.5
+    },
+    "p_below_lower": 0.05,
+    "p_above_upper": 0.05
+   },
+   "reasoning": "Reference class: 10-trading-day NVDA-minus-MSFT return differences, which spread about 6-8pp in normal regimes. The current regime is far more volatile: NVDA fell ~25% in November amid the Huang resignation and reinstatement, with daily moves of -14% and +31%. The Dec 18 IV is ~57% for NVDA versus ~34% for MSFT. No earnings for either company fall inside Dec 7-18, and there is no clear drift: MSFT is oversold, while NVDA faces mean reversion versus ongoing probe headline risk. Median 0, SD ~9pp with fat tails, ~5% each side beyond +/-15pp. No matching human market was found; Polymarket's 13% on NVDA closing below $125.53 by Dec 18 is a near-miss contract that confirms a wide distribution.",
+   "sources": [
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-4-2026/",
+    "https://blockchain.news/news/20261204-price-prediction-msft-oversold-at-45926-as-470-resistance",
+    "https://optioncharts.io/options/NVDA/volatility-skew",
+    "https://marketchameleon.com/Overview/MSFT/IV/",
+    "https://www.techi.com/nvidia-ends-november-worst-month-ai-hardware-stocks-close-rally/",
+    "https://polymarket.com/finance/stocks",
+    "https://qz.com/how-nvidia-jensen-huang-crisis-unfolded"
+   ],
+   "reference_class": "Historical 10-trading-day NVDA minus MSFT percent-return differences (2023-2026), scaled to the current implied-volatility regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6727,
+   "seconds": 113.4,
+   "usage": {
+    "num_turns": 16,
+    "input": 20,
+    "cache_read": 314321,
+    "cache_write": 24696,
+    "cache_write_1h": 24696,
+    "output": 8804,
+    "thinking": 4154,
+    "web_search": 9,
+    "cost_usd_envelope": 0.6726512,
+    "duration_api_ms": 141924,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -9.3,
+     "25": -4.8,
+     "50": 0.2,
+     "75": 4.9,
+     "90": 9.6
+    },
+    "p_below_lower": 0.05,
+    "p_above_upper": 0.055
+   },
+   "reasoning": "This resolves as the 10-trading-day return gap (Dec 4 close to Dec 18 close). NVDA is in an extreme volatility regime after an SEC accounting-probe crash (-14% on Nov 20) and a +31% day on Huang's reinstatement (Nov 23). Live catalysts in the window: the 10-Q filing, which may slip to ~Dec 9 with an extension, the SEC probe, Huang's perjury referral, and the server-shipment halt. Implied vols (NVDA ~60%, MSFT ~32%) give a gap sd of ~9.4pp, much wider than the calm-regime ~6pp. The median is near zero because there is no reliable drift edge over two weeks. Tails are fat, with ~10% outside +/-15 and a slight upside skew from lognormal returns and the chance of a relief rally. No matching human prediction market exists; Polymarket's NVDA December price-hit contract is a near-miss and was not used as an anchor.",
+   "sources": [
+    "https://stockanalysis.com/stocks/nvda/history/",
+    "https://stockanalysis.com/stocks/msft/history/",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-4-2026/",
+    "https://www.heygotrade.com/en/news/microsoft-msft-stock-news-december-4-2026/",
+    "https://www.distillintelligence.com/briefings/semiconductors-ai-chips-2026-12-04",
+    "https://www.cnbc.com/2026/11/20/nvidias-7-week-losing-streak-is-longest-since-2008-financial-crisis.html",
+    "https://finance.yahoo.com/technology/article/nvidia-stock-has-best-day-since-may-2003-gaining-nearly-1t-in-market-cap-after-jensen-huang-is-reinstated-as-ceo-212735744.html",
+    "https://qz.com/nvidia-10q-filing-deadline-sec-120126",
+    "https://www.thetrading.tools/nvda-options",
+    "https://marketchameleon.com/Overview/MSFT/IV/",
+    "https://www.lines.com/prediction-markets/finance/stocks/what-price-will-nvda-hit-in-december-2026"
+   ],
+   "reference_class": "Biweekly NVDA-minus-MSFT return differences, scaled to the current option-implied volatility regime (high-volatility single-stock crisis periods)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4156,
+   "seconds": 68.4,
+   "usage": {
+    "num_turns": 10,
+    "input": 12,
+    "cache_read": 166415,
+    "cache_write": 16915,
+    "cache_write_1h": 16915,
+    "output": 4553,
+    "thinking": 2215,
+    "web_search": 5,
+    "cost_usd_envelope": 0.4155650000000001,
+    "duration_api_ms": 87153,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.5,
+     "25": -4.9,
+     "50": 0.0,
+     "75": 4.9,
+     "90": 10.5
+    },
+    "p_below_lower": 0.04,
+    "p_above_upper": 0.04
+   },
+   "reasoning": "Resolves on NVDA return minus MSFT return from the Dec 4 close to the Dec 18 close (10 trading days). There's no reliable drift signal, so the median is near 0. NVDA is unusually volatile: CEO ousted then reinstated (+31% in one day on Nov 23), an SEC accounting inquiry, chip-export hearings, and talk of a US stake. Its Dec-18 implied volatility is about 57% and the options price a move of roughly 9.7%. MSFT is also falling (Outlook outage, NSA AI-encryption warning) but with much lower volatility. The difference has an SD of about 9 points with fat tails, so I put about 4% on each side for landing outside ±15. No human market matches this contract: Polymarket only lists NVDA daily-close and largest-company markets, and the Manifold candidate is unrelated.",
+   "sources": [
+    "https://stockanalysis.com/stocks/nvda/history/",
+    "https://stockanalysis.com/stocks/msft/history/",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-4-2026/",
+    "https://www.cnbc.com/2026/11/23/nvidia-jensen-huang-ceo.html",
+    "https://optioncharts.io/options/NVDA/volatility-skew",
+    "https://polymarket.com/event/largest-company-end-of-december-2026"
+   ],
+   "reference_class": "Two-week (10-trading-day) NVDA-minus-MSFT return differences in high-volatility regimes (2022, 2024-25 selloffs, Oct-Nov 2026)"
+  }
+ ]
+}
