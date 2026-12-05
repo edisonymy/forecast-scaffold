@@ -1,0 +1,196 @@
+{
+ "record_id": "2026-12-05-88137726",
+ "question": "What will be the average air quality index in Delhi on December 20, 2026?",
+ "question_id": 47077,
+ "url": "https://www.metaculus.com/questions/46819/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-05T09:02:08+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.8781,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 248.33333333333334,
+    "25": 307.6666666666667,
+    "50": 375.0,
+    "75": 445.6666666666667,
+    "90": 521.6666666666666
+   },
+   "p_below_lower": 0.05333333333333334,
+   "p_above_upper": 0.05333333333333334
+  },
+  "phase1": {
+   "10": 248.33333333333334,
+   "25": 307.6666666666667,
+   "50": 375.0,
+   "75": 445.6666666666667,
+   "90": 521.6666666666666
+  },
+  "spread_phase1": 40.0
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 248.33333333333334,
+   "25": 307.6666666666667,
+   "50": 375.0,
+   "75": 445.6666666666667,
+   "90": 521.6666666666666
+  },
+  "p_below_lower": 0.05333333333333334,
+  "p_above_upper": 0.05333333333333334
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6309,
+   "seconds": 74.8,
+   "usage": {
+    "num_turns": 10,
+    "input": 14,
+    "cache_read": 249372,
+    "cache_write": 50495,
+    "cache_write_1h": 50495,
+    "output": 4794,
+    "thinking": 2152,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6309114,
+    "duration_api_ms": 76894,
+    "fetch_raw": 2,
+    "fetch_raw_failed": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 250.0,
+     "25": 315.0,
+     "50": 390.0,
+     "75": 462.0,
+     "90": 535.0
+    },
+    "p_below_lower": 0.05,
+    "p_above_upper": 0.06
+   },
+   "reasoning": "aqi.in reports US AQI on the 2024 EPA scale, with values running above 500. Reference class: aqi.in daily values for Dec 15-25 in 2024 and 2025 (22 days), pooled median ~382, 10-90 range ~242-530. In 2026, Nov averaged 366 and Dec 1-4 averaged 345 (vs 304 for the same days in 2025), and the El Nino winter means weaker winds and fewer western disturbances, so the median moves up slightly to ~390. Single-day weather (fog/calm vs. rain/wind) dominates 15 days out, so the spread is wide. Single days above 600 (610, 655, 666 recently) and below 200 (Dec 2024) have both happened, so both escapes are priced. No human market found on Polymarket/Kalshi/Manifold; the only harness candidate (LA air quality 2037) doesn't match.",
+   "sources": [
+    "https://www.aqi.in/us/dashboard/india/delhi",
+    "https://www.aqi.in/us/dashboard/india/delhi/new-delhi/historical-analysis",
+    "https://scroll.in/article/1096724/how-an-el-nino-winter-could-worsen-pollution-in-delhi",
+    "WebSearch: Delhi AQI December 2026 news (Outlook India, BozokMedia, CAQM November average 299)",
+    "WebSearch: Delhi western disturbance rain forecast Dec 2026 (Down To Earth, ETV Bharat, Skymet)"
+   ],
+   "reference_class": "aqi.in New Delhi daily US AQI averages, Dec 15-25, in 2024 and 2025"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.676,
+   "seconds": 81.2,
+   "usage": {
+    "num_turns": 13,
+    "input": 20,
+    "cache_read": 365010,
+    "cache_write": 52274,
+    "cache_write_1h": 52274,
+    "output": 5166,
+    "thinking": 2385,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6759960000000002,
+    "duration_api_ms": 83774,
+    "fetch_raw": 2,
+    "fetch_raw_failed": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 255.0,
+     "25": 318.0,
+     "50": 385.0,
+     "75": 455.0,
+     "90": 535.0
+    },
+    "p_below_lower": 0.05,
+    "p_above_upper": 0.06
+   },
+   "reasoning": "Resolution source aqi.in reports US AQI; New Delhi daily averages Dec 1-4 2026 were 316/353/369/343, and Nov 17-Dec 4 averaged ~307. Reference class: aqi.in daily values for Dec 14-26 in 2024-2025 (the recent regime), median ~380, range 176-655. Dec 20 values in past years: 532 (2025), 417 (2024), 204 (2023), 272 (2022). Adjusted slightly up because Dec 2026 is running above Dec 2025 so far, late December brings fog and poor mixing, and a strong El Nino may suppress western disturbances; a rain-bearing western disturbance is the main downside. No human prediction market exists for this (only an unrelated Manifold LA air-quality market was found).",
+   "sources": [
+    "https://www.aqi.in/us/dashboard/india/delhi",
+    "https://www.aqi.in/us/dashboard/india/delhi/new-delhi/historical-analysis",
+    "https://scroll.in/article/1096724/how-an-el-nino-winter-could-worsen-pollution-in-delhi",
+    "https://www.bozokmedia.com/en/environment/2026/12/05/delhi-wakes-up-to-another-day-of-very-poor-air-465364/",
+    "https://www.theweek.in/news/india/2026/12/04/imd-weather-forecast-rain-likely-in-delhi-aqi-remains-in-very-poor-category.html"
+   ],
+   "reference_class": "aqi.in New Delhi daily-average US AQI, Dec 14-26, 2024-2025"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5712,
+   "seconds": 76.8,
+   "usage": {
+    "num_turns": 15,
+    "input": 18,
+    "cache_read": 295436,
+    "cache_write": 43337,
+    "cache_write_1h": 43337,
+    "output": 4767,
+    "thinking": 1751,
+    "web_search": 3,
+    "cost_usd_envelope": 0.5711942000000001,
+    "duration_api_ms": 74871,
+    "fetch_raw": 5,
+    "fetch_raw_failed": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 240.0,
+     "25": 290.0,
+     "50": 350.0,
+     "75": 420.0,
+     "90": 495.0
+    },
+    "p_below_lower": 0.06,
+    "p_above_upper": 0.04
+   },
+   "reasoning": "Resolution source aqi.in uses uncapped US AQI. Past Dec 20 values: 532 (2025), 417 (2024), 204 (2023), 272 (2022); median of Dec 15-25 across those years ~300. Dec 1-3 2026 averaged ~346, above all four prior years, so 2026 looks like a high year similar to 2025; mid-to-late December is usually worse than early December (fog, cold, low mixing height); El Nino/weak winds add upside. A 15-day weather forecast has no useful skill, so day-to-day variation (rain from a western disturbance can push it below 200; stagnant fog can push it past 600) dominates. No human prediction market found on Polymarket, Kalshi or Manifold; the flagged LA Manifold market is unrelated.",
+   "sources": [
+    "https://www.aqi.in/in/dashboard/india/delhi/new-delhi/historical-analysis",
+    "https://www.aqi.in/us/dashboard/india/delhi",
+    "https://www.thestatesman.com/cities/delhi/delhi-air-pollution-aqi-at-288-as-imd-forecasts-warmer-winter-across-india-1503669145.html",
+    "https://www.etvbharat.com/en/bharat/rain-likely-in-delhi-on-december-5-cold-to-increase-after-dec-8-enn26120101670",
+    "https://www.bozokmedia.com/en/environment/2026/12/05/delhi-wakes-up-to-another-day-of-very-poor-air-465364/"
+   ],
+   "reference_class": "aqi.in New Delhi daily average US AQI for Dec 15-25 in 2022-2025"
+  }
+ ]
+}
