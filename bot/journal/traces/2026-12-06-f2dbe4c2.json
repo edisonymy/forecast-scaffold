@@ -1,0 +1,196 @@
+{
+ "record_id": "2026-12-06-f2dbe4c2",
+ "question": "How much will Nasdaq-100 Futures total price returns exceed S&P 500 Futures in these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46222,
+ "url": "https://www.metaculus.com/questions/46011/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-06T17:38:55+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.9842,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -2.566666666666667,
+    "25": -1.1833333333333333,
+    "50": 0.016666666666666666,
+    "75": 1.2166666666666668,
+    "90": 2.533333333333333
+   },
+   "p_below_lower": 0.021666666666666667,
+   "p_above_upper": 0.016666666666666666
+  },
+  "phase1": {
+   "10": -2.566666666666667,
+   "25": -1.1833333333333333,
+   "50": 0.016666666666666666,
+   "75": 1.2166666666666668,
+   "90": 2.533333333333333
+  },
+  "spread_phase1": 0.15
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -2.566666666666667,
+   "25": -1.1833333333333333,
+   "50": 0.016666666666666666,
+   "75": 1.2166666666666668,
+   "90": 2.533333333333333
+  },
+  "p_below_lower": 0.021666666666666667,
+  "p_above_upper": 0.016666666666666666
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8114,
+   "seconds": 141.2,
+   "usage": {
+    "num_turns": 14,
+    "input": 22,
+    "cache_read": 481609,
+    "cache_write": 41906,
+    "cache_write_1h": 41906,
+    "output": 15035,
+    "thinking": 4766,
+    "web_search": 3,
+    "cost_usd_envelope": 0.8113508,
+    "duration_api_ms": 144594,
+    "fetch_raw": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -2.55,
+     "25": -1.15,
+     "50": 0.1,
+     "75": 1.35,
+     "90": 2.75
+    },
+    "p_below_lower": 0.03,
+    "p_above_upper": 0.025
+   },
+   "reasoning": "Reference class: 10-trading-day NQ=F minus ES=F return spreads on Yahoo data; long-run median about +0.1pp, SD about 1.3-1.5pp. The current regime is much more volatile: an AI/semis sell-off (NQ -20% from its Oct peak vs ES -12%), daily spread SD near 1.06pp, and NQ moving about 1.45x as much as ES, so the spread is largely a leveraged bet on market direction. The window holds the Fed decision (hike expected), Broadcom earnings, CPI, the Nvidia 10-Q delay saga and Dec 18 expiry. The March roll probably adds about +0.1pp to NQ versus ES (NQ has the larger carry premium). Median about +0.1pp, with wide, fat tails. No market prices this spread; Kalshi has only year-end level markets.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=1y&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=1y&interval=1d",
+    "https://www.cnbc.com/2026/12/04/stock-market-next-week-outlook-for-dec-7-11-2026.html",
+    "https://kalshi.com/markets/kxnasdaq100y/nasdaq-yearly-range/kxnasdaq100y-26dec31h1600",
+    "https://www.fool.com/coverage/stock-market-today/2026/12/04/stock-market-midday-dec-4-nasdaq-plunges-nearly-2-as-nvidia-and-amd-lead-ai-sell-off/"
+   ],
+   "reference_class": "Biweekly (10-trading-day) NQ=F minus ES=F percent return spreads, Yahoo Finance continuous futures, Dec 2025 - Dec 2026, weighted toward the recent high-volatility regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3595,
+   "seconds": 69.2,
+   "usage": {
+    "num_turns": 10,
+    "input": 14,
+    "cache_read": 194660,
+    "cache_write": 15576,
+    "cache_write_1h": 15576,
+    "output": 5053,
+    "thinking": 2030,
+    "web_search": 3,
+    "cost_usd_envelope": 0.35952,
+    "duration_api_ms": 78485,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -2.45,
+     "25": -1.1,
+     "50": 0.0,
+     "75": 1.1,
+     "90": 2.35
+    },
+    "p_below_lower": 0.015,
+    "p_above_upper": 0.01
+   },
+   "reasoning": "Reference class: 10-trading-day NQ-minus-ES return spreads, median near zero, SD ~1.4-2.0pp depending on tech vol regime. Current regime is elevated: Dec 4 SOX -6.4%, NVDA -7.8%, Nasdaq -2.4% vs SPX -1.5% on OpenAI revenue miss report; VIX 21.7. Window packs FOMC (Dec 9), Broadcom/Adobe (Dec 9), CPI (Dec 10), Oracle (Dec 14), quad witching/contract expiry Dec 18. Possible Yahoo continuous-contract roll inside window adds ~+0.1pp NQ carry bias; offset by weak December seasonality of tech vs broad index. Median ~0, widened tails, small escape masses for an AI-crash or squeeze scenario. No matching human market found (Kalshi only lists index level ranges).",
+   "sources": [
+    "https://ceoeconomy.com/article/nyse-market-close-2026-12-04",
+    "https://premarketdaily.com/2026/12/06/fed-decision-and-broadcom-earnings-headline-a-defining-week-ahead/",
+    "https://www.cnbc.com/2026/12/03/stock-market-today-live-updates.html",
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF?range=3mo&interval=1d",
+    "https://kalshi.com/financials/stock-market-predictions",
+    "https://www.stonex.com/en/insights/nasdaq-vs-sandp-500-in-december-shows-tech-trailing-the-broad-index/"
+   ],
+   "reference_class": "Biweekly (10-trading-day) NQ=F minus ES=F percent return differences, 2023-2026"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8133,
+   "seconds": 143.7,
+   "usage": {
+    "num_turns": 14,
+    "input": 18,
+    "cache_read": 338347,
+    "cache_write": 43613,
+    "cache_write_1h": 43613,
+    "output": 16110,
+    "thinking": 6217,
+    "web_search": 3,
+    "cost_usd_envelope": 0.8133063999999999,
+    "duration_api_ms": 148041,
+    "fetch_raw": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -2.7,
+     "25": -1.3,
+     "50": -0.05,
+     "75": 1.2,
+     "90": 2.5
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.015
+   },
+   "reasoning": "P0 is the Dec 4 close (NQ 26937.75, ES 7305.00). P1 is the Dec 18 expiry-day value; Yahoo rolls to the next contract after expiry, so there is no roll distortion. The reference class is the past year's 10-day NQ-ES spreads from Yahoo, which are wide (RMS about 2.2pp) in a high-dispersion 2026 marked by an AI boom and then a drawdown. The current regime is volatile (VXN 30 vs VIX 22; daily spread SD about 1pp but mean-reverting), and the window holds a Fed decision with an expected hike, Broadcom and Oracle earnings, and CPI. Momentum from AI-return fears argues for NQ lagging, while NQ's high beta means a rebound would favor it, so the median is about 0. The tails are fat: continued AI-led selling could push the spread past -5 (about 2%), and a sharp short squeeze past +5 (about 1.5%). No prediction market on relative performance was found.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=1y&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=1y&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/^VXN?range=1mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/^VIX?range=1mo&interval=1d",
+    "https://www.cmegroup.com/videos/2026/12/04/e-mini-nasdaq-100-futures-fall-2-5-as-ai-concerns-weigh-on-tech.html",
+    "https://www.regardsofwallstreet.com/news/stock-market-week-ahead-december-7-2026",
+    "https://kalshi.com/financials/stock-market-predictions"
+   ],
+   "reference_class": "Non-overlapping 10-trading-day NQ=F minus ES=F return spreads, Dec 2025 to Dec 2026 (Yahoo Finance)"
+  }
+ ]
+}

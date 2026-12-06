@@ -1,0 +1,199 @@
+{
+ "record_id": "2026-12-06-e5dafb8e",
+ "question": "How much will Nvidia's stock price returns exceed Microsoft's in these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46234,
+ "url": "https://www.metaculus.com/questions/46013/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-06T17:34:41+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.6159,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -12.166666666666666,
+    "25": -5.866666666666667,
+    "50": -0.5,
+    "75": 4.933333333333334,
+    "90": 11.333333333333334
+   },
+   "p_below_lower": 0.05,
+   "p_above_upper": 0.05
+  },
+  "phase1": {
+   "10": -12.166666666666666,
+   "25": -5.866666666666667,
+   "50": -0.5,
+   "75": 4.933333333333334,
+   "90": 11.333333333333334
+  },
+  "spread_phase1": 1.8
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -12.166666666666666,
+   "25": -5.866666666666667,
+   "50": -0.5,
+   "75": 4.933333333333334,
+   "90": 11.333333333333334
+  },
+  "p_below_lower": 0.05,
+  "p_above_upper": 0.05
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5326,
+   "seconds": 93.6,
+   "usage": {
+    "num_turns": 14,
+    "input": 18,
+    "cache_read": 265343,
+    "cache_write": 20071,
+    "cache_write_1h": 20071,
+    "output": 6823,
+    "thinking": 2687,
+    "web_search": 6,
+    "cost_usd_envelope": 0.5325886,
+    "duration_api_ms": 114740,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.0,
+     "25": -4.8,
+     "50": 0.3,
+     "75": 5.3,
+     "90": 10.5
+    },
+    "p_below_lower": 0.05,
+    "p_above_upper": 0.05
+   },
+   "reasoning": "P0 = Dec 4 closes (NVDA $138.81, MSFT $450.00); the window is the 10 trading days Dec 7-18. The two-week NVDA-MSFT return gap is roughly zero-mean, and its spread is set by an extreme volatility regime: NVDA is ~42% off its October high with daily moves of -14%, +31% and -7.8% in the past month, and its options price ~58-60% annualized volatility for Dec 18. MSFT just had its worst week since 2020, with implied volatility in the low-to-mid 30s. A binary-ish catalyst falls inside the window: NVDA's extended 10-Q deadline is Dec 9 (NT 10-Q filed Dec 4, material control weaknesses disclosed), so a clean filing could bring a relief rally and a further delay a plunge, which fattens both tails beyond ±15. The median tilts slightly positive for NVDA's higher beta and post-selloff rebound odds; the shared OpenAI revenue worry hits both stocks and partly cancels. No human prediction market prices this; the Manifold candidate (Big Tech vs Bitcoin returns through 2030) is unrelated.",
+   "sources": [
+    "https://stockanalysis.com/stocks/nvda/history/",
+    "https://stockanalysis.com/stocks/msft/history/",
+    "https://www.fool.com/investing/2026/12/05/microsoft-stock-just-lost-usd320-billion-in-a-week-more-than-nvidia-here-s-what-investors-should-do/",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-4-2026/",
+    "https://optioncharts.io/options/NVDA/volatility-skew",
+    "https://optioncharts.io/options/MSFT",
+    "https://stockanalysis.com/news/nvidia-delays-10-q-material-weaknesses/",
+    "https://www.bloomberg.com/news/articles/2026-12-04/nvidia-slides-after-openai-fears-slow-10-q-weigh-on-investors"
+   ],
+   "reference_class": "Biweekly (10-trading-day) NVDA minus MSFT percent-return differences, scaled to the current high-volatility regime using option-implied and realized volatility"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5265,
+   "seconds": 100.7,
+   "usage": {
+    "num_turns": 14,
+    "input": 16,
+    "cache_read": 234015,
+    "cache_write": 19240,
+    "cache_write_1h": 19240,
+    "output": 7456,
+    "thinking": 3612,
+    "web_search": 5,
+    "cost_usd_envelope": 0.5264780000000001,
+    "duration_api_ms": 124137,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -12.0,
+     "25": -5.3,
+     "50": -0.3,
+     "75": 5.0,
+     "90": 11.5
+    }
+   },
+   "reasoning": "Reference class: biweekly NVDA-minus-MSFT return differences, normally SD ~6-7pp (from memory, not checked against the series) centered near 0. The current regime is extreme: NVDA fell 7.8% on Dec 4 to $138.81 (-42% from its Oct record) after missing its 10-Q deadline over material weaknesses and a board probe of Huang, with the 5-day extension ending around Dec 9 inside the window (some sources say Dec 11). MSFT is also stressed (worst week since 2020 to $450 on the Outlook outage and OpenAI revenue miss). Options imply a diff SD of ~11pp. The tail is two-sided: a clean filing could bring a relief rally, a missed filing or restatement a further crash. Median is near zero, slightly negative for ongoing scandal drift; ~7% mass beyond each ±15 bound is implied by the wide tails. No human market found (the Manifold Big Tech vs Bitcoin market is a different contract).",
+   "sources": [
+    "https://stockanalysis.com/stocks/nvda/history/",
+    "https://247wallst.com/investing/2026/12/05/microsoft-stock-just-had-its-worst-week-since-march-2020/",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-4-2026/",
+    "https://www.fool.com/investing/2026/12/06/nvidia-s-q-10-report-is-late-here-s-what-you-need-to-know/",
+    "https://www.fool.com/investing/2026/12/05/microsoft-stock-just-lost-usd320-billion-in-a-week-more-than-nvidia-here-s-what-investors-should-do/",
+    "https://www.taipeitimes.com/News/biz/archives/2026/12/07/2003868992",
+    "WebSearch summary: NVDA options implied volatility (optioncharts/marketchameleon results)",
+    "WebSearch summary: MSFT options implied volatility (marketchameleon/optioncharts results)"
+   ],
+   "reference_class": "Biweekly (10-trading-day) NVDA minus MSFT percent return differences, scaled to the current implied-volatility regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5568,
+   "seconds": 103.2,
+   "usage": {
+    "num_turns": 13,
+    "input": 18,
+    "cache_read": 267475,
+    "cache_write": 19730,
+    "cache_write_1h": 19730,
+    "output": 6925,
+    "thinking": 3762,
+    "web_search": 6,
+    "cost_usd_envelope": 0.5568219999999999,
+    "duration_api_ms": 118501,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -14.5,
+     "25": -7.5,
+     "50": -1.5,
+     "75": 4.5,
+     "90": 12.0
+    }
+   },
+   "reasoning": "P0 = Dec 4 close (NVDA $138.81, MSFT $450.00 on Yahoo). NVDA fell a further 2.7% after hours on Dec 4 on its late-filing notice disclosing material control weaknesses, so the period starts with a ~-2.5pp handicap; a possible relief rally on a clean 10-Q filing pulls the median back toward about -1.5. NVDA is in an extreme volatility regime (-14% on Nov 20 on a reported SEC probe, +31% on Nov 23 on Huang's reinstatement), and its delayed 10-Q is due by Dec 9, inside the window. MSFT is also weak after an outage and a report that OpenAI revenue missed its internal target. Options-implied volatility gives a spread SD of about 10-11pp, and realized 10-day spreads were even wider, so the distribution is wide with fat tails and roughly 8-10% mass beyond each of the ±15 bounds. No human market matching this contract was found.",
+   "sources": [
+    "https://finance.yahoo.com/quote/NVDA/history/",
+    "https://finance.yahoo.com/quote/MSFT/history/",
+    "https://www.fool.com/investing/2026/12/05/microsoft-stock-just-lost-usd320-billion-in-a-week-more-than-nvidia-here-s-what-investors-should-do/",
+    "https://thenextweb.com/news/nvidia-material-weaknesses-10-q-delay-puri-board-investigation",
+    "https://stockanalysis.com/news/nvidia-delays-10-q-material-weaknesses/",
+    "https://www.marketalleys.com/post/nvidia-falls-7-81-to-138-81-as-of-dec-4-close-2026-12-05",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-november-23-2026/",
+    "https://www.thetrading.tools/nvda-options",
+    "https://manifold.markets/elf/will-a-big-tech-stock-meta-apple-am"
+   ],
+   "reference_class": "NVDA-minus-MSFT 10-trading-day return spreads in the Oct-Dec 2026 high-volatility regime, plus options-implied volatility for the Dec 18 expiry"
+  }
+ ]
+}

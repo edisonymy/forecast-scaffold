@@ -1,0 +1,192 @@
+{
+ "record_id": "2026-12-06-a15bcf39",
+ "question": "What will be the maximum intraday value of the VIX over these biweekly periods in Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46246,
+ "url": "https://www.metaculus.com/questions/46015/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-06T17:31:55+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.4718,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 20.866666666666667,
+    "25": 22.266666666666666,
+    "50": 24.066666666666666,
+    "75": 26.900000000000002,
+    "90": 31.133333333333336
+   },
+   "p_above_upper": 0.013333333333333334
+  },
+  "phase1": {
+   "10": 20.866666666666667,
+   "25": 22.266666666666666,
+   "50": 24.066666666666666,
+   "75": 26.900000000000002,
+   "90": 31.133333333333336
+  },
+  "spread_phase1": 1.0
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 20.866666666666667,
+   "25": 22.266666666666666,
+   "50": 24.066666666666666,
+   "75": 26.900000000000002,
+   "90": 31.133333333333336
+  },
+  "p_above_upper": 0.013333333333333334
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3248,
+   "seconds": 62.7,
+   "usage": {
+    "num_turns": 14,
+    "input": 20,
+    "cache_read": 298089,
+    "cache_write": 12456,
+    "cache_write_1h": 12456,
+    "output": 4548,
+    "thinking": 1229,
+    "web_search": 3,
+    "cost_usd_envelope": 0.3248468,
+    "duration_api_ms": 65526,
+    "fetch_raw": 6
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 20.9,
+     "25": 22.5,
+     "50": 24.6,
+     "75": 27.6,
+     "90": 32.0
+    },
+    "p_above_upper": 0.02
+   },
+   "reasoning": "VIX closed Fri Dec 4 at 21.67 (high 22.42) per the Cboe CSV, after a jumpy November (highs of 28.4, 40.0, ~35) and a fall back to ~18.4 on Dec 2-3. The 10-day window has the Dec 8-9 FOMC (a ~98%-priced hike plus economic projections), Kalshi shutdown risk on Dec 12 (~26-44%), a tech sell-off and Dec 18 options expiry. Anchored on the 10-day max-high/start-close ratio (median ~1.12x) and widened the right tail for the regime. The low tail is held up because any Monday high is already a floor near 20-21. No human market prices this (Polymarket/Manifold/Kalshi: none found).",
+   "sources": [
+    "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "https://globicus.com/daily-markets-2026-12-04/",
+    "https://journalarta.com/en/2026/12/04/vix-edges-up-to-18-46-but-stays-below-its-50-day-average/",
+    "https://fedratecalc.com/fomc-meeting-schedule/december-2026/",
+    "https://predictionmarketspicks.com/tools/shutdown-tracker"
+   ],
+   "reference_class": "10-trading-day max intraday VIX high relative to the prior close, for start levels 19-25 (Cboe VIX history 2004-2026)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4977,
+   "seconds": 77.4,
+   "usage": {
+    "num_turns": 14,
+    "input": 26,
+    "cache_read": 392390,
+    "cache_write": 27191,
+    "cache_write_1h": 27191,
+    "output": 6001,
+    "thinking": 1540,
+    "web_search": 3,
+    "cost_usd_envelope": 0.49766099999999996,
+    "duration_api_ms": 80474,
+    "fetch_raw": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 21.1,
+     "25": 22.4,
+     "50": 24.0,
+     "75": 26.8,
+     "90": 31.0
+    },
+    "p_above_upper": 0.01
+   },
+   "reasoning": "Dec 4 Cboe close 21.67 (high 22.42) after a tech-led selloff. The VIX is falling back from the Nov 20 spike to 40.03. The resolving value includes Monday Dec 7's high, so the floor is roughly 21. Reference class: the highest VIX high over the next 10 trading days is typically 1.08-1.12 times the starting close, giving about 23.5. Shifted up for the events in the window: Fed decision with new projections Dec 9 (hike vs hold disputed in sources), Broadcom/Adobe earnings that evening, CPI Dec 10, a 26-44% Kalshi chance of a Dec 12 shutdown, and the Dec 18 options expiration. Offset partly by post-spike mean reversion. No human market found for VIX highs in this window (Kalshi, Polymarket and Manifold checked; only Fed and shutdown contracts exist).",
+   "sources": [
+    "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "https://globicus.com/daily-markets-2026-12-04/",
+    "https://premarketdaily.com/2026/12/06/fed-decision-and-broadcom-earnings-headline-a-defining-week-ahead/",
+    "https://www.ad-hoc-news.de/boerse/news/marktberichte/vix-closes-at-19-99-up-8-29-prozent-on-tech-sell-off/70647764",
+    "https://helious.io/calendar/2026-12",
+    "https://www.kucoin.com/news/flash/kalshi-traders-price-44-2-chance-of-us-government-shutdown-on-december-12-2026",
+    "https://predictionmarketspicks.com/tools/shutdown-tracker"
+   ],
+   "reference_class": "VIX episodes 2004-2026 starting at a close of 19-25: highest high over the next 10 trading days relative to the starting close (approximate ratios recalled, not computed from the CSV)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6492,
+   "seconds": 91.9,
+   "usage": {
+    "num_turns": 18,
+    "input": 28,
+    "cache_read": 461752,
+    "cache_write": 32681,
+    "cache_write_1h": 32681,
+    "output": 6275,
+    "thinking": 1482,
+    "web_search": 7,
+    "cost_usd_envelope": 0.6492424,
+    "duration_api_ms": 99017,
+    "fetch_raw": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 20.6,
+     "25": 21.9,
+     "50": 23.6,
+     "75": 26.3,
+     "90": 30.4
+    },
+    "p_above_upper": 0.01
+   },
+   "reasoning": "Cboe CSV shows VIX closed 21.67 on Fri Dec 4 (high 22.42) after a weak payrolls report and AI/chip selloff, following a Nov 20 spike to 40.03 and decay to 18.38 on Dec 2. Max over Dec 7-18 is floored by Monday's high (~20-22). Base rate: 10-day max-high/close ratio median ~1.08-1.10, p90 ~1.4, giving median ~23.5. Catalysts in window: FOMC Dec 9 (hike ~96% priced), CPI Dec 10, funding deadline Dec 11 (shutdown odds ~16-26% on Kalshi/Polymarket), VIX expiry Dec 16, fragile AI-led tape. Mean reversion after the spike argues against much upside drift. No market on VIX highs found on Kalshi/Polymarket/Manifold/bookmakers.",
+   "sources": [
+    "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "https://journalarta.com/en/2026/12/04/vix-edges-up-to-18-46-but-stays-below-its-50-day-average/",
+    "https://swingfolio.com/daily/us/2026-12-04/afternoon",
+    "https://admiralmarkets.com/analytics/traders-blog/fed-rate-decision-december-2026-preview",
+    "https://kalshi.com/politics/government-shutdown-odds",
+    "https://stockanalysis.com/news/vix-touches-40-highest-since-tariff-turmoil/",
+    "https://www.regardsofwallstreet.com/news/stock-market-week-ahead-december-7-2026"
+   ],
+   "reference_class": "VIX 10-trading-day maximum intraday high relative to the prior close, 2004-2026, conditioned loosely on starting close ~19-25 after a recent spike"
+  }
+ ]
+}
