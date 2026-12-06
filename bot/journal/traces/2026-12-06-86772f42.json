@@ -1,0 +1,194 @@
+{
+ "record_id": "2026-12-06-86772f42",
+ "question": "How much will Gold Futures total price returns exceed S&P 500 Futures in these biweekly periods of Q4 2026? (Dec 7 - Dec 18)",
+ "question_id": 46210,
+ "url": "https://www.metaculus.com/questions/46008/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-06T17:42:07+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.9493,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -6.066666666666666,
+    "25": -3.0,
+    "50": -0.10000000000000002,
+    "75": 2.8333333333333335,
+    "90": 5.866666666666667
+   },
+   "p_below_lower": 0.024999999999999998,
+   "p_above_upper": 0.03
+  },
+  "phase1": {
+   "10": -6.066666666666666,
+   "25": -3.0,
+   "50": -0.10000000000000002,
+   "75": 2.8333333333333335,
+   "90": 5.866666666666667
+  },
+  "spread_phase1": 0.6
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -6.066666666666666,
+   "25": -3.0,
+   "50": -0.10000000000000002,
+   "75": 2.8333333333333335,
+   "90": 5.866666666666667
+  },
+  "p_below_lower": 0.024999999999999998,
+  "p_above_upper": 0.03
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.54,
+   "seconds": 94.4,
+   "usage": {
+    "num_turns": 14,
+    "input": 22,
+    "cache_read": 338809,
+    "cache_write": 30357,
+    "cache_write_1h": 30357,
+    "output": 7492,
+    "thinking": 3415,
+    "web_search": 3,
+    "cost_usd_envelope": 0.5400488,
+    "duration_api_ms": 93064,
+    "fetch_raw": 5
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -6.2,
+     "25": -3.2,
+     "50": -0.4,
+     "75": 2.5,
+     "90": 5.4
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.03
+   },
+   "reasoning": "P0 = Dec 4 closes (GC=F Feb-27 3783.3, ES=F Dec-26 7305.0). The Dec ES contract expires Dec 18; the question's own June 2025 example shows Yahoo's ES=F had rolled to the next contract by expiry day, so P1 will likely be the March contract. Its carry premium (~0.6pp) shifts the spread negative. Gold has bounced two weeks after a big drawdown (5586 to 3425); a 25bp Fed hike is ~95% priced for Dec 9 and payrolls were weak, so it is a volatile event week. Small gold tilt from momentum and Kalshi year-end medians, mostly offset by the roll. Spread volatility is extreme (~5pp per 10 days realized), shaded a little for vol decay; fat tails, with ~5% total outside +/-10.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F (1mo daily, 3mo weekly, 1y)",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F (1mo daily, 3mo weekly)",
+    "https://financefeeds.com/gold-price-logs-a-second-weekly-gain-into-a-fed-week-priced-for-a-hike/",
+    "https://kalshi.com/financials/stock-market-predictions",
+    "https://tradingeconomics.com/commodity/gold"
+   ],
+   "reference_class": "Rolling 10-trading-day GC=F minus ES=F return differences in the current high-volatility regime (Sep-Dec 2026 Yahoo data), adjusted for the ES quarterly-expiry roll"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7621,
+   "seconds": 108.9,
+   "usage": {
+    "num_turns": 11,
+    "input": 16,
+    "cache_read": 310566,
+    "cache_write": 50596,
+    "cache_write_1h": 50596,
+    "output": 11318,
+    "thinking": 2635,
+    "web_search": 3,
+    "cost_usd_envelope": 0.7620542,
+    "duration_api_ms": 107726,
+    "fetch_raw": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -6.0,
+     "25": -2.9,
+     "50": 0.2,
+     "75": 3.2,
+     "90": 6.4
+    },
+    "p_below_lower": 0.03,
+    "p_above_upper": 0.035
+   },
+   "reasoning": "Reference class: 10-trading-day GC-minus-ES return spreads over the past year of Yahoo daily closes. That spread is centred near zero with an SD of about 4-6pp and fat tails (gold +15% in Jan and -16% in Mar over ~10 days while ES was flat). The current regime is volatile: gold fell from 4,100 to 3,515 then bounced to 3,783; ES had -4.4%, -3.6% and +4.6% days. The Dec 9-10 Fed meeting (a hike is expected) is a large event risk with no clear sign for the spread. The strong dollar argues against gold; the weak payrolls bounce and Kalshi's year-end gold odds (about 50% for 3,900 or higher) argue mildly for it. Net median is about +0.2. No market on this exact spread was found.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=1y&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=1y&interval=1d",
+    "https://www.businessday.co.za/world/americas/2026-12-06-wall-st-week-ahead-fed-rate-decision-puts-stock-markets-shaky-recovery-to-the-test/",
+    "https://www.usagold.com/daily-precious-metals-market-report-december-4-2026/",
+    "https://kalshi.com/markets/kxgolddiry/golddiry/kxgolddiry-26dec31h1700"
+   ],
+   "reference_class": "10-trading-day GC minus ES percent-return spreads over Dec 2025-Dec 2026 (Yahoo daily closes)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6472,
+   "seconds": 94.9,
+   "usage": {
+    "num_turns": 15,
+    "input": 24,
+    "cache_read": 388542,
+    "cache_write": 40091,
+    "cache_write_1h": 40091,
+    "output": 8986,
+    "thinking": 4111,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6472204,
+    "duration_api_ms": 98807,
+    "fetch_raw": 6
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -6.0,
+     "25": -2.9,
+     "50": -0.1,
+     "75": 2.8,
+     "90": 5.8
+    },
+    "p_below_lower": 0.025,
+    "p_above_upper": 0.025
+   },
+   "reasoning": "Reference class: 10-trading-day GC minus ES return differences. Over the last 6 months of Yahoo data the daily differential's spread is about 1.45pp, and about 1.6pp in the current turbulent regime (gold about 39% annualized vol after falling from 5586 to 3515 and bouncing to 3783; ES had -3.6% and +4.6% days). That implies a 10-day SD of about 4.7pp. P0 is GC 3783.3 and ES 7305.0. The ES Dec contract's final settlement on Dec 18 should serve as P1, with no roll jump, based on how Yahoo handled the June and September expiries. Events in the window: a widely expected 25bp Fed hike on Wednesday, November CPI on Thursday, and a strong dollar. All are mildly gold-negative but largely priced in, so the median sits just below 0. No Kalshi, Polymarket or Manifold market exists for this spread; Kalshi has only gold price-level contracts. Tails are priced at about 2.5% each beyond ±10pp, given that 10-day gold moves of -14% happened within the last month.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=6mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=6mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=1y&interval=1d",
+    "https://www.businessday.co.za/world/americas/2026-12-06-wall-st-week-ahead-fed-rate-decision-puts-stock-markets-shaky-recovery-to-the-test/",
+    "https://kalshi.com/category/commodities/gold",
+    "https://fortune.com/article/current-price-of-gold-12-04-2026/"
+   ],
+   "reference_class": "Rolling 10-trading-day GC=F minus ES=F percent return differences, Yahoo Finance, Jun-Dec 2026"
+  }
+ ]
+}
