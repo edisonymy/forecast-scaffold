@@ -1,0 +1,191 @@
+{
+ "record_id": "2026-12-08-8a39d067",
+ "question": "What will be Lake Mead’s elevation at the end of 2026?",
+ "question_id": 47084,
+ "url": "https://www.metaculus.com/questions/46826/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-08T15:02:57+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.4408,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 1040.9666666666665,
+    "25": 1041.3999999999999,
+    "50": 1041.8,
+    "75": 1042.2166666666665,
+    "90": 1042.7333333333333
+   }
+  },
+  "phase1": {
+   "10": 1040.9666666666665,
+   "25": 1041.3999999999999,
+   "50": 1041.8,
+   "75": 1042.2166666666665,
+   "90": 1042.7333333333333
+  },
+  "spread_phase1": 0.65
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 1040.9666666666665,
+   "25": 1041.3999999999999,
+   "50": 1041.8,
+   "75": 1042.2166666666665,
+   "90": 1042.7333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9406,
+   "seconds": 122.0,
+   "usage": {
+    "num_turns": 22,
+    "input": 32,
+    "cache_read": 695953,
+    "cache_write": 54252,
+    "cache_write_1h": 54252,
+    "output": 10394,
+    "thinking": 5977,
+    "web_search": 3,
+    "cost_usd_envelope": 0.9406226,
+    "duration_api_ms": 119006,
+    "fetch_raw": 11,
+    "fetch_raw_failed": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 1041.3,
+     "25": 1041.7,
+     "50": 1042.1,
+     "75": 1042.55,
+     "90": 1043.1
+    }
+   },
+   "reasoning": "End-Nov official value 1041.35; daily RISE readings 1041.53 on Dec 7, rising only ~0.01-0.03 ft/day since mid-November as inflow (~8.1-8.6k cfs) barely exceeds low Hoover releases (~5.6-7.8k cfs) under reduced WY2027 Powell release. Extrapolation over 24 days gives ~1042.0-1042.2; last year's +2.5 ft Dec 6-31 rise reflected a higher Powell-release regime. Nov 24-Month Study (1040.26, started from end-Oct) is a soft lower anchor; Kalshi KXMEAD-26DEC prices Above 1040 at 91-99% (no higher strikes). Polymarket contracts are April-2027 minimum-elevation and do not match. Upside tail: storms/holiday Hoover cuts; downside: higher Hoover releases.",
+   "sources": [
+    "https://www.usbr.gov/lc/region/g4000/hourly/mead-elv.html",
+    "https://data.usbr.gov/rise/api/result/download?type=csv&itemId=6123 (Lake Mead daily elevation, Nov-Dec 2025 and Oct-Dec 2026)",
+    "https://reservoirbench.com/projections/",
+    "https://reservoirbench.com/lake-mead/",
+    "https://coloradorivermonitor.com/lake-mead-water-level",
+    "https://www.usbr.gov/uc/water/crsp/cs/gcd.html",
+    "https://kalshiview.com/markets/lake-mead-end-of-month-water-elevation-in-dec-2026/",
+    "https://probsee.com/predictions/event/kalshi/kxmead-26dec",
+    "https://www.kjzz.org/science/2026-11-23/feds-planning-hoover-dam-tests-amid-low-water-levels-in-lake-mead"
+   ],
+   "reference_class": "Lake Mead end-of-Nov to end-of-Dec elevation changes 2010-2025 (USBR monthly table), conditioned on observed early-December 2026 daily rate"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7142,
+   "seconds": 96.3,
+   "usage": {
+    "num_turns": 22,
+    "input": 34,
+    "cache_read": 617423,
+    "cache_write": 34665,
+    "cache_write_1h": 34665,
+    "output": 7316,
+    "thinking": 2735,
+    "web_search": 3,
+    "cost_usd_envelope": 0.7142466000000001,
+    "duration_api_ms": 96698,
+    "fetch_raw": 7
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 1040.8,
+     "25": 1041.35,
+     "50": 1041.85,
+     "75": 1042.35,
+     "90": 1042.95
+    }
+   },
+   "reasoning": "Lake Mead was 1041.53 ft on Dec 7, 2026 (USBR hydrodata) and has been flat since mid-Nov because Powell releases are only ~6,600 cfs after the annual release cut and Hoover releases are ~7,000 cfs. Past Decembers (2017-2025) all rose 1.4-6.6 ft, but those had larger Powell releases; last Dec rose ~0.14 ft/day versus ~0.03 ft/day now. The Nov 2026 24-Month Study projects 1040.26 ft for Dec 31; the Oct study's 1034-1035 ft badly underpredicted because California rains cut demand, so the official number is a low-side anchor. Median ~1041.85 assumes continued slight upward drift with holiday demand dips. No market matches: the Polymarket contracts are about the lowest level through April 2027 (most likely 1033-1038 ft), consistent but not comparable. Leaving 1030-1048 in 24 days needs no plausible mechanism.",
+   "sources": [
+    "https://www.usbr.gov/lc/region/g4000/hourly/mead-elv.html",
+    "https://www.usbr.gov/lc/region/g4000/hourly/levels.html",
+    "https://www.usbr.gov/uc/water/hydrodata/reservoir_data/921/csv/49.csv",
+    "https://reservoirbench.com/projections/",
+    "https://www.kjzz.org/science/2026-11-23/feds-planning-hoover-dam-tests-amid-low-water-levels-in-lake-mead",
+    "https://lakemead.hydromap.com/"
+   ],
+   "reference_class": "December end-of-month changes in Lake Mead elevation 2017-2025 (vs Nov EOM: +1.4 to +6.6 ft, mean ~+2.9), adjusted for current low Powell-release regime and 24-day remaining window"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7859,
+   "seconds": 132.7,
+   "usage": {
+    "num_turns": 23,
+    "input": 34,
+    "cache_read": 670800,
+    "cache_write": 43495,
+    "cache_write_1h": 43495,
+    "output": 9363,
+    "thinking": 4967,
+    "web_search": 3,
+    "cost_usd_envelope": 0.7859090000000003,
+    "duration_api_ms": 122835,
+    "fetch_raw": 10,
+    "fetch_raw_failed": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 1040.8,
+     "25": 1041.15,
+     "50": 1041.45,
+     "75": 1041.75,
+     "90": 1042.15
+    }
+   },
+   "reasoning": "Nov EOM 1041.35 (USBR table); Dec 7 daily 1041.53, flat-to-slightly-rising since Nov 20. Current balance: Glen 6600 cfs + ~2000+ cfs intervening gains vs Hoover ~7000 + pumping ~470 + evap ~518 cfs gives ~+1.7 kaf/day, so ~+0.6 ft if it persists. Hoover releases rose after Dec 22 in Dec 2025, and the Nov 24-Month Study most-probable run projects 1040.26 for Dec 31 (implies a ~1.1 ft December decline), so I partially discount the upward trend. Median ~1041.45. No market matches: Polymarket only has minimum-elevation-through-April-2027 contracts (near-miss, not an anchor).",
+   "sources": [
+    "https://www.usbr.gov/lc/region/g4000/hourly/mead-elv.html",
+    "https://www.usbr.gov/lc/region/g4000/hourly/levels.html",
+    "https://www.usbr.gov/lc/region/g4000/riverops/webreports/accumweb.json",
+    "https://reservoirbench.com/projections/",
+    "https://kiowacountypress.net/content/fall-floods-lift-lake-powells-outlook-27-feet-lake-mead-still-headed-lower",
+    "https://www.kjzz.org/science/2026-11-23/feds-planning-hoover-dam-tests-amid-low-water-levels-in-lake-mead"
+   ],
+   "reference_class": "Lake Mead late-month elevation change with ~24 days remaining in low-release winter months (e.g., Dec 2025 daily path, Nov-Dec 2026 daily path), anchored on the current daily level"
+  }
+ ]
+}
