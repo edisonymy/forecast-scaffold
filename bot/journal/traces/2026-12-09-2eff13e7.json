@@ -1,0 +1,141 @@
+{
+ "record_id": "2026-12-09-2eff13e7",
+ "question": "Will the NASDAQ close below 22,000 during December 2026?",
+ "question_id": 47086,
+ "url": "https://www.metaculus.com/questions/46828/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-09T00:02:21+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 1.1613,
+ "pools": {
+  "pooled_runs": 0.15887350591213822,
+  "phase1": 0.15887350591213822,
+  "spread_phase1": 0.05
+ },
+ "submitted": {
+  "probability": 0.15887350591213822
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3412,
+   "seconds": 51.9,
+   "usage": {
+    "num_turns": 9,
+    "input": 12,
+    "cache_read": 148536,
+    "cache_write": 20432,
+    "cache_write_1h": 20432,
+    "output": 4252,
+    "thinking": 1358,
+    "web_search": 2,
+    "cost_usd_envelope": 0.34121320000000005,
+    "duration_api_ms": 59532,
+    "fetch_raw": 1
+   },
+   "estimate": 0.19,
+   "reasoning": "Nasdaq Composite closed 24,026.10 on Dec 8; 22,000 is 8.4% lower with 16 trading sessions left. Barrier model at VXN-implied ~30% vol with discrete daily closes gives ~19% (24% continuous; ~13% at 25% vol). Upside risks: FOMC hike expected Dec 9 with 10y near 5%, Nvidia internal-control weakness and 10-Q deadline Wednesday, very fat-tailed recent moves (Nov 20 close 22,618 after -5.4% day). Offsets: implied vol usually exceeds realized, the selloff is narrow and hasn't spread to credit, holiday seasonality, and the Dec 8 rebound. Near-identical Manifold contract (close <22,026.82 by Dec 31) trades at 21% on thin volume, consistent with this estimate.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM",
+    "https://www.fool.com/coverage/stock-market-today/2026/12/08/stock-market-today-dec-8-nasdaq-rebounds-as-microsoft-surges-4-and-ai-stocks-find-their-footing/",
+    "https://theweekendspread.substack.com/p/the-close-monday-december-7-2026",
+    "https://manifold.markets/Web3ICP/will-the-nasdaq-composite-close-15",
+    "https://www.ad-hoc-news.de/boerse/news/marktberichte/nasdaq-composite-closes-0-84-prozent-higher-as-tech-rebounds-ahead-of-fed/70658494"
+   ],
+   "reference_class": "Barrier-hit probability for an equity index needing an ~8.4% decline within 16 trading days at ~30% implied volatility (elevated-VXN regimes)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.283,
+   "seconds": 56.4,
+   "usage": {
+    "num_turns": 8,
+    "input": 10,
+    "cache_read": 130903,
+    "cache_write": 7575,
+    "cache_write_1h": 7575,
+    "output": 4168,
+    "thinking": 1513,
+    "web_search": 3,
+    "cost_usd_envelope": 0.2829816,
+    "duration_api_ms": 65755,
+    "fetch_raw": 0
+   },
+   "estimate": 0.15,
+   "reasoning": "Nasdaq Composite closed 24,026 on Dec 8, 2026; a close below 22,000 needs a further ~8.4% drop within 16 trading days. Treating the index as a driftless random walk checked only at daily closes gives ~15% at ~1.6% daily vol (roughly what VIX 21.7 implies) and ~21% at the recent realized ~2%/day. Pulling down: the rebound off the Nov 20 low (22,618) and year-end seasonality. Keeping the tail heavy: the Fed hiking (95% priced for Dec 9), 10-year yield at 5%, the AI-led crash and an SEC look at Nvidia's accounting. Closest market is Manifold's 22,026.82 threshold through Dec 31 (slightly easier bar) at 21%, but volume is thin and the price may be stale from Dec 1, when the index was ~24,800. No Polymarket contract found; Kalshi only has Nasdaq-100 year-end range markets (different index and terms).",
+   "sources": [
+    "https://finance.yahoo.com/quote/%5EIXIC/history/",
+    "https://vistapglobal.com/wall-street-closes-higher-as-tech-rebounds-ahead-of-wednesdays-fed-decision-daily-market-summary-for-tuesday-december-8-2026-amzn-ant-bug-eprx-gs-googl-modd-nvda-okta-panw-sail-ser/",
+    "https://manifold.markets/Web3ICP/will-the-nasdaq-composite-close-15",
+    "https://kalshi.com/markets/kxnasdaq100y/nasdaq-yearly-range/kxnasdaq100y-26dec31h1600",
+    "https://investinglive.com/news/investinglive-americas-fx-news-wrap-20-nov-stocks-get-hammered-as-nasdaq-plunges-5-28/"
+   ],
+   "reference_class": "Probability a broad equity index touches a level ~8.5-9% below spot (counting daily closes only) within ~16 trading days in an elevated-vol regime (daily sigma 1.5-2.2%)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5371,
+   "seconds": 78.8,
+   "usage": {
+    "num_turns": 13,
+    "input": 18,
+    "cache_read": 254819,
+    "cache_write": 24846,
+    "cache_write_1h": 24846,
+    "output": 5186,
+    "thinking": 1996,
+    "web_search": 7,
+    "cost_usd_envelope": 0.5370988,
+    "duration_api_ms": 91830,
+    "fetch_raw": 0
+   },
+   "estimate": 0.14,
+   "reasoning": "Nasdaq Composite closed 24,026 on Dec 8, 2026; 22,000 requires a further ~8.4% (8.8% log) decline to a close within ~16 remaining trading days, below the Nov 20 low of 22,617.73. A barrier-hit model with 22-27% annualized vol and a discrete-monitoring correction gives ~8-15%. Nudged up for the fat-tailed 2026 regime (AI repricing, -5.3% day in Nov, Fed hike Dec 9 + CPI), nudged down for the post-November recovery, VIX falling to ~21.5 from 40, and December seasonality. Crowd: near-identical Manifold contract (close <=22,026.82 by Dec 31) at 21% but thin (466 volume) and likely stale; Kalshi has only Nasdaq-100 range markets (page not loaded, 429); no Polymarket market found.",
+   "sources": [
+    "https://www.fool.com/coverage/stock-market-today/2026/12/08/stock-market-today-dec-8-nasdaq-rebounds-as-microsoft-surges-4-and-ai-stocks-find-their-footing/",
+    "https://www.home.saxo/content/articles/options/the-next-nine-days-carry-the-premium---options-brief---8-december-2026-08122026",
+    "https://manifold.markets/Web3ICP/will-the-nasdaq-composite-close-15",
+    "https://www.chase.com/personal/investments/learning-and-insights/article/november-2026-stock-market-recap",
+    "https://ceoeconomy.com/article/nyse-market-close-2026-12-04",
+    "https://beinsure.com/news/vix-wall-street-awaits-december-fed-rate-decision/",
+    "https://kalshi.com/financials/stock-market-predictions"
+   ],
+   "reference_class": "Probability that a large-cap equity index with ~25% annualized vol makes a >=8.4% closing drawdown from the current level within 16 trading days (barrier-hit under random walk, plus fat-tail adjustment)"
+  }
+ ]
+}
