@@ -58,3 +58,20 @@ def test_own_split_counts_missed_and_groups_by_type():
     split = own_split(questions, overlay)
     assert split["questions"] == 6 and split["missed"] == 1  # q5; q4 is ours, just unsynced
     assert split["by_type"] == {"binary": {"n": 2, "mean": 3.0, "sum": 6.0}}
+
+
+def test_recent_bot_tournaments_keeps_a_long_tournament_still_running():
+    # Fall FutureEval started 2026-09-28 and accepts forecasts to 2027-01-06: it dropped out
+    # of the report on 2026-12-12, 75 days after its start, while still running.
+    now = datetime(2026, 12, 12, 9, tzinfo=UTC)
+    projects = [
+        {"slug": "fall-futureeval-2026", "name": "Fall 2026 FutureEval",
+         "start_date": "2026-09-28T00:00:00Z", "forecasting_end_date": "2027-01-06T00:00:00Z",
+         "close_date": "2027-03-05T00:00:00Z"},
+        {"slug": "spring-futureeval-2026", "name": "Spring 2026 FutureEval",  # long finished
+         "start_date": "2026-05-04T00:00:00Z", "close_date": "2026-11-20T00:00:00Z"},
+        {"slug": "market-pulse-26q4", "name": "Market Pulse 26Q4",  # close_date fallback
+         "start_date": "2026-09-01T00:00:00Z", "close_date": "2027-01-10T00:00:00Z"},
+    ]
+    slugs = [p["slug"] for p in recent_bot_tournaments(projects, now, 75)]
+    assert slugs == ["fall-futureeval-2026", "market-pulse-26q4"]
