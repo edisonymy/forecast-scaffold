@@ -73,11 +73,23 @@ def summarize(leaderboard: dict[str, Any], username: str, *, top: int = 5) -> di
 
 def recent_bot_tournaments(projects: list[dict[str, Any]], now: datetime,
                            since_days: int) -> list[dict[str, Any]]:
-    """Bot tournaments that started inside the window, newest first."""
+    """Bot tournaments that started inside the window or are still running, newest first.
+
+    "Still running" = started, and `forecasting_end_date` (else `close_date`) not yet passed,
+    so a season longer than the window (Fall FutureEval: Sep 28 - Jan 6) stays in the report.
+    """
     floor = (now - timedelta(days=since_days)).isoformat()
+    today = now.isoformat()
+
+    def wanted(p: dict[str, Any]) -> bool:
+        start = str(p.get("start_date") or "")
+        if not start or start > today:
+            return False
+        end = str(p.get("forecasting_end_date") or p.get("close_date") or "")
+        return start >= floor or end >= today
+
     hits = [p for p in projects
-            if BOT_TOURNAMENT_RE.search(f"{p.get('slug')} {p.get('name')}")
-            and floor <= str(p.get("start_date") or "") <= now.isoformat()]
+            if BOT_TOURNAMENT_RE.search(f"{p.get('slug')} {p.get('name')}") and wanted(p)]
     return sorted(hits, key=lambda p: str(p.get("start_date")), reverse=True)
 
 
