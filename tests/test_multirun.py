@@ -8,6 +8,7 @@ cycling, pooling per question type, and which run's payload feeds the record.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shlex
 import sys
@@ -57,6 +58,18 @@ QUESTION = {
 
 def fenced(payload: dict[str, Any]) -> str:
     return f"```json\n{json.dumps(payload)}\n```"
+
+
+def receipt(directory: Path, record: dict[str, Any]) -> dict[str, Any]:
+    trace = json.loads((directory / record["trace_path"]).read_text(encoding="utf-8"))
+    assert trace["record_id"] == record["id"]
+    assert "submission" not in record
+    return trace["submission"]
+
+
+def values_digest(values: Any) -> str:
+    data = json.dumps(values, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(data).hexdigest()
 
 
 RESEARCH = {"probability": 0.30, "reasoning": "researched",
@@ -845,6 +858,7 @@ class TestLiveSubmission:
         assert kind == "binary"
         assert submitted == pytest.approx(0.99)
         assert record is not None and record["probability"] == pytest.approx(0.99)
+        assert receipt(tmp_path, record)["values_sha256"] == values_digest(submitted)
 
     def test_mc_normalized_before_the_record_and_identical_at_submit(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -866,6 +880,7 @@ class TestLiveSubmission:
         assert record is not None
         assert record["probabilities"] == [pytest.approx(v)
                                            for v in (submitted["A"], submitted["B"])]
+        assert receipt(tmp_path, record)["values_sha256"] == values_digest(submitted)
 
     def test_discrete_submits_a_cdf_sized_by_outcome_count(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -914,6 +929,7 @@ class TestLiveSubmission:
         kind, cdf = client.submitted[0]
         assert kind == "cdf"
         assert record["submitted_cdf"] == cdf
+        assert receipt(tmp_path, record)["values_sha256"] == values_digest(cdf)
         assert len(record["submitted_cdf"]) == 201
         assert record["scaling"] == {
             "range_min": 0.0, "range_max": 100.0, "zero_point": None,
@@ -950,6 +966,59 @@ class TestLiveSubmission:
         )
         assert ok  # forecast submitted; the comment is cosmetic
         assert client.submitted and client.comments == []
+        assert record and receipt(tmp_path, record)["state"] == "acknowledged"
+
+    def test_receipt_comes_after_preregistration_and_only_after_success(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    ) -> None:
+        submitted = []
+
+        class Client(SubmitCaptureClient):
+            def submit_binary(self, question_id, probability):
+                submitted.append((tmp_path / "j.jsonl").read_bytes())
+                monkeypatch.setattr(run_bot, "_utc_now", lambda: "2026-11-30T09:00:01+00:00")
+
+        monkeypatch.setitem(POST, "projects", {
+            "question_series": [{"id": 33204}], "tournament": [{"id": 7}, {"id": 7}],
+            "category": [{"id": 999}],
+        })
+        q = {**QUESTION, "spot_scoring_time": "2026-11-30T09:00:00Z"}
+        _, record, ok = run(monkeypatch, tmp_path, [fenced(RESEARCH)] * 3,
+                            question=q, client=Client(), dry_run=False)
+        assert ok and record
+        assert submitted == [(tmp_path / "j.jsonl").read_bytes()]
+        assert receipt(tmp_path, record) == {
+            "state": "acknowledged", "response_at": "2026-11-30T09:00:01+00:00",
+            "values_sha256": values_digest(record["probability"]),
+            "project_ids": [7, 33204], "spot_scoring_time": "2026-11-30T09:00:00+00:00",
+        }
+
+    def test_no_receipt_on_dry_run_or_ambiguous_timeout(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    ) -> None:
+        class Client(SubmitCaptureClient):
+            def submit_binary(self, question_id, probability):
+                raise TimeoutError("no response")
+
+        _, record, ok = run(monkeypatch, tmp_path, [fenced(RESEARCH)] * 3, client=Client())
+        assert ok and record and receipt(tmp_path, record) == {"state": "dry_run"}
+        with pytest.raises(TimeoutError, match="no response"):
+            run(monkeypatch, tmp_path, [fenced(RESEARCH)] * 3, client=Client(), dry_run=False)
+        last = json.loads((tmp_path / "j.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+        assert receipt(tmp_path, last) == {"state": "unconfirmed"}
+
+    def test_receipt_or_trace_error_cannot_trigger_a_second_submission(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    ) -> None:
+        def broken_trace(*_args):
+            raise OSError("disk full")
+
+        monkeypatch.setattr(run_bot, "write_trace", broken_trace)
+        monkeypatch.setitem(POST, "projects", ["malformed"])
+        client = SubmitCaptureClient()
+        _, _, ok = run(monkeypatch, tmp_path, [fenced(RESEARCH)] * 3,
+                       client=client, dry_run=False)
+        assert ok and len(client.submitted) == 1
 
 
 class TestFailureLedger:
