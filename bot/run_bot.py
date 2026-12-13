@@ -22,6 +22,7 @@ import argparse
 import concurrent.futures
 import contextlib
 import dataclasses
+import hashlib
 import json
 import math
 import os
@@ -1695,13 +1696,17 @@ def forecast_question(
     record.trace_path = f"traces/{record.id}.json"
     journal.append(record)
     print(f"  recorded {record.id} (tier {tier})")
-    write_question_trace(state, journal, record, pooled_estimate)
-    record_fast_proxies(journal, payload, record, args.provider)
-
-    if args.dry_run:
-        print("  dry-run: not submitting")
-        return True
-    submit_forecast(client, post, question, payload, record, args)
+    submission = {"state": "dry_run" if args.dry_run else "unconfirmed"}
+    try:
+        record_fast_proxies(journal, payload, record, args.provider)
+        if args.dry_run:
+            print("  dry-run: not submitting")
+        else:
+            submission = submit_forecast(client, post, question, payload, record, args)
+    finally:
+        # Keep the research trace even on an ambiguous timeout or rejected POST.
+        # The immutable preregistration above never claims submission succeeded.
+        write_question_trace(state, journal, record, pooled_estimate, submission)
     return True
 
 
@@ -2534,6 +2539,7 @@ def build_record(
 
 def write_question_trace(
     state: QuestionRun, journal: Journal, record: ForecastRecord, pooled_estimate: Any,
+    submission: dict[str, Any],
 ) -> None:
     """Write the record's per-run trace next to the journal (never fails a forecast)."""
     question, args = state.question, state.args
@@ -2563,7 +2569,8 @@ def write_question_trace(
                 "spread_phase1": (None if state.spread_phase1 is None
                                   else round(state.spread_phase1, 6)),
             },
-            "submitted": {
+            "submission": submission,
+            "submitted": {  # historical field: intended values, even in a dry run
                 key: value for key, value in (
                     ("probability", record.probability),
                     ("probabilities", dict(zip(record.options or [],
@@ -2624,22 +2631,42 @@ def record_fast_proxies(
 def submit_forecast(
     client: MetaculusClient, post: dict[str, Any], question: dict[str, Any],
     payload: dict[str, Any], record: ForecastRecord, args: argparse.Namespace,
-) -> None:
+) -> dict[str, Any]:
     """Send the recorded forecast to Metaculus (and the optional private comment)."""
     qtype = question.get("type", "binary")
     question_id = int(question["id"])
+    values: Any
     if qtype == "binary":
         # Already normalized above — the journal and the platform get the same number.
-        client.submit_binary(question_id, float(payload["probability"]))
+        values = float(payload["probability"])
+        client.submit_binary(question_id, values)
     elif qtype == "multiple_choice":
-        client.submit_multiple_choice(question_id, payload["probabilities"])
+        values = payload["probabilities"]
+        client.submit_multiple_choice(question_id, values)
     else:
         # Built and journaled at record time (record.submitted_cdf), so the preregistration
         # record and the platform receive byte-identical numbers.
         if record.submitted_cdf is None:  # pragma: no cover - continuous always builds one
             raise ValueError(f"continuous question {question_id} has no submitted CDF")
-        client.submit_cdf(question_id, record.submitted_cdf)
-    print("  submitted")
+        values = record.submitted_cdf
+        client.submit_cdf(question_id, values)
+    # The forecast API returns no forecast ID or timestamp. This local observation
+    # of success establishes neither the server time nor spot-score eligibility.
+    receipt: dict[str, Any] = {"state": "acknowledged", "response_at": _utc_now()}
+    print(f"  submitted {record.id} question {question_id} at {receipt['response_at']}")
+    try:
+        blob = json.dumps(values, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        receipt["values_sha256"] = hashlib.sha256(blob.encode()).hexdigest()
+        if spot := _parse_iso_z(question.get("spot_scoring_time")):
+            receipt["spot_scoring_time"] = spot.isoformat()
+        projects = post.get("projects") or {}
+        receipt["project_ids"] = sorted({
+            p["id"] for key in ("tournament", "question_series")
+            for p in projects.get(key) or []
+            if isinstance(p, dict) and isinstance(p.get("id"), int)
+        })
+    except Exception as exc:  # noqa: BLE001 — receipt metadata is best effort
+        print(f"  warning: incomplete submission receipt ({type(exc).__name__})")
     if args.comment and record.reasoning:
         # A failed comment is cosmetic; letting it mark the QUESTION failed would exit
         # nonzero and re-run the whole remaining batch on the paid fallback provider.
@@ -2647,6 +2674,7 @@ def submit_forecast(
             client.comment(int(post["id"]), record.reasoning, private=True)
         except Exception as exc:  # noqa: BLE001 — deliberately non-fatal side effect
             print(f"  warning: comment failed (forecast already submitted): {exc}")
+    return receipt
 
 
 def main(argv: list[str] | None = None) -> int:
