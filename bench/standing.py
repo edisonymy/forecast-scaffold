@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import statistics
 import sys
@@ -137,6 +138,60 @@ def own_split(questions: list[dict[str, Any]], overlay: dict[int, dict[str, Any]
                         for t, s in sorted(by_type.items())}}
 
 
+def _timestamp(value: Any) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(value)
+        return parsed if parsed.tzinfo else None
+    except (TypeError, ValueError):
+        return None
+
+
+def board_basis(questions: list[dict[str, Any]], overlay: dict[int, dict[str, Any]],
+                board: dict[str, Any], project: dict[str, Any]) -> str:
+    """Explain gaps between the raw spot split and tournament scoring.
+
+    Metaculus scoring/utils.py filters both timestamps in retrieve_question_scores,
+    then applies question weights in generate_entries_from_scores. The overlay can
+    lag corrections and cannot identify archived scores, so keep the original split.
+    """
+    field = {"spot_peer_tournament": "spot_peer_score",
+             "peer_tournament": "peer_score"}.get(board.get("score_type"))
+    cutoff = _timestamp(board.get("finalize_time") or project.get("close_date"))
+    if not field or not cutoff:
+        return ""
+    late, incomplete, weighted, scores = [], [], [], []
+    for question in questions:
+        qid = int(question["id"])
+        score = overlay.get(qid, {}).get(field)
+        if score is None:
+            continue
+        close = _timestamp(question.get("scheduled_close_time"))
+        settled = _timestamp(question.get("resolution_set_time"))
+        weight = question.get("question_weight")
+        if (close and close > cutoff) or (settled and settled > cutoff):
+            late.append(f"{qid} ({score:+.2f})")
+        elif (not close or not settled or not isinstance(weight, int | float)
+              or not math.isfinite(weight)):
+            incomplete.append(str(qid))
+        else:
+            scores.append(score * weight)
+            if weight != 1:
+                weighted.append(f"{qid} x {weight:g}")
+    if field == "spot_peer_score" and not (late or incomplete or weighted):
+        return ""
+    parts = [f"  overlay estimate using {field} through {cutoff.isoformat()} "
+             f"{sum(scores):+.2f} over {len(scores)} scored rows"]
+    if field == "peer_score":
+        parts.append("time-averaged board, type breakdown above uses spot scores")
+    if late:
+        parts.append("after cutoff (raw scores) " + ", ".join(late))
+    if weighted:
+        parts.append("weights " + ", ".join(weighted))
+    if incomplete:
+        parts.append("omitted for incomplete timing or weight " + ", ".join(incomplete))
+    return " | ".join(parts)
+
+
 def _line(row: dict[str, Any]) -> str:
     per_q = f"{row['per_q']:+.1f}/q" if row["per_q"] is not None else "n/a"
     return (f"#{row['rank']} {row['username']}  {row['score']:+.1f} over {row['n']} "
@@ -186,14 +241,18 @@ def main(argv: list[str] | None = None) -> int:
     for project in chosen:
         slug, board = str(project.get("slug")), None
         try:
-            boards = client._request("GET", f"/leaderboards/project/{project['id']}/") or []
-            if boards:
-                board = summarize(boards[0] if isinstance(boards, list) else boards, username)
-            split = own_split(tournament_questions(client, slug), overlay)
+            boards = client._request("GET", f"/leaderboards/project/{project['id']}/") or {}
+            raw = boards[0] if isinstance(boards, list) else boards
+            if raw:
+                board = summarize(raw, username)
+            questions = tournament_questions(client, slug)
+            split = own_split(questions, overlay)
         except MetaculusError as exc:
             print(f"\n=== {slug} === FAILED: {exc}")
             continue
         print(report(slug, str(project.get("name")), board, split))
+        if note := board_basis(questions, overlay, raw, project):
+            print(note)
     return 0
 
 
