@@ -357,3 +357,20 @@ def test_closes_within_hours() -> None:
     past = {"scheduled_close_time": "2026-09-21T21:00:00Z"}
     assert run_bot.closes_within_hours({}, past, 0.0, now=now)  # already closed
     assert not run_bot.closes_within_hours({}, soon, 0.0, now=now)
+
+
+def test_malformed_post_does_not_hide_later_pages():
+    client = MetaculusClient(token="t")
+    offsets = []
+
+    def request(method, path, params=None, **kw):
+        offsets.append(params["offset"])
+        if params["offset"] == 0:
+            return {"results": [{"id": 1}, {"id": None}, {"id": 2}], "next": "p2"}
+        return {"results": [{"id": 3}], "next": None}
+
+    client._request = request
+    with pytest.raises(metaculus.IncompletePostList, match="malformed post") as exc:
+        client.open_posts("season", limit=100)
+    assert offsets == [0, 3]  # offset counts the skipped post, so nothing is re-read
+    assert [p["id"] for p in exc.value.posts] == [1, 2, 3]

@@ -113,7 +113,9 @@ class MetaculusClient:
         client-side AFTER this fetch, so stopping at one page would silently hide new
         wave questions whenever more than a pageful of posts is open."""
         results: list[dict[str, Any]] = []
-        while len(results) < limit:
+        offset = 0  # posts the API has returned, malformed ones included
+        malformed = 0
+        while offset < limit:
             try:
                 page = self._request(
                     "GET",
@@ -121,8 +123,8 @@ class MetaculusClient:
                     params={
                         "tournaments": tournament,
                         "statuses": "open",
-                        "limit": min(limit - len(results), 100),
-                        "offset": len(results),
+                        "limit": min(limit - offset, 100),
+                        "offset": offset,
                         "with_cp": "true",
                     },
                 )
@@ -136,10 +138,15 @@ class MetaculusClient:
             valid = [p for p in batch
                      if isinstance(p, dict) and isinstance(p.get("id"), int | str)]
             results.extend(valid)
-            if len(valid) != len(batch):
-                raise IncompletePostList("GET /posts/ -> malformed post", results)
+            offset += len(batch)
+            # Skip a malformed post but keep paging: stopping here would hide every
+            # later page's questions. It is still reported once all pages are read.
+            malformed += len(batch) - len(valid)
             if not batch or not page.get("next"):
                 break
+        if malformed:
+            raise IncompletePostList(
+                f"GET /posts/ -> malformed post ({malformed} skipped)", results[:limit])
         return results[:limit]
 
     def tournaments(self, *, limit: int = 300) -> list[dict[str, Any]]:
