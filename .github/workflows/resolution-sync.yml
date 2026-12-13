@@ -2,8 +2,8 @@ name: Resolution sync
 
 # Keeps bot/journal/resolutions.jsonl (platform resolution, normalized outcome, our own
 # spot peer/baseline scores, PIT under our submitted CDF) up to date so bot/priors.py can
-# read same-template prior facts. bench/sync_resolutions.py is incremental — it only
-# appends/updates rows for newly resolved questions — so this is safe to run every 6h.
+# read same-template prior facts. Each run also checks one rotating subset of final
+# posts for corrections. Only changed snapshots are appended.
 on:
   schedule:
     - cron: "41 */6 * * *"
