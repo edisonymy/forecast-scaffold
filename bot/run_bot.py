@@ -813,14 +813,35 @@ def _set_call_usage(usage: dict[str, Any] | None) -> None:
     _CALL_USAGE.usage = dict(usage or {})
 
 
+def _counter(value: Any) -> bool:
+    return (isinstance(value, int) and not isinstance(value, bool)) or (
+        isinstance(value, float) and math.isfinite(value)
+    )
+
+
+def _run_usage(attempts: list[dict[str, Any]]) -> dict[str, Any]:
+    """Add reported CLI counters across a run's attempts. Unknown stays unknown."""
+    totals: dict[str, Any] = {}
+    for usage in attempts:
+        for key, value in usage.items():
+            totals.setdefault(key, None)
+            if _counter(value):
+                totals[key] = (totals[key] or 0) + value
+    return totals
+
+
 def _usage_summary(envelope: dict[str, Any]) -> dict[str, Any]:
     usage = envelope.get("usage") or {}
     # Server-side WebSearch is billed per request with its own uncached input, and it is
     # NOT in usage.server_tool_use (that reads 0 on both providers) — modelUsage carries
     # the real count. Searches are a large, invisible share of a call's cost.
     model_usage = envelope.get("modelUsage") or {}
-    searches = sum(int((v or {}).get("webSearchRequests") or 0)
-                   for v in model_usage.values() if isinstance(v, dict))
+    reported = []
+    for stats in model_usage.values():
+        if isinstance(stats, dict) and stats.get("webSearchRequests") is not None:
+            with contextlib.suppress(ValueError, TypeError, OverflowError):
+                reported.append(int(stats["webSearchRequests"]))
+    searches = sum(reported) if reported else None
     cache = usage.get("cache_creation") or {}
     tools = usage.get("server_tool_use") or {}
     return {
@@ -831,7 +852,7 @@ def _usage_summary(envelope: dict[str, Any]) -> dict[str, Any]:
         "cache_write_1h": cache.get("ephemeral_1h_input_tokens"),
         "output": usage.get("output_tokens"),
         "thinking": (usage.get("output_tokens_details") or {}).get("thinking_tokens"),
-        "web_search": searches or tools.get("web_search_requests"),
+        "web_search": searches or tools.get("web_search_requests", searches),
         "cost_usd_envelope": envelope.get("total_cost_usd"),
         "duration_api_ms": envelope.get("duration_api_ms"),
     }
@@ -1841,6 +1862,7 @@ def research_run(
     # This run's own spend: state.cost is shared, and with --parallel-runs a delta on it
     # would book the sibling runs' calls to this one.
     own_cost = [0.0]
+    attempts: list[dict[str, Any]] = []
     # Attempt 0's rejection reasons, kept for the trace: "this run needed a repair and
     # here is what was wrong with its first answer" is a review signal the journal has
     # nowhere to put, and it is how a systematically sloppy contract surfaces.
@@ -1859,11 +1881,22 @@ def research_run(
             "cost_usd": round(own_cost[0], 4),
             "seconds": round(time.monotonic() - started, 1),
         }
-        if usage_now := last_call_usage():
-            # Plus this call's research-tool calls by name (fetch_raw = pages read raw).
-            entry["usage"] = usage_now | take_tool_calls(tools_log)
-            if ok and "research" in str(trace_meta.get("stage", "")):
-                check_search_parity(args.provider, usage_now)
+        if attempts:
+            usage = _run_usage(attempts)
+            if len(attempts) != 1 or not usage:
+                entry["attempts"] = len(attempts)
+                entry["usage_envelopes"] = sum(map(bool, attempts))
+            # The per-run tool log already spans both attempts, even if the CLI
+            # returned no usage. Read it exactly once, independently of the CLI.
+            try:
+                usage.update(take_tool_calls(tools_log))
+            except (OSError, UnicodeError) as exc:
+                print(f"  warning: unavailable research tool counts ({type(exc).__name__})")
+            if usage:
+                entry["usage"] = usage
+            if (ok and "research" in str(trace_meta.get("stage", ""))
+                    and all(_counter(a.get("web_search")) for a in attempts)):
+                check_search_parity(args.provider, usage)
         if attempt0_errors:
             entry["validation_errors_first_attempt"] = [
                 str(e)[:300] for e in attempt0_errors
@@ -1876,8 +1909,9 @@ def research_run(
             if reference_class := str(cand.get("reference_class") or "").strip():
                 entry["reference_class"] = reference_class[:300]
             for key in ("searches_used", "n_searches"):
-                if isinstance(cand.get(key), int | float):
-                    entry["searches_used"] = int(cand[key])
+                count = cand.get(key)
+                if _counter(count):
+                    entry["searches_used"] = int(count)
                     break
         else:
             entry["errors"] = [str(e)[:300] for e in run_errors]
@@ -1928,6 +1962,8 @@ def research_run(
             if call_cmd is None:
                 errors = ["budget exhausted before agent call"]
                 break
+            attempts.append({})
+            _set_call_usage(None)
             if state.hard_cap_openrouter:
                 output, attempt_cost, model = run_agent(
                     call_cmd, prompt, run_system, effective_timeout, args.provider,
@@ -1937,6 +1973,7 @@ def research_run(
                 output, attempt_cost, model = run_agent(
                     call_cmd, prompt, run_system, effective_timeout, args.provider
                 )
+            attempts[-1] = last_call_usage()
             if attempt_cost == UNKNOWN_METERED_COST:
                 fail_closed_metered(state)
             else:
