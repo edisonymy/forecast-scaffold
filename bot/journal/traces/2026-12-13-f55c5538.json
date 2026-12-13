@@ -1,0 +1,191 @@
+{
+ "record_id": "2026-12-13-f55c5538",
+ "question": "How many regions in England will have Cold-Health Alerts on December 28, 2026?",
+ "question_id": 47184,
+ "url": "https://www.metaculus.com/questions/46930/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-13T15:03:56+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.7667,
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -0.35000000000000003,
+    "25": -0.17333333333333334,
+    "50": 0.03333333333333333,
+    "75": 1.7333333333333334,
+    "90": 4.933333333333334
+   }
+  },
+  "phase1": {
+   "10": -0.35000000000000003,
+   "25": -0.17333333333333334,
+   "50": 0.03333333333333333,
+   "75": 1.7333333333333334,
+   "90": 4.933333333333334
+  },
+  "spread_phase1": 0.3
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -0.35000000000000003,
+   "25": -0.17333333333333334,
+   "50": 0.03333333333333333,
+   "75": 1.7333333333333334,
+   "90": 4.933333333333334
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6242,
+   "seconds": 108.8,
+   "usage": {
+    "num_turns": 21,
+    "input": 26,
+    "cache_read": 417229,
+    "cache_write": 31503,
+    "cache_write_1h": 31503,
+    "output": 5695,
+    "thinking": 1938,
+    "web_search": 7,
+    "cost_usd_envelope": 0.6242078000000001,
+    "duration_api_ms": 111232,
+    "fetch_raw": 4,
+    "fetch_raw_failed": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.4,
+     "25": -0.3,
+     "50": -0.15,
+     "75": 0.3,
+     "90": 3.8
+    }
+   },
+   "reasoning": "UKHSA API shows all 9 regions Green as of 2026-12-13 09:00 after the NE/NW/Y&H yellow alert expired. Reference class: 28 Dec in prior CHA seasons (2023-2025) and the share of Dec-Jan days with any alert active (roughly 25-35%). Met Office outlook (9-11 Dec) favours unsettled, mostly milder conditions over Christmas with possible brief northerly cold spells, so P(0 regions) is about 75%. The nonzero tail is bimodal: 1-3 northern regions (the usual pattern this season) or all 9 (widespread cold, where amber in some regions comes with yellow everywhere else). Small risk that the resolver reads the stale HTML page. No human market found on Polymarket, Manifold, Kalshi or bookmakers.",
+   "sources": [
+    "https://ukhsa-dashboard.data.gov.uk/api/proxy/alerts/v1/cold",
+    "https://ukhsa-dashboard.data.gov.uk/weather-health-alerts/cold?type=cold",
+    "https://ukhsa-dashboard.data.gov.uk/weather-health-alerts/cold/north-west",
+    "https://www.gov.uk/government/news/ukhsa-issues-first-cold-health-alert-of-winter-202627",
+    "https://www.metoffice.gov.uk/blog/2026/deep-dive-weather-patterns-christmas-prospects-and-rare-tropical-storms",
+    "https://particle.news/story/met-office-sees-unsettled-mostly-milder-christmas-as-models-show-possible-prechristmas-arctic",
+    "https://www.itv.com/news/2026-12-09/cold-health-alerts-issued-for-parts-of-the-uk"
+   ],
+   "reference_class": "28 December status in prior UKHSA Cold-Health Alert seasons (2023/24-2025/26), plus the fraction of Dec-Jan days with any regional CHA active"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4845,
+   "seconds": 73.7,
+   "usage": {
+    "num_turns": 12,
+    "input": 16,
+    "cache_read": 235131,
+    "cache_write": 30905,
+    "cache_write_1h": 30905,
+    "output": 5097,
+    "thinking": 2349,
+    "web_search": 4,
+    "cost_usd_envelope": 0.4845342000000001,
+    "duration_api_ms": 76801,
+    "fetch_raw": 5,
+    "fetch_raw_failed": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.35,
+     "25": -0.12,
+     "50": 0.15,
+     "75": 2.7,
+     "90": 6.0
+    }
+   },
+   "reasoning": "UKHSA API shows all 9 regions Green as of 09:00 13 Dec 2026 after the 10-13 Dec northern yellow alert expired. Reference class: share of late-Dec/Jan days with any cold-health alert in force in the 2023/24-2025/26 seasons, roughly 25-35%. Only 2025/26 was checked this run; the earlier seasons are from memory. 28 Dec 2025 had an alert issued that day (amber North East/North West, yellow elsewhere, starting 8pm). The Met Office long-range forecast has 18-27 Dec changeable and slightly above average, and 28 Dec-11 Jan near or a little below average in the north, with a slightly higher than normal chance of cold into January. That tilts risk toward the northern trio (NE/NW/Y&H, the pattern seen three times this season) or an all-England alert. Alerts issued but not yet started appear on the dashboard, which widens the chance of a non-zero answer slightly. No human market found (Polymarket/Kalshi/Manifold/bookmakers: none). P(0)~0.67, P(3)~0.10, P(9)~0.08.",
+   "sources": [
+    "https://ukhsa-dashboard.data.gov.uk/api/proxy/alerts/v1/cold",
+    "https://ukhsa-dashboard.data.gov.uk/weather-health-alerts/cold",
+    "https://www.gov.uk/government/news/ukhsa-issues-first-cold-health-alert-of-winter-202627",
+    "https://weather.metoffice.gov.uk/long-range-forecast",
+    "https://en.wikipedia.org/wiki/Winter_of_2025%E2%80%9326_in_Great_Britain_and_Ireland"
+   ],
+   "reference_class": "Late-December/January days in the 2023/24-2025/26 UKHSA cold-health alert seasons: share of days with any alert in force, and the regional pattern of those alerts"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.658,
+   "seconds": 107.5,
+   "usage": {
+    "num_turns": 20,
+    "input": 24,
+    "cache_read": 399575,
+    "cache_write": 34919,
+    "cache_write_1h": 34919,
+    "output": 6526,
+    "thinking": 2456,
+    "web_search": 5,
+    "cost_usd_envelope": 0.6580050000000002,
+    "duration_api_ms": 112770,
+    "fetch_raw": 6,
+    "fetch_raw_failed": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.3,
+     "25": -0.1,
+     "50": 0.1,
+     "75": 2.2,
+     "90": 5.0
+    }
+   },
+   "reasoning": "All 9 regions are green as of the 13 Dec 09:00 API refresh. Base rate: an alert is in force on roughly 25-35% of late-Dec/early-Jan days (estimated from this season's ~15 of 43 days plus recalled past winters, not counted this run). This season's alerts have mostly covered the North East, North West and Yorkshire trio. The Met Office long range has 18-27 Dec changeable and slightly above average with occasional colder incursions in the north, and 28 Dec-11 Jan near or a little below average in the north (low confidence). That fits a modest chance of a northern 3-region yellow alert and a small chance of a nationwide one. The dashboard seems to show issued alerts before they start, which nudges P(nonzero) up. Mass at 0 is ~68%, ~9-10% at 3, ~4% at 9, the rest spread. No betting market found.",
+   "sources": [
+    "https://ukhsa-dashboard.data.gov.uk/api/proxy/alerts/v1/cold",
+    "https://ukhsa-dashboard.data.gov.uk/weather-health-alerts/cold?type=cold",
+    "https://www.gov.uk/government/news/ukhsa-issues-first-cold-health-alert-of-winter-202627",
+    "https://weather.metoffice.gov.uk/forecast/uk",
+    "https://www.metoffice.gov.uk/blog/2026/deep-dive-weather-patterns-christmas-prospects-and-rare-tropical-storms",
+    "https://www.metoffice.gov.uk/blog",
+    "https://en.wikipedia.org/wiki/Winter_of_2025%E2%80%9326_in_Great_Britain_and_Ireland",
+    "https://www.itv.com/news/2026-12-09/cold-health-alerts-issued-for-parts-of-the-uk"
+   ],
+   "reference_class": "Days in late December/early January in recent Cold-Health Alert seasons (2023/24-2026/27) with any regional CHA in force; plus this season's 3 alert episodes, mostly covering the North East, North West and Yorkshire trio"
+  }
+ ]
+}
