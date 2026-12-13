@@ -67,3 +67,16 @@ def test_blind_runs_carry_the_forecasting_sites_into_the_tool_deny_list():
                          + run_bot.BLIND_DISALLOWED)
     assert {"metaculus.com", "polymarket.com", "manifold.markets", "kalshi.com"} <= set(domains)
     assert re.findall(r"domain:([^)]+)", run_bot.ALWAYS_DISALLOWED) == []
+
+
+def test_fetch_outcomes_are_safe_subsets_of_legacy_totals(tmp_path: Path):
+    log = tmp_path / "tools"
+    log.write_text("\n".join(json.dumps({"tool": "fetch_raw", "ok": ok, "result": result})
+                             for ok, result in [(True, "text"), (True, "no_match"),
+                                                (True, "empty"), (True, "untrusted"),
+                                                (False, "http_404"), (False, "text")]),
+                   encoding="utf-8")
+    assert run_bot.take_tool_calls(log) == {
+        "fetch_raw": 4, "fetch_raw_text": 1, "fetch_raw_empty": 1, "fetch_raw_no_match": 1,
+        "fetch_raw_failed": 2, "fetch_raw_http_404": 1,
+    }

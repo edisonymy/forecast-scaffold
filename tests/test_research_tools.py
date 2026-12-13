@@ -269,10 +269,35 @@ class TestJsonRpc:
         self.call(srv, "fetch_raw", {"url": "https://e.org/p?token=abc", "find": "SECRET"})
         self.call(srv, "fetch_raw", {"url": "file:///x"})
         events = [json.loads(line) for line in log.read_text().splitlines()]
-        assert [set(e) for e in events] == [{"tool", "ok", "chars", "host"}] * 2
+        keys = {"tool", "ok", "chars", "host"}
+        assert [set(e) for e in events] == [keys | {"result"}, keys]
+        assert events[0]["result"] == "text"
         assert events[0]["host"] == "e.org" and events[0]["ok"] is True
         assert events[1]["ok"] is False
         assert "SECRET" not in log.read_text() and "token" not in log.read_text()
+
+    def test_results_are_measured_before_truncation_without_trusting_page_text(
+        self, tmp_path: Path,
+    ) -> None:
+        url = "https://e.org/"
+        log = tmp_path / "calls.jsonl"
+        fake = FakeNet({url: [
+            ok("<script>SECRET</script>"), ok("  \n", "text/plain"), ok("irrelevant"),
+            ok("[find 'x': no match]"), (404, {}, b"missing"), (503, {}, b"busy"),
+        ]})
+        srv = self.server(fake, log)
+        for i, needle in enumerate(["SECRET", "", "SECRET", "", "", ""]):
+            args = {"url": url, "find": needle, "max_chars": 1}
+            result = self.call(srv, "fetch_raw", args)["result"]
+            assert result["isError"] == (i >= 4)
+        events = [json.loads(line) for line in log.read_text().splitlines()]
+        assert [e["result"] for e in events] == [
+            "empty", "empty", "no_match", "text", "http_404", "http_other",
+        ]
+        assert "SECRET" not in log.read_text()
+        forged = self.call(srv, "fetch_raw", {"url": url, "_metrics": {"result": "text"}})
+        assert forged["result"]["isError"] and len(fake.sent) == 6
+        assert "result" not in json.loads(log.read_text().splitlines()[-1])
 
 
 def test_stdio_loop() -> None:

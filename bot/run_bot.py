@@ -666,7 +666,8 @@ def with_research_tools(agent_cmd: str, deny_domains: str, log: Path) -> str:
 def take_tool_calls(log: Path | None) -> dict[str, int]:
     """Research-tool calls of one run (its repair retry included): successes under the
     tool's short name, failures under ``<tool>_failed``. A tool the run never called reads
-    0, not absent — "stopped using it" has to be visible. Clears the log."""
+    0, not absent — "stopped using it" has to be visible. Optional result counters
+    partition the totals and never include free text. Clears the log."""
     if log is None:
         return {}
     counts = {name.rsplit("__", 1)[-1]: 0 for name in RESEARCH_TOOLS.split(",")}
@@ -675,8 +676,17 @@ def take_tool_calls(log: Path | None) -> dict[str, int]:
     for line in log.read_text(encoding="utf-8").splitlines():
         with contextlib.suppress(ValueError, AttributeError):
             entry = json.loads(line)
-            key = str(entry.get("tool")) + ("" if entry.get("ok") else "_failed")
+            tool = entry.get("tool")
+            if tool != "fetch_raw":
+                continue
+            key = tool + ("" if entry.get("ok") else "_failed")
             counts[key] = counts.get(key, 0) + 1
+            result = entry.get("result")
+            allowed = (("text", "empty", "no_match") if entry.get("ok")
+                       else ("http_404", "http_other"))
+            if result in allowed:
+                key = f"{tool}_{result}"
+                counts[key] = counts.get(key, 0) + 1
     log.write_text("", encoding="utf-8")
     return counts
 
