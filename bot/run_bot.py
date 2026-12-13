@@ -48,7 +48,7 @@ sys.path.insert(0, str(ROOT / "bot"))  # so sibling bot modules import when run 
 import markets  # harness-side Polymarket/Manifold candidate lookup (record-only, sighted only)
 import or_proxy  # loopback shim restoring WebSearch on the OpenRouter path
 import priors  # same-template prior outcomes from the resolutions overlay (record-only)
-from metaculus import MetaculusClient, MetaculusError
+from metaculus import IncompletePostList, MetaculusClient, MetaculusError
 
 from forecast_scaffold.core import (
     MAX_TOTAL_ESCAPE_MASS,
@@ -1316,13 +1316,13 @@ def collect_open_posts(
     A bare slug (no comma) yields a one-element list, so single-tournament runs are
     byte-for-byte unchanged."""
     slugs = [s.strip() for s in str(tournament).split(",") if s.strip()]
-    posts: list[dict[str, Any]] = []
-    seen: set[Any] = set()
+    complete: dict[Any, dict[str, Any]] = {}
     # [ADDED 2026-09-26] A slug that fails for a non-benign reason gets ONE more try at
     # the end of the pass: the client already retries each request, but a Metaculus slow
     # patch can outlast that, and a skipped seasonal slug is a whole tick of the season
     # unwatched (2026-09-26: one read timeout on fall-futureeval-2026).
     queue = [(slug, True) for slug in slugs]
+    partial: dict[str, dict[Any, dict[str, Any]]] = {}
     while queue:
         slug, retry_left = queue.pop(0)
         # Per-slug fault isolation [ADDED 2026-08-19]: the roster can name a tournament
@@ -1340,7 +1340,9 @@ def collect_open_posts(
             # Only "this tournament does not exist (yet)" is benign. A dead token (401/403)
             # or a Metaculus outage skipped silently here made a green tick with zero
             # forecasts (audit, 2026-09-22): report it so main() exits nonzero and alerts.
-            benign = bool(re.search(r"-> HTTP (400|404):", str(exc)))
+            if isinstance(exc, IncompletePostList) and exc.posts:
+                partial.setdefault(slug, {}).update((p["id"], p) for p in exc.posts)
+            benign = slug not in partial and bool(re.search(r"-> HTTP (400|404):", str(exc)))
             # A 4xx other than 429 (dead token, bad slug) will not heal in ten seconds.
             permanent = bool(re.search(r"-> HTTP 4(?!29)\d\d:", str(exc)))
             if not benign and not permanent and retry_left:
@@ -1348,14 +1350,22 @@ def collect_open_posts(
                 time.sleep(OPEN_POSTS_RETRY_DELAY_S)
                 queue.append((slug, False))
                 continue
-            print(f"tournament {slug!r} unavailable ({exc}) — skipping this slug")
+            action = "keeping partial results" if slug in partial else "skipping this slug"
+            print(f"tournament {slug!r} unavailable ({exc}) — {action}")
             if errors is not None and not benign:
                 errors.append(f"{slug}: {str(exc)[:200]}")
             continue
-        new = [p for p in fetched if p.get("id") not in seen]
-        seen.update(p.get("id") for p in fetched)
-        posts.extend(new)
-        print(f"{len(fetched)} open post(s) in {slug} ({len(new)} new)")
+        partial.pop(slug, None)  # a complete retry supersedes an older partial snapshot
+        before = len(complete)
+        for post in fetched:
+            complete.setdefault(post["id"], post)
+        print(f"{len(fetched)} open post(s) in {slug} ({len(complete) - before} new)")
+    # Prefer complete listings for cross-listed posts. Salvage known work only
+    # after the normal slug retry is exhausted. main still reports fetch_errors.
+    for by_id in partial.values():
+        for post_id, post in by_id.items():
+            complete.setdefault(post_id, post)
+    posts = list(complete.values())
     if len(slugs) > 1:
         print(f"{len(posts)} open post(s) total across {len(slugs)} tournaments")
     return posts

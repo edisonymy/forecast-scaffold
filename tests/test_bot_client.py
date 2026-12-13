@@ -52,6 +52,13 @@ class TestOpenPostsPagination:
         )
         assert client.open_posts("tourn") == []
 
+    @pytest.mark.parametrize("page", [None, {}, {"results": None}, {"results": {}}])
+    def test_a_broken_page_is_not_a_successful_empty_tournament(self, page):
+        client = MetaculusClient(token="t")
+        client._request = lambda *a, **k: page
+        with pytest.raises(metaculus.IncompletePostList, match="results list"):
+            client.open_posts("season")
+
 
 class TestCollectOpenPosts:
     """--tournament may be a comma-separated list (season + MiniBench); the union must
@@ -152,6 +159,46 @@ class TestCollectOpenPosts:
         errors: list[str] = []
         assert run_bot.collect_open_posts(client, "season", 100, errors) == []
         assert calls == ["season", "season"] and len(errors) == 1
+
+
+    @pytest.mark.parametrize("recovers", [False, True])
+    def test_partial_listing_used_only_if_the_normal_retry_fails(self, monkeypatch, recovers):
+        monkeypatch.setattr(run_bot, "OPEN_POSTS_RETRY_DELAY_S", 0.0)
+        client = MetaculusClient(token="t")
+        calls = []
+
+        def request(method, path, *, params):
+            slug, offset = params["tournaments"], params["offset"]
+            calls.append((slug, offset))
+            if slug == "other":
+                return {"results": [{"id": 1, "source": "complete"}, {"id": 1}]}
+            if calls.count(("season", 0)) == 2:
+                if recovers:
+                    return {"results": [{"id": 3}]}
+                raise metaculus.MetaculusError("GET /posts/ -> HTTP 503: down")
+            if not offset:
+                return {"results": [{"id": 1}, {"id": 2}], "next": "page2"}
+            raise metaculus.MetaculusError("GET /posts/ -> read timed out")
+
+        client._request = request
+        errors = []
+        posts = run_bot.collect_open_posts(client, "season,other", 100, errors)
+        assert calls == [("season", 0), ("season", 2), ("other", 0), ("season", 0)]
+        assert posts == [{"id": 1, "source": "complete"}, {"id": 3 if recovers else 2}]
+        assert len(errors) == (0 if recovers else 1)
+
+    def test_bad_member_does_not_hide_siblings_and_newer_partial_wins(self, monkeypatch):
+        monkeypatch.setattr(run_bot, "OPEN_POSTS_RETRY_DELAY_S", 0.0)
+        client = MetaculusClient(token="t")
+        pages = iter([
+            {"results": [{"id": 1}, None, {"id": 2}]},
+            {"results": [{"id": 1, "new": True}, {"id": []}, {"id": 3}]},
+        ])
+        client._request = lambda *a, **k: next(pages)
+        errors = []
+        posts = run_bot.collect_open_posts(client, "season", 100, errors)
+        assert posts == [{"id": 1, "new": True}, {"id": 2}, {"id": 3}]
+        assert len(errors) == 1 and "malformed post" in errors[0]
 
 
 class TestTransientRetry:
@@ -310,3 +357,20 @@ def test_closes_within_hours() -> None:
     past = {"scheduled_close_time": "2026-09-21T21:00:00Z"}
     assert run_bot.closes_within_hours({}, past, 0.0, now=now)  # already closed
     assert not run_bot.closes_within_hours({}, soon, 0.0, now=now)
+
+
+def test_malformed_post_does_not_hide_later_pages():
+    client = MetaculusClient(token="t")
+    offsets = []
+
+    def request(method, path, params=None, **kw):
+        offsets.append(params["offset"])
+        if params["offset"] == 0:
+            return {"results": [{"id": 1}, {"id": None}, {"id": 2}], "next": "p2"}
+        return {"results": [{"id": 3}], "next": None}
+
+    client._request = request
+    with pytest.raises(metaculus.IncompletePostList, match="malformed post") as exc:
+        client.open_posts("season", limit=100)
+    assert offsets == [0, 3]  # offset counts the skipped post, so nothing is re-read
+    assert [p["id"] for p in exc.value.posts] == [1, 2, 3]

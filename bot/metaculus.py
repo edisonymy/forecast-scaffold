@@ -26,6 +26,14 @@ class MetaculusError(RuntimeError):
     pass
 
 
+class IncompletePostList(MetaculusError):
+    """A listing failed. Preserve any usable posts without reporting it as complete."""
+
+    def __init__(self, message: str, posts: list[dict[str, Any]]) -> None:
+        super().__init__(message)
+        self.posts = posts
+
+
 class MetaculusClient:
     def __init__(self, token: str | None = None, base_url: str = BASE_URL) -> None:
         self.token = token or os.environ.get("METACULUS_TOKEN", "")
@@ -105,22 +113,40 @@ class MetaculusClient:
         client-side AFTER this fetch, so stopping at one page would silently hide new
         wave questions whenever more than a pageful of posts is open."""
         results: list[dict[str, Any]] = []
-        while len(results) < limit:
-            page = self._request(
-                "GET",
-                "/posts/",
-                params={
-                    "tournaments": tournament,
-                    "statuses": "open",
-                    "limit": min(limit - len(results), 100),
-                    "offset": len(results),
-                    "with_cp": "true",
-                },
-            )
-            batch: list[dict[str, Any]] = page.get("results", []) if page else []
-            results.extend(batch)
-            if not batch or not (page or {}).get("next"):
+        offset = 0  # posts the API has returned, malformed ones included
+        malformed = 0
+        while offset < limit:
+            try:
+                page = self._request(
+                    "GET",
+                    "/posts/",
+                    params={
+                        "tournaments": tournament,
+                        "statuses": "open",
+                        "limit": min(limit - offset, 100),
+                        "offset": offset,
+                        "with_cp": "true",
+                    },
+                )
+            except (MetaculusError, ValueError) as exc:
+                if not results:
+                    raise
+                raise IncompletePostList(str(exc), results) from exc
+            batch = page.get("results") if isinstance(page, dict) else None
+            if not isinstance(batch, list):
+                raise IncompletePostList("GET /posts/ -> missing results list", results)
+            valid = [p for p in batch
+                     if isinstance(p, dict) and isinstance(p.get("id"), int | str)]
+            results.extend(valid)
+            offset += len(batch)
+            # Skip a malformed post but keep paging: stopping here would hide every
+            # later page's questions. It is still reported once all pages are read.
+            malformed += len(batch) - len(valid)
+            if not batch or not page.get("next"):
                 break
+        if malformed:
+            raise IncompletePostList(
+                f"GET /posts/ -> malformed post ({malformed} skipped)", results[:limit])
         return results[:limit]
 
     def tournaments(self, *, limit: int = 300) -> list[dict[str, Any]]:
