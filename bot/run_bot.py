@@ -489,6 +489,41 @@ def question_text(post: dict[str, Any], question: dict[str, Any], field: str) ->
     return own or group
 
 
+def numeric_axis(question: dict[str, Any]) -> str:
+    """Describe the platform's unit and, when unambiguous, its discrete outcome grid.
+
+    The unit of a reported number can differ from its rounding increment. The
+    payroll questions, for example, resolve in jobs at intervals of 1,000 jobs.
+    """
+    if question.get("type") not in ("numeric", "discrete"):
+        return ""
+    unit = question.get("unit")
+    text = ""
+    if isinstance(unit, str) and unit.strip():
+        text = ("Platform unit for percentiles, expected_value, base_rate and dispersion_90_10"
+                f" = {json.dumps(unit.strip(), ensure_ascii=False)}\n")
+    scaling = question.get("scaling") or {}
+    if question["type"] != "discrete" or scaling.get("zero_point") is not None:
+        return text
+    # Check the nominal endpoints against the bin edges. A malformed or partial
+    # grid must never block a forecast, or imply a step on a nonlinear scale.
+    n = question.get("inbound_outcome_count") or scaling.get("inbound_outcome_count")
+    if not isinstance(n, int) or n < 2:
+        return text
+    try:
+        lo, hi = float(scaling["nominal_min"]), float(scaling["nominal_max"])
+        left, right = float(scaling["range_min"]), float(scaling["range_max"])
+        step = (hi - lo) / (n - 1)
+        if (math.isfinite(step) and step > 0
+                and math.isclose(lo - left, step / 2, rel_tol=1e-6)
+                and math.isclose(right - hi, step / 2, rel_tol=1e-6)):
+            text += (f"Discrete grid for in-range outcomes only = {lo:.12g} to {hi:.12g}, "
+                     f"step {step:.12g}\n")
+    except (KeyError, TypeError, ValueError, OverflowError):
+        pass
+    return text
+
+
 def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | None) -> str:
     # The 2026-07-06 Lovable miss (q44378, 8% vs crowd 31%): the brief's only timestamp
     # was "Closes: <ts>" — the forecast-lock time — and the agent read it as the event
@@ -525,6 +560,7 @@ def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | N
         # probability FIRST and lets the percentiles describe the in-range shape.
         parts.append(
             "\n## Bounds\n"
+            f"{numeric_axis(question)}"
             f"range_min={scaling.get('range_min')} range_max={scaling.get('range_max')} "
             f"zero_point={scaling.get('zero_point')} "
             f"open_lower={question.get('open_lower_bound')} "
