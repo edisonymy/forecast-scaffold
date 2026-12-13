@@ -17,7 +17,9 @@ ROOT = HERE.parents[2]  # repo-relative: no home path in a committed script
 SCRAPE = ROOT / "bench" / "analysis" / "minibench-2026-08-24-community-scrape-2026-09-03.txt"
 OVERLAY = ROOT / "bot" / "journal" / "resolutions.jsonl"
 sys.path.insert(0, str(ROOT / "bot"))
+sys.path.insert(0, str(ROOT))
 import priors  # noqa: E402
+from bench.sync_resolutions import load_outcomes
 
 
 def num(s: str):
@@ -65,17 +67,6 @@ def load_arm(names: list[str]) -> dict[int, dict]:
     return rows
 
 
-def outcomes() -> dict[int, object]:
-    out = {}
-    if OVERLAY.exists():
-        for line in OVERLAY.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                r = json.loads(line)
-                if r.get("status") == "resolved":
-                    out[int(r["question_id"])] = r.get("outcome")
-    return out
-
-
 def spread_of(r: dict) -> float | None:
     if r.get("question_type") == "binary":
         d = r.get("raw_draws") or []
@@ -108,7 +99,7 @@ def main() -> None:
     crowd = load_crowd()
     old = load_arm(["old.jsonl", "old2.jsonl", "old3.jsonl"])
     new = load_arm(["new.jsonl", "new2.jsonl", "new3.jsonl", "branch.jsonl"])
-    res = outcomes()
+    res = load_outcomes(OVERLAY)
     qids = sorted(set(old) & set(new))
     print(f"paired questions: {len(qids)} (old {len(old)}, new {len(new)})\n")
     hdr = f"{'qid':>6} {'type':<7} {'crowd':>22} {'old':>24} {'new':>24} {'sprO':>5} {'sprN':>5} {'$old':>5} {'$new':>5} {'srcO':>4} {'srcN':>4}  title"

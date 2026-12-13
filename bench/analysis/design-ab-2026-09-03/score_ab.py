@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 from forecast_scaffold.core import percentiles_to_cdf  # noqa: E402
 from bench.analysis.minibench_numeric_tails import boot_ci, score_row  # noqa: E402
+from bench.sync_resolutions import load_outcomes
 
 
 def load(names):
@@ -27,12 +28,7 @@ def load(names):
     return out
 
 
-res = {}
-for line in (ROOT / "bot" / "journal" / "resolutions.jsonl").read_text(encoding="utf-8").splitlines():
-    if line.strip():
-        r = json.loads(line)
-        if r.get("status") == "resolved":
-            res[int(r["question_id"])] = r
+res = load_outcomes(ROOT / "bot" / "journal" / "resolutions.jsonl")
 
 
 def logscore(p, y):
@@ -45,8 +41,7 @@ q = sorted(set(old) & set(new) & set(res))
 
 bin_d, num_d, rows = [], [], []
 for qid in q:
-    o, n, r = old[qid], new[qid], res[qid]
-    y = r.get("outcome")
+    o, n, y = old[qid], new[qid], res[qid]
     if o["question_type"] == "binary" and isinstance(y, bool):
         do, dn = logscore(o["probability"], y), logscore(n["probability"], y)
         bin_d.append(dn - do)

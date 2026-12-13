@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from bench.analysis.minibench_numeric_tails import boot_ci  # noqa: E402
+from bench.sync_resolutions import load_outcomes
 
 PRODUCTION = ROOT / "bot" / "journal" / "forecasts.jsonl"
 OVERLAY = ROOT / "bot" / "journal" / "resolutions.jsonl"
@@ -71,14 +72,7 @@ def latest_binary_rows(path: Path) -> dict[int, dict]:
 
 
 def outcomes(path: Path) -> dict[int, bool]:
-    out: dict[int, bool] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        row = json.loads(line)
-        if row.get("status") == "resolved" and isinstance(row.get("outcome"), bool):
-            out[int(row["question_id"])] = bool(row["outcome"])
-    return out
+    return {qid: value for qid, value in load_outcomes(path).items() if isinstance(value, bool)}
 
 
 def log_score(p: float, y: bool) -> float:

@@ -111,7 +111,7 @@ def resolved_history(overlay_rows: list[dict[str, Any]], journal_rows: list[dict
                 by_qid[int(qid)] = row
     out: list[dict[str, Any]] = []
     for qid, res in latest.items():
-        if res.get("status") != "resolved" or res.get("annulled"):
+        if res.get("status") != "resolved" or res.get("annulled") or res.get("outcome") is None:
             continue
         journal = by_record.get(str(res.get("record_id"))) or by_qid.get(qid)
         if journal is None:

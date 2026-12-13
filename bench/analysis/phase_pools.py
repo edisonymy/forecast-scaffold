@@ -101,6 +101,7 @@ sys.path.insert(0, str(ROOT))
 from forecast_scaffold.core import percentiles_to_cdf, pool_escape_mass  # noqa: E402
 
 from bench.analysis.minibench_numeric_tails import boot_ci, score_row  # noqa: E402
+from bench.sync_resolutions import load_outcomes
 
 JOURNAL = ROOT / "bot" / "journal" / "forecasts.jsonl"
 OVERLAY = ROOT / "bot" / "journal" / "resolutions.jsonl"
@@ -144,29 +145,6 @@ def load_rows(journal: Path) -> list[dict[str, Any]]:
             if prior is None or str(row.get("forecast_at")) >= str(prior.get("forecast_at")):
                 latest[int(qid)] = row
     return sorted(latest.values(), key=lambda r: r["source"]["question_id"])
-
-
-def load_outcomes(overlay: Path) -> dict[int, Any]:
-    """question_id -> raw outcome for every RESOLVED (not annulled) overlay row."""
-    outcomes: dict[int, Any] = {}
-    if not overlay.exists():
-        return outcomes
-    with overlay.open(encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                res = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            qid = res.get("question_id")
-            if qid is None or res.get("annulled") or res.get("status") != "resolved":
-                continue
-            if res.get("outcome") is None:
-                continue
-            outcomes[int(qid)] = res["outcome"]
-    return outcomes
 
 
 def numeric_outcome(raw: Any, scaling: dict[str, Any]) -> float | None:

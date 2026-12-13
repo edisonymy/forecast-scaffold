@@ -101,8 +101,16 @@ def load_overlay(path: Path) -> dict[int, dict[str, Any]]:
                 row = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            out[int(row["question_id"])] = row  # latest line wins
+            if isinstance(row, dict) and row.get("question_id") is not None:
+                out[int(row["question_id"])] = row  # latest line wins
     return out
+
+
+def load_outcomes(path: Path) -> dict[int, Any]:
+    """Apply the latest snapshot before filtering. An annulment revokes a result."""
+    return {qid: row["outcome"] for qid, row in load_overlay(path).items()
+            if row.get("status") == "resolved" and not row.get("annulled")
+            and row.get("outcome") is not None}
 
 
 def post_id_of(row: dict[str, Any]) -> int | None:
