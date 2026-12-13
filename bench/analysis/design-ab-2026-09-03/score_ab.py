@@ -80,11 +80,14 @@ if bin_d:
     lo, hi = boot_ci(bin_d)
     print(f"\nBINARY log-score delta (new-old): mean {st.mean(bin_d):+.4f} CI90 [{lo:+.4f}, {hi:+.4f}]  "
           f"new better on {sum(1 for d in bin_d if d > 0)}/{len(bin_d)}")
-    print(f"  in spot-peer points (x50): {50*st.mean(bin_d):+.2f}/q")
+    # Fix the other forecasts. Only continuous questions halve the peer log score.
+    print(f"  in binary spot-peer points (x100): {100*st.mean(bin_d):+.2f}/q "
+          f"CI90 [{100*lo:+.2f}, {100*hi:+.2f}]")
 if num_d:
     lo, hi = boot_ci(num_d)
     print(f"CONTINUOUS platform-score delta (new-old): mean {st.mean(num_d):+.2f}/q CI90 [{lo:+.2f}, {hi:+.2f}]  "
           f"new better on {sum(1 for d in num_d if d > 0)}/{len(num_d)}")
-alld = [d for *_, d in rows]
-print(f"\nheadline: {len(alld)} paired resolved questions; the two designs are "
-      f"{'indistinguishable' if abs(st.mean(bin_d or [0]))<0.05 else 'different'} on this sample.")
+if bin_d:
+    direction = "below" if abs(st.mean(bin_d)) < 0.05 else "at or above"
+    print(f"\nBinary subset (n={len(bin_d)}): absolute mean log delta {direction} "
+          "0.05 (5 spot-peer points/q).")

@@ -15,9 +15,9 @@ Design (equal cost, paired, prospective, no submission from the candidate):
     open MiniBench binaries with a config whose medium/high tiers set run_angles=["P","P"],
     writing to its OWN journal file (never bot/journal/forecasts.jsonl), within an hour
     of the production forecast so both see the same world.
-  - At resolution, score both arms with the log score ln p(outcome): the spot peer score
-    is 50*(ln p - field mean ln p) and the field term cancels in a paired difference, so
-    the paired log-score delta IS the paired spot-peer delta up to the factor 50.
+  - At resolution, score both arms with the log score ln p(outcome). Holding all other
+    forecasts fixed, their mean log probability cancels. A binary spot-peer difference
+    is 100 times the paired log-score difference. Only continuous scores divide by two.
 
 DECISION RULE (fixed now): pool two MiniBench waves (target n >= 40 paired binaries).
 PROMOTE the candidate (replace lenses with plain replicates in config) if the paired
@@ -99,7 +99,9 @@ def main() -> int:
     cost_c = st.mean(float(c.get("cost_usd") or 0) for _, c, _, _ in paired)
     cost_p = st.mean(float(p.get("cost_usd") or 0) for _, _, p, _ in paired)
     print(f"paired log-score delta (candidate - production): mean {st.mean(deltas):+.4f} "
-          f"CI90 [{lo:+.4f}, {hi:+.4f}]  (x50 = spot-peer points: {50 * st.mean(deltas):+.1f}/q)")
+          f"CI90 [{lo:+.4f}, {hi:+.4f}]")
+    print(f"  in binary spot-peer points (x100): {100 * st.mean(deltas):+.2f}/q "
+          f"CI90 [{100 * lo:+.2f}, {100 * hi:+.2f}]")
     print(f"helps on {sum(1 for d in deltas if d > 0)}/{len(deltas)}; "
           f"cost/q candidate ${cost_c:.2f} vs production ${cost_p:.2f} "
           f"(ratio {cost_c / cost_p if cost_p else float('nan'):.2f})")
