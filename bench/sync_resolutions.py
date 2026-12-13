@@ -189,10 +189,17 @@ def overlay_entry(
     same = prev.get("status") == status and prev.get("resolution_raw") == raw
     old = prev if same and prev.get("record_id") == row.get("id") else {}
     mf = question.get("my_forecasts") or {}
-    scores = mf.get("score_data") or {}
+    # Metaculus builds score_data from the current score rows. If the block is
+    # present, a formerly populated key can disappear on rescoring. Missing
+    # account data altogether supplies no new evidence on an unchanged record.
+    scores = mf.get("score_data")
+    if scores is None:
+        scores = old
     fv = (mf.get("latest") or {}).get("forecast_values")
+    if "latest" in mf and mf["latest"] is None:
+        fv = []  # explicit absence, distinct from a partial response
     pit = pit_of(fv, outcome, question.get("scaling")) if qtype in CONTINUOUS else None
-    if not fv or not question.get("scaling"):
+    if fv is None or (fv and not question.get("scaling")):
         pit = old.get("pit")
     return {
         "question_id": int(question["id"]),
@@ -207,11 +214,8 @@ def overlay_entry(
         "resolved_at": question.get("actual_resolve_time", old.get("resolved_at")),
         "close_time": (question.get("actual_close_time") or question.get("scheduled_close_time")
                        or prev.get("close_time")),
-        # An omitted key on the same verdict is not a retraction. Explicit nulls
-        # (removed scores) and zero are both meaningful. Ignore stale score data
-        # still present on an annulled or reopened question.
-        **{key: scores.get(key, old.get(key)) if status == "resolved" else None
-           for key in SCORE_FIELDS},
+        # Ignore even populated scores on an annulled or reopened question.
+        **{key: scores.get(key) if status == "resolved" else None for key in SCORE_FIELDS},
         "pit": pit,
         "forecast_values_n": len(fv) if fv is not None else old.get("forecast_values_n", 0),
         "synced_at": _now_iso(),

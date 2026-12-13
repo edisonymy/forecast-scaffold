@@ -152,6 +152,37 @@ def test_score_only_changes_omissions_and_retractions(sync_files, field):
     assert run() == 1 and sr.load_overlay(overlay)[2][field] is None
 
 
+def test_score_removed_from_complete_mapping_on_unchanged_verdict(sync_files):
+    posts, _, record, run, overlay = sync_files
+    record(1, 2)
+    posts[1] = [_question(2, spot_peer_score=10, peer_score=0)]
+    assert run() == 1
+    account = posts[1][0]["my_forecasts"]
+    del account["score_data"]
+    assert run() == 0
+    account["score_data"] = {"peer_score": 0, "spot_peer_archived_score": 10}
+    assert run() == 1
+    row = sr.load_overlay(overlay)[2]
+    assert row["spot_peer_score"] is None and row["peer_score"] == 0
+    account["score_data"] = {}
+    assert run() == 1 and sr.load_overlay(overlay)[2]["peer_score"] is None
+    assert run() == 0
+
+
+def test_latest_removed_clears_old_pit_but_missing_field_preserves_it(sync_files):
+    posts, _, record, run, overlay = sync_files
+    record(1, 2)
+    posts[1] = [_question(2)]
+    assert run() == 1
+    account = posts[1][0]["my_forecasts"]
+    del account["latest"]
+    assert run() == 0 and sr.load_overlay(overlay)[2]["pit"] == 0.4
+    account["latest"] = None
+    assert run() == 1
+    row = sr.load_overlay(overlay)[2]
+    assert row["forecast_values_n"] == 0 and row["pit"] is None
+
+
 @pytest.mark.parametrize("status,raw", [("resolved", "annulled"), ("annulled", None),
                                          ("open", None), ("closed", None)])
 def test_invalidated_result_no_longer_scored(sync_files, status, raw):
