@@ -525,8 +525,55 @@ class TestShapes:
         proxy = journal_lines[-1]
         # the parent record is first; the proxy links back to it
         assert proxy["fast_proxy"] is True
+        assert proxy["dry_run"] is True
         assert proxy["parent_id"] == journal_lines[0]["id"]
         assert proxy["probability"] == 0.7
+
+    @pytest.mark.parametrize("bad", [
+        {"fast_proxies": {"question": "not a list"}},
+        {"fast_proxies": [{"probability": 10**500}]},
+        {"raw_draws": 3, "what_would_change_my_mind": None, "sources": 7},
+        {"percentiles_pre_guard": {"50": "invented"}},
+    ])
+    def test_optional_metadata_cannot_block_a_valid_answer(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, bad: dict[str, Any],
+    ) -> None:
+        client = SubmitCaptureClient()
+        config = config_with_tiers({"medium": {"draws": 1, "searches": 1, "runs": 1}})
+        agent, record, ok = run(monkeypatch, tmp_path, [fenced({**RESEARCH, **bad})],
+                                config=config, dry_run=False, client=client)
+        assert ok and len(agent.calls) == 1
+        assert client.submitted == [("binary", 0.30)]
+        assert record and record["probability"] == 0.30
+        assert "percentiles_pre_guard" not in record
+
+    @pytest.mark.parametrize("break_parent", [False, True])
+    def test_only_the_primary_append_is_required_before_submission(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, break_parent: bool,
+    ) -> None:
+        client = SubmitCaptureClient()
+        original = Journal.append
+
+        def append(journal: Journal, record: Any) -> None:
+            if break_parent or record.question == "First":
+                raise OSError("write failed")
+            original(journal, record)
+
+        monkeypatch.setattr(Journal, "append", append)
+        payload = {**RESEARCH, "fast_proxies": [
+            {"question": q, "resolve_by": "2027-01-31", "probability": 0.6}
+            for q in ("First", "Second")
+        ]}
+        if break_parent:
+            with pytest.raises(OSError, match="write failed"):
+                run(monkeypatch, tmp_path, [fenced(payload)] * 3, dry_run=False, client=client)
+            assert not client.submitted
+            return
+        _, proxy, ok = run(monkeypatch, tmp_path, [fenced(payload)] * 3,
+                           dry_run=False, client=client)
+        assert ok and proxy and proxy["question"] == "Second" and not proxy["dry_run"]
+        assert len(client.submitted) == 1
+        assert client.submitted[0][1] == pytest.approx(0.30)
 
     def test_run_models_take_the_last_runs_one_each(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
