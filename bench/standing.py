@@ -107,8 +107,11 @@ def tournament_questions(client: MetaculusClient, slug: str) -> list[dict[str, A
     questions: list[dict[str, Any]] = []
     offset = 0
     while True:
+        # Metaculus only prefetches my_forecasts with this flag. Without it, any
+        # forecast newer than the local resolution sync looks like a coverage miss.
+        # Like journal_alarm, we only consult the account data, never the aggregate.
         page = client._request("GET", "/posts/", params=[
-            ("tournaments", slug), ("limit", 100), ("offset", offset), ("with_cp", "false"),
+            ("tournaments", slug), ("limit", 100), ("offset", offset), ("with_cp", "true"),
             *(("statuses", status) for status in ALL_STATUSES)]) or {}
         batch = page.get("results") or []
         for post in batch:
