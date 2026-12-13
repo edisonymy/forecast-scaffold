@@ -257,26 +257,36 @@ def html_to_text(markup: str) -> str:
     return f"{title}\n\n{body}" if title else body
 
 
-def find_windows(text: str, needle: str) -> str:
+def _windows(text: str, needle: str) -> tuple[str, int]:
     """Windows of ~WINDOW chars around the first MAX_MATCHES matches, merged on overlap."""
-    hits = list(re.finditer(re.escape(needle), text, re.I))
     spans: list[list[int]] = []
-    for m in hits[:MAX_MATCHES]:
+    hits = 0
+    for m in re.finditer(re.escape(needle), text, re.I):
+        hits += 1
+        if hits > MAX_MATCHES:
+            continue
         start, end = max(0, m.start() - WINDOW), min(len(text), m.end() + WINDOW)
         if spans and start <= spans[-1][1]:
             spans[-1][1] = end
         else:
             spans.append([start, end])
     if not hits:
-        return f"[find {needle!r}: no match]"
-    head = f"[find {needle!r}: {len(hits)} match(es), windows around the first {MAX_MATCHES}]"
-    return "\n".join([head] + [f"\n[@{s}] {text[s:e]}" for s, e in spans])
+        return f"[find {needle!r}: no match]", 0
+    head = f"[find {needle!r}: {hits} match(es), windows around the first {MAX_MATCHES}]"
+    return "\n".join([head] + [f"\n[@{s}] {text[s:e]}" for s, e in spans]), hits
+
+
+def find_windows(text: str, needle: str) -> str:
+    return _windows(text, needle)[0]
 
 
 def fetch_raw(url: str, find: str = "", max_chars: int = 20000, *,
-              deny: tuple[str, ...] = (), net: Net = DEFAULT_NET) -> str:
+              deny: tuple[str, ...] = (), net: Net = DEFAULT_NET,
+              _metrics: dict[str, str] | None = None) -> str:
     limit = max(1, min(int(max_chars), HARD_CAP))
     resp = safe_get(url, deny, net)
+    if _metrics is not None and resp.status >= 400:
+        _metrics["result"] = "http_404" if resp.status == 404 else "http_other"
     if not is_text_type(resp.ctype, resp.body):
         raise ToolError(f"refused: content type {resp.ctype or 'unknown'} is not text "
                         "(images, video, audio, archives and PDF are not supported)")
@@ -286,7 +296,11 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, *,
     header = (f"{resp.url} | HTTP {resp.status} | {resp.ctype or 'unknown'} | "
               f"full text {len(text)} chars"
               + (" (download stopped at 3 MB)" if resp.clipped else ""))
-    body = find_windows(text, str(find)) if find else text
+    body, hits = _windows(text, str(find)) if find else (text, None)
+    # Classify before truncation, without inspecting untrusted text for tool messages.
+    if _metrics is not None and resp.status < 400:
+        _metrics["result"] = ("empty" if not text.strip() else
+                              "no_match" if hits == 0 else "text")
     if len(body) > limit:
         body = (body[:limit] + f"\n[truncated: showing {limit} of {len(body)} chars; "
                 "raise max_chars (cap 60000) or use find]")
@@ -323,31 +337,33 @@ class Server(NamedTuple):
     net: Net = DEFAULT_NET
 
 
-def _log(server: Server, name: str, args: dict[str, Any], ok: bool, chars: int) -> None:
+def _log(server: Server, name: str, args: dict[str, Any], ok: bool, chars: int,
+         metrics: dict[str, str]) -> None:
     if server.log is None:
         return
-    event: dict[str, Any] = {"tool": name, "ok": ok, "chars": chars}
+    event: dict[str, Any] = {"tool": name, "ok": ok, "chars": chars, **metrics}
     try:
         event["host"] = urlsplit(str(args.get("url", ""))).hostname or ""
     except ValueError:
         event["host"] = ""
-    with contextlib.suppress(OSError), server.log.open("a", encoding="utf-8") as fh:
+    with contextlib.suppress(OSError, UnicodeError), server.log.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(event, ensure_ascii=False) + "\n")
 
 
 def call_tool(name: str, args: dict[str, Any], server: Server) -> tuple[str, bool]:
     unknown = set(args) - ALLOWED_ARGS[name]
+    metrics: dict[str, str] = {}
     try:
         if unknown:
             raise ToolError(f"unknown argument(s): {', '.join(sorted(unknown))}")
-        text, ok = TOOLS[name](**args, deny=server.deny, net=server.net), True
+        text, ok = TOOLS[name](**args, deny=server.deny, net=server.net, _metrics=metrics), True
     except ToolError as exc:
         text, ok = str(exc), False
     except (TypeError, ValueError) as exc:
         text, ok = f"invalid arguments: {str(exc)[:200]}", False
     except Exception as exc:  # noqa: BLE001 - any fault is a tool-level error
         text, ok = f"[{type(exc).__name__}] {str(exc)[:300]}", False
-    _log(server, name, args, ok, len(text))
+    _log(server, name, args, ok, len(text), metrics)
     return text, ok
 
 

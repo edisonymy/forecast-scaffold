@@ -2,7 +2,7 @@
 
 import json
 
-from bench.depth import drift, main, medians, research_calls
+from bench.depth import drift, main, medians, raw_results, research_calls
 
 
 def _trace(path, at, *, seconds, sources, model="m", ok=True):
@@ -18,6 +18,17 @@ def test_medians_skip_measures_a_call_never_recorded():
     row = medians([{"seconds": 10, "sources": ["a"]}, {"seconds": 30, "sources": []}])
     assert row["seconds"] == 20 and row["sources"] == 0.5
     assert "turns" not in row and "output tokens" not in row
+
+
+def test_raw_results_distinguish_unknown_old_successes_and_failures():
+    assert not raw_results([{}, {"usage": {"web_search": 1}}])
+    calls = [{}, {"usage": {"fetch_raw": 2, "fetch_raw_failed": 1}},
+             {"usage": {"fetch_raw": 3, "fetch_raw_text": 1, "fetch_raw_no_match": 2,
+                        "fetch_raw_failed": 2, "fetch_raw_http_404": 1, "fetch_raw_http_other": 1}},
+             {"usage": {"fetch_raw": 0}}]
+    report = raw_results(calls)
+    assert "3 measured runs: 5 OK (1 text, 0 empty, 2 no match, 2 unknown)" in report
+    assert "3 failed (1 HTTP 404, 1 other HTTP, 1 unclassified)" in report
 
 
 def test_drift_flags_both_directions_and_ignores_missing_measures():

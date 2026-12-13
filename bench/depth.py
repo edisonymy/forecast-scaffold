@@ -38,7 +38,7 @@ MEASURES: dict[str, Callable[[dict[str, Any]], float | None]] = {
     "seconds": lambda c: c.get("seconds"),
     "sources": lambda c: len(c.get("sources") or []),
     "searches": lambda c: (c.get("usage") or {}).get("web_search"),
-    "pages read raw": lambda c: (c.get("usage") or {}).get("fetch_raw"),
+    "raw fetches OK": lambda c: (c.get("usage") or {}).get("fetch_raw"),
     "turns": lambda c: (c.get("usage") or {}).get("num_turns"),
     "output tokens": lambda c: (c.get("usage") or {}).get("output"),
     "cost usd": lambda c: c.get("cost_usd"),
@@ -66,6 +66,23 @@ def medians(calls: list[dict[str, Any]]) -> dict[str, float]:
         if values:
             out[name] = statistics.median(values)
     return out
+
+
+def raw_results(calls: list[dict[str, Any]]) -> str:
+    """Raw calls are sparse. Report totals even when both medians are zero."""
+    uses = [c["usage"] for c in calls if (c.get("usage") or {}).get("fetch_raw") is not None]
+    if not uses:
+        return ""
+
+    def total(suffix: str) -> int:
+        return sum(u.get("fetch_raw" + suffix, 0) for u in uses)
+
+    ok, failed = total(""), total("_failed")
+    text, empty, miss = total("_text"), total("_empty"), total("_no_match")
+    return (f"raw totals across {len(uses)} measured runs: {ok} OK "
+            f"({text} text, {empty} empty, {miss} no match, {ok - text - empty - miss} unknown), "
+            f"{failed} failed ({total('_http_404')} HTTP 404, {total('_http_other')} other HTTP, "
+            f"{failed - total('_http_404') - total('_http_other')} unclassified)")
 
 
 def drift(recent: dict[str, float], baseline: dict[str, float],
@@ -108,6 +125,8 @@ def main(argv: list[str] | None = None) -> int:
         cells = "  ".join(f"{name} {row[name]:,.{0 if row[name] >= 100 else 2}f}"
                           for name in MEASURES if name in row)
         print(f"{label:28s} n={len(calls):4d}  {cells}")
+        if raw := raw_results(calls):
+            print(f"  {raw}")
     if not windows["recent"] or not windows["baseline"]:
         print("not enough runs in both windows to compare")
         return 0
