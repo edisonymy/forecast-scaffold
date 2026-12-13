@@ -1057,8 +1057,9 @@ def _as_float(value: Any) -> float | None:
     """Optional numeric fields arrive from the agent; a stray string must degrade to
     None (field omitted), not crash record creation after the forecast is already made."""
     try:
-        return float(value)
-    except (TypeError, ValueError):
+        result = float(value)
+        return result if math.isfinite(result) else None
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -1989,6 +1990,14 @@ def research_run(
                 except (TypeError, ValueError):
                     errors.append('every "base_rate" value must be a number')
         if not errors:
+            # Keep a valid answer when optional journal metadata has the wrong
+            # shape. This is AFTER the source check, before either trace or record.
+            for key in ("what_would_change_my_mind", "raw_draws", "sources"):
+                if key in candidate and not isinstance(candidate[key], list):
+                    print(f"  warning: ignoring non-list {key}")
+                    del candidate[key]
+            # Only a real guard retry can supply its own before-image.
+            candidate.pop("percentiles_pre_guard", None)
             if attempt:
                 print(
                     f"  repaired on retry: {question.get('id')} "
@@ -2492,19 +2501,20 @@ def record_fast_proxies(
     journal: Journal, payload: dict[str, Any], record: ForecastRecord, provider: str,
 ) -> None:
     """Journal the run's fast-proxy sub-questions (slow questions only)."""
-    for proxy in (payload.get("fast_proxies") or [])[:2]:
+    proxies = payload.get("fast_proxies", [])
+    if not isinstance(proxies, list):
+        print("  warning: ignoring non-list fast_proxies")
+        return
+    for proxy in proxies[:2]:
         # Journal-only calibration signals for slow questions — never submitted anywhere.
         if not isinstance(proxy, dict):
             continue
-        try:
-            proxy_p = float(proxy.get("probability", 0.0))
-        except (TypeError, ValueError):
+        proxy_p = _as_float(proxy.get("probability"))
+        proxy_q = str(proxy.get("question") or "").strip()
+        proxy_by = str(proxy.get("resolve_by") or "")[:10]
+        if proxy_p is None or not (0.0 < proxy_p < 1.0) or not proxy_q or not proxy_by:
             continue
-        proxy_q = str(proxy.get("question", "")).strip()
-        proxy_by = str(proxy.get("resolve_by", ""))[:10]
-        if not (0.0 < proxy_p < 1.0) or not proxy_q or not proxy_by:
-            continue
-        journal.append(ForecastRecord(
+        subquestion = ForecastRecord(
             question=proxy_q[:300],
             question_type="binary",
             resolution_criterion=str(proxy.get("criterion") or proxy_q)[:500],
@@ -2513,11 +2523,17 @@ def record_fast_proxies(
             probability=proxy_p,
             parent_id=record.id,
             fast_proxy=True,
+            dry_run=record.dry_run,
             effort=record.effort,
             model=record.model,
             provider=provider,
             reasoning=f"fast proxy for: {record.question[:200]}",
-        ))
+        )
+        try:
+            journal.append(subquestion)
+        except (OSError, UnicodeError) as exc:
+            print(f"  warning: fast proxy not written ({type(exc).__name__})")
+            continue
         print(f"  fast proxy recorded: {proxy_q[:60]!r} @ {proxy_p:.2f}")
 
 
