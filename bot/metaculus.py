@@ -60,11 +60,11 @@ class MetaculusClient:
         # duplicating a public comment is worse than dropping a private one.
         retriable = method == "GET" or path == "/questions/forecast/"
         attempts = 3 if retriable else 1
-        payload = ""
+        payload = b""
         for attempt in range(attempts):
             try:
                 with urllib.request.urlopen(request, timeout=60) as response:
-                    payload = response.read().decode("utf-8")
+                    payload = response.read()
                 break
             except urllib.error.HTTPError as exc:
                 detail = exc.read().decode("utf-8", errors="replace")[:500]
@@ -95,7 +95,12 @@ class MetaculusClient:
                     time.sleep(2 * (attempt + 1))
                     continue
                 raise MetaculusError(f"{method} {path} -> {exc or type(exc).__name__}") from exc
-        return json.loads(payload) if payload else None
+        try:
+            return json.loads(payload.decode("utf-8")) if payload else None
+        except ValueError as exc:
+            # A broken response is a platform fault, never a strike against the
+            # question. An ambiguous POST may already have landed. Do not resend.
+            raise MetaculusError(f"{method} {path} -> invalid JSON response") from exc
 
     # -- reads -------------------------------------------------------------
     def open_posts(self, tournament: str | int, *, limit: int = 100) -> list[dict[str, Any]]:

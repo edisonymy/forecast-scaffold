@@ -155,6 +155,27 @@ class TestCollectOpenPosts:
 
 
 class TestTransientRetry:
+    @pytest.mark.parametrize("payload", [b'{"partial":', b'\xff', b"<html>busy</html>"])
+    def test_invalid_reply_is_a_platform_error_without_reposting(
+        self, monkeypatch: pytest.MonkeyPatch, payload: bytes,
+    ) -> None:
+        calls = []
+
+        def reply(request: Any, timeout: int = 60) -> io.BytesIO:
+            calls.append(request.get_method())
+            return io.BytesIO(payload)
+
+        monkeypatch.setattr(metaculus.urllib.request, "urlopen", reply)
+        with pytest.raises(metaculus.MetaculusError, match="invalid JSON response") as error:
+            MetaculusClient(token="t").submit_binary(123, 0.4)
+        assert run_bot.is_transient_platform_error(error.value)
+        assert calls == ["POST"] and "busy" not in str(error.value)
+
+    def test_empty_success_body_is_still_accepted(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(metaculus.urllib.request, "urlopen",
+                            lambda *args, **kwargs: io.BytesIO(b""))
+        assert MetaculusClient(token="t").submit_binary(123, 0.4) is None
+
     def test_read_timeout_is_retried(self, monkeypatch: pytest.MonkeyPatch) -> None:
         # A timeout while reading the body is a bare TimeoutError, not a URLError.
         monkeypatch.setattr(metaculus.time, "sleep", lambda s: None)
