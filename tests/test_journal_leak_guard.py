@@ -481,6 +481,7 @@ def test_cli_redacts_model_authored_trace_text_and_refuses_sources(
     private_marker = "private" + "-marker-739"
     doc = trace()
     doc["calls"][0]["dossier"] = f"digest mentions {private_marker}"
+    doc["calls"][0]["dispersion_basis"] = f"spread mentions {private_marker}"
     doc["calls"][1]["disagreements"][0]["claim"] = f"claim about {private_marker}"
     target = traces / "2026-09-07-abcd1234.json"
     target.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -490,15 +491,17 @@ def test_cli_redacts_model_authored_trace_text_and_refuses_sources(
     assert guard.main(["--root", str(tmp_path), "bot/journal/"]) == 1
     blocked = capsys.readouterr()
     assert "calls.[0].dossier" in blocked.err
+    assert "calls.[0].dispersion_basis" in blocked.err
     assert "calls.[1].disagreements.[0].claim" in blocked.err
     assert private_marker not in blocked.out + blocked.err
 
     assert guard.main(
         ["--root", str(tmp_path), "--redact-model-output", "bot/journal/"]
     ) == 0
-    assert "redacted 2 model-output field(s)" in capsys.readouterr().out
+    assert "redacted 3 model-output field(s)" in capsys.readouterr().out
     rewritten = json.loads(target.read_text(encoding="utf-8"))
     assert rewritten["calls"][0]["dossier"] == guard.MODEL_OUTPUT_REDACTION
+    assert rewritten["calls"][0]["dispersion_basis"] == guard.MODEL_OUTPUT_REDACTION
     assert rewritten["calls"][1]["disagreements"][0]["claim"] == guard.MODEL_OUTPUT_REDACTION
     assert rewritten["calls"][0]["reasoning"] == "run one reasoning"
     assert private_marker not in target.read_text(encoding="utf-8")

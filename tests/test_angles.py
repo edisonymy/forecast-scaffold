@@ -484,6 +484,46 @@ class TestTraces:
         assert path.exists(), f"no trace at {record['trace_path']}"
         return json.loads(path.read_text(encoding="utf-8"))
 
+    def test_per_run_width_and_final_buckets_are_separate(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    ) -> None:
+        question = {**NUMERIC_Q, "unit": " jobs "}
+        outputs = [fenced(numeric_angle(
+            i, 10, 20, 30, 40, 50, dispersion_90_10=40 + i,
+            dispersion_basis=f"sample {i} " + "x" * 800,
+        )) for i in (1, 2, 3)]
+        agent, record, ok = run(monkeypatch, tmp_path, outputs, config_parallel(),
+                                question=question)
+        assert ok and record is not None and len(agent.calls) == 3
+        trace = self.trace_of(tmp_path, record)
+        for i, call in enumerate(trace["calls"], 1):
+            assert call["dispersion_90_10"] == 40 + i
+            assert call["dispersion_basis"].startswith(f"sample {i} ")
+            assert len(call["dispersion_basis"]) == 600
+        cdf = record["submitted_cdf"]
+        assert cdf == run_bot.build_submitted_cdf(record, question)[0]
+        assert trace["submitted"]["percentiles"] == record["percentiles"]
+        assert "p_above_upper" not in trace["submitted"]
+        summary = trace["cdf_summary"]
+        assert summary["unit"] == "jobs" and summary["scaling"] == record["scaling"]
+        assert summary["above"] == pytest.approx(0.001)
+        assert summary["below"] == 0
+        for q, bucket in summary["quantile_buckets"].items():
+            k = bucket["index"]
+            assert cdf[k - 1] == bucket["cdf_before"] < int(q) / 100
+            assert cdf[k] == bucket["cdf_through"] >= int(q) / 100
+
+    def test_cdf_summary_handles_both_escape_bins_and_exact_edges(self) -> None:
+        cdf = [0.1, 0.5, 0.8]
+        summary = run_bot.cdf_summary(cdf, {"zero_point": -1}, None)
+        assert summary["unit"] is None
+        assert summary["quantile_buckets"] == {
+            "10": {"index": 0, "cdf_before": 0, "cdf_through": 0.1},
+            "50": {"index": 1, "cdf_before": 0.1, "cdf_through": 0.5},
+            "90": {"index": 3, "cdf_before": 0.8, "cdf_through": 1},
+        }
+        assert cdf == [0.1, 0.5, 0.8]
+
     def test_angle_mode_trace_has_one_entry_per_call(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
@@ -494,6 +534,8 @@ class TestTraces:
         assert record["trace_path"] == f"traces/{record['id']}.json"
         trace = self.trace_of(tmp_path, record)
         assert len(trace["calls"]) == len(agent.calls) == 3
+        assert "cdf_summary" not in trace
+        assert all("dispersion_basis" not in c for c in trace["calls"])
         assert trace["architecture"] == "angle"
         assert [c["stage"] for c in trace["calls"]] == ["angle_research"] * 3
         assert [c["phase"] for c in trace["calls"]] == [1, 1, 1]

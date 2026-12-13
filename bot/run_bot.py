@@ -35,6 +35,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from bisect import bisect_left
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -353,11 +354,34 @@ def payload_estimate(payload: dict[str, Any], qtype: str) -> Any:
     return estimate
 
 
+def cdf_summary(cdf: list[float], scaling: dict[str, Any], unit: Any) -> dict[str, Any]:
+    """Unconditional quantile buckets of the exact payload, after all transformations.
+
+    The N interior bins are numbered 1..N, in the platform's scaled coordinates.
+    Bin 0 is below the lower bound and N+1 is above the upper bound. There is
+    no assumption about where within a bucket the quantile lies.
+    """
+    buckets = {}
+    for q in (10, 50, 90):
+        k = bisect_left(cdf, q / 100)
+        buckets[str(q)] = {
+            "index": k, "cdf_before": cdf[k - 1] if k else 0.0,
+            "cdf_through": cdf[k] if k < len(cdf) else 1.0,
+        }
+    return {
+        "unit": unit.strip()[:200] if isinstance(unit, str) else None,
+        "scaling": scaling,
+        "below": cdf[0], "above": 1.0 - cdf[-1],
+        "quantile_buckets": buckets,
+    }
+
+
 def _shrink_trace(doc: dict[str, Any], cap: int) -> dict[str, Any]:
     """Re-truncate the free-text fields of every call in place."""
     for call in doc.get("calls") or []:
-        if isinstance(call.get("reasoning"), str):
-            call["reasoning"] = call["reasoning"][:cap]
+        for key in ("reasoning", "dispersion_basis"):
+            if isinstance(call.get(key), str):
+                call[key] = call[key][:cap]
     return doc
 
 
@@ -1832,6 +1856,10 @@ def research_run(
             ]
         if ok and cand is not None:
             entry["estimate"] = payload_estimate(cand, qtype)
+            if qtype in CONTINUOUS:
+                # The pooled record only retains the spokesperson's explanation.
+                entry["dispersion_90_10"] = _as_float(cand.get("dispersion_90_10"))
+                entry["dispersion_basis"] = str(cand.get("dispersion_basis") or "")[:600]
             entry["reasoning"] = str(cand.get("reasoning") or "")[:MAX_TRACE_TEXT]
             entry["sources"] = [str(s)[:300] for s in cand.get("sources") or []
                                 if str(s).strip()]
@@ -2464,6 +2492,9 @@ def write_question_trace(
             "angles": state.used_angles or None,
             "aggregation": state.aggregation_note,
             "cost_usd": round(state.cost, 4),
+            **({"cdf_summary": cdf_summary(
+                record.submitted_cdf, record.scaling or {}, question.get("unit")
+            )} if record.submitted_cdf else {}),
             "pools": {
                 "pooled_runs": pooled_estimate,
                 "phase1": state.pool_phase1,
