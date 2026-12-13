@@ -122,17 +122,32 @@ def own_split(questions: list[dict[str, Any]], overlay: dict[int, dict[str, Any]
               ) -> dict[str, Any]:
     """Coverage and per-type mean spot peer score of our own forecasts in one tournament."""
     by_type: dict[str, list[float]] = defaultdict(list)
-    missed = 0
+    missed: list[int] = []
+    revised: list[int] = []
+    no_spot: list[int] = []
     for question in questions:
-        ours = overlay.get(int(question["id"]))
+        qid = int(question["id"])
+        ours = overlay.get(qid)
         if ours is None:
             # A group's later windows are listed long before they open: only a question
             # that has already closed without a forecast of ours is a miss.
-            missed += (question.get("status") in ("closed", "resolved")
-                       and not (question.get("my_forecasts") or {}).get("latest"))
-        elif ours.get("spot_peer_score") is not None:
+            if (question.get("status") in ("closed", "resolved")
+                    and not (question.get("my_forecasts") or {}).get("latest")):
+                missed.append(qid)
+            continue
+        # Sync stops fetching a question at first resolution. The tournament listing
+        # can later show a correction. Flag it without silently mixing two snapshots.
+        if ours.get("status") in ("resolved", "annulled"):
+            current = question.get("resolution")
+            previous = ours.get("resolution_raw")
+            if current is not None and previous is not None and str(current) != str(previous):
+                revised.append(qid)
+            if ours.get("status") == "resolved" and ours.get("spot_peer_score") is None:
+                no_spot.append(qid)
+        if ours.get("spot_peer_score") is not None:
             by_type[str(question.get("type"))].append(ours["spot_peer_score"])
-    return {"questions": len(questions), "missed": missed,
+    return {"questions": len(questions), "missed": len(missed), "missed_ids": missed,
+            "revised_ids": revised, "no_spot_ids": no_spot,
             "by_type": {t: {"n": len(s), "mean": statistics.fmean(s), "sum": sum(s)}
                         for t, s in sorted(by_type.items())}}
 
@@ -153,7 +168,19 @@ def report(slug: str, name: str, board: dict[str, Any] | None, split: dict[str, 
                                else "not on this leaderboard"))
         out += [f"top:  {_line(r)}" for r in board["top"]]
         out += [f"base: {_line(r)}" for r in board["baselines"]]
-    out.append(f"questions {split['questions']}  never forecast by us {split['missed']}")
+    out.append(f"questions {split['questions']}  closed/resolved with no forecast found "
+               f"{split['missed']}")
+    for key, label in (("missed_ids", "no forecast found"),
+                       ("revised_ids", "resolution differs from overlay"),
+                       ("no_spot_ids", "resolved in overlay without spot score")):
+        if ids := split.get(key):
+            out.append(f"  {label} (question IDs) " + ", ".join(map(str, sorted(ids))))
+    if board and board["me"]:
+        count = sum(s["n"] for s in split["by_type"].values())
+        total = sum(s["sum"] for s in split["by_type"].values())
+        if count != board["me"]["n"] or abs(total - board["me"]["score"]) > 0.05:
+            out.append(f"  CHECK: overlay {total:+.1f} over {count} differs from leaderboard"
+                       " (check sync lag, revisions and scoring eligibility)")
     out += [f"  {qtype:16s} n={s['n']:3d}  mean {s['mean']:+6.1f}  sum {s['sum']:+8.1f}"
             for qtype, s in split["by_type"].items()]
     return "\n".join(out)

@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from bench.standing import own_split, recent_bot_tournaments, summarize
+from bench.standing import own_split, recent_bot_tournaments, report, summarize
 
 
 def _entry(name, rank, score, n, prize=0):
@@ -57,7 +57,40 @@ def test_own_split_counts_missed_and_groups_by_type():
                3: {"spot_peer_score": None}}
     split = own_split(questions, overlay)
     assert split["questions"] == 6 and split["missed"] == 1  # q5; q4 is ours, just unsynced
+    assert split["missed_ids"] == [5]
     assert split["by_type"] == {"binary": {"n": 2, "mean": 3.0, "sum": 6.0}}
+
+
+def test_report_distinguishes_revisions_from_missing_scores_and_preserves_snapshot():
+    questions = [
+        {"id": 1, "type": "numeric", "resolution": "above_upper_bound"},
+        {"id": 2, "type": "numeric", "resolution": "3.76"},
+        {"id": 3, "type": "binary", "resolution": "annulled"},
+        {"id": 4, "type": "binary", "resolution": None},
+    ]
+    overlay = {
+        1: {"status": "resolved", "resolution_raw": "6039.0", "spot_peer_score": 3.3},
+        2: {"status": "resolved", "resolution_raw": "3.76", "spot_peer_score": None},
+        3: {"status": "annulled", "resolution_raw": "annulled"},
+        4: {"status": "resolved", "resolution_raw": "no", "spot_peer_score": 0},
+    }
+    split = own_split(questions, overlay)
+    assert split["revised_ids"] == [1]
+    assert split["no_spot_ids"] == [2]
+    assert split["missed"] == 0
+    board = summarize({"entries": [_entry("us", 1, 4, 2)]}, "us")
+    text = report("wave", "Wave", board, split)
+    assert "resolution differs from overlay (question IDs) 1" in text
+    assert "without spot score (question IDs) 2" in text
+    assert "overlay +3.3 over 2 differs" in text
+
+
+def test_report_checks_count_even_when_total_matches():
+    split = own_split([{"id": 1, "type": "binary"}], {1: {"spot_peer_score": 1.02}})
+    for count in (1, 2):
+        board = summarize({"entries": [_entry("us", 1, 1, count)]}, "us")
+        assert ("CHECK" in report("x", "X", board, split)) == (count == 2)
+    assert "CHECK" not in report("x", "X", None, split)
 
 
 def test_recent_bot_tournaments_keeps_a_long_tournament_still_running():
