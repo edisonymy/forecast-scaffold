@@ -1146,6 +1146,16 @@ class TestFailureLedger:
         counts = run_bot.recent_failure_counts(path)
         assert counts == {42: 3}  # the 2020 entry aged out; garbage ignored
 
+    def test_bad_id_and_torn_utf8_do_not_hide_good_entries(self, tmp_path: Path) -> None:
+        path = tmp_path / "failures.jsonl"
+        run_bot.record_failure(path, 1, "first")
+        with path.open("ab") as fh:
+            fh.write(b'{"error":"\xe2\x82\n')
+        for bad in ([], {}, True):
+            run_bot.record_failure(path, bad, "malformed id")
+        run_bot.record_failure(path, 2, "second")
+        assert run_bot.recent_failure_counts(path) == {1: 1, 2: 1}
+
 
 class ListClient:
     """main()-level stub: a fixed post list, no already-forecasted state."""
@@ -1282,6 +1292,29 @@ class TestMainPrefilters:
         code, forecasted = run_main(monkeypatch, tmp_path, posts)
         assert code == 0
         assert forecasted == [15]
+
+    def test_unavailable_failure_ledger_does_not_abort_batch(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys,
+    ) -> None:
+        (tmp_path / "failures.jsonl").mkdir()  # unavailable for both read and append
+        posts = [{"id": i, "question": {"id": i, "type": "binary"}} for i in (1, 2)]
+        client = ListClient(posts)
+        monkeypatch.setattr(run_bot, "MetaculusClient", lambda: client)
+        attempted = []
+
+        def forecast(_client, _post, question, *_args):
+            attempted.append(question["id"])
+            if question["id"] == 1:
+                raise ValueError("bad question")
+            return True
+
+        monkeypatch.setattr(run_bot, "forecast_question", forecast)
+        code = run_bot.main(["--tournament", "t", "--dry-run",
+                             "--journal", str(tmp_path / "j.jsonl")])
+        assert code == 1 and attempted == [1, 2]
+        out = capsys.readouterr().out
+        assert "could not read failure ledger" in out and "failure ledger write failed" in out
+        assert "forecast 1 question(s), 1 failed" in out
 
     def test_live_run_without_metaculus_token_fails_before_any_spend(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path

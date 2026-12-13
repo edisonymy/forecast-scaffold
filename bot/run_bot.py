@@ -1188,18 +1188,24 @@ def failures_path(journal_path: str) -> Path:
 def recent_failure_counts(path: Path) -> dict[Any, int]:
     """question_id -> failures inside FAILURE_WINDOW_HOURS. Unparseable lines and
     entries without a question id are ignored — the ledger is advisory, never fatal."""
-    if not path.exists():
+    try:
+        # Decode JSON per line. A torn multibyte write must not hide other entries.
+        lines = path.read_bytes().splitlines()
+    except FileNotFoundError:
+        return {}
+    except OSError as exc:
+        print(f"  warning: could not read failure ledger ({type(exc).__name__})")
         return {}
     cutoff = datetime.now(UTC) - timedelta(hours=FAILURE_WINDOW_HOURS)
     counts: dict[Any, int] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in lines:
         try:
             entry = json.loads(line)
             qid = entry.get("question_id")
             at = datetime.fromisoformat(str(entry.get("at", "")))
         except (ValueError, AttributeError):
             continue
-        if qid is None:
+        if not isinstance(qid, int | str) or isinstance(qid, bool):
             continue
         if at.tzinfo is None:
             at = at.replace(tzinfo=UTC)
@@ -1210,8 +1216,14 @@ def recent_failure_counts(path: Path) -> dict[Any, int]:
 
 def record_failure(path: Path, question_id: Any, error: str) -> None:
     entry = {"question_id": question_id, "at": _utc_now(), "error": str(error)[:300]}
-    with path.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    try:
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except (OSError, UnicodeError) as exc:
+        # Called even from main's exception handler. Keep the question failed
+        # but let unrelated new questions in this batch run.
+        print(f"  warning: failure ledger write failed for {question_id} "
+              f"({type(exc).__name__})")
 
 
 def openrouter_spend_usd(timeout: float = 20.0) -> float | None:
