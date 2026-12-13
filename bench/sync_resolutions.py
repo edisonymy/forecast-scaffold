@@ -5,7 +5,7 @@ learns how a question resolved: every row stays ``status: open`` forever, so the
 calibration layer, the Platt gate and any same-template lookup have nothing to read.
 Rewriting the journal in place would race the 10-minute CI commits (append-only JSONL
 merges cleanly; in-place rewrites do not), so resolutions live in a separate append-only
-OVERLAY file, ``bot/journal/resolutions.jsonl`` — one row per question id, latest wins.
+OVERLAY file, ``bot/journal/resolutions.jsonl`` — latest row per question id wins.
 
 What the overlay carries per question (all from the platform record, via the bot token):
   status / resolution_raw            the platform's own status and resolution string
@@ -23,7 +23,8 @@ What the overlay carries per question (all from the platform record, via the bot
 
 Rate limits: the posts endpoint 429s at roughly one request per second sustained; the
 sync sleeps ``--sleep`` seconds between calls and backs off on 429. First sync of ~400
-questions takes ~20 minutes; later syncs only touch questions not yet final.
+questions takes ~20 minutes. Later syncs fetch unfinished questions and rotate through
+1/16 of final posts per run, including annulments. Only changes append new snapshots.
 
 Usage:
     python bench/sync_resolutions.py                 # sync (incremental)
@@ -36,10 +37,10 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import os
 import statistics as st
 import sys
 import time
-import urllib.error
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -56,6 +57,9 @@ JOURNAL = ROOT / "bot" / "journal" / "forecasts.jsonl"
 OVERLAY = ROOT / "bot" / "journal" / "resolutions.jsonl"
 FINAL_STATUSES = ("resolved", "annulled")
 CONTINUOUS = ("numeric", "discrete", "date")
+RECHECK_BUCKETS = 16
+SCORE_FIELDS = ("spot_peer_score", "spot_baseline_score", "peer_score", "baseline_score",
+                "coverage")
 
 
 def _now_iso() -> str:
@@ -154,105 +158,133 @@ def pit_of(fv: list[float] | None, outcome: Any, scaling: dict[str, Any] | None)
     return float(fv[i])
 
 
-def fetch_with_backoff(client: MetaculusClient, post_id: int, attempts: int = 6) -> dict[str, Any]:
-    for i in range(attempts):
-        try:
-            return client.post_detail(post_id)
-        except urllib.error.HTTPError as exc:
-            if exc.code == 429 and i + 1 < attempts:
-                time.sleep(20.0 * (i + 1))
-                continue
-            raise
-    raise RuntimeError("unreachable")
+def recheck_bucket() -> int:
+    """Visit every post over a cycle of scheduled runs, without a mutable cursor.
+
+    GitHub's run number advances even if cron fires irregularly. Outside Actions use
+    six-hour UTC windows. A failed fetch gets another chance on the next rotation.
+    """
+    run = os.environ.get("GITHUB_RUN_NUMBER", "")
+    index = int(run) if run.isdecimal() else int(time.time() // (6 * 3600))
+    return index % RECHECK_BUCKETS
 
 
-def sync(journal: Path, overlay: Path, *, sleep: float, limit: int, verbose: bool) -> int:
+def overlay_entry(
+    post: dict[str, Any], question: dict[str, Any], row: dict[str, Any], prev: dict[str, Any],
+) -> dict[str, Any]:
+    """Build a snapshot. Never attach an earlier verdict's scores to a new one."""
+    qtype = str(question.get("type") or prev.get("question_type") or row.get("question_type"))
+    status = question.get("status")
+    if status not in ("open", "upcoming", "closed", *FINAL_STATUSES):
+        raise ValueError("missing or unknown question status")
+    raw = question.get("resolution") if status in FINAL_STATUSES else None
+    if status == "resolved" and raw is None and prev.get("resolution_raw") is not None:
+        # The API can hide resolutions. Only an explicit new verdict or status can
+        # invalidate a known one, never a partial/unauthenticated response.
+        raise ValueError("previously visible resolution unavailable")
+    outcome, annulled = normalize_outcome(qtype, raw)
+    if annulled or status == "annulled":
+        status, outcome, annulled = "annulled", None, True
+
+    same = prev.get("status") == status and prev.get("resolution_raw") == raw
+    old = prev if same and prev.get("record_id") == row.get("id") else {}
+    mf = question.get("my_forecasts") or {}
+    scores = mf.get("score_data") or {}
+    fv = (mf.get("latest") or {}).get("forecast_values")
+    pit = pit_of(fv, outcome, question.get("scaling")) if qtype in CONTINUOUS else None
+    if not fv or not question.get("scaling"):
+        pit = old.get("pit")
+    return {
+        "question_id": int(question["id"]),
+        "post_id": post_id_of(row),
+        "record_id": row.get("id"),
+        "question_type": qtype,
+        "title": str(post.get("title") or prev.get("title") or "")[:120],
+        "status": status,
+        "resolution_raw": raw,
+        "outcome": outcome,
+        "annulled": annulled,
+        "resolved_at": question.get("actual_resolve_time", old.get("resolved_at")),
+        "close_time": (question.get("actual_close_time") or question.get("scheduled_close_time")
+                       or prev.get("close_time")),
+        # An omitted key on the same verdict is not a retraction. Explicit nulls
+        # (removed scores) and zero are both meaningful. Ignore stale score data
+        # still present on an annulled or reopened question.
+        **{key: scores.get(key, old.get(key)) if status == "resolved" else None
+           for key in SCORE_FIELDS},
+        "pit": pit,
+        "forecast_values_n": len(fv) if fv is not None else old.get("forecast_values_n", 0),
+        "synced_at": _now_iso(),
+    }
+
+
+def sync(journal: Path, overlay: Path, *, sleep: float, limit: int, verbose: bool,
+         recheck_all: bool = False) -> int:
     rows = load_journal(journal)
     have = load_overlay(overlay)
-    todo = [
-        (qid, row) for qid, row in sorted(rows.items())
-        if have.get(qid, {}).get("status") not in FINAL_STATUSES
-    ]
+    bucket = recheck_bucket()
+    pending, rechecks = [], []
+    tally = collections.Counter()
+    for qid, row in sorted(rows.items()):
+        post_id = post_id_of(row)
+        if post_id is None:
+            tally["no post id"] += 1
+            continue
+        prev = have.get(qid, {})
+        if prev.get("status") not in FINAL_STATUSES or prev.get("record_id") != row.get("id"):
+            pending.append((post_id, qid))
+        elif recheck_all or post_id % RECHECK_BUCKETS == bucket:
+            rechecks.append((post_id, qid))
+
+    # Keep the limit in questions, with outstanding work first. A question group
+    # only needs one request, including when several siblings need rechecking.
+    todo = pending + rechecks
     if limit > 0:
         todo = todo[:limit]
-    final = sum(1 for r in have.values() if r.get("status") in FINAL_STATUSES)
-    print(f"journal questions: {len(rows)}; final in overlay: {final}; to fetch: {len(todo)}")
+    by_post: dict[int, list[int]] = collections.defaultdict(list)
+    for post_id, qid in todo:
+        by_post[post_id].append(qid)
+    print(f"journal questions: {len(rows)}; pending: {len(pending)}; "
+          f"rechecks: {len(rechecks)}; fetching {len(todo)} questions in {len(by_post)} posts")
     client = MetaculusClient()
     written = 0
-    tally = collections.Counter()
     with overlay.open("a", encoding="utf-8") as out:
-        for n, (qid, row) in enumerate(todo, 1):
-            post_id = post_id_of(row)
-            if post_id is None:
-                tally["no post id"] += 1
-                continue
+        for n, (post_id, qids) in enumerate(by_post.items(), 1):
+            if n > 1:
+                time.sleep(sleep)  # pace failed requests and missing questions too
             try:
-                post = fetch_with_backoff(client, post_id)
-            except Exception as exc:  # noqa: BLE001 — one question must not stop the sync
-                print(f"  {qid}: fetch failed ({exc})", flush=True)
-                tally["fetch failed"] += 1
+                post = client.post_detail(post_id)  # client retries 429 and transport errors
+                questions = {str(q.get("id")): q for q in client.questions_of(post)}
+            except Exception as exc:  # noqa: BLE001 — one post must not stop the sync
+                print(f"  post {post_id}: fetch failed ({exc})", flush=True)
+                tally["fetch failed"] += len(qids)
                 continue
-            question = None
-            for q in MetaculusClient.questions_of(post or {}):
-                if int(q.get("id", -1)) == qid:
-                    question = q
-                    break
-            if question is None:
-                print(f"  {qid}: not found in post {post_id}", flush=True)
-                tally["not found"] += 1
-                continue
-            qtype = str(question.get("type") or row.get("question_type") or "")
-            outcome, annulled = normalize_outcome(qtype, question.get("resolution"))
-            status = str(question.get("status") or "")
-            if annulled and status == "resolved":
-                status = "annulled"
-            mf = question.get("my_forecasts") or {}
-            sd = mf.get("score_data") or {}
-            fv = (mf.get("latest") or {}).get("forecast_values")
-            entry = {
-                "question_id": qid,
-                "post_id": post_id,
-                "record_id": row.get("id"),
-                "question_type": qtype,
-                "title": str(post.get("title") or "")[:120],
-                "status": status,
-                "resolution_raw": question.get("resolution"),
-                "outcome": outcome,
-                "annulled": annulled,
-                "resolved_at": question.get("actual_resolve_time"),
-                "close_time": (question.get("actual_close_time")
-                               or question.get("scheduled_close_time")),
-                "spot_peer_score": sd.get("spot_peer_score"),
-                "spot_baseline_score": sd.get("spot_baseline_score"),
-                "peer_score": sd.get("peer_score"),
-                "baseline_score": sd.get("baseline_score"),
-                "coverage": sd.get("coverage"),
-                "pit": (pit_of(fv, outcome, question.get("scaling"))
-                        if qtype in CONTINUOUS else None),
-                "forecast_values_n": len(fv) if fv else 0,
-                "synced_at": _now_iso(),
-            }
-            # Append only on change: a closed-but-unresolved question is re-fetched every
-            # run, and re-appending an identical row would grow the overlay by dozens of
-            # lines per run for nothing (latest-line-wins reads stay correct either way).
-            prev = have.get(qid)
-            if prev is not None and all(
-                prev.get(k) == entry[k]
-                for k in ("status", "resolution_raw", "spot_peer_score", "spot_baseline_score")
-            ):
-                tally["unchanged"] += 1
-                if verbose:
-                    print(f"  [{n}/{len(todo)}] {qid} unchanged ({status})", flush=True)
-                time.sleep(sleep)
-                continue
-            out.write(json.dumps(entry, ensure_ascii=False) + "\n")
-            out.flush()
-            written += 1
-            tally["written"] += 1
-            if verbose or n % 25 == 0:
-                print(f"  [{n}/{len(todo)}] {qid} {qtype} {status} -> "
-                      f"{question.get('resolution')!r}", flush=True)
-            time.sleep(sleep)
+            for qid in qids:
+                question = questions.get(str(qid))
+                if question is None:
+                    print(f"  {qid}: not found in post {post_id}", flush=True)
+                    tally["not found"] += 1
+                    continue
+                prev = have.get(qid, {})
+                try:
+                    entry = overlay_entry(post, question, rows[qid], prev)
+                except (TypeError, ValueError, AttributeError, OverflowError) as exc:
+                    print(f"  {qid}: incomplete response ({exc})", flush=True)
+                    tally["incomplete"] += 1
+                    continue
+                if all(prev.get(k) == v for k, v in entry.items() if k != "synced_at"):
+                    tally["unchanged"] += 1
+                    if verbose:
+                        print(f"  [{n}/{len(by_post)}] {qid} unchanged ({entry['status']})",
+                              flush=True)
+                    continue
+                out.write(json.dumps(entry, ensure_ascii=False) + "\n")
+                out.flush()
+                written += 1
+                tally["written"] += 1
+                if verbose or n % 25 == 0:
+                    print(f"  [{n}/{len(by_post)}] {qid} {entry['question_type']} "
+                          f"{entry['status']} -> {entry['resolution_raw']!r}", flush=True)
     summary = ", ".join(f"{k}: {v}" for k, v in sorted(tally.items())) or "nothing to do"
     print(f"wrote {written} overlay row(s) to {overlay} ({summary})", flush=True)
     return written
@@ -276,7 +308,8 @@ def readout(journal: Path, overlay: Path, *, since: str | None) -> None:
     joined = []
     for qid, res in have.items():
         row = rows.get(qid)
-        if row is None or res.get("spot_peer_score") is None:
+        if (row is None or res.get("status") != "resolved" or res.get("annulled")
+                or res.get("spot_peer_score") is None):
             continue
         if since and str(row.get("forecast_at")) < since:
             continue
@@ -336,6 +369,8 @@ def main() -> int:
     ap.add_argument("--sleep", type=float, default=2.5)
     ap.add_argument("--limit", type=int, default=0,
                     help="max questions to fetch this run (0 = all)")
+    ap.add_argument("--recheck-all", action="store_true",
+                    help="revisit all final posts this run instead of one rotating subset")
     ap.add_argument("--no-sync", action="store_true")
     ap.add_argument("--readout", action="store_true")
     ap.add_argument("--since", default=None,
@@ -344,7 +379,8 @@ def main() -> int:
     args = ap.parse_args()
     journal, overlay = Path(args.journal), Path(args.overlay)
     if not args.no_sync:
-        sync(journal, overlay, sleep=args.sleep, limit=args.limit, verbose=args.verbose)
+        sync(journal, overlay, sleep=args.sleep, limit=args.limit, verbose=args.verbose,
+             recheck_all=args.recheck_all)
     if args.readout:
         readout(journal, overlay, since=args.since)
     return 0

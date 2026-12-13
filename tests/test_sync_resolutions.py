@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bench"))
 
@@ -73,3 +75,124 @@ class TestLoaders:
                  json.dumps({"question_id": 5, "status": "resolved"})]
         o.write_text("\n".join(lines) + "\n", encoding="utf-8")
         assert sr.load_overlay(o)[5]["status"] == "resolved"
+
+
+def _question(qid, raw="1", **scores):
+    return {
+        "id": qid, "status": "resolved", "type": "numeric", "resolution": raw,
+        "scaling": {"range_min": 0, "range_max": 2},
+        "my_forecasts": {"latest": {"forecast_values": [0, 0.4, 1]}, "score_data": scores},
+    }
+
+
+@pytest.fixture
+def sync_files(tmp_path, monkeypatch):
+    journal, overlay = tmp_path / "forecasts", tmp_path / "overlay"
+    posts, calls = {}, []
+
+    def fetch(self, post_id):
+        calls.append(post_id)
+        if post_id not in posts:
+            raise OSError("post unavailable")
+        return {"id": post_id, "group_of_questions": {"questions": posts[post_id]}}
+
+    def run(*, limit=0, all_posts=False):
+        calls.clear()
+        return sr.sync(journal, overlay, sleep=0, limit=limit, verbose=True,
+                       recheck_all=all_posts)
+
+    def record(post_id, qid, day=1):
+        with journal.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "id": f"{qid}-{day}", "forecast_at": f"2026-01-{day:02}",
+                "source": {"platform": "metaculus", "question_id": qid, "post_id": post_id},
+            }) + "\n")
+
+    monkeypatch.setattr(sr.MetaculusClient, "post_detail", fetch)
+    monkeypatch.setenv("GITHUB_RUN_NUMBER", "1")
+    return posts, calls, record, run, overlay
+
+
+def test_recheck_final_posts_once_per_cycle_grouped_and_idempotent(sync_files, monkeypatch):
+    posts, calls, record, run, overlay = sync_files
+    for pid in range(1, sr.RECHECK_BUCKETS + 1):
+        record(pid, 100 + pid)
+        posts[pid] = [_question(100 + pid)]
+    record(1, 99)
+    posts[1].append(_question(99, "annulled"))
+    assert run() == sr.RECHECK_BUCKETS + 1
+    original = overlay.read_bytes()
+    posts[1] = [_question(101, "above_upper_bound", spot_peer_score=0), _question(99, "2")]
+    for index in range(1, sr.RECHECK_BUCKETS + 1):
+        monkeypatch.setenv("GITHUB_RUN_NUMBER", str(index))
+        assert run() == (2 if index == 1 else 0)
+        assert calls == [index]
+    latest = sr.load_overlay(overlay)
+    assert latest[101]["outcome"] == "above_upper_bound" and latest[101]["pit"] is None
+    assert latest[101]["spot_peer_score"] == 0
+    assert latest[99]["outcome"] == 2 and not latest[99]["annulled"]
+    assert overlay.read_bytes().startswith(original)
+    monkeypatch.setattr(sr, "_now_iso", lambda: "later")
+    assert run(all_posts=True) == 0
+    assert len(calls) == sr.RECHECK_BUCKETS
+
+
+@pytest.mark.parametrize("field", sr.SCORE_FIELDS)
+def test_score_only_changes_omissions_and_retractions(sync_files, field):
+    posts, _, record, run, overlay = sync_files
+    record(1, 2)
+    posts[1] = [_question(2, **{field: 1})]
+    assert run() == 1
+    posts[1] = [_question(2, **{field: 0})]
+    assert run() == 1 and sr.load_overlay(overlay)[2][field] == 0
+    posts[1] = [_question(2)]
+    del posts[1][0]["my_forecasts"]
+    assert run() == 0  # an incomplete response must not erase observed data
+    posts[1] = [_question(2, **{field: None})]
+    assert run() == 1 and sr.load_overlay(overlay)[2][field] is None
+
+
+@pytest.mark.parametrize("status,raw", [("resolved", "annulled"), ("annulled", None),
+                                         ("open", None), ("closed", None)])
+def test_invalidated_result_no_longer_scored(sync_files, status, raw):
+    posts, _, record, run, overlay = sync_files
+    record(1, 2)
+    posts[1] = [_question(2, spot_peer_score=10)]
+    assert run() == 1
+    posts[1][0].update(status=status, resolution=raw)
+    assert run() == 1
+    row = sr.load_overlay(overlay)[2]
+    assert row["status"] == ("annulled" if raw else status)
+    assert row["annulled"] == (row["status"] == "annulled")
+    assert row["spot_peer_score"] is row["outcome"] is row["pit"] is None
+
+
+def test_partial_response_bad_post_and_correction_without_scores(sync_files):
+    posts, calls, record, run, overlay = sync_files
+    record(1, 4)
+    record(1, 5)
+    posts[1] = [_question(4, peer_score=10), _question(5, peer_score=20)]
+    assert run() == 2
+    record(2, 6)  # post unavailable
+    posts[1] = [_question(4, None), _question(5, "2")]
+    assert run() == 1 and calls == [2, 1]
+    latest = sr.load_overlay(overlay)
+    assert latest[4]["outcome"] == 1 and latest[4]["peer_score"] == 10
+    assert latest[5]["outcome"] == 2 and latest[5]["peer_score"] is None
+    posts[1] = [{"id": 4}]
+    assert run() == 0 and sr.load_overlay(overlay) == latest
+
+
+def test_new_questions_before_rechecks_and_new_record_immediate(sync_files):
+    posts, calls, record, run, overlay = sync_files
+    record(1, 1)
+    posts[1] = [_question(1)]
+    assert run() == 1
+    record(2, 2)
+    posts[2] = [_question(2)]
+    assert run(limit=1) == 1 and calls == [2]
+    record(2, 2, day=2)
+    assert run(limit=1) == 1 and calls == [2]
+    assert sr.load_overlay(overlay)[2]["record_id"] == "2-2"
+    posts[1][0]["my_forecasts"]["latest"]["forecast_values"][1] = 0.75
+    assert run() == 1 and sr.load_overlay(overlay)[1]["pit"] == 0.75
