@@ -24,6 +24,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
 from statistics import fmean, median
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
@@ -45,12 +46,15 @@ REVISED = {int(k) for k in SNAPSHOT["corrected_verdicts"]}
 SEED = 20261213
 
 
-def journal_rows(name, directory=None):
+def pinned(path, directory):
     if directory is None:
-        ref = f"{SNAPSHOT['journal_commit']}:bot/journal/{name}.jsonl"
-        data = subprocess.check_output(["git", "show", ref], cwd=ROOT)
-    else:
-        data = (directory / f"{name}.jsonl").read_bytes()
+        ref = f"{SNAPSHOT['journal_commit']}:bot/journal/{path}"
+        return subprocess.check_output(["git", "show", ref], cwd=ROOT)
+    return (directory / path).read_bytes()
+
+
+def journal_rows(name, directory=None):
+    data = pinned(f"{name}.jsonl", directory)
     return [json.loads(line) for line in data.splitlines() if line.strip()]
 
 
@@ -195,6 +199,9 @@ def reconcile(overlay):
 def pulse(history, overlay):
     p = PROJECTS[PULSE]
     first, previous, days, posts = {}, {}, {}, {}
+    horizons = {h: {} for h in (24, 48, 96)}
+    costs, ages = defaultdict(list), defaultdict(list)
+    matched_updates = []
     count = 0
     total = extra = 0.0
     for i in p["question_ids"]:
@@ -218,9 +225,25 @@ def pulse(history, overlay):
             continue
         first[i] = values[-1] - values[0]
         previous[i] = values[-1] - values[-2]
+        matched_updates.extend(r["cost_usd"] for r in usable[1:])
         days[i] = (spot or row["close_time"])[:10]
         posts[i] = row["post_id"]
+        stop = datetime.fromisoformat(spot or row["close_time"])
+        hours = [(stop - when(r)).total_seconds() / 3600 for r in usable]
+        for k in (0, -2, -1):
+            ages[k].append(hours[k])
+        for h, deltas in horizons.items():
+            candidates = [k for k, remaining in enumerate(hours) if remaining >= h]
+            if candidates:
+                k = candidates[-1]
+                deltas[i] = values[-1] - values[k]
+                costs[h].extend(r["cost_usd"] for r in usable[k + 1 :])
     print("Pulse scored histories", count, "cost", round(total, 4), "after first", round(extra, 4))
+    print("matched pre-spot updates", len(matched_updates), round(sum(matched_updates), 4))
+    print("median hours before scoring", {k: round(median(v), 2) for k, v in ages.items()})
+    for h, deltas in horizons.items():
+        report(f"spot vs last available {h}h before, by post", deltas, posts.get)
+        print("additional records", len(costs[h]), "cost", round(sum(costs[h]), 2))
     for name, deltas in [("first", first), ("previous", previous)]:
         print(
             name, "better", sum(x > 0 for x in deltas.values()), "median", median(deltas.values())
@@ -284,7 +307,44 @@ def undeclared_tails(clean, latest, overlay, week):
     report("both bounds open", both, week)
 
 
-def short_windows(history, overlay):
+def cited_sources(calls):
+    """Count literal shared citations and successful tool calls, not verified reads."""
+    urls = [{u for u in c["sources"] if u.startswith(("https://", "http://"))} for c in calls]
+    hosts = [
+        {urlsplit(u).hostname.removeprefix("www.") for u in group if urlsplit(u).hostname}
+        for group in urls
+    ]
+    hits = sum(bool(c["usage"].get("fetch_raw")) for c in calls)
+    return hits, bool(set.intersection(*urls)), bool(set.intersection(*hosts))
+
+
+def research_reach(rows, directory):
+    raw = Counter()
+    same_url = same_host = 0
+    for row in rows:
+        trace = json.loads(pinned(row["trace_path"], directory))
+        calls = [c for c in trace["calls"] if c["ok"] and "research" in c["stage"]]
+        if trace["record_id"] != row["id"] or len(calls) != 3:
+            raise ValueError(f"Unexpected research slots for {row['id']}")
+        n, url, host = cited_sources(calls)
+        raw[n] += 1
+        same_url += url
+        same_host += host
+    print(
+        "questions by runs with raw success",
+        sorted(raw.items()),
+        "total runs with success",
+        sum(k * v for k, v in raw.items()),
+        "of",
+        3 * raw.total(),
+        "all three cite a common source string",
+        same_url,
+        "host",
+        same_host,
+    )
+
+
+def short_windows(history, overlay, directory=None):
     latest = {i: rows[-1] for i, rows in history.items()}
     ids = [
         i
@@ -320,6 +380,26 @@ def short_windows(history, overlay):
                 round(fmean(latest[i]["cost_usd"] for i in group), 4),
             )
 
+    binary = [
+        (latest[i]["probability"], overlay[i]["outcome"])
+        for i in ids
+        if overlay[i]["question_type"] == "binary" and i not in REVISED
+    ]
+    print("binary Brier", len(binary), fmean((p - y) ** 2 for p, y in binary))
+    edges = [0, 0.10, 0.25, 0.75, 0.90, 1]
+    for low, high in zip(edges, edges[1:], strict=False):
+        band = [(p, y) for p, y in binary if low <= p < high]
+        print(
+            "band",
+            low,
+            high,
+            "n",
+            len(band),
+            "YES",
+            sum(y for p, y in band),
+            "mean",
+            fmean(p for p, y in band),
+        )
     continuous = [i for i in ids if latest[i].get("submitted_cdf")]
     clean = [i for i in continuous if i not in REVISED]
     bands = {}
@@ -329,6 +409,8 @@ def short_windows(history, overlay):
             raise ValueError(f"Unmatched baseline for {i}")
     for label, group in [
         ("all stable verdicts", clean),
+        ("numeric", [i for i in clean if overlay[i]["question_type"] == "numeric"]),
+        ("discrete", [i for i in clean if overlay[i]["question_type"] == "discrete"]),
         ("0.5", [i for i in clean if latest[i]["scaffold_version"] == "0.5.0"]),
         ("0.6", [i for i in clean if latest[i]["scaffold_version"] == "0.6.0"]),
         ("Nov 30", [i for i in clean if i in PROJECTS[WAVES[-1]]["question_ids"]]),
@@ -366,9 +448,10 @@ def short_windows(history, overlay):
 
     report("0.6 actual vs average member, by launch date", paired, date)
     report("0.6 CDF mixture vs actual, by launch date", mixture, date)
+    research_reach([latest[i] for i in paired], directory)
 
-    def required(variance):
-        return math.ceil(((1.645 + 0.842) / 3) ** 2 * variance)
+    def required(variance, gain=3):
+        return math.ceil(((1.645 + 0.842) / gain) ** 2 * variance)
 
     sizes = [required(fmean(v for i, v in spread.items() if i != held)) for held in spread]
     print(
@@ -387,6 +470,7 @@ def short_windows(history, overlay):
         max(spread.values()) / sum(spread.values()),
     )
     print("mean cost for three runs", fmean(latest[i]["cost_usd"] for i in spread))
+    print("approx n for +1", required(fmean(spread.values()), 1))
     print(
         "Nov 30 stable numeric observations",
         sum(i in PROJECTS[WAVES[-1]]["question_ids"] for i in spread),
@@ -397,6 +481,19 @@ def refresh_load(history, overlay):
     p = PROJECTS[ANIMAL]
     ids = [i for i in p["question_ids"] if i in history]
     print("Animal Futures initial", len(ids), sum(history[i][0]["cost_usd"] for i in ids))
+    start = datetime.fromisoformat(p["start"])
+    for key in ("forecasting_end", "cutoff"):
+        end = datetime.fromisoformat(p[key])
+        fractions = [
+            (end - when(history[int(i)][0])) / (end - start) for i in p["late_scheduled_close"]
+        ]
+        print(
+            key,
+            "midpoint",
+            start + (end - start) / 2,
+            "long questions fraction left",
+            min(fractions),
+        )
     for hours in (48, 168):
         for group in (ids, [int(i) for i in p["late_scheduled_close"]]):
             count, cost = 0, 0
@@ -426,5 +523,5 @@ if __name__ == "__main__":
         account_check(args.account_log, history, OVERLAY)
     reconcile(OVERLAY)
     pulse(history, OVERLAY)
-    short_windows(history, OVERLAY)
+    short_windows(history, OVERLAY, args.journal_dir)
     refresh_load(history, OVERLAY)

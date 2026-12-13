@@ -7,6 +7,7 @@ import pytest
 from bench.analysis.astra_round2 import (
     PROJECTS,
     at_spot,
+    cited_sources,
     history_of,
     interval,
     score_band,
@@ -41,6 +42,18 @@ def test_history_orders_live_platform_rows_and_applies_the_earlier_cutoff():
     assert at_spot(history[123], early, late) == [first, second]
     assert at_spot(history[123], late, early) == [first, second]
     assert at_spot(history[123], late) == history[123]
+
+
+def test_successful_raw_reads_are_counted_by_slot_independently_of_citations():
+    calls = [
+        {"sources": ["https://www.example.org/a", "report"], "usage": {"fetch_raw": 9}},
+        {"sources": ["https://example.org/b", "report"], "usage": {"fetch_raw_failed": 3}},
+        {"sources": ["https://example.org/a", "report"], "usage": {}},
+    ]
+    assert cited_sources(calls) == (1, False, True)
+    for c in calls:
+        c["sources"].append("https://example.org/c")
+    assert cited_sources(calls) == (1, True, True)
 
 
 @pytest.mark.parametrize(
