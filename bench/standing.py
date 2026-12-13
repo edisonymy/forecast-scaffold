@@ -162,10 +162,15 @@ def report(slug: str, name: str, board: dict[str, Any] | None, split: dict[str, 
     return "\n".join(out)
 
 
+def project_key(project: dict[str, Any]) -> str:
+    """The posts filter accepts an ID for a tournament without a slug."""
+    return str(project.get("slug") or project["id"])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--slugs", default="",
-                        help="comma-separated slugs to add to the discovered ones")
+                        help="extra tournament slugs or IDs, separated by commas")
     parser.add_argument("--since-days", type=int, default=75)
     parser.add_argument("--overlay", type=Path, default=OVERLAY)
     args = parser.parse_args(argv)
@@ -178,16 +183,16 @@ def main(argv: list[str] | None = None) -> int:
     projects = client.tournaments()
     chosen = recent_bot_tournaments(projects, datetime.now(UTC), args.since_days)
     for slug in (s.strip() for s in args.slugs.split(",")):
-        if slug and slug not in {p.get("slug") for p in chosen}:
+        if slug and not any(slug in (p.get("slug"), str(p["id"])) for p in chosen):
             try:  # not every project is in the public list (MiniBench waves are not)
                 chosen.append(client._request("GET", f"/projects/tournaments/{slug}/"))
             except MetaculusError as exc:
                 print(f"slug {slug!r} not found: {exc}")
     print(f"account {username!r}; {len(chosen)} tournament(s): "
-          + ", ".join(str(p.get("slug")) for p in chosen))
+          + ", ".join(map(project_key, chosen)))
     overlay = load_overlay(args.overlay)
     for project in chosen:
-        slug, board = str(project.get("slug")), None
+        slug, board = project_key(project), None
         try:
             boards = client._request("GET", f"/leaderboards/project/{project['id']}/") or []
             if boards:
