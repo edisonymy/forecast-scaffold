@@ -26,6 +26,14 @@ class MetaculusError(RuntimeError):
     pass
 
 
+class IncompletePostList(MetaculusError):
+    """A listing failed. Preserve any usable posts without reporting it as complete."""
+
+    def __init__(self, message: str, posts: list[dict[str, Any]]) -> None:
+        super().__init__(message)
+        self.posts = posts
+
+
 class MetaculusClient:
     def __init__(self, token: str | None = None, base_url: str = BASE_URL) -> None:
         self.token = token or os.environ.get("METACULUS_TOKEN", "")
@@ -106,20 +114,31 @@ class MetaculusClient:
         wave questions whenever more than a pageful of posts is open."""
         results: list[dict[str, Any]] = []
         while len(results) < limit:
-            page = self._request(
-                "GET",
-                "/posts/",
-                params={
-                    "tournaments": tournament,
-                    "statuses": "open",
-                    "limit": min(limit - len(results), 100),
-                    "offset": len(results),
-                    "with_cp": "true",
-                },
-            )
-            batch: list[dict[str, Any]] = page.get("results", []) if page else []
-            results.extend(batch)
-            if not batch or not (page or {}).get("next"):
+            try:
+                page = self._request(
+                    "GET",
+                    "/posts/",
+                    params={
+                        "tournaments": tournament,
+                        "statuses": "open",
+                        "limit": min(limit - len(results), 100),
+                        "offset": len(results),
+                        "with_cp": "true",
+                    },
+                )
+            except (MetaculusError, ValueError) as exc:
+                if not results:
+                    raise
+                raise IncompletePostList(str(exc), results) from exc
+            batch = page.get("results") if isinstance(page, dict) else None
+            if not isinstance(batch, list):
+                raise IncompletePostList("GET /posts/ -> missing results list", results)
+            valid = [p for p in batch
+                     if isinstance(p, dict) and isinstance(p.get("id"), int | str)]
+            results.extend(valid)
+            if len(valid) != len(batch):
+                raise IncompletePostList("GET /posts/ -> malformed post", results)
+            if not batch or not page.get("next"):
                 break
         return results[:limit]
 
