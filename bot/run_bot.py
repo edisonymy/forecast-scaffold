@@ -1252,7 +1252,8 @@ def newly_opened_close_keys(
         for question in client.questions_of(post):
             if (question.get("id") in seen_qids or str(question.get("id")) in banned
                     or question.get("type", "binary") not in SUPPORTED_TYPES
-                    or str(question.get("status") or "open") != "open"):
+                    or str(question.get("status") or "open") != "open"
+                    or client.already_forecasted(question)):
                 continue
             keys.append(close_time_key((post, question)))
     return keys
@@ -2808,14 +2809,20 @@ def main(argv: list[str] | None = None) -> int:
     # re-read; if a newcomer would have been queued ahead of the next item (or the tick is
     # only refreshing), this tick ends and the already-queued next dispatch (the kicker
     # fires every 10 min) starts with it at the head of its close-time order.
+    # A group can list its next window weeks before it opens. It was visible but
+    # could not have been queued. Let newly open windows preempt refreshes without
+    # interrupting the original batch of never-forecast questions.
     seen_qids = {q.get("id") for post in posts for q in client.questions_of(post)}
+    open_qids = {q.get("id") for post in posts for q in client.questions_of(post)
+                 if (q.get("status") or "open") == "open"}
     last_poll = time.monotonic()
     for index, (post, question) in enumerate(pending):
         if (not single and index > 0
                 and time.monotonic() - last_poll >= MIDTICK_POLL_S):
             last_poll = time.monotonic()
             arrived = newly_opened_close_keys(client, args.tournament, args.limit,
-                                              seen_qids, banned)
+                                              open_qids if index >= new_count else seen_qids,
+                                              banned)
             if arrived and (index >= new_count
                             or min(arrived) < close_time_key((post, question))):
                 print(f"{len(arrived)} question(s) opened mid-tick and outrank the queue — "
