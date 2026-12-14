@@ -1,0 +1,260 @@
+{
+ "record_id": "2026-12-14-9c181c0b",
+ "question": "How much will Crude Oil Futures total price returns exceed S&P 500 Futures in these biweekly periods of Q4 2026? (Dec 21 - Jan 1)",
+ "question_id": 46205,
+ "url": "https://www.metaculus.com/questions/46007/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-14T17:15:52+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.093,
+ "cdf_summary": {
+  "unit": "pp",
+  "scaling": {
+   "range_min": -25.0,
+   "range_max": 25.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.01,
+  "above": 0.018333333299999977,
+  "quantile_buckets": {
+   "10": {
+    "index": 54,
+    "cdf_before": 0.098113707,
+    "cdf_through": 0.1010399429
+   },
+   "50": {
+    "index": 97,
+    "cdf_before": 0.4904573181,
+    "cdf_through": 0.5034411797
+   },
+   "90": {
+    "index": 144,
+    "cdf_before": 0.8985653294,
+    "cdf_through": 0.901184736
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -10.833333333333334,
+    "25": -5.466666666666666,
+    "50": -0.9,
+    "75": 3.9,
+    "90": 9.266666666666666
+   },
+   "p_below_lower": 0.01,
+   "p_above_upper": 0.018333333333333333
+  },
+  "phase1": {
+   "10": -10.833333333333334,
+   "25": -5.466666666666666,
+   "50": -0.9,
+   "75": 3.9,
+   "90": 9.266666666666666
+  },
+  "spread_phase1": 0.2
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T17:15:52+00:00",
+  "values_sha256": "7e757c2a830d594eb786d3acbc3959be95ea040521cf165f163706007368bb2e",
+  "spot_scoring_time": "2026-12-21T04:00:00+00:00",
+  "project_ids": [
+   33131
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -10.833333333333334,
+   "25": -5.466666666666666,
+   "50": -0.9,
+   "75": 3.9,
+   "90": 9.266666666666666
+  },
+  "p_below_lower": 0.01,
+  "p_above_upper": 0.018333333333333333
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6095,
+   "seconds": 133.2,
+   "usage": {
+    "num_turns": 18,
+    "input": 24,
+    "cache_read": 425074,
+    "cache_write": 30427,
+    "cache_write_1h": 30427,
+    "output": 10249,
+    "thinking": 5823,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6094847999999999,
+    "duration_api_ms": 132388,
+    "fetch_raw": 7,
+    "fetch_raw_text": 7,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_404": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.0,
+     "25": -5.0,
+     "50": -1.0,
+     "75": 3.0,
+     "90": 8.0
+    },
+    "p_below_lower": 0.01,
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 18.0,
+   "dispersion_basis": "8 trading-day SD of CL-ES difference: CL realized daily vol ~2.3-2.5% (Sep-Dec 2026 Yahoo closes) x sqrt(8) ~6.5%, ES ~1.2% x sqrt(8) ~3.3%, mild negative correlation -> ~7.0pp SD x 2.56",
+   "reasoning": "Window is P0=Dec 18 close, P1=Dec 31 close (8 trading days). Yahoo rolled CL=F on expiry day last month (Nov 20). CLF27 expires Dec 21, so P0 is the Jan contract and P1 is Feb. Feb trades ~0.9% below Jan, which builds in about -0.8pp. ES=F already matches ESH27, so ES has no roll effect. Both drifts are ~0, plus a small late-December S&P tailwind, so the median is about -1pp. Crude is in a high-volatility Hormuz/Iran-risk regime (a 6% drop on Dec 11), so the distribution is wide and fat-tailed, with small escape mass on both sides. No matching prediction market found (Kalshi has only WTI level markets).",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CLF27.NYM",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CLG27.NYM",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ESH27.CME",
+    "https://usoilgauge.com/oil-prices/history/2026/december",
+    "https://www.fxleaders.com/news/2026/12/11/brent-and-wti-crude-oil-prices-dive-as-eisencot-win-stems-hopes-of-hormuz-reopening-again/",
+    "https://kalshi.com/markets/kxwtimax/wti-oil-high/kxwtimax-26dec31"
+   ],
+   "reference_class": "Biweekly (8-10 trading day) CL minus ES return differences in elevated-oil-volatility regimes, including Yahoo CL=F roll effects"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6041,
+   "seconds": 123.6,
+   "usage": {
+    "num_turns": 20,
+    "input": 26,
+    "cache_read": 440449,
+    "cache_write": 29903,
+    "cache_write_1h": 29903,
+    "output": 9815,
+    "thinking": 4824,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6041087999999999,
+    "duration_api_ms": 128214,
+    "fetch_raw": 9,
+    "fetch_raw_text": 9,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_404": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -12.0,
+     "25": -6.0,
+     "50": -0.8,
+     "75": 4.8,
+     "90": 11.2
+    },
+    "p_below_lower": 0.015,
+    "p_above_upper": 0.03
+   },
+   "dispersion_90_10": 23.0,
+   "dispersion_basis": "Realized 2-week CL returns over the last ~26 weeks of Yahoo weekly closes SD ~9-10%, ES ~3-4%, spread SD ~9pp x 2.56 = 23; cross-checked with ~55% annualized oil vol and ~22% equity vol over 8 trading days (~9.8% and ~3.9%)",
+   "reasoning": "Prior: biweekly CL-ES spreads in the 2026 Iran/Hormuz oil-shock regime, which give a spread SD of about 9pp. WTI Jan is ~$77.7 after a 7% weekly drop on Iran peace hopes and inventory builds, but Hormuz mine/tanker attacks and Houthi strikes keep two-way spike risk high. The median is shifted about -1pp for Yahoo roll mechanics: P0 on Dec 18 is likely the expiring Dec ES contract (Mar is ~0.6% higher), and CL Jan->Feb is in slight backwardation (~-0.8%). A small seasonal year-end equity drift adds to the shift. Fat tails come from geopolitics: a Hormuz escalation could add 20%+ to oil, and a peace deal could cut it sharply. No matching human market was found; Kalshi only lists WTI level/max contracts.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=1y&interval=1wk",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=1y&interval=1wk",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?period1=1765497600&period2=1766620800&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F?period1=1765497600&period2=1766620800&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=1765497600&period2=1766620800&interval=1d",
+    "https://commodity-board.com/crude-oil-prices-fall-sharply-as-futures-curve-flattens-and-macro-fears-grow",
+    "https://www.thenationalnews.com/business/energy/2026/12/14/oil-prices-today-hormuz-attacks/",
+    "https://kalshi.com/markets/kxwtimax/wti-oil-high/kxwtimax-26dec31"
+   ],
+   "reference_class": "Biweekly CL=F minus ES=F percent-return spreads, Yahoo data, last 6-12 months of the 2026 oil-shock regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8794,
+   "seconds": 156.2,
+   "usage": {
+    "num_turns": 25,
+    "input": 34,
+    "cache_read": 759930,
+    "cache_write": 48038,
+    "cache_write_1h": 48038,
+    "output": 11766,
+    "thinking": 6379,
+    "web_search": 4,
+    "cost_usd_envelope": 0.8794200000000001,
+    "duration_api_ms": 163968,
+    "fetch_raw": 11,
+    "fetch_raw_text": 11,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_404": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.5,
+     "25": -5.4,
+     "50": -0.9,
+     "75": 3.9,
+     "90": 8.6
+    },
+    "p_below_lower": 0.005,
+    "p_above_upper": 0.015
+   },
+   "dispersion_90_10": 18.7,
+   "dispersion_basis": "OVX ~40 and VIX ~23.6 scaled to 8 trading days (sqrt(8/252)): CL SD ~7.1%, ES SD ~4.2%, rho~0 -> spread SD ~8.2pp, haircut to ~7.3pp for holiday-period realized<implied; x2.56",
+   "reasoning": "P0 = Dec 18 close, P1 = Dec 31 close (8 trading days). Reference class: biweekly CL-minus-ES return differences, centered near 0 with SD set by oil vol, now very high (OVX ~40; WTI went from ~$104 in late Oct to $77.20 on Dec 11 as the Iran-war premium unwound). CLF27 stops trading Dec 21; Yahoo rolled CL=F on the last trading day in Dec 2025, so P0 is likely the Jan contract and P1 Feb, which is ~0.9% backwardated -> about -0.6pp expected drag. ES=F already looks like it tracks March, so no ES roll effect. Small seasonal ES drift; no net oil drift. Fat tails from Middle East escalation or ceasefire news. Kalshi lists WTI level markets (seen in search results only, prices not checked); none prices this spread, so no anchor.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=2y&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CLG27.NYM?range=1mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CLF27.NYM?range=1mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ESH27.CME?range=5d&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5EOVX?range=1mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?range=5d&interval=1d",
+    "https://usoilgauge.com/oil-prices/history/2026/december",
+    "https://qz.com/oil-prices-fall-brent-85-middle-east-tensions-121126",
+    "https://crudeoilprice.org/oil-futures-expiry-calendar/",
+    "https://kalshi.com/markets/kxwtidiry/wtidiry/kxwtidiry-26dec31h1430"
+   ],
+   "reference_class": "Biweekly (8-10 trading day) differences between CL=F and ES=F percent returns, scaled to the current implied-vol regime (OVX ~40, VIX ~24)"
+  }
+ ]
+}
