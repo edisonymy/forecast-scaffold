@@ -1,0 +1,245 @@
+{
+ "record_id": "2026-12-14-9706366d",
+ "question": "What percent of the 1991–2020 median will Upper Colorado River Basin snowpack be on December 25, 2026?",
+ "question_id": 47321,
+ "url": "https://www.metaculus.com/questions/47070/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-14T02:58:49+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.6861,
+ "cdf_summary": {
+  "unit": "%",
+  "scaling": {
+   "range_min": 49.5,
+   "range_max": 150.5,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 102,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 32,
+    "cdf_before": 0.0782529651,
+    "cdf_through": 0.1122771033
+   },
+   "50": {
+    "index": 40,
+    "cdf_before": 0.4722373704,
+    "cdf_through": 0.5251208452
+   },
+   "90": {
+    "index": 50,
+    "cdf_before": 0.8908674236,
+    "cdf_through": 0.9134767801
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 79.33333333333333,
+    "25": 84.0,
+    "50": 89.0,
+    "75": 94.66666666666667,
+    "90": 101.66666666666667
+   }
+  },
+  "phase1": {
+   "10": 79.33333333333333,
+   "25": 84.0,
+   "50": 89.0,
+   "75": 94.66666666666667,
+   "90": 101.66666666666667
+  },
+  "spread_phase1": 2.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T02:58:49+00:00",
+  "values_sha256": "b61946fda8b81500089940addce90098536eb374be4de102fed75440556da975",
+  "spot_scoring_time": "2026-12-14T05:47:41+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 79.33333333333333,
+   "25": 84.0,
+   "50": 89.0,
+   "75": 94.66666666666667,
+   "90": 101.66666666666667
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8691,
+   "seconds": 483.6,
+   "usage": {
+    "num_turns": 42,
+    "input": 42,
+    "cache_read": 875457,
+    "cache_write": 47842,
+    "cache_write_1h": 47842,
+    "output": 11283,
+    "thinking": 3783,
+    "web_search": 3,
+    "cost_usd_envelope": 0.8691163999999999,
+    "duration_api_ms": 151991,
+    "fetch_raw": 20,
+    "fetch_raw_text": 20,
+    "fetch_raw_failed": 12
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 79.0,
+     "25": 83.0,
+     "50": 88.0,
+     "75": 94.0,
+     "90": 101.0
+    }
+   },
+   "dispersion_90_10": 22.0,
+   "dispersion_basis": "Dec13->Dec25 index ratio across 2019-2025 (0.84-0.97 typical, 1.39 in 2021 storm year) applied to 95 gives ~80-92 core with right skew; narrowed slightly because the next 10 days' storm guidance is known, widened for Dec 22 storm timing uncertainty",
+   "reasoning": "Dec 13 NRCS report: basin index 95% (98 on Dec 11, 105 on Dec 5), SWE ~3.96 in vs 4.28 in median. Median SWE climbs ~30% from Dec 13 to Dec 25, so holding 95% needs ~1.3 in of basin-wide gain. In 7 past years (2019-2025) the Dec13->Dec25 change was -12,-2,+28,-15,-11,-15,-6 (median ratio ~0.91, giving ~86). Forecast: a north-favoring storm Dec 14-16 (helps the weakest sub-basins, Yampa/White and Headwaters ~65%), dry Dec 17-21, then a moderate storm for all mountains around Dec 22 that should mostly land before the Dec 25 00:00 reading. Expected gain ~0.9 in (0.4-1.8), giving ~88% (80-105). Right tail if the Dec 22-24 storm is big or tracks south; left tail if it slips late. No matching prediction market found (Polymarket/Manifold/Kalshi).",
+   "sources": [
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2026&month=12&day=13",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin (2019-2025 Dec 13 and Dec 25 reports)",
+    "https://opensnow.com/dailysnow/colorado",
+    "https://www.denvergazette.com/outtherecolorado/2026/12/13/another-round-of-snow-to-hit-colorados-mountains-this-week/",
+    "https://snowpack.water-data.com/"
+   ],
+   "reference_class": "NRCS Upper Colorado (above Lake Powell) basin index change from Dec 13 to Dec 25, water years 2020-2026 (calendar Dec 2019-2025)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9184,
+   "seconds": 424.4,
+   "usage": {
+    "num_turns": 43,
+    "input": 44,
+    "cache_read": 932649,
+    "cache_write": 50622,
+    "cache_write_1h": 50622,
+    "output": 10814,
+    "thinking": 2135,
+    "web_search": 4,
+    "cost_usd_envelope": 0.9184188000000001,
+    "duration_api_ms": 148220,
+    "fetch_raw": 21,
+    "fetch_raw_text": 21,
+    "fetch_raw_failed": 11
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 80.0,
+     "25": 84.0,
+     "50": 89.0,
+     "75": 94.0,
+     "90": 100.0
+    }
+   },
+   "dispersion_90_10": 21.0,
+   "dispersion_basis": "Observed Dec13->Dec25 index changes 2021-2025 (-6,-15,-12,-15,+28; SD ~17) narrowed because first ~3 days are forecast (light northern storms) and a moderate Dec 22 storm is signaled; residual SD ~8 x 2.56 ≈ 21",
+   "reasoning": "Dec 13, 2026 NRCS report prints 95% for the basin total, down from 105% (Dec 5) and 98% (Dec 11). The median for the date climbs ~20-25% between Dec 13 and Dec 25, so with no snow the index would fall to ~78. In 4 of 5 recent years the index fell 6-15 points over this window; the exception was 2021, when a big storm cycle added 28. The forecast shows light-to-moderate northern refreshes Dec 13-16 (up to 12in at Rabbit Ears, 2-3in central) and a 'very likely' moderate all-mountain storm Dec 22-23, then dry. That points to a modest decline, roughly -6, so the median is ~89. Upside tail: the Dec 22 storm overperforms. No prediction market found on Polymarket, Kalshi, Manifold or bookmakers.",
+   "sources": [
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin (Dec 13 2026 report, 95%)",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2025&month=12&day=13 / day=25",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2024&month=12&day=13 / day=25",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2023&month=12&day=14 / day=25",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2022&month=12&day=13 / day=25",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2021&month=12&day=13 / day=25",
+    "https://opensnow.com/dailysnow/colorado/post/45589",
+    "https://opensnow.com/dailysnow/colorado",
+    "https://www.denvergazette.com/outtherecolorado/2026/12/13/another-round-of-snow-to-hit-colorados-mountains-this-week/"
+   ],
+   "reference_class": "NRCS Upper Colorado (above Lake Powell) SNOTEL basin index change from Dec 13 to Dec 25 in recent years (2021-2025)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8986,
+   "seconds": 299.9,
+   "usage": {
+    "num_turns": 34,
+    "input": 38,
+    "cache_read": 789896,
+    "cache_write": 56483,
+    "cache_write_1h": 56483,
+    "output": 11027,
+    "thinking": 4600,
+    "web_search": 3,
+    "cost_usd_envelope": 0.8985892,
+    "duration_api_ms": 139052,
+    "fetch_raw": 20,
+    "fetch_raw_text": 20,
+    "fetch_raw_failed": 7,
+    "fetch_raw_http_404": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 79.0,
+     "25": 85.0,
+     "50": 90.0,
+     "75": 96.0,
+     "90": 104.0
+    }
+   },
+   "dispersion_90_10": 24.0,
+   "dispersion_basis": "Historical Dec13->Dec25 index changes (2021-2025: about +35, -15, -11, -15, -6) give an unconditional SD of roughly 15-18; conditioned on a known forecast (dry-ish Dec 14-21, one moderate storm about Dec 22 with CPC >50% above-normal precip), forecast-error SD is about 9, x2.56 = about 24",
+   "reasoning": "NRCS Dec 13 2026 basin index = 95% (98% Dec 11, 105% Dec 5). Basin median SWE rises about 27% from Dec 13 to Dec 25, so zero new snow gives about 75%, and holding 95% needs about 1.0 in of basin-average SWE. Reference class: Dec13->Dec25 changes 2022-2025 were -15, -11, -15, -6, with a big positive only in a stormy year (2021: about +35 est., Dec 25 = 100). Forecast: light northern refreshes Dec 13-16, dry Dec 17-21, then a moderate all-mountain storm about Dec 22, which CPC 6-10 day supports (>50% above-normal precip for central Rockies, UT, WY). Expected adds: about 0.2-0.3 in from refreshes plus 0.4-1.0 in from the storm, giving about 88-98%. Median 90, with a right tail if the storm overperforms and a left tail if it slips past Dec 24. No human market found (Polymarket, Manifold, Kalshi searched).",
+   "sources": [
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin (Dec 13 2026 report)",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2025&month=12&day=25",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2024&month=12&day=25",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2023&month=12&day=25",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2022&month=12&day=13",
+    "https://wcc.sc.egov.usda.gov/reports/UpdateReport.html?report=Upper+Colorado+River+Basin&year=2021&month=12&day=25",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://opensnow.com/dailysnow/colorado",
+    "https://opensnow.com/dailysnow/telluride/post/45598",
+    "https://opensnow.com/dailysnow/colorado/post/45544"
+   ],
+   "reference_class": "Upper Colorado (above Lake Powell) NRCS SWE basin index change from Dec 13 to Dec 25, 2021-2025 NRCS update reports"
+  }
+ ]
+}
