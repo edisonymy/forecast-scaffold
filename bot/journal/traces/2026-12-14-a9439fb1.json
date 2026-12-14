@@ -1,0 +1,235 @@
+{
+ "record_id": "2026-12-14-a9439fb1",
+ "question": "What will Deribit's ETH-USD delivery price be on 25 December 2026?",
+ "question_id": 47323,
+ "url": "https://www.metaculus.com/questions/47072/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-14T04:01:33+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 0.8031,
+ "cdf_summary": {
+  "unit": "$",
+  "scaling": {
+   "range_min": 600.0,
+   "range_max": 2500.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 72,
+    "cdf_before": 0.0900641898,
+    "cdf_through": 0.1039723286
+   },
+   "50": {
+    "index": 91,
+    "cdf_before": 0.4796572554,
+    "cdf_through": 0.5022775752
+   },
+   "90": {
+    "index": 112,
+    "cdf_before": 0.8877419872,
+    "cdf_through": 0.9003388456
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 1237.6666666666667,
+    "25": 1349.0,
+    "50": 1463.3333333333333,
+    "75": 1584.3333333333333,
+    "90": 1715.3333333333333
+   }
+  },
+  "phase1": {
+   "10": 1237.6666666666667,
+   "25": 1349.0,
+   "50": 1463.3333333333333,
+   "75": 1584.3333333333333,
+   "90": 1715.3333333333333
+  },
+  "spread_phase1": 3.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T04:01:33+00:00",
+  "values_sha256": "5dc74a68cbaf00726ff9bc22c56f0fcdb547139a5df0d7d9970a98c3954ba43e",
+  "spot_scoring_time": "2026-12-14T06:56:26+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 1237.6666666666667,
+   "25": 1349.0,
+   "50": 1463.3333333333333,
+   "75": 1584.3333333333333,
+   "90": 1715.3333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.2635,
+   "seconds": 40.2,
+   "usage": {
+    "num_turns": 8,
+    "input": 12,
+    "cache_read": 150941,
+    "cache_write": 19032,
+    "cache_write_1h": 19032,
+    "output": 2858,
+    "thinking": 580,
+    "web_search": 1,
+    "cost_usd_envelope": 0.26348819999999995,
+    "duration_api_ms": 38033,
+    "fetch_raw": 4,
+    "fetch_raw_text": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 1235.0,
+     "25": 1350.0,
+     "50": 1463.0,
+     "75": 1590.0,
+     "90": 1738.0
+    }
+   },
+   "dispersion_90_10": 500.0,
+   "dispersion_basis": "Deribit ETH DVOL ~71% annualized scaled to 11.2 days -> log-SD 0.125; lognormal 10-90 width x1.2816*2 on $1,471 forward ≈ $495, rounded up for fat tails",
+   "reasoning": "Deribit ETH index is $1,471.76 and the ETH-25DEC26 future is $1,471 (no basis) at 2026-12-14 04:00Z; recent daily deliveries are 1395-1493, so the slide has stabilized. ETH DVOL ~71% gives log-SD ~0.125 over the 11.2 days left, so the distribution is centered on the forward with a slight lognormal-median drag and slightly fattened tails. I take no momentum view because the futures price builds in no drift. Market check: Kalshi end-of-2026 ETH median reportedly $1,470 (IQR ~1290-1660; search snippet only, page returned HTTP 429), which agrees; it settles 31 Dec, not 25 Dec 08:00, so it is evidence, not an anchor. The Polymarket Dec 25 result appears to be the resolved 2025 market. No matching market found. Leaving the $600-2500 range needs a 59% drop or a 70% rise in 11 days, which is negligible.",
+   "sources": [
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=eth_usd&count=10",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=eth_usd",
+    "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=ETH",
+    "https://www.deribit.com/api/v2/public/get_book_summary_by_instrument?instrument_name=ETH-25DEC26",
+    "WebSearch: Ethereum price December 25 2026 Polymarket Kalshi (kalshi.com/crypto/ethereum-price-prediction snippet)"
+   ],
+   "reference_class": "Lognormal ETH price moves over ~11-day horizons at the implied volatility (DVOL ~70-80%) seen in late-2026 bear-market conditions"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.2886,
+   "seconds": 42.6,
+   "usage": {
+    "num_turns": 10,
+    "input": 12,
+    "cache_read": 151305,
+    "cache_write": 20645,
+    "cache_write_1h": 20645,
+    "output": 3282,
+    "thinking": 870,
+    "web_search": 1,
+    "cost_usd_envelope": 0.288642,
+    "duration_api_ms": 40430,
+    "fetch_raw": 7,
+    "fetch_raw_text": 7
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 1240.0,
+     "25": 1352.0,
+     "50": 1465.0,
+     "75": 1575.0,
+     "90": 1688.0
+    }
+   },
+   "dispersion_90_10": 445.0,
+   "dispersion_basis": "ATM 25DEC26 IV 64% over 11.17 days -> log sd 0.112; 2.56*0.112*1465 = 420, widened toward put-skew (1200P IV 92%) and 79% realised vol -> ~445",
+   "reasoning": "Anchor: Deribit ETH-25DEC26 future 1471.19 = index 1471.76 (no basis), with 11.2 days to the 08:00 UTC TWAP fixing. Option chain for the expiry: ATM IV 64%, 1200P IV 92% (delta -0.09, implying ~9% risk-neutral mass below 1200), 1800C IV 69% (delta 0.05, ~5% above 1800). Built a skewed lognormal centred near forward minus convexity (~1465), with tails slightly fattened for 79% realised vol and the bear-market regime (DVOL hit 127 in early Dec). Market check: Polymarket lists daily ETH price markets for other December dates but none for 25 Dec; none found on Kalshi or Manifold, so the Deribit options are the anchor. Exiting the 600-2500 range in 11 days is negligible.",
+   "sources": [
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=eth_usd&count=10",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=eth_usd",
+    "https://www.deribit.com/api/v2/public/ticker?instrument_name=ETH-25DEC26",
+    "https://www.deribit.com/api/v2/public/ticker?instrument_name=ETH-25DEC26-1500-C",
+    "https://www.deribit.com/api/v2/public/ticker?instrument_name=ETH-25DEC26-1200-P",
+    "https://www.deribit.com/api/v2/public/ticker?instrument_name=ETH-25DEC26-1800-C",
+    "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=ETH",
+    "https://polymarket.com/event/what-price-will-ethereum-hit-on-december-13-2026"
+   ],
+   "reference_class": "Deribit ETH 11-day-ahead settlement vs forward, distributed per the expiry's option-implied volatility (risk-neutral lognormal with skew)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.2509,
+   "seconds": 38.0,
+   "usage": {
+    "num_turns": 7,
+    "input": 10,
+    "cache_read": 120496,
+    "cache_write": 18778,
+    "cache_write_1h": 18778,
+    "output": 2676,
+    "thinking": 733,
+    "web_search": 1,
+    "cost_usd_envelope": 0.2509382,
+    "duration_api_ms": 36231,
+    "fetch_raw": 4,
+    "fetch_raw_text": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 1238.0,
+     "25": 1345.0,
+     "50": 1462.0,
+     "75": 1588.0,
+     "90": 1720.0
+    }
+   },
+   "dispersion_90_10": 466.0,
+   "dispersion_basis": "Deribit ETH DVOL ~71% annualised x sqrt(11.17/365) = 0.124 log SD; lognormal 10-90 width around median 1462 = 466; widened slightly for fat tails / 79% realised vol",
+   "reasoning": "Deribit ETH index 1471.76 and ETH-25DEC26 future mark 1471.19 at 2026-12-14 04:00 UTC, so the futures market prices no drift. About 11.2 days remain. DVOL ~71% (30d realised ~79%) gives a ~12.4% log SD to expiry. Median is set slightly below spot for volatility drag, with modest fat-tail widening. Exiting the $600-2500 range needs a >4-sigma move, so no escape mass is priced. No matching human market: Polymarket's 'ETH price on Dec 25' event shown in search is resolved at 2900-3000, apparently the 2025 edition, and settles on a different source/time; Kalshi and bookmakers not checked.",
+   "sources": [
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=eth_usd&count=10",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=eth_usd",
+    "https://www.deribit.com/api/v2/public/ticker?instrument_name=ETH-25DEC26",
+    "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=ETH",
+    "https://polymarket.com/event/ethereum-price-on-december-25"
+   ],
+   "reference_class": "Random-walk / martingale pricing of ETH spot over an 11-day horizon, with dispersion from Deribit ETH implied volatility (DVOL) and recent realised volatility"
+  }
+ ]
+}

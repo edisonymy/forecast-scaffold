@@ -1,0 +1,235 @@
+{
+ "record_id": "2026-12-14-35e55676",
+ "question": "How many HPAI cases in poultry and other captive birds will England have confirmed in the 2026-27 season by 24 December 2026?",
+ "question_id": 47324,
+ "url": "https://www.metaculus.com/questions/47073/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-14T04:02:54+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.2512,
+ "cdf_summary": {
+  "unit": "cases",
+  "scaling": {
+   "range_min": 22.5,
+   "range_max": 44.5,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 23,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 4,
+    "cdf_before": 0.0898115688,
+    "cdf_through": 0.1472825222
+   },
+   "50": {
+    "index": 8,
+    "cdf_before": 0.4675776352,
+    "cdf_through": 0.5771555081
+   },
+   "90": {
+    "index": 14,
+    "cdf_before": 0.8912421832,
+    "cdf_through": 0.9101687352
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 25.733333333333334,
+    "25": 27.666666666666668,
+    "50": 29.733333333333334,
+    "75": 32.266666666666666,
+    "90": 35.333333333333336
+   },
+   "p_above_upper": 0.01
+  },
+  "phase1": {
+   "10": 25.733333333333334,
+   "25": 27.666666666666668,
+   "50": 29.733333333333334,
+   "75": 32.266666666666666,
+   "90": 35.333333333333336
+  },
+  "spread_phase1": 0.8
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T04:02:54+00:00",
+  "values_sha256": "330b73fce1bbe96cd1a033c39e77a8aaeee2f3ba7cacb3c37b52da74f936e727",
+  "spot_scoring_time": "2026-12-14T06:57:57+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 25.733333333333334,
+   "25": 27.666666666666668,
+   "50": 29.733333333333334,
+   "75": 32.266666666666666,
+   "90": 35.333333333333336
+  },
+  "p_above_upper": 0.01
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5495,
+   "seconds": 79.7,
+   "usage": {
+    "num_turns": 14,
+    "input": 18,
+    "cache_read": 346444,
+    "cache_write": 34030,
+    "cache_write_1h": 34030,
+    "output": 4653,
+    "thinking": 1805,
+    "web_search": 5,
+    "cost_usd_envelope": 0.5495328,
+    "duration_api_ms": 77636,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 26.0,
+     "25": 28.0,
+     "50": 30.0,
+     "75": 32.0,
+     "90": 35.0
+    },
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 9.0,
+   "dispersion_basis": "Count of England confirmations over 11 days at ~0.55/day (mean ~6); Poisson SD 2.45 inflated for clustering (negative binomial, SD ~3.5) x 2.56 ≈ 9",
+   "reasoning": "GOV.UK table shows England at 24 as of the 12 Dec update (AIV2026/46, sixth Driffield premises); nothing posted for 13 Dec. That leaves 14-24 Dec, 11 days, to the deadline. Recent England rate is ~0.6/day over the last 25 days and 1.2/day over 8-12 Dec, with clusters still active (6 Driffield premises, 2 Northallerton). Last season's mid-December England pace was similar, about 4 a week. Housing order since 13 Nov and Europe's slowest season since 2020 temper the rate. Expect ~6 more cases (median 30), with a right skew for cluster bursts. The count cannot fall below 24 because the cumulative announced count governs. No market found on Polymarket, Manifold, Kalshi or bookmakers.",
+   "sources": [
+    "https://www.gov.uk/guidance/bird-flu-avian-influenza-latest-situation-in-england",
+    "https://www.gov.uk/animal-disease-cases-england?disease_type%5B%5D=bird-flu",
+    "https://www.poultrynews.co.uk/health-welfare/two-new-avian-flu-cases-confirmed-in-england.html",
+    "https://www.poultrynews.co.uk/health-welfare/avian-flu-confirmed-at-new-poultry-sites-as-uk-case-total-reaches-68.html"
+   ],
+   "reference_class": "England HPAI confirmations per ~11-day window in December of active H5N1 seasons (2025-26 mid-Dec ~4/week; 2026-27 last 25 days ~0.6/day)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3752,
+   "seconds": 74.5,
+   "usage": {
+    "num_turns": 9,
+    "input": 14,
+    "cache_read": 195691,
+    "cache_write": 15836,
+    "cache_write_1h": 15836,
+    "output": 4043,
+    "thinking": 1842,
+    "web_search": 3,
+    "cost_usd_envelope": 0.37515519999999997,
+    "duration_api_ms": 81063,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 26.0,
+     "25": 28.0,
+     "50": 30.0,
+     "75": 33.0,
+     "90": 36.0
+    },
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 10.0,
+   "dispersion_basis": "Weekly England counts since mid-Nov (5,6,0,6) SD ~2.9/week scaled to ~1.6 remaining weeks (~3.7) plus rate uncertainty, x2.56 ≈ 10",
+   "reasoning": "England stands at 24 confirmed cases as of 12 Dec 2026 (GOV.UK summary table; sixth Driffield premises AIV2026/46). Nothing is listed for 13 Dec. Since 7 Nov the rate has held at ~0.64/day (~4.4/week), but weekly counts are overdispersed (5,6,0,6). With ~11 announcement days left (14–24 Dec), the expected addition is ~6–7, right-skewed by active clusters (Driffield x6, Northallerton x2) and December seasonality. It is damped by the national housing order (since 13 Nov) and a Europe-wide slow season. Total cannot fall below 24. Exceeding 44 needs 21+ cases in 11 days (~1%). No human prediction market was found on Polymarket, Kalshi, Manifold or bookmakers.",
+   "sources": [
+    "https://www.gov.uk/guidance/bird-flu-avian-influenza-latest-situation-in-england",
+    "https://www.gov.uk/animal-disease-cases-england",
+    "https://www.poultrynews.co.uk/health-welfare/two-new-avian-flu-cases-confirmed-in-england.html",
+    "https://www.gov.uk/search/news-and-communications?keywords=avian+influenza&order=updated-newest",
+    "https://polymarket.com/predictions/bird-flu"
+   ],
+   "reference_class": "England HPAI confirmations per ~11-day window during the current 2026-27 season (since 7 Nov), extrapolated from the current cumulative count"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3265,
+   "seconds": 59.8,
+   "usage": {
+    "num_turns": 8,
+    "input": 12,
+    "cache_read": 165130,
+    "cache_write": 14008,
+    "cache_write_1h": 14008,
+    "output": 3451,
+    "thinking": 1214,
+    "web_search": 3,
+    "cost_usd_envelope": 0.32651399999999997,
+    "duration_api_ms": 65511,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 25.2,
+     "25": 27.0,
+     "50": 29.2,
+     "75": 31.8,
+     "90": 35.0
+    }
+   },
+   "dispersion_90_10": 9.6,
+   "dispersion_basis": "Negative binomial for 12-day additions: mean ~5.5 (0.45-0.6/day), variance ~14 reflecting clustering (8-day zero gap then 6 in 5 days); SD ~3.75 x 2.56",
+   "reasoning": "England total is 24 as of 12 Dec 2026 (GOV.UK table; no 13 Dec update), so 12 days remain. Pace from 12 Nov to 12 Dec was about 0.6/day; last season's late-December UK pace (68 on 13 Dec 2025 to 81 on 5 Jan 2026) works out to about 0.45/day for England and eased over Christmas. Expect about 5-6 more cases, overdispersed because the Driffield cluster is active and an 8-day zero gap shows bursts. Downside: housing order and Europe's slowest season since 2020; upside: cluster spread, H5N5 incursion. No human market found on Polymarket, Manifold, Kalshi or bookmakers.",
+   "sources": [
+    "https://www.gov.uk/guidance/bird-flu-avian-influenza-latest-situation-in-england",
+    "https://www.gov.uk/animal-disease-cases-england/bird-flu-sixth-premises-near-driffield-east-riding-of-yorkshire-east-riding-of-yorkshire-aiv2026-slash-46",
+    "https://www.poultrynews.co.uk/health-welfare/bird-flu-cases-across-uk-reach-81-as-new-outbreak-confirmed-in-england.html",
+    "https://www.poultrynews.co.uk/health-welfare/avian-flu-confirmed-at-new-poultry-sites-as-uk-case-total-reaches-68.html",
+    "https://www.poultrynews.co.uk/health-welfare/two-new-avian-flu-cases-confirmed-in-england.html"
+   ],
+   "reference_class": "12-day windows of England HPAI confirmations in Nov-Dec of the 2025-26 and 2026-27 seasons"
+  }
+ ]
+}
