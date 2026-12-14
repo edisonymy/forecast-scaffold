@@ -1,0 +1,235 @@
+{
+ "record_id": "2026-12-14-4ddd1177",
+ "question": "What will be the total precipitation recorded at Brest-Guipavas on 25 December 2026 (mm)?",
+ "question_id": 47342,
+ "url": "https://www.metaculus.com/questions/47091/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-14T16:56:53+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.3398,
+ "cdf_summary": {
+  "unit": "mm",
+  "scaling": {
+   "range_min": 0.0,
+   "range_max": 40.0,
+   "zero_point": null,
+   "lower_open": false,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.0,
+  "above": 0.0050000000000000044,
+  "quantile_buckets": {
+   "10": {
+    "index": 1,
+    "cdf_before": 0.0,
+    "cdf_through": 0.198
+   },
+   "50": {
+    "index": 11,
+    "cdf_before": 0.4893550936,
+    "cdf_through": 0.5075247356
+   },
+   "90": {
+    "index": 69,
+    "cdf_before": 0.8988339176,
+    "cdf_through": 0.9002718947
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 0.04,
+    "25": 0.3666666666666667,
+    "50": 2.033333333333333,
+    "75": 6.066666666666666,
+    "90": 12.333333333333334
+   },
+   "p_above_upper": 0.005
+  },
+  "phase1": {
+   "10": 0.04,
+   "25": 0.3666666666666667,
+   "50": 2.033333333333333,
+   "75": 6.066666666666666,
+   "90": 12.333333333333334
+  },
+  "spread_phase1": 0.5
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T16:56:54+00:00",
+  "values_sha256": "dcd2a1ff34eff4d62d5e80740e93f2028f269a054390f12f922d56c2e0fec749",
+  "spot_scoring_time": "2026-12-14T19:41:17+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 0.04,
+   "25": 0.3666666666666667,
+   "50": 2.033333333333333,
+   "75": 6.066666666666666,
+   "90": 12.333333333333334
+  },
+  "p_above_upper": 0.005
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3963,
+   "seconds": 74.0,
+   "usage": {
+    "num_turns": 11,
+    "input": 16,
+    "cache_read": 208045,
+    "cache_write": 22237,
+    "cache_write_1h": 22237,
+    "output": 4730,
+    "thinking": 1878,
+    "web_search": 3,
+    "cost_usd_envelope": 0.396346,
+    "duration_api_ms": 78737,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.05,
+     "25": 0.3,
+     "50": 1.8,
+     "75": 5.5,
+     "90": 11.5
+    },
+    "p_above_upper": 0.005
+   },
+   "dispersion_90_10": 11.5,
+   "dispersion_basis": "Blend of ECMWF ENS 50-member 10-90 spread for 25 Dec (~0 to ~9.5 mm) and December single-day climatology at Brest 10-90 (~0 to ~13 mm)",
+   "reasoning": "Base rate: December at Brest-Guipavas averages ~155 mm over ~18 rain days, so one December day has a ~25-30% chance of zero, a median of ~1.5-2 mm and a 90th percentile of ~13 mm. ECMWF ENS at 11 days' lead for 25 Dec (UTC): ~20% of members dry, median ~1.2 mm, mean ~3 mm, ~20% at 5 mm or more (max 15.5). 26 Dec looks wetter and the 06-06 UTC window takes in part of it. Media outlooks favour an unsettled, mild, wet Atlantic regime. Skill at 11 days is modest, so I blend ensemble and climatology with a slight wet tilt. No human market found on Polymarket, Kalshi or Manifold.",
+   "sources": [
+    "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=48.447&longitude=-4.418&daily=precipitation_sum&models=ecmwf_ifs025&forecast_days=15&timezone=UTC",
+    "https://meteofrance.com/climat/normales/france/bretagne/BREST-GUIPAVAS",
+    "https://www.meteoconsult.fr/actualites-meteo/2026-12-07/94967-meteo-noel-2026-vers-la-fin-du-froid-et-le-retour-des-pluies-pour-les-fetes",
+    "https://alertes-meteo.com/meteo-de-noel-2026-vers-un-temps-plus-perturbe-en-europe-de-louest/",
+    "https://quellemeteo.fr/climat/brest"
+   ],
+   "reference_class": "Daily (06-06 UTC) precipitation totals at Brest-Guipavas on December days, 1991-2020 climatology (~155 mm/month, ~18 rain days)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4161,
+   "seconds": 376.4,
+   "usage": {
+    "num_turns": 14,
+    "input": 22,
+    "cache_read": 309304,
+    "cache_write": 21624,
+    "cache_write_1h": 21624,
+    "output": 4551,
+    "thinking": 1098,
+    "web_search": 3,
+    "cost_usd_envelope": 0.41606480000000007,
+    "duration_api_ms": 78751,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.05,
+     "25": 0.4,
+     "50": 2.0,
+     "75": 6.5,
+     "90": 13.5
+    },
+    "p_above_upper": 0.007
+   },
+   "dispersion_90_10": 13.0,
+   "dispersion_basis": "Brest-Guipavas December daily climatology (140 mm/month, 17.4 days >=1mm): ~28% dry days, ~14.5% of days >=10mm, so the climatological p10-p90 runs from 0 to about 13 mm; at an 11-day lead, forecast skill does not narrow this",
+   "reasoning": "Anchor: December daily climatology at Brest-Guipavas (normal about 140 mm, 17.4 days >=1mm), which gives P(dry) about 28%, P(>=1mm) about 56%, a median of about 1.5 mm and p90 of about 13 mm. Outlooks from 12 Dec for Christmas week call for mild, changeable, wet weather with Atlantic disturbances returning and Brittany rain at about 107-121% of normal, so I shift slightly wet. The automated 15-day point forecast (0.6 mm drizzle on 25 Dec) has very little skill at 11 days and gets small weight. No ensemble data was available for the date. No human market found on Polymarket, Manifold, Kalshi or bookmakers. Point mass at 0 is about 25-28%, so p10 and p25 sit near zero. Exceeding 40 mm (station record 82.6 mm) needs a major frontal or convective event, which I put at about 0.7%.",
+   "sources": [
+    "https://fr.allmetsat.com/climat/france.php?code=07110",
+    "https://alertes-meteo.com/meteo-de-noel-2026-vers-un-temps-plus-perturbe-en-europe-de-louest/",
+    "https://www.meteo-direct.com/france/bretagne/finistere/brest/15-jours",
+    "https://www.the-meteo.fr/actualites/previsions-saisonnieres-decembre-2026-/178/",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (GFS ensemble, returned null for 25 Dec)"
+   ],
+   "reference_class": "Daily precipitation totals (06-06 UTC SYNOP day) at Brest-Guipavas in December, 1991-2020 normals"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5274,
+   "seconds": 93.5,
+   "usage": {
+    "num_turns": 18,
+    "input": 20,
+    "cache_read": 320391,
+    "cache_write": 35416,
+    "cache_write_1h": 35416,
+    "output": 7260,
+    "thinking": 2382,
+    "web_search": 1,
+    "cost_usd_envelope": 0.5274362,
+    "duration_api_ms": 89193,
+    "fetch_raw": 8,
+    "fetch_raw_text": 8
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.02,
+     "25": 0.4,
+     "50": 2.3,
+     "75": 6.2,
+     "90": 12.0
+    },
+    "p_above_upper": 0.003
+   },
+   "dispersion_90_10": 12.0,
+   "dispersion_basis": "Brest-Guipavas December daily RR climatology: p10≈0 (25-30% dry/trace days), p90≈12-14 mm; ECMWF ENS 06-06 UTC window 10-90 spread 0-8.8 mm; GEM ENS 0.7-15.6 mm",
+   "reasoning": "At 11 days lead, single-station-day skill is low, so anchor on December daily climatology at Brest (median ~1.5-2 mm, ~25-30% dry/trace, p90 ~12-14 mm, mean ~4.4 mm). ECMWF ENS for the 06-06 UTC Météo-France window: 28% members dry, median ~1.75 mm, p75 ~4.2, p90 ~8.8, mean 3.4; GEM ENS wetter (median ~5.4). Pattern guidance favours a mild Atlantic regime around Christmas, a slight wet nudge versus climatology. Month-to-date 18.6 mm after light rain resumed 10-13 Dec. ~20-25% mass at 0 (dry or trace resolves as 0). No human market found (harness found none on Polymarket/Manifold; none expected for a station-day rainfall). Tiny escape mass above 40 mm (record 82.6 mm).",
+   "sources": [
+    "https://www.meteociel.fr/climatologie/obs_villes.php?code=7110&mois=12&annee=2026",
+    "https://www.meteociel.fr/climatologie/obs_villes.php?code=7110&mois=12&annee=2025",
+    "https://www.meteociel.fr/climatologie/obs_villes.php?code=7110&mois=12&annee=2024",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ecmwf_ifs025 and gem_global members, 2026-12-25 06-06 UTC window)",
+    "https://alertes-meteo.com/meteo-de-noel-2026-vers-un-temps-plus-perturbe-en-europe-de-louest/"
+   ],
+   "reference_class": "Daily 06-06 UTC precipitation totals at Brest-Guipavas in December (1991-2020 normals and recent Decembers 2024-2025), conditioned on an expected unsettled oceanic regime"
+  }
+ ]
+}
