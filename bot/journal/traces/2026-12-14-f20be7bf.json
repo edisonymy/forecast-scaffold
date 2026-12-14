@@ -1,0 +1,247 @@
+{
+ "record_id": "2026-12-14-f20be7bf",
+ "question": "What will be the highest temperature reported at Tocumen Airport (MPTO), Panama City, in METAR/SPECI observations from 05:00 to 23:59 UTC on 24 December 2026?",
+ "question_id": 47319,
+ "url": "https://www.metaculus.com/questions/47068/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-14T01:32:10+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.7652,
+ "cdf_summary": {
+  "unit": "°C",
+  "scaling": {
+   "range_min": 27.5,
+   "range_max": 35.5,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 9,
+   "interpolation": "pchip"
+  },
+  "below": 0.01,
+  "above": 0.013333333299999972,
+  "quantile_buckets": {
+   "10": {
+    "index": 3,
+    "cdf_before": 0.0592122344,
+    "cdf_through": 0.1104166667
+   },
+   "50": {
+    "index": 6,
+    "cdf_before": 0.4543064437,
+    "cdf_through": 0.750445664
+   },
+   "90": {
+    "index": 7,
+    "cdf_before": 0.750445664,
+    "cdf_through": 0.9210284439
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 30.5,
+    "25": 31.666666666666668,
+    "50": 32.666666666666664,
+    "75": 33.46666666666667,
+    "90": 34.199999999999996
+   },
+   "p_below_lower": 0.01,
+   "p_above_upper": 0.013333333333333334
+  },
+  "phase1": {
+   "10": 30.5,
+   "25": 31.666666666666668,
+   "50": 32.666666666666664,
+   "75": 33.46666666666667,
+   "90": 34.199999999999996
+  },
+  "spread_phase1": 0.6
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T01:32:10+00:00",
+  "values_sha256": "24c41929d3aa9598b6b3a241b8ecaa35ac77052f32baf313d740007bdb71b0ed",
+  "spot_scoring_time": "2026-12-14T04:29:34+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 30.5,
+   "25": 31.666666666666668,
+   "50": 32.666666666666664,
+   "75": 33.46666666666667,
+   "90": 34.199999999999996
+  },
+  "p_below_lower": 0.01,
+  "p_above_upper": 0.013333333333333334
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7585,
+   "seconds": 89.2,
+   "usage": {
+    "num_turns": 13,
+    "input": 22,
+    "cache_read": 413519,
+    "cache_write": 59899,
+    "cache_write_1h": 59899,
+    "output": 5815,
+    "thinking": 2209,
+    "web_search": 3,
+    "cost_usd_envelope": 0.7584738,
+    "duration_api_ms": 75709,
+    "fetch_raw": 6,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_text": 6
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 29.8,
+     "25": 31.1,
+     "50": 32.3,
+     "75": 33.2,
+     "90": 34.0
+    },
+    "p_below_lower": 0.01,
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 3.8,
+   "dispersion_basis": "SD of late-Dec daily METAR maxima at MPTO ~1.5C (Dec 2023, Dec 2025, Dec 1-13 2026) x 2.56",
+   "reasoning": "Reference class: late-December daily METAR maxima at MPTO, mostly 30-33C (Dec 20-28 2023 El Nino: 30-33, 33 on the 24th; Dec 2025: 30-32). Dec 2026 is running warm: highs of 33-34C every day Dec 8-13 under NE flow with few showers, plus an El Nino dry-season outlook. Models for Dec 24: ECMWF 31.9, GFS 33.6, and they ran about 1C cold vs obs on Dec 13. Downside risk: afternoon convection, or late-Dec dry trades capping highs at 30-32. Mode 33, median about 32.3. Polymarket has daily Panama City high-temp markets but none found for Dec 24; none on Kalshi or bookmakers.",
+   "sources": [
+    "https://www.ogimet.com/cgi-bin/getmetar?icao=MPTO&begin=202612090000&end=202612140100",
+    "https://www.ogimet.com/cgi-bin/getmetar?icao=MPTO&begin=202612011500&end=202612082200",
+    "https://www.ogimet.com/cgi-bin/getmetar?icao=MPTO&begin=202312201500&end=202312282200",
+    "https://www.ogimet.com/cgi-bin/getmetar?icao=MPTO&begin=202512201600&end=202512272100",
+    "https://api.open-meteo.com/v1/forecast?latitude=9.05&longitude=-79.37&daily=temperature_2m_max,precipitation_sum&timezone=America/Panama&forecast_days=16&models=ecmwf_ifs025,gfs_seamless,icon_seamless",
+    "https://polymarket.com/event/highest-temperature-in-panama-city-on-december-2-2026"
+   ],
+   "reference_class": "Daily maximum METAR temperature at MPTO on late-December days (Dec 20-28, 2023 and 2025) and early-December 2026 days"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4935,
+   "seconds": 63.3,
+   "usage": {
+    "num_turns": 10,
+    "input": 14,
+    "cache_read": 192519,
+    "cache_write": 39928,
+    "cache_write_1h": 39928,
+    "output": 4302,
+    "thinking": 1740,
+    "web_search": 2,
+    "cost_usd_envelope": 0.4935358000000001,
+    "duration_api_ms": 59385,
+    "fetch_raw": 5,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 5
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 30.9,
+     "25": 31.9,
+     "50": 32.8,
+     "75": 33.6,
+     "90": 34.3
+    },
+    "p_below_lower": 0.01,
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 3.3,
+   "dispersion_basis": "SD of daily METAR max at MPTO in late Dec (2023: 30-33, current week 31-34) ~1.2 C x 2.56 ~ 3.1, widened slightly for 10-day lead",
+   "reasoning": "Reference class: late-Dec 2023 (El Nino) MPTO METAR daily maxima ran 30-33 C, median ~31.5-32, with 24 Dec 2023 = 33. Dec 2026 is running warmer: METAR daily maxima 7-13 Dec were 31,33,34,33,33,33,34 under El Nino/dry-season onset with NE trades. Dec 24 model guidance (10-11 day lead): ECMWF grid 31.9 (runs ~1 C cold vs METAR recently -> ~33), GFS 33.6. Afternoon convection is the main downside (7, 10 and 11 Dec were capped by showers); 35+ needs an exceptionally clear, calm afternoon. Median 33, modest left skew. No market found: the harness found nothing on Polymarket/Manifold and my search turned up nothing; Kalshi and bookmakers not separately searched.",
+   "sources": [
+    "https://aviationweather.gov/api/data/metar?ids=MPTO&hours=168&format=raw",
+    "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=MPTO (Dec 15-31 2023)",
+    "https://api.open-meteo.com/v1/forecast (ECMWF IFS, GFS, ICON for 9.05N 79.37W)",
+    "https://www.prensa-latina.cu/2026/12/13/ola-de-calor-impacta-a-panama/"
+   ],
+   "reference_class": "MPTO METAR daily max temperature, second half of December in El Nino years (2023) plus current Dec 2026 regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5132,
+   "seconds": 81.9,
+   "usage": {
+    "num_turns": 16,
+    "input": 26,
+    "cache_read": 440948,
+    "cache_write": 33073,
+    "cache_write_1h": 33073,
+    "output": 5728,
+    "thinking": 1598,
+    "web_search": 2,
+    "cost_usd_envelope": 0.5131556,
+    "duration_api_ms": 78265,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_other": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 30.8,
+     "25": 32.0,
+     "50": 32.9,
+     "75": 33.6,
+     "90": 34.3
+    },
+    "p_above_upper": 0.02
+   },
+   "dispersion_90_10": 3.3,
+   "dispersion_basis": "SD of Dec 2026 MPTO METAR daily maxima (~1.5) blended with late-Dec within-season SD (~0.8 in 2015/2023/2025) plus 10-day regime uncertainty, ~1.3 x 2.56",
+   "reasoning": "Reference class: late-December (17-31 Dec) METAR daily maxima at MPTO; El Niño 2015 ran ~34, El Niño 2023 ~31.7, neutral 2025 ~31.7. Dec 2026 is running hot (last 6 days avg 33.3, two 34s) with IMHPA calling the El Niño 'very strong', placing 2026 between 2023 and 2015. Model day-10 guidance for 24 Dec is 31.9-33.6 °C and slightly cool-biased versus METAR (13 Dec: models 32.8-33.9 vs observed 34), with light showers hinted. Mode/median 33; left tail from convective afternoons (29-31 seen this month), right tail to 35-36 as in 2015. No market found on Polymarket/Manifold/Kalshi/bookmakers.",
+   "sources": [
+    "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=MPTO (Dec 2026 METARs)",
+    "https://mesonet.agron.iastate.edu/cgi-bin/request/daily.py?network=PA__ASOS&stations=MPTO (Dec 2015, 2023, 2025 daily max)",
+    "https://api.open-meteo.com/v1/forecast?latitude=9.06&longitude=-79.37 (GFS/ECMWF/best_match daily max to 28 Dec)",
+    "https://www.infobae.com/panama/2026/12/11/persistencia-de-el-nino-en-panama-calentamiento-y-lluvias-aisladas/",
+    "https://www.tvn-2.com/nacionales/seguira-calor-imhpa-preve-condiciones_1_2273660.html"
+   ],
+   "reference_class": "MPTO METAR daily maxima for 17-31 December in recent years (2015, 2023, 2025), weighted toward El Niño years and the Dec 2026 month-to-date regime"
+  }
+ ]
+}
