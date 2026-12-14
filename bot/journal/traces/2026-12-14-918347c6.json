@@ -1,0 +1,238 @@
+{
+ "record_id": "2026-12-14-918347c6",
+ "question": "What will be the December 2026 year-on-year change in the Tokyo 23-ward CPI excluding fresh food (\"core\"), as first published on 25 December 2026?",
+ "question_id": 47331,
+ "url": "https://www.metaculus.com/questions/47080/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-14T07:16:18+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.7365,
+ "cdf_summary": {
+  "unit": "%",
+  "scaling": {
+   "range_min": 1.45,
+   "range_max": 4.55,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 32,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 15,
+    "cdf_before": 0.0593927364,
+    "cdf_through": 0.1540106128
+   },
+   "50": {
+    "index": 17,
+    "cdf_before": 0.3417832036,
+    "cdf_through": 0.5773317928
+   },
+   "90": {
+    "index": 19,
+    "cdf_before": 0.7855647943,
+    "cdf_through": 0.9236372189
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 2.86,
+    "25": 2.9933333333333336,
+    "50": 3.1166666666666667,
+    "75": 3.2433333333333336,
+    "90": 3.3833333333333333
+   }
+  },
+  "phase1": {
+   "10": 2.86,
+   "25": 2.9933333333333336,
+   "50": 3.1166666666666667,
+   "75": 3.2433333333333336,
+   "90": 3.3833333333333333
+  },
+  "spread_phase1": 0.13
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T07:16:18+00:00",
+  "values_sha256": "abd82eddcb87ce190aac0e8a8fa302756da013c9f5f0220e7d9332c956ec5c1b",
+  "spot_scoring_time": "2026-12-14T10:01:22+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 2.86,
+   "25": 2.9933333333333336,
+   "50": 3.1166666666666667,
+   "75": 3.2433333333333336,
+   "90": 3.3833333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7888,
+   "seconds": 153.3,
+   "usage": {
+    "num_turns": 17,
+    "input": 20,
+    "cache_read": 322342,
+    "cache_write": 34251,
+    "cache_write_1h": 34251,
+    "output": 11724,
+    "thinking": 8024,
+    "web_search": 6,
+    "cost_usd_envelope": 0.7888124000000001,
+    "duration_api_ms": 172299,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 2.9,
+     "25": 3.05,
+     "50": 3.2,
+     "75": 3.35,
+     "90": 3.5
+    }
+   },
+   "dispersion_90_10": 0.55,
+   "dispersion_basis": "One-month-ahead forecast error SD ~0.2pt without a consensus yet (consensus misses ~0.1-0.15pt, plus own-model error on energy pass-through) x 2.56 ≈ 0.51, rounded up for grid rounding",
+   "reasoning": "Anchor: Nov 2026 core 2.9%. December 2025 was a soft base: core 2.8->2.3, energy +2.6% -> -3.4% y/y (gasoline -6.4% on stepped-up subsidies), core SA m/m -0.2 with core-core flat. So Dec-26 y/y ≈ 2.9 + (Dec-26 SA m/m + 0.2). Dec-26 m/m should be positive: the gasoline subsidy is being cut (target price ¥170 -> ¥172/174/175 from 3-17 Dec), electricity/gas fuel-cost adjustments are still rising, and no new subsidy lands until the January CPI. Core-core trend is about +0.1-0.2/month. That implies ~3.1-3.3, matching DLRI's '>3% likely'. Downside: core-core slowing (2.6->2.5), food ex-fresh easing, recent prints slightly below consensus. No human market found (Polymarket/Manifold/Kalshi).",
+   "sources": [
+    "https://edgeconsultancykw.com/tokyo-core-inflation-rises-2-9-percent-november-energy-largest-contributor/",
+    "https://www.dlri.co.jp/report/macro/678634.html",
+    "https://www.newsweekjapan.jp/articles/-/309362",
+    "https://www.toukei.metro.tokyo.lg.jp/bukka/2025/bk25c1data.htm",
+    "https://investinglive.com/centralbank/tokyo-cpi-eased-in-december-but-stayed-above-target-boj-to-stay-on-gradual-rate-hike-path-20251226/",
+    "https://www.oanda.jp/lab-education/market_news/tokyocpi-nov-2026-review/",
+    "https://limo.media/articles/-/148687"
+   ],
+   "reference_class": "Tokyo core CPI one-month-ahead y/y changes: prior month's y/y plus the difference between the target month's SA m/m and the same month a year earlier (base effect), with energy-policy-driven months as analogues"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9947,
+   "seconds": 326.9,
+   "usage": {
+    "num_turns": 20,
+    "input": 26,
+    "cache_read": 456053,
+    "cache_write": 40667,
+    "cache_write_1h": 40667,
+    "output": 12918,
+    "thinking": 8787,
+    "web_search": 10,
+    "cost_usd_envelope": 0.9946536000000001,
+    "duration_api_ms": 216063,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 2.83,
+     "25": 2.96,
+     "50": 3.07,
+     "75": 3.18,
+     "90": 3.32
+    }
+   },
+   "dispersion_90_10": 0.46,
+   "dispersion_basis": "SD of one-month change in Tokyo core y/y after netting identifiable energy/policy effects ~0.18pt x 2.56",
+   "reasoning": "Anchor: Nov 2026 core 2.9%. Known energy mechanics add ~+0.15pt: TEPCO model bill Dec 2026 ~+3% m/m (full-month transmission-fee hike, fuel adj up) vs -0.15% in Dec 2025 (~+0.10pt); gasoline subsidy taper (ref price to ~174 yen) vs Dec 2025 subsidy-expansion low base (~+0.05pt). New utility subsidy only hits Jan 2027 CPI. Non-energy roughly neutral: soft Dec 2025 core-core base vs core-core easing to 2.5% and falling rice. DLRI expects Dec Tokyo core >3%. Recent prints ran 0.1-0.2 below consensus, so a mild downside tilt. No market prices this.",
+   "sources": [
+    "https://www.dlri.co.jp/report/macro/678634.html",
+    "https://edgeconsultancykw.com/tokyo-core-inflation-rises-2-9-percent-november-energy-largest-contributor/",
+    "https://lifeline.all-connect.co.jp/tepco-price-increase/",
+    "https://selectra.jp/energy/electricity/price-increase",
+    "https://www.oanda.jp/lab-education/market_news/tokyocpi-nov-2026-review/",
+    "https://www.tepco.co.jp/ep/notice/pressrelease/2025/pdf/251030j0201.pdf",
+    "https://www.nikkei.com/article/DGXZQOUA303PG0Q6A031C2000000/",
+    "https://www.newsweekjapan.jp/headlines/business/2025/12/582699.php"
+   ],
+   "reference_class": "Monthly changes in Tokyo 23-ward core CPI y/y (2024-2026), adjusted for known energy-bill and subsidy changes"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.953,
+   "seconds": 168.6,
+   "usage": {
+    "num_turns": 22,
+    "input": 32,
+    "cache_read": 537882,
+    "cache_write": 37395,
+    "cache_write_1h": 37395,
+    "output": 10729,
+    "thinking": 6245,
+    "web_search": 8,
+    "cost_usd_envelope": 0.9530164000000001,
+    "duration_api_ms": 185872,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 2.85,
+     "25": 2.97,
+     "50": 3.08,
+     "75": 3.2,
+     "90": 3.33
+    }
+   },
+   "dispersion_90_10": 0.45,
+   "dispersion_basis": "Residual SD ~0.17pt after modelling the known Dec energy price changes (core-ex-energy month-to-month noise ~0.15pt + energy estimation error ~0.07pt + rounding) x 2.56",
+   "reasoning": "Nov core 2.9%. Energy base effect is the main driver: TEPCO standard bill fell 0.15% in Dec 2025, but rises about 4-4.6% in Dec 2026 (fuel adjustment -5.33 to -4.65 yen/kWh, plus transmission-fee hike first fully billed in December), adding about 0.11pt; Tokyo Gas +3.5% m/m adds about 0.04pt; gasoline rising toward the 175-yen subsidy target against last year's subsidy-driven decline adds about 0.05pt. Energy total about +0.2pt; core ex-energy assumed flat near 2.5%. Dai-ichi Life Research Institute expects Dec Tokyo core to exceed 3%. Downside risks: recent undershoots vs consensus, rounding of the 2.9%, part of the transmission hike possibly already in Nov. No Tokyo CPI market found on Polymarket/Kalshi/Manifold/bookmakers.",
+   "sources": [
+    "https://www.dlri.co.jp/report/macro/678634.html",
+    "https://www.newsweekjapan.jp/articles/-/309362",
+    "https://okanenotane.com/tepco-fuel-cost-adjustment/",
+    "https://news.yahoo.co.jp/articles/eae4a5208168fc0cfe8bdd6d1807357bbed60680",
+    "https://selectra.jp/energy/electricity/price-increase",
+    "https://www.tepco.co.jp/ep/notice/pressrelease/2025/pdf/251030j0201.pdf",
+    "https://www.tokyo-gas.co.jp/news/press/20261029-03.html",
+    "https://nenryo-teigakuhikisage.go.jp/current_graph.pdf",
+    "https://investinglive.com/central-banks/tokyo-core-inflation-hits-16-month-high-of-2-9-firming-the-case-for-a-december-boj-hike/"
+   ],
+   "reference_class": "Nov-to-Dec changes in Tokyo 23-ward core CPI y/y, adjusted with a bottom-up energy base-effect model (known utility tariff and gasoline price changes)"
+  }
+ ]
+}
