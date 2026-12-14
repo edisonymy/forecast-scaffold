@@ -1,0 +1,237 @@
+{
+ "record_id": "2026-12-14-a595c3d4",
+ "question": "What will the Treasury General Account balance be for the week ended December 23, 2026, as reported in the H.4.1 released December 24, 2026?",
+ "question_id": 47330,
+ "url": "https://www.metaculus.com/questions/47079/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-14T06:32:51+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.7804,
+ "cdf_summary": {
+  "unit": "$bn",
+  "scaling": {
+   "range_min": 600.0,
+   "range_max": 1200.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 57,
+    "cdf_before": 0.0940935697,
+    "cdf_through": 0.1110238875
+   },
+   "50": {
+    "index": 72,
+    "cdf_before": 0.4917188838,
+    "cdf_through": 0.5228501797
+   },
+   "90": {
+    "index": 87,
+    "cdf_before": 0.8875685619,
+    "cdf_through": 0.9036100694
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 757.0,
+    "25": 787.0,
+    "50": 813.6666666666666,
+    "75": 841.0,
+    "90": 873.0
+   }
+  },
+  "phase1": {
+   "10": 757.0,
+   "25": 787.0,
+   "50": 813.6666666666666,
+   "75": 841.0,
+   "90": 873.0
+  },
+  "spread_phase1": 6.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T06:32:51+00:00",
+  "values_sha256": "2d59550e6f0b04a945247678d8879b8993663071e2b11c38357c4e5dfe05c7b9",
+  "spot_scoring_time": "2026-12-14T09:29:25+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 757.0,
+   "25": 787.0,
+   "50": 813.6666666666666,
+   "75": 841.0,
+   "90": 873.0
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6527,
+   "seconds": 125.5,
+   "usage": {
+    "num_turns": 17,
+    "input": 20,
+    "cache_read": 324420,
+    "cache_write": 35518,
+    "cache_write_1h": 35518,
+    "output": 10008,
+    "thinking": 5968,
+    "web_search": 4,
+    "cost_usd_envelope": 0.652706,
+    "duration_api_ms": 132656,
+    "fetch_raw": 8,
+    "fetch_raw_text": 8
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 771.0,
+     "25": 795.0,
+     "50": 816.0,
+     "75": 838.0,
+     "90": 863.0
+    }
+   },
+   "dispersion_90_10": 90.0,
+   "dispersion_basis": "Residual SD ~35bn of Dec ~10-13 -> pre-Christmas Wednesday TGA changes across 2022-2025 analogs (calendar-adjusted) x 2.56; daily Wednesday noise ~±30bn",
+   "reasoning": "Latest DTS: $805.5bn on Dec 10 2026 (Dec 9 H.4.1 $823.0bn). Closest calendar analog is 2025: Dec 12 $792bn -> Dec 24 (4th Wed, SS payday) $801.5bn (+9), after a +$120bn Dec 15 tax/coupon spike then steady drain; 2024 similar (+10 to -36); 2022-23 larger gains during TGA rebuilds. 2026 runs ~$15bn above 2025 on matched dates; Treasury is cutting bill sizes (net paydown ~$52bn MTD) and targets $850bn at Dec 31, which historically sits ~$50-70bn above the pre-Christmas Wednesday. Median ~$816bn, SD ~$35bn. No human prediction market found (Kalshi/Polymarket/Manifold checked).",
+   "sources": [
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WDTGAL",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WTREGEN",
+    "https://www.indexbox.io/blog/us-treasury-general-account-falls-17484-to-805541-on-december-10-2026/",
+    "https://thevaultreport.com/treasury-buybacks",
+    "https://dollarliquidity.com/en/indicators/tga"
+   ],
+   "reference_class": "TGA change from the pre-Dec-15 trough (~Dec 10-13) to the Wednesday before Christmas, DTS/H.4.1 2022-2025"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5943,
+   "seconds": 94.0,
+   "usage": {
+    "num_turns": 13,
+    "input": 16,
+    "cache_read": 262925,
+    "cache_write": 40186,
+    "cache_write_1h": 40186,
+    "output": 7586,
+    "thinking": 4211,
+    "web_search": 3,
+    "cost_usd_envelope": 0.5942510000000001,
+    "duration_api_ms": 97406,
+    "fetch_raw": 7,
+    "fetch_raw_text": 7,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 735.0,
+     "25": 775.0,
+     "50": 810.0,
+     "75": 845.0,
+     "90": 888.0
+    }
+   },
+   "dispersion_90_10": 150.0,
+   "dispersion_basis": "Spread of Dec-10-to-pre-Christmas-Wednesday TGA changes across 2022-2025 analogs (~-15 to +77bn, SD ~40bn) plus day-of-week/settlement noise; ~55bn SD x 2.56 ≈ 140-150bn",
+   "reasoning": "Latest DTS: TGA $805.5bn on Dec 10, 2026, almost identical to Dec 10, 2025 ($805.8bn). In 2025 the balance spiked on the Dec 15 tax date, then fell to $801.5bn on Wed Dec 24, the 4th-Wednesday Social Security day. Dec 23, 2026 is also a 4th Wednesday about 8 days after the tax date. Analog changes from about Dec 10 to the pre-Christmas Wednesday or last business days before Christmas in 2022-2025 ran from about -15 to +77bn. Treasury is cutting December bill sizes, a net paydown toward its $850bn end-Dec target, and the pre-Christmas level usually sits below the year-end figure. Median about $810bn. Kalshi KXTGAW lists only a thin Dec 11 DTS market, implying about $800-825bn; it is a near-miss contract, not an anchor. No Polymarket or Manifold market found.",
+   "sources": [
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance (DTS Table I, Dec 2022-2026)",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXTGAW",
+    "https://www.indexbox.io/blog/us-treasury-general-account-falls-17484-to-805541-on-december-10-2026/",
+    "https://www.crowdfundedwealth.com/articles/treasury-auction-schedule-december-2026-q1-2027-t-bills-notes-results",
+    "https://dollarliquidity.com/en/indicators/tga"
+   ],
+   "reference_class": "TGA closing balance on the Wednesday or last business days before Christmas, relative to the ~Dec 10 level, in 2022-2025 (DTS = H.4.1 Wednesday level)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5335,
+   "seconds": 87.9,
+   "usage": {
+    "num_turns": 14,
+    "input": 18,
+    "cache_read": 307066,
+    "cache_write": 34789,
+    "cache_write_1h": 34789,
+    "output": 7320,
+    "thinking": 3995,
+    "web_search": 2,
+    "cost_usd_envelope": 0.5334582000000001,
+    "duration_api_ms": 91637,
+    "fetch_raw": 8,
+    "fetch_raw_text": 8,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 765.0,
+     "25": 791.0,
+     "50": 815.0,
+     "75": 840.0,
+     "90": 868.0
+    }
+   },
+   "dispersion_90_10": 103.0,
+   "dispersion_basis": "SD ~40bn of ~2-week Wed-to-Wed TGA changes over mid/late December in 2022-2025 DTS analogs (-4 to +82bn range) x 2.56",
+   "reasoning": "Latest DTS: Wed Dec 9 = 823.0bn, Thu Dec 10 = 805.5bn. Best analog is Dec 2025 (same weekday alignment, same $850bn end-Dec assumption): Thu Dec 11 792.7 -> Wed Dec 24 801.5 (+9), implying ~814 for Wed Dec 23 2026. Dec 23 is the 4th Wednesday (Social Security outflow, no bill settlement), a local low day; Dec 15 corporate taxes/coupon settlement lift the mid-month level, which then drifts down. Treasury has cut short bill sizes in December; the end-Dec $850bn target includes the Dec 31 coupon-settlement jump, so Dec 23 should sit below it. 2022-2024 analogs show larger rises (+24 to +80) but had different cash-management regimes. No prediction market found (Polymarket/Manifold/Kalshi none).",
+   "sources": [
+    "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/operating_cash_balance",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WDTGAL",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WTREGEN",
+    "https://martyau79.substack.com/p/10dec2026-traditional-markets-and (search snippet)",
+    "https://dollarliquidity.com/en/indicators/tga (search snippet)"
+   ],
+   "reference_class": "Mid-to-late December TGA paths (DTS/H.4.1 Wednesday levels) 2022-2025, two-week change from ~Dec 10 to ~Dec 23"
+  }
+ ]
+}
