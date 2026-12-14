@@ -1,0 +1,244 @@
+{
+ "record_id": "2026-12-14-7395e64e",
+ "question": "How many days will Colorado City experience rain during the last 10 days of 2026?",
+ "question_id": 47202,
+ "url": "https://www.metaculus.com/questions/46948/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-14T12:04:50+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.6437,
+ "cdf_summary": {
+  "unit": "days",
+  "scaling": {
+   "range_min": -0.5,
+   "range_max": 10.5,
+   "zero_point": null,
+   "lower_open": false,
+   "upper_open": false,
+   "cdf_size": 12,
+   "interpolation": "pchip"
+  },
+  "below": 0.0,
+  "above": 0.0,
+  "quantile_buckets": {
+   "10": {
+    "index": 1,
+    "cdf_before": 0.0,
+    "cdf_through": 0.2042496823
+   },
+   "50": {
+    "index": 3,
+    "cdf_before": 0.4004971807,
+    "cdf_through": 0.5808444118
+   },
+   "90": {
+    "index": 6,
+    "cdf_before": 0.8426312999,
+    "cdf_through": 0.902186161
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 0.0,
+    "25": 0.7166666666666667,
+    "50": 2.033333333333333,
+    "75": 3.5666666666666664,
+    "90": 5.333333333333333
+   }
+  },
+  "phase1": {
+   "10": 0.0,
+   "25": 0.7166666666666667,
+   "50": 2.033333333333333,
+   "75": 3.5666666666666664,
+   "90": 5.333333333333333
+  },
+  "spread_phase1": 0.9
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T12:04:50+00:00",
+  "values_sha256": "2cc366c911fad4b162f321e381e5524f0a6328a1f4ea64892249b69cfd67c66e",
+  "spot_scoring_time": "2026-12-14T15:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 0.0,
+   "25": 0.7166666666666667,
+   "50": 2.033333333333333,
+   "75": 3.5666666666666664,
+   "90": 5.333333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7283,
+   "seconds": 143.9,
+   "usage": {
+    "num_turns": 25,
+    "input": 44,
+    "cache_read": 766010,
+    "cache_write": 47000,
+    "cache_write_1h": 47000,
+    "output": 8760,
+    "thinking": 3248,
+    "web_search": 1,
+    "cost_usd_envelope": 0.728293,
+    "duration_api_ms": 122925,
+    "fetch_raw": 15,
+    "fetch_raw_failed": 4,
+    "fetch_raw_http_other": 4,
+    "fetch_raw_text": 14,
+    "fetch_raw_no_match": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.0,
+     "25": 0.7,
+     "50": 1.6,
+     "75": 2.8,
+     "90": 4.0
+    }
+   },
+   "dispersion_90_10": 4.0,
+   "dispersion_basis": "SD of Dec 22-31 measurable-precip day counts at Colorado City COOP 1960-2011 (n=50) = 1.57 x 2.56 = 4.0",
+   "reasoning": "Base rate from Colorado City COOP (USC00021920) 1960-2011, Dec 22-31 days >=0.01in: mean 1.56, P(0)=36%, P(1)=20%, P(2)=14%, P(3)=18%, P(4+)=12%. AZC IEM 2025 data confirm the station reports daily precip (~45 measurable days in 2025). CPC outlooks issued Dec 13 rate AZ/UT above-normal precip for Dec 19-23 and Dec 21-27, with a deep trough moving into the Southwest around Dec 21-24; NWS VEF says dry through ~Dec 20. Shifted up modestly from climatology. Risks: the trough arriving before Dec 22; heated tipping-bucket undercatch of light snow; Dec 28-31 near climatology. No Polymarket/Kalshi/Manifold market found.",
+   "sources": [
+    "https://data.rcc-acis.org/StnData (USC00021920 Colorado City COOP, 10-day counts 1960-2011)",
+    "https://data.rcc-acis.org/StnMeta (stations near Colorado City)",
+    "https://mesonet.agron.iastate.edu/api/1/daily.json?station=AZC&network=AZ_ASOS&year=2025",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://api.weather.gov/gridpoints/VEF/203,122/forecast",
+    "https://forecast.weather.gov/product.php?site=VEF&issuedby=VEF&product=AFD",
+    "https://probsee.com/predictions/event/kalshi/kxrainphxm-26dec"
+   ],
+   "reference_class": "Dec 22-31 counts of days with >=0.01in precip at the Colorado City AZ COOP gauge, 1960-2011 (50 valid years)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9823,
+   "seconds": 147.6,
+   "usage": {
+    "num_turns": 33,
+    "input": 58,
+    "cache_read": 1300327,
+    "cache_write": 55853,
+    "cache_write_1h": 55853,
+    "output": 10024,
+    "thinking": 3490,
+    "web_search": 3,
+    "cost_usd_envelope": 0.9822784,
+    "duration_api_ms": 144625,
+    "fetch_raw": 21,
+    "fetch_raw_text": 21,
+    "fetch_raw_failed": 3,
+    "fetch_raw_http_other": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.1,
+     "25": 1.0,
+     "50": 2.5,
+     "75": 4.0,
+     "90": 6.0
+    }
+   },
+   "dispersion_90_10": 5.9,
+   "dispersion_basis": "Sample SD of AZC Dec 22-31 wet-day counts 2017-2025 (2.45) x 2.56 = 6.3, trimmed slightly because the lower tail is floored at 0 and CPC/NWS guidance lowers the chance of the all-dry outcome",
+   "reasoning": "AZC wet days (>=0.01in) in Dec 22-31 over 2017-2025: 0,2,4,0,6,5,0,0,4 (mean 2.3, 44% zeros, bimodal). 2026 is a strong-El Nino, wet season so far (7 wet days in Nov, 3 in early Dec, gauge reporting normally). CPC outlooks issued Dec 13 favor above-normal precip for Arizona Dec 19-23 and Dec 21-27 as a deep trough crosses the Southwest, which cuts the chance of a zero year. NWS Las Vegas is dry through ~Dec 20, so storm timing (Dec 21 vs 22+) and trace-only amounts are the main downside risks. No human market found (Polymarket, Manifold, Kalshi, bookmakers).",
+   "sources": [
+    "https://mesonet.agron.iastate.edu/cgi-bin/request/daily.py (AZC AZ_ASOS daily precip, Dec 2017-2025 and Nov-Dec 2026)",
+    "https://mesonet.agron.iastate.edu/api/1/daily.json?station=AZC&network=AZ_ASOS&year=2025&month=12",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://api.weather.gov/gridpoints/VEF/205,122/forecast",
+    "https://forecast.weather.gov/product.php?site=VEF&issuedby=VEF&product=AFD",
+    "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   ],
+   "reference_class": "Wet-day counts (>=0.01 in) at IEM AZ_ASOS station AZC for Dec 22-31, 2017-2025"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9331,
+   "seconds": 146.3,
+   "usage": {
+    "num_turns": 33,
+    "input": 54,
+    "cache_read": 1209693,
+    "cache_write": 55763,
+    "cache_write_1h": 55763,
+    "output": 8808,
+    "thinking": 2704,
+    "web_search": 3,
+    "cost_usd_envelope": 0.9331426000000002,
+    "duration_api_ms": 130773,
+    "fetch_raw": 21,
+    "fetch_raw_text": 20,
+    "fetch_raw_failed": 5,
+    "fetch_raw_http_other": 4,
+    "fetch_raw_http_404": 1,
+    "fetch_raw_no_match": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.1,
+     "25": 0.45,
+     "50": 2.0,
+     "75": 3.9,
+     "90": 6.0
+    }
+   },
+   "dispersion_90_10": 6.0,
+   "dispersion_basis": "Empirical 10th-90th range of the 12-year AZC Dec 22-31 measurable-precip-day counts (~0 to ~6); sample SD 3.0 x 2.56 = 7.7 overstates the 10-90 width for this zero-inflated, right-skewed count",
+   "reasoning": "Base rate: AZC (IEM AZ_ASOS) Dec 22-31 rainy-day counts for 2014-2025 were 0,1,9,0,2,4,0,6,5,0,0,4 (mean 2.6, 5 of 12 years zero). Update: CPC's 8-14 day outlook issued Dec 13 favors above-median precip for AZ/UT for Dec 21-27, with a deep trough moving into the Southwest (confidence 3/5). The NWS point forecast is dry through Dec 20, and autumn 2026 has been wet. So P(0) drops from ~42% to ~25% and the middle shifts to 2-4 days; Dec 27-31 stays near climatology. Main counterargument: week-2 troughs often track north or weaken, leaving 0-1 days. No human market found on Kalshi, Polymarket or Manifold (only other-city rain markets).",
+   "sources": [
+    "https://mesonet.agron.iastate.edu/cgi-bin/request/daily.py?network=AZ_ASOS&stations=AZC (Dec 22-31, 2014-2025, plus Nov 2025-Dec 2026)",
+    "https://forecast.weather.gov/product.php?site=NWS&issuedby=MRD&product=PMD (CPC 6-10/8-14 day discussion, issued Dec 13 2026)",
+    "https://forecast.weather.gov/MapClick.php?lat=36.99&lon=-112.98 (NWS Colorado City point forecast)",
+    "https://forecast.weather.gov/product.php?site=VEF&issuedby=VEF&product=AFD (NWS Las Vegas AFD, Dec 14 2026)",
+    "https://kalshi.com/markets/kxraindenm/rain-denver/kxraindenm-26dec (market search: no Colorado City market)"
+   ],
+   "reference_class": "AZC station Dec 22-31 counts of days with >=0.01 in precipitation, 2014-2025 (12 years, IEM daily data)"
+  }
+ ]
+}
