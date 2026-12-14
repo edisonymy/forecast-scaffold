@@ -1,0 +1,239 @@
+{
+ "record_id": "2026-12-14-4867e64e",
+ "question": "What will be the ending value of the ICE BofA US High Yield Option-Adjusted Spread for these biweekly periods of Q4 2026? (Dec 21 - Jan 1 (wider range))",
+ "question_id": 47222,
+ "url": "https://www.metaculus.com/questions/46010/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-14T16:02:08+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.46,
+ "cdf_summary": {
+  "unit": "pp",
+  "scaling": {
+   "range_min": 1.745,
+   "range_max": 4.755,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 302,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.026666666699999952,
+  "quantile_buckets": {
+   "10": {
+    "index": 161,
+    "cdf_before": 0.0999360789,
+    "cdf_through": 0.1013889053
+   },
+   "50": {
+    "index": 200,
+    "cdf_before": 0.4949306769,
+    "cdf_through": 0.5074377592
+   },
+   "90": {
+    "index": 254,
+    "cdf_before": 0.8995145763,
+    "cdf_through": 0.9021371937
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 3.3633333333333333,
+    "25": 3.543333333333333,
+    "50": 3.73,
+    "75": 3.936666666666667,
+    "90": 4.1866666666666665
+   },
+   "p_above_upper": 0.02666666666666667
+  },
+  "phase1": {
+   "10": 3.3633333333333333,
+   "25": 3.543333333333333,
+   "50": 3.73,
+   "75": 3.936666666666667,
+   "90": 4.1866666666666665
+  },
+  "spread_phase1": 0.05
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T16:02:09+00:00",
+  "values_sha256": "1ca1cbcaac9aee70d115d3b3f17cd1b6e9776936cb96ffaf78dcd55946d8c1b8",
+  "spot_scoring_time": "2026-12-18T13:00:00+00:00",
+  "project_ids": [
+   33131
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 3.3633333333333333,
+   "25": 3.543333333333333,
+   "50": 3.73,
+   "75": 3.936666666666667,
+   "90": 4.1866666666666665
+  },
+  "p_above_upper": 0.02666666666666667
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.437,
+   "seconds": 63.2,
+   "usage": {
+    "num_turns": 10,
+    "input": 12,
+    "cache_read": 163555,
+    "cache_write": 25949,
+    "cache_write_1h": 25949,
+    "output": 3328,
+    "thinking": 1192,
+    "web_search": 4,
+    "cost_usd_envelope": 0.436962,
+    "duration_api_ms": 71925,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.38,
+     "25": 3.55,
+     "50": 3.72,
+     "75": 3.92,
+     "90": 4.16
+    },
+    "p_above_upper": 0.03
+   },
+   "dispersion_90_10": 0.69,
+   "dispersion_basis": "current-regime daily-change SD ~0.075pp x sqrt(13 trading days to Dec 31) = 0.27 x 2.56; widened slightly for fat tails/right skew",
+   "reasoning": "Last FRED print 3.80 (Dec 11), after a sharp widening from ~2.66 in late Sept on the Fed's Dec 9 hike and stress in AI debt and CCC bonds. Jan 1 is a holiday, so Dec 31 will almost certainly decide it, ~13 trading days out. Center slightly below 3.80 (~3.72) for the Dec 14 equity bounce, typical tightening into year-end and partial mean reversion after fast widening; right skew for momentum, more Fed hikes and AI-funding contagion. Width from current-regime volatility (~0.27pp SD over the horizon). About 3% chance of a jump above 4.755, like April 2025. No human prediction market found (Kalshi/Polymarket/Manifold searched).",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+    "https://finance.yahoo.com/economy/policy/articles/did-fed-just-too-far-115100064.html",
+    "https://www.investing.com/news/stock-market-news/junk-bond-spreads-widen-42bp-despite-equity-rebound--a-yearend-warning-93CH-5055400",
+    "https://finance.yahoo.com/markets/live/stock-market-today-monday-december-14-dow-sp-500-nasdaq-ai-trade-151411918.html"
+   ],
+   "reference_class": "13-trading-day changes in BAMLH0A0HYM2 during elevated-volatility widening episodes (2025-2026), anchored on last print"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5419,
+   "seconds": 94.4,
+   "usage": {
+    "num_turns": 15,
+    "input": 18,
+    "cache_read": 278221,
+    "cache_write": 28952,
+    "cache_write_1h": 28952,
+    "output": 6144,
+    "thinking": 1375,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5418592,
+    "duration_api_ms": 101458,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.39,
+     "25": 3.57,
+     "50": 3.76,
+     "75": 3.96,
+     "90": 4.22
+    },
+    "p_above_upper": 0.03
+   },
+   "dispersion_90_10": 0.82,
+   "dispersion_basis": "Recent 60-day daily SD of BAMLH0A0HYM2 changes ~0.085pp x sqrt(14 trading days Dec 11->Dec 31) ~0.32pp SD x 2.56",
+   "reasoning": "Last FRED print 3.80 (Dec 11, 2026) after widening from ~2.65 in Sept amid a Fed hiking cycle (hike Dec 8-9, more signalled for 2027), AI-borrower stress and a CCC blowout. Resolution is effectively the Dec 31 value (Jan 1 is a holiday and FRED left it blank last year), 14 trading days out. Random-walk anchor at the latest level; the usual year-end tightening and holiday-liquidity effect roughly offset the upward momentum, so the median is ~3.76 with a right skew for stress blowouts. About 3% chance it ends above 4.755 (crisis-style widening of 95bp+ in 3 weeks). Market check: none on Polymarket or Manifold (harness search); Kalshi and bookmakers not searched separately.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2&cosd=2025-06-01",
+    "https://dailymarket.report/archive/2026-12-14.html",
+    "https://www.coindesk.com/daybook-us/2026/12/14/the-bond-market-is-trying-to-tell-us-something-risk-assets-may-not-like-it",
+    "https://www.fixedincomenews.com.au/us-junk-bond-spreads-post-biggest-weekly-blowout-of-2026-as-cccs-lead-sell-off/",
+    "https://kpmg.com/us/en/articles/2026/december-2026-fed-primer.html"
+   ],
+   "reference_class": "14-trading-day changes in the ICE BofA US HY OAS during elevated-volatility regimes (2025-2026 FRED history), random walk from the latest print"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4812,
+   "seconds": 77.6,
+   "usage": {
+    "num_turns": 12,
+    "input": 16,
+    "cache_read": 237083,
+    "cache_write": 27775,
+    "cache_write_1h": 27775,
+    "output": 4671,
+    "thinking": 1437,
+    "web_search": 5,
+    "cost_usd_envelope": 0.4811556,
+    "duration_api_ms": 86334,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_other": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.32,
+     "25": 3.51,
+     "50": 3.71,
+     "75": 3.93,
+     "90": 4.18
+    },
+    "p_above_upper": 0.02
+   },
+   "dispersion_90_10": 0.83,
+   "dispersion_basis": "SD of daily OAS changes over last ~60 trading days (~9bp) x sqrt(13 trading days to Dec 31) ~ 32bp, x 2.56",
+   "reasoning": "Resolves on the Dec 31, 2026 value (Jan 1 is a holiday). Latest FRED print is 3.80 on Dec 11, after HY OAS widened from ~2.66 in late Sept on the Fed hiking cycle (hike Dec 9), AI-debt funding worries and CCC stress at its widest since 2020. Starting from no change with recent volatility (~9bp daily) gives a 10-90 width of ~0.8pp over 13 trading days. I set the median slightly below the last print because equities are rebounding on Dec 14, late December usually brings seasonal tightening, and past 2025-26 blowouts reversed quickly. The upper tail is fat because the widening trend and stress in lower-rated credit are still going. No Polymarket, Kalshi, Manifold or bookmaker market found.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2&cosd=2025-06-01",
+    "https://quackonomist.substack.com/p/junk-yields-rose-13-bp-as-high-grade",
+    "https://tilt.now/news/story/2026-12-12-us-ccc-rated-bond-spreads-hit-widest-level-since-2020-crisis-b3x3v7i054qt5yg5qitywdg9k",
+    "https://investrade.com/mid-morning-look-december-14-2026/",
+    "https://www.cnbc.com/2026/12/07/fed-december-interest-rate-hike-borrowers.html",
+    "https://finwire.io/news/stock-markets-news/junk-bond-spreads-widen-42bp-despite-equity-rebound-a-year-end-warning"
+   ],
+   "reference_class": "13-trading-day changes in ICE BofA HY OAS during stressed/widening regimes (2025-2026 FRED history), centered on the last print"
+  }
+ ]
+}
