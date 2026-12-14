@@ -1,0 +1,245 @@
+{
+ "record_id": "2026-12-14-3d2d91a5",
+ "question": "What will be the total Eurojackpot stake (Spieleinsatz) for the Friday 25 December 2026 draw?",
+ "question_id": 47345,
+ "url": "https://www.metaculus.com/questions/47094/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-14T20:15:58+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.1594,
+ "cdf_summary": {
+  "unit": "million €",
+  "scaling": {
+   "range_min": 25.0,
+   "range_max": 80.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 42,
+    "cdf_before": 0.0953627651,
+    "cdf_through": 0.1093604918
+   },
+   "50": {
+    "index": 74,
+    "cdf_before": 0.4887886032,
+    "cdf_through": 0.5031129588
+   },
+   "90": {
+    "index": 96,
+    "cdf_before": 0.891215607,
+    "cdf_through": 0.9063677593
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 35.1,
+    "25": 38.6,
+    "50": 45.26666666666667,
+    "75": 49.333333333333336,
+    "90": 52.46666666666667
+   }
+  },
+  "phase1": {
+   "10": 35.1,
+   "25": 38.6,
+   "50": 45.26666666666667,
+   "75": 49.333333333333336,
+   "90": 52.46666666666667
+  },
+  "spread_phase1": 1.2
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T20:15:58+00:00",
+  "values_sha256": "2cb83e324d1345800ba8d213ac158b40a3a9c06fe2d5700f3af66c6c2d51807a",
+  "spot_scoring_time": "2026-12-14T23:09:44+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 35.1,
+   "25": 38.6,
+   "50": 45.26666666666667,
+   "75": 49.333333333333336,
+   "90": 52.46666666666667
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6621,
+   "seconds": 129.7,
+   "usage": {
+    "num_turns": 16,
+    "input": 20,
+    "cache_read": 304538,
+    "cache_write": 28495,
+    "cache_write_1h": 28495,
+    "output": 9535,
+    "thinking": 5228,
+    "web_search": 5,
+    "cost_usd_envelope": 0.6621476,
+    "duration_api_ms": 141943,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 34.6,
+     "25": 38.0,
+     "50": 44.8,
+     "75": 48.9,
+     "90": 52.0
+    }
+   },
+   "dispersion_90_10": 16.6,
+   "dispersion_basis": "Two-scenario mixture: 64% no jackpot win before 25 Dec, N(47.8, 3.6); 36% earlier win with jackpot reset, N(36.65, 3.1). Holiday factor uncertainty 0.82-0.97 is folded into the component SDs. Analytic mixture quantiles give p10 34.8 and p90 51.4; I widened the upper tail slightly.",
+   "reasoning": "Reference class: Friday Eurojackpot stakes against advertised jackpot in 2025-26 (EUR 10M gives 39.1M, 31M gives 46.0M, 66M gives 57.6M, 74M gives 58.7M), adjusted for holidays using the last two Christmas-week Fridays. Fri 26.12.2025 took in 44.07M with a EUR 50M jackpot (about 15% below a normal Friday, barely above the preceding Tuesday's 40.18M); Fri 25.12.2020 showed little drop (49.94M against 48.27M the week before), so I use a factor of about 0.88. Jackpot path: EUR 37M on 15 Dec, about 58M by 25 Dec if no one wins. Expected class-1 winners over the three intervening draws total about 0.45, so P(rollover to 25 Dec) is about 0.64, giving a stake around 47-48M. If someone wins first (about 0.36), the jackpot is 10-23M and the stake about 34-39M. No prediction market or bookmaker found (harness: none on Polymarket/Manifold; my search found none on Kalshi either).",
+   "sources": [
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/26.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/19.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/23.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/30.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2026/01/02.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2020/12/25.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2020/12/18.html",
+    "https://www.t-online.de/nachrichten/panorama/lottozahlen/id_101057292/eurojackpot-am-freitag-26-12-25-jackpot-nicht-geknackt-die-gewinnquoten.html",
+    "https://www.news.de/amp/wirtschaft/856688022/eurojackpot-gewinnzahlen-und-quoten-heute-vom-19-12-2025-eurolotto-zahlen-mit-gewinnquoten-akuell-fuer-30-mio-euro-jackpot-am-freitag/1/",
+    "https://www.lottozahlen.info/eurojackpot/eurojackpot-jackpot-25-12-2020-2012259"
+   ],
+   "reference_class": "Eurojackpot Friday draw stakes as a function of advertised jackpot, 2025-2026, with holiday adjustment from Fri 26.12.2025 and Fri 25.12.2020"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.701,
+   "seconds": 129.2,
+   "usage": {
+    "num_turns": 17,
+    "input": 18,
+    "cache_read": 268429,
+    "cache_write": 31428,
+    "cache_write_1h": 31428,
+    "output": 9070,
+    "thinking": 5375,
+    "web_search": 6,
+    "cost_usd_envelope": 0.7009567999999998,
+    "duration_api_ms": 148104,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 35.0,
+     "25": 38.5,
+     "50": 45.0,
+     "75": 49.5,
+     "90": 53.0
+    }
+   },
+   "dispersion_90_10": 17.0,
+   "dispersion_basis": "Mixture: P(jackpot hit in 15/18/22 Dec draws)~0.37 via Poisson on lines played (scenario stakes ~34-41M) vs no-hit ~0.63 (jackpot ~60-63M, holiday-discounted Friday stake ~48M, sd ~3.5M); combined 10-90 width ~17M",
+   "reasoning": "Best analog: holiday Friday 26.12.2025 drew 44.07M on a 50M jackpot vs 45.88M on a normal Friday at 30M a week earlier, implying a ~10-15% holiday discount. 2020 Christmas Day draw showed a smaller dip. 2026 Fridays: 39.1M at 10M jackpot, 46.0M at 31M, 57.6M at 66M. If no class-1 win in the three intervening draws (~63%), the jackpot is ~60-63M and the stake is ~47-49M after the holiday discount; if someone wins (~37%), the jackpot resets to 10-24M and the stake is ~34-40M. No prediction or betting market found.",
+   "sources": [
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/26.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/19.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/23.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/30.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2026/01/02.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2020/12/25.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2020/12/18.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2021/01/01.html",
+    "https://www.t-online.de/nachrichten/panorama/lottozahlen/id_101057292/eurojackpot-am-freitag-26-12-25-50-millionen-warten.html",
+    "https://www.t-online.de/nachrichten/panorama/lottozahlen/id_101574918/eurojackpot-am-dienstag-15-122026-37-millionen-liegen-im-jackpot.html"
+   ],
+   "reference_class": "Eurojackpot Friday draw stakes conditioned on advertised jackpot (2025-2026 two-draw era), adjusted by German-holiday Friday analog (26.12.2025) and Christmas Day 2020"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7963,
+   "seconds": 147.6,
+   "usage": {
+    "num_turns": 18,
+    "input": 20,
+    "cache_read": 313785,
+    "cache_write": 32699,
+    "cache_write_1h": 32699,
+    "output": 10979,
+    "thinking": 7059,
+    "web_search": 8,
+    "cost_usd_envelope": 0.7962500000000001,
+    "duration_api_ms": 169690,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 35.7,
+     "25": 39.3,
+     "50": 46.0,
+     "75": 49.6,
+     "90": 52.4
+    }
+   },
+   "dispersion_90_10": 16.3,
+   "dispersion_basis": "Mixture: P(no class-1 win in 3 prior draws)≈0.65 → jackpot ~57M → stake ~54M normal x holiday factor 0.82-1.0 (sd ~3.5M); else jackpot 10-23M → stake ~35-39M (sd ~3M); 10-90 of the bimodal mixture",
+   "reasoning": "Stake depends on jackpot size and the Christmas effect. Normal Fridays: J10→39.1M, J17.6→42.4M, J31→46.0M, J66→57.6M, J71→58.7M. Jackpot is 37M on 15 Dec; P(no class-1 win across 15/18/22 Dec)≈0.65, giving a ~55-58M jackpot and a ~54M normal-Friday stake. Christmas analogs: Boxing Day Fri 26.12.2025 took 44.07M on a 50M jackpot (~0.84x normal); Good Friday 2026 took 39.27M on 10M (~1.0x); 2026 has one more full pre-holiday shopping day than 2025, so I assume ~0.9x. If the jackpot is hit first (~35%), the stake is ~35-39M. No prediction market found (Polymarket/Manifold/Kalshi).",
+   "sources": [
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/26.html",
+    "https://www.t-online.de/nachrichten/panorama/lottozahlen/id_101057292/eurojackpot-am-freitag-26-12-25-jackpot-nicht-geknackt-die-gewinnquoten.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/19.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/23.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2025/12/30.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2024/12/24.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2020/12/18.html",
+    "https://www.lottobay.de/eurojackpot/ergebnisse-quoten-archiv/2020/12/25.html",
+    "https://www.t-online.de/nachrichten/panorama/lottozahlen/id_101574918/eurojackpot-am-dienstag-15-122026-37-millionen-liegen-im-jackpot.html",
+    "https://www.news.de/wirtschaft/856688022/eurojackpot-gewinnzahlen-und-quoten-heute-vom-03-04-2026-eurolotto-zahlen-mit-gewinnquoten-akuell-fuer-10-mio-euro-jackpot-am-freitag/1/",
+    "https://lottozahlen.de/eurojackpot/archiv/2025/"
+   ],
+   "reference_class": "Eurojackpot Friday draws in the two-draw-per-week era (2022-2026), stake as a function of advertised jackpot, adjusted by holiday Fridays (26.12.2025, Good Friday 03.04.2026)"
+  }
+ ]
+}
