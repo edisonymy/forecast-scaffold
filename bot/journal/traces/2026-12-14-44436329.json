@@ -1,0 +1,150 @@
+{
+ "record_id": "2026-12-14-44436329",
+ "question": "Will the S&P 500 close above 7,000 on 24 December 2026 (NYSE/Nasdaq early-close session)?",
+ "question_id": 47322,
+ "url": "https://www.metaculus.com/questions/47071/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-14T03:42:57+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 1.333,
+ "pools": {
+  "pooled_runs": 0.6567297353351477,
+  "phase1": 0.6567297353351477,
+  "spread_phase1": 0.02
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T03:42:57+00:00",
+  "values_sha256": "0f0a567e7a7bfed0dc3940ec4fc3cab405de28cf5e956ce4b12a78d191dcf2e6",
+  "spot_scoring_time": "2026-12-14T06:37:23+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "probability": 0.6567297353351477
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.482,
+   "seconds": 132.9,
+   "usage": {
+    "num_turns": 15,
+    "input": 18,
+    "cache_read": 246209,
+    "cache_write": 22691,
+    "cache_write_1h": 22691,
+    "output": 4160,
+    "thinking": 954,
+    "web_search": 4,
+    "cost_usd_envelope": 0.48201180000000005,
+    "duration_api_ms": 81709,
+    "fetch_raw": 0
+   },
+   "estimate": 0.67,
+   "reasoning": "Spot 7,066 (Dec 11 close) with Monday futures +0.4-0.5% puts effective level ~7,095-7,100, ~1.4% above the 7,000 threshold with 9 sessions left. Random-walk with ~1.4-1.6%/day vol (VIX 26) gives 9-session sigma ~4-4.5%; small December seasonal drift -> ~64-66%. Kalshi year-end (Dec 31) brackets imply ~71% above 7,000 (Polymarket thin/inconsistent ~60%); no Dec-24-specific market found. Bearish: Fed hike + hawkish dots, ~75% Jan hike odds, below 200-DMA, AI financing worries, Oracle/Micron earnings risk. Net ~67%.",
+   "sources": [
+    "https://finance.yahoo.com/markets/stocks/articles/stock-market-news-dec-11-132900064.html",
+    "https://hdfcsky.com/news/global-markets-today-december-14-2026-asia-rises-us-futures-gain-india-seen-getting-lower-open",
+    "https://fnarena.com/2026/12/14/the-monday-report-14-december-2026/",
+    "https://predictionmarketspicks.com/tools/sp500-forecast",
+    "https://polymarket.com/event/spx-close-dec-2026",
+    "https://in.investing.com/news/stock-market-news/investingcoms-stocks-to-watch-in-the-week-ahead-december-1418-2026-5754670"
+   ],
+   "reference_class": "9-trading-day S&P 500 log returns at VIX ~25 regime; probability return exceeds -1.4% (lognormal with slight positive December drift)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4175,
+   "seconds": 62.6,
+   "usage": {
+    "num_turns": 10,
+    "input": 12,
+    "cache_read": 152023,
+    "cache_write": 21718,
+    "cache_write_1h": 21718,
+    "output": 3699,
+    "thinking": 764,
+    "web_search": 5,
+    "cost_usd_envelope": 0.4174926,
+    "duration_api_ms": 69979,
+    "fetch_raw": 0
+   },
+   "estimate": 0.65,
+   "reasoning": "Not resolved: S&P closed 7,066.17 on 11 Dec; it must not fall more than 0.94% over 9 sessions to 24 Dec. VIX 23.25 implies ~4.4% 9-day sd (realized likely ~4%); futures +0.4% Monday morning (~7,094) and seasonal drift from 15 Dec (avg +1.29% to year-end, 59/76 up) give a random-walk P of ~65-69%. Shaded to 0.65 for negative skew, weak momentum (worst December start since 1980, below 200-DMA, hawkish Fed hike, AI-financing fears) and noisy overnight futures. No matching Polymarket/Manifold market; Kalshi only lists a 31-Dec year-end range market (a near-miss on date, live prices not retrieved), so no crowd blend.",
+   "sources": [
+    "https://finance.yahoo.com/markets/stocks/articles/stock-market-news-dec-11-132900064.html",
+    "https://portfolio-terminal.com/markets/stock-market-close/december-11-2026",
+    "https://www.home.saxo/en-mena/content/articles/macro/asia-market-quick-take--14-december-2026-14122026",
+    "https://realinvestmentadvice.com/resources/blog/santa-rally-2026-the-setup-is-there-the-timing-isnt-yet/",
+    "https://www.ad-hoc-news.de/boerse/news/marktberichte/vix-closes-friday-at-23-29-down-11-21-prozent-as-oil-eases/70666719",
+    "https://kalshi.com/markets/kxinxy/sp-500-yearly-range/kxinxy-26dec31h1600"
+   ],
+   "reference_class": "S&P 500 9-session returns in VIX ~20-26 regimes, mid-to-late December windows since 1950"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4335,
+   "seconds": 126.8,
+   "usage": {
+    "num_turns": 13,
+    "input": 16,
+    "cache_read": 213514,
+    "cache_write": 22140,
+    "cache_write_1h": 22140,
+    "output": 4204,
+    "thinking": 1167,
+    "web_search": 5,
+    "cost_usd_envelope": 0.4335008,
+    "duration_api_ms": 74322,
+    "fetch_raw": 0
+   },
+   "estimate": 0.65,
+   "reasoning": "Index closed 7,066.17 on Dec 11, 0.94% above 7,000; Monday overnight futures +0.4-0.7% put the effective level near 7,090-7,100 (~1.3-1.4% cushion). VIX 23.25 implies ~1.46% daily vol, about 3.8-4.2% over the remaining 8 sessions, so a driftless lognormal model gives ~62-65%; a small seasonal/positive drift and implied vol usually exceeding realized push toward 67%. Offsets: the index is below its 200-DMA (~7,367) in a ~10% drawdown after a Fed hike and AI-financing worries, with a fat left tail, plus ECB/BoE/BoJ decisions and Micron/Oracle earnings this week. No market priced the Dec 24 close directly; a Kalshi year-end contract (via third-party tracker, freshness uncertain) showed ~71% above 7,000 for Dec 31, consistent but not an anchor.",
+   "sources": [
+    "https://www.home.saxo/en-mena/content/articles/macro/asia-market-quick-take--14-december-2026-14122026",
+    "https://squawknews.com/brief/livecast/2026-12-14",
+    "https://predictionmarketspicks.com/tools/sp500-forecast",
+    "https://finance.yahoo.com/markets/stocks/articles/stock-market-news-dec-11-132900064.html",
+    "https://www.nacionale.com/en/articles/why-did-cboe-volatility-index-fall-today-vix-down-11-percent-friday-december-11"
+   ],
+   "reference_class": "S&P 500 sitting ~1% above a threshold with ~9 sessions to go at VIX ~23-26; driftless random-walk hit rate"
+  }
+ ]
+}
