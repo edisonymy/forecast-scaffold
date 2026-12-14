@@ -1,0 +1,250 @@
+{
+ "record_id": "2026-12-14-ac86fe28",
+ "question": "What will the Paraguay River level at Asunción be on 24 December 2026?",
+ "question_id": 47329,
+ "url": "https://www.metaculus.com/questions/47078/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-14T06:13:54+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.4403,
+ "cdf_summary": {
+  "unit": "m",
+  "scaling": {
+   "range_min": 5.5,
+   "range_max": 9.5,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.020000000000000018,
+  "quantile_buckets": {
+   "10": {
+    "index": 92,
+    "cdf_before": 0.0990872276,
+    "cdf_through": 0.1013716045
+   },
+   "50": {
+    "index": 127,
+    "cdf_before": 0.4942648864,
+    "cdf_through": 0.5092964417
+   },
+   "90": {
+    "index": 165,
+    "cdf_before": 0.8971474936,
+    "cdf_through": 0.9010321033
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 7.3500000000000005,
+    "25": 7.696666666666666,
+    "50": 8.016666666666667,
+    "75": 8.353333333333333,
+    "90": 8.700000000000001
+   },
+   "p_above_upper": 0.02
+  },
+  "phase1": {
+   "10": 7.3500000000000005,
+   "25": 7.696666666666666,
+   "50": 8.016666666666667,
+   "75": 8.353333333333333,
+   "90": 8.700000000000001
+  },
+  "spread_phase1": 0.1
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T06:13:54+00:00",
+  "values_sha256": "d5a02346a88b0512bbd2cb2e275a133a362f0e87af1fe88b7c8287a41c5b9de6",
+  "spot_scoring_time": "2026-12-14T09:09:44+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 7.3500000000000005,
+   "25": 7.696666666666666,
+   "50": 8.016666666666667,
+   "75": 8.353333333333333,
+   "90": 8.700000000000001
+  },
+  "p_above_upper": 0.02
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8069,
+   "seconds": 157.5,
+   "usage": {
+    "num_turns": 24,
+    "input": 26,
+    "cache_read": 505693,
+    "cache_write": 45241,
+    "cache_write_1h": 45241,
+    "output": 7213,
+    "thinking": 2286,
+    "web_search": 6,
+    "cost_usd_envelope": 0.8069226,
+    "duration_api_ms": 133428,
+    "fetch_raw": 9,
+    "fetch_raw_text": 9,
+    "fetch_raw_failed": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 7.3,
+     "25": 7.62,
+     "50": 7.95,
+     "75": 8.28,
+     "90": 8.6
+    }
+   },
+   "dispersion_90_10": 1.3,
+   "dispersion_basis": "Uncertainty in mean daily rise over the remaining 11 days (~9 to ~20 cm/day, i.e. 2015-analog deceleration vs. persistence of the current ~22 cm/day), roughly +/-0.6 m around a ~1.3 m central rise",
+   "reasoning": "DMH table: 6.63 m on 13 Dec, rising 25-30 cm/day and averaging ~22 cm/day since 1 Dec with no deceleration yet; upstream gauges (Concepción +12, Vallemí +17, Isla Margarita +25 cm/day) still rising, INA forecasts more rain in the middle/lower Paraguay basin plus a Paraná rise at Corrientes in 4-12 days (backwater). Official DMH projection is a December peak of 7.80-8.20 m, issued at ~6.1 m; DMH weekly forecasts have run too low (7 Dec bulletin had 5.98 m for 21 Dec). 2015 analog from the same level gave +1.05 m in 12 days (~7.65 m); persistence would give ~9 m; floodplain spreading at high stage implies deceleration. Median ~7.95 m. No prediction market found (Polymarket/Kalshi/Manifold).",
+   "sources": [
+    "https://www.meteorologia.gov.py/nivel-rio/vermascalendario.php?estacion=2000086218&fechadesde=01-12-2026&fechahasta=31-12-2026",
+    "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php",
+    "https://www.meteorologia.gov.py/nivel-rio/vermascalendario.php?estacion=2000086218&fechadesde=01-12-2015&fechahasta=31-12-2015",
+    "https://www.ultimahora.com/rio-paraguay-sube-30-centimetros-en-asuncion-y-llega-a-6-38-metros",
+    "https://elnacional.com.py/nacionales/rio-paraguay-podria-superar-8-metros-asuncion-mantener-inundaciones-2027-n116604",
+    "https://www.meteored.com.ar/noticias/prediccion/nuevos-picos-de-crecida-evacuados-y-mas-lluvias-el-panorama-que-preocupa-en-los-rios-parana-paraguay-y-uruguay.html",
+    "https://www.abc.com.py/nacionales/2026/12/13/nivel-del-rio-paraguay-en-asuncion-sube-55-centimetros-en-apenas-dos-dias/",
+    "https://sen.gov.py/lluvias-y-rios-2026-12-11/",
+    "https://1000noticias.com.py/2026/12/13/advierten-que-el-rio-paraguay-podria-rondar-los-8-metros-si-siguen-las-lluvias/",
+    "https://www.asuncion.gov.py/dggrrd/el-rio-paraguay-sigue-subiendo-y-hoy-llega-a-663-metros"
+   ],
+   "reference_class": "Asunción gauge 11-12-day changes during major Paraguay River flood rises from ~6.6 m (2015 Dec analog: +1.05 m in 12 days), adjusted for current rise rate and the DMH crest projection"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.965,
+   "seconds": 187.5,
+   "usage": {
+    "num_turns": 27,
+    "input": 32,
+    "cache_read": 557312,
+    "cache_write": 38765,
+    "cache_write_1h": 38765,
+    "output": 8419,
+    "thinking": 3002,
+    "web_search": 9,
+    "cost_usd_envelope": 0.9650244,
+    "duration_api_ms": 186840,
+    "fetch_raw": 0,
+    "fetch_raw_failed": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 7.4,
+     "25": 7.75,
+     "50": 8.05,
+     "75": 8.4,
+     "90": 8.75
+    },
+    "p_above_upper": 0.02
+   },
+   "dispersion_90_10": 1.3,
+   "dispersion_basis": "Scenario range of mean daily rise over the 11 remaining days (≈7 to ≈19 cm/day for the 10th-90th, from observed 9-30 cm/day recent increments and expected attenuation from floodplain storage) × 11 days ≈ 0.8-2.1 m rise, ~1.3 m 10-90 width",
+   "reasoning": "DMH table: Asunción 6.63 m on 13 Dec, rising ~20 cm/day on average since 1 Dec (latest daily gains +21/+30/+25 cm). All upstream stations were still rising on 13 Dec: Concepción 7.54 m at +9 to +15 cm/day and speeding up slightly, Vallemí +17, Isla Margarita +25, Fuerte Olimpo +12. The Paraná is rising too, which holds water back at Asunción, and DMH forecast storms in the north for 14-15 Dec. A climate forum gives 7.80-8.20 m for December and DMH's director projects 8 m before year-end; DMH's 7 Dec bulletin is already ~65 cm too low. A rise rate tapering from ~25 to ~8 cm/day gives ~8.1 m on 24 Dec. A sharper slowdown from floodplain storage gives ~7.3-7.5 m; holding ~22 cm/day gives ~9.0 m. Passing 9.5 m needs >26 cm/day sustained, priced at 2%. No prediction market found.",
+   "sources": [
+    "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
+    "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php",
+    "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086134",
+    "https://www.abc.com.py/nacionales/2026/12/13/nivel-del-rio-paraguay-en-asuncion-sube-55-centimetros-en-apenas-dos-dias/",
+    "https://www.asuncion.gov.py/dggrrd/el-rio-paraguay-sigue-subiendo-y-hoy-llega-a-663-metros",
+    "https://elnacional.com.py/nacionales/lo-peor-emergencia-aun-estaria-venir-n116676",
+    "https://www.ultimahora.com/rio-paraguay-alcanzaria-el-record-de-8-metros-en-asuncion-antes-de-finalizar-el-2026",
+    "https://www.ultimahora.com/rio-paraguay-nivel-de-desastre-en-concepcion-y-situacion-critica-en-asuncion-villeta-y-vallemi",
+    "https://1000noticias.com.py/2026/12/13/advierten-que-el-rio-paraguay-podria-rondar-los-8-metros-si-siguen-las-lluvias/",
+    "https://www.lanacion.com.py/negocios_edicion_impresa/2026/12/14/crecida-impulsa-la-navegacion-pero-alertan-sobre-riesgos-de-la-subida/",
+    "https://prensamercosur.org/2026/12/13/paraguay-calor-de-hasta-38-c-este-domingo-y-sistema-de-tormentas-desde-el-lunes-14/"
+   ],
+   "reference_class": "Daily rise rates at the Asunción gauge in major Paraguay River floods (2015-16, 1992, 1983) and in the current Dec 2026 flood, run forward over an 11-day horizon"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6684,
+   "seconds": 133.8,
+   "usage": {
+    "num_turns": 20,
+    "input": 24,
+    "cache_read": 381553,
+    "cache_write": 30873,
+    "cache_write_1h": 30873,
+    "output": 5963,
+    "thinking": 1717,
+    "web_search": 6,
+    "cost_usd_envelope": 0.6683786000000002,
+    "duration_api_ms": 131680,
+    "fetch_raw": 0,
+    "fetch_raw_failed": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 7.35,
+     "25": 7.72,
+     "50": 8.05,
+     "75": 8.38,
+     "90": 8.75
+    }
+   },
+   "dispersion_90_10": 1.4,
+   "dispersion_basis": "Uncertainty in mean daily rise over remaining 11 days (plausible range ~6-20 cm/day; SD ~5 cm/day x 11 days ≈ 0.55 m) x 2.56 ≈ 1.4 m",
+   "reasoning": "DMH daily table: 3.96 m (1 Dec) -> 6.38 (12 Dec) -> 6.63 (13 Dec), recent rises 21/30/25 cm/day. Upstream stations (Concepción +15, Antequera +19 at record, Villeta +28 on 12 Dec) still rising and Paraná backwater rising, so Asunción keeps climbing for at least ~a week; floodplain spreading at higher stages should slow the rate. DMH official December peak projection 7.80-8.20 m (and '8 m before year-end'), but DMH bulletins have so far underestimated this rise. Mean 10-15 cm/day over 11 days gives ~7.7-8.3; median ~8.05. 2015 analog peaked 7.88 m on 30-31 Dec with slower rise. No human prediction market found (Polymarket/Kalshi/Manifold/bookmakers: none).",
+   "sources": [
+    "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
+    "https://www.abc.com.py/clima/2026/12/12/rio-paraguay-subio-30-centimetros-en-solo-un-dia-en-asuncion-donde-mas-aumento-el-nivel/",
+    "https://www.asuncion.gov.py/dggrrd/el-rio-paraguay-sigue-subiendo-y-hoy-llega-a-663-metros",
+    "https://elnacional.com.py/nacionales/lo-peor-emergencia-aun-estaria-venir-n116676",
+    "https://elnacional.com.py/nacionales/rio-paraguay-podria-superar-8-metros-asuncion-mantener-inundaciones-2027-n116604",
+    "https://www.ultimahora.com/rio-paraguay-sube-30-centimetros-en-asuncion-y-llega-a-6-38-metros",
+    "https://www.hoy.com.py/especiales/2026/12/13/crecidas-historicas-en-asuncion-que-marcan-los-antecedentes-y-lo-que-se-viene",
+    "https://www.hoy.com.py/nacionales/2026/12/11/ministro-no-descarta-que-crecida-del-rio-supere-los-788-metros-del-2019"
+   ],
+   "reference_class": "Major Paraguay River floods at Asunción (1983, 1992, 2015, 2019) and their rise rates over ~11-day windows when upstream gauges were still rising; plus DMH official crest projections for this event"
+  }
+ ]
+}
