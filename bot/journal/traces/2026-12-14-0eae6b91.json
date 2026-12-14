@@ -1,0 +1,235 @@
+{
+ "record_id": "2026-12-14-0eae6b91",
+ "question": "What will the ETH/BTC ratio be at Deribit's 25 December 2026 quarterly settlement?",
+ "question_id": 47327,
+ "url": "https://www.metaculus.com/questions/47076/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-14T05:02:14+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.361,
+ "cdf_summary": {
+  "unit": "",
+  "scaling": {
+   "range_min": 0.02,
+   "range_max": 0.045,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 71,
+    "cdf_before": 0.0871707933,
+    "cdf_through": 0.1021858574
+   },
+   "50": {
+    "index": 88,
+    "cdf_before": 0.480216944,
+    "cdf_through": 0.5062584449
+   },
+   "90": {
+    "index": 107,
+    "cdf_before": 0.8991510555,
+    "cdf_through": 0.911987664
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 0.028333333333333335,
+    "25": 0.029656666666666665,
+    "50": 0.030966666666666667,
+    "75": 0.03234,
+    "90": 0.03386
+   }
+  },
+  "phase1": {
+   "10": 0.028333333333333335,
+   "25": 0.029656666666666665,
+   "50": 0.030966666666666667,
+   "75": 0.03234,
+   "90": 0.03386
+  },
+  "spread_phase1": 0.0001
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T05:02:15+00:00",
+  "values_sha256": "01cdfdceb9a5d3d356f0dcd48f7cb404dec77984c9403cc26179a190936d932a",
+  "spot_scoring_time": "2026-12-14T07:51:57+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 0.028333333333333335,
+   "25": 0.029656666666666665,
+   "50": 0.030966666666666667,
+   "75": 0.03234,
+   "90": 0.03386
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4955,
+   "seconds": 78.9,
+   "usage": {
+    "num_turns": 15,
+    "input": 20,
+    "cache_read": 305537,
+    "cache_write": 30749,
+    "cache_write_1h": 30749,
+    "output": 6935,
+    "thinking": 1743,
+    "web_search": 2,
+    "cost_usd_envelope": 0.4955224,
+    "duration_api_ms": 81312,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.0279,
+     "25": 0.0294,
+     "50": 0.0309,
+     "75": 0.0324,
+     "90": 0.0342
+    }
+   },
+   "dispersion_90_10": 0.006,
+   "dispersion_basis": "Log-ratio daily SD ~2-2.5% in the current elevated-vol regime (Deribit ETH/BTC settlement ratios, last 30 days) x sqrt(11 days) ~7.5% SD; 0.0309*(e^{1.28*0.075}-e^{-1.28*0.075}) = 0.0059, slightly widened for fat tails",
+   "reasoning": "Deribit index ratio now 0.03115 (Dec 13 settlement 0.03073; Dec 11 0.03094). Over 11 days the ratio is close to a random walk, so I center near current level, shaded slightly down (0.0309) because the early-Dec jump came from the crash and could partly reverse, and ETH options positioning is weaker. Ratio vol is elevated (daily log moves of 2-3%, one +8% day on Dec 4), so I use ~7.5% SD over the horizon. The only fresh catalyst I found was the EF post-quantum plan, with nothing scheduled before Dec 25. There is no Polymarket or Kalshi ratio market (only separate BTC/ETH price markets), so nothing to anchor to.",
+   "sources": [
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=eth_usd&count=400",
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=btc_usd&count=400",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=eth_usd",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd",
+    "https://www.tradingview.com/news/cryptobriefing:49b2f49a6094b:0-ethereum-outperforms-bitcoin-as-eth-btc-ratio-climbs-amid-post-quantum-push/",
+    "https://reflectionsofreality.substack.com/p/polymarketkalshi-macro-weekly-2026-058"
+   ],
+   "reference_class": "11-day log changes of the ETH/BTC ratio from Deribit daily 08:00 delivery prices (random-walk around current level), Sep-Dec 2026 high-vol regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3937,
+   "seconds": 65.6,
+   "usage": {
+    "num_turns": 11,
+    "input": 14,
+    "cache_read": 193466,
+    "cache_write": 24532,
+    "cache_write_1h": 24532,
+    "output": 5401,
+    "thinking": 2014,
+    "web_search": 2,
+    "cost_usd_envelope": 0.39365720000000004,
+    "duration_api_ms": 68122,
+    "fetch_raw": 4,
+    "fetch_raw_text": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.0287,
+     "25": 0.02982,
+     "50": 0.031,
+     "75": 0.03212,
+     "90": 0.03338
+    }
+   },
+   "dispersion_90_10": 0.0044,
+   "dispersion_basis": "Post-crash daily log SD of Deribit ETH/BTC delivery-price ratio ~1.6% x sqrt(11 days) ~5.3% x 2.56 x level 0.031 ~0.0042, widened slightly for fat tails",
+   "reasoning": "Live Deribit index ratio 0.03115 (ETH 1473.94 / BTC 47318.69) on Dec 14; last settlements 0.03073 (Dec 12, Dec 13). ~11 days to the Dec 25 08:00 settlement. Random-walk anchor with ratio vol ~5.3-5.5% over the horizon (elevated post-crash regime; daily moves 1.5-2.5%). Slight downward tilt and fatter lower tail: ETH's crash outperformance could unwind as the market recovers (the ratio sat at 0.028 for most of Nov), and ETH options positioning is bearish; ETH's recent strength argues the other way. No Polymarket/Kalshi/Manifold market on the ETH/BTC ratio found (only separate BTC/ETH monthly and year-end price contracts), so no crowd anchor. Leaving 0.02-0.045 needs a ~35% move in 11 days, so no escape mass.",
+   "sources": [
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=eth_usd&count=40",
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=btc_usd&count=40",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=eth_usd",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd",
+    "https://www.tradingview.com/news/cryptobriefing:49b2f49a6094b:0-ethereum-outperforms-bitcoin-as-eth-btc-ratio-climbs-amid-post-quantum-push/",
+    "https://news.bitcoin.com/price-predictions/bitcoin-ethereum-and-solana-face-grim-year-end-prediction-market-odds/"
+   ],
+   "reference_class": "11-day changes in the ETH/BTC log ratio, from recent Deribit daily delivery prices (random walk from the current level)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4718,
+   "seconds": 70.7,
+   "usage": {
+    "num_turns": 16,
+    "input": 16,
+    "cache_read": 231959,
+    "cache_write": 29888,
+    "cache_write_1h": 29888,
+    "output": 6391,
+    "thinking": 2105,
+    "web_search": 2,
+    "cost_usd_envelope": 0.47182880000000005,
+    "duration_api_ms": 77851,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.0284,
+     "25": 0.02975,
+     "50": 0.031,
+     "75": 0.0325,
+     "90": 0.034
+    }
+   },
+   "dispersion_90_10": 0.0056,
+   "dispersion_basis": "log SD ~7% over 11 days (blend of current ~2.5-3%/day ratio vol x sqrt(11) and calmer-regime 12-day changes ~5%) x 2.56 x 0.0311",
+   "reasoning": "Live Deribit index ratio at 2026-12-14 05:00 UTC is 0.03115 (ETH 1473.94 / BTC 47318.69); Dec 12-13 settlements both 0.0307. ETH/BTC jumped ~11% during the Dec 3-7 crash (Talos: market applied a BTC-specific quantum-governance discount; ETH beta fell to 0.88), peaked near 0.0318 at settlement (~0.0327 intraday) and eased to ~0.031. With 11 days left, center is a random walk near the current level, shaded slightly lower for partial retracement of the spike. Spread is set from the elevated regime vol (2-3% daily ratio moves) blended with calmer-period 12-day changes (+/-3-6%). No ETH/BTC market found on Polymarket, Kalshi or Manifold.",
+   "sources": [
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=eth_usd",
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=btc_usd",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=eth_usd",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd",
+    "https://www.talos.com/insights/state-of-the-market-2026-12-08",
+    "https://www.tradingview.com/news/cryptobriefing:49b2f49a6094b:0-ethereum-outperforms-bitcoin-as-eth-btc-ratio-climbs-amid-post-quantum-push/"
+   ],
+   "reference_class": "12-day log changes of Deribit ETH/BTC delivery-price ratio, Aug-Dec 2026, scaled to the current high-vol regime"
+  }
+ ]
+}
