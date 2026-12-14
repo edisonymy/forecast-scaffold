@@ -1,0 +1,249 @@
+{
+ "record_id": "2026-12-14-3ce92a7a",
+ "question": "What will the minimum temperature at Central Park be on December 24, 2026?",
+ "question_id": 47328,
+ "url": "https://www.metaculus.com/questions/47077/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-14T05:22:33+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.9869,
+ "cdf_summary": {
+  "unit": "°F",
+  "scaling": {
+   "range_min": 14.5,
+   "range_max": 50.5,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 37,
+   "interpolation": "pchip"
+  },
+  "below": 0.0133333333,
+  "above": 0.06333333330000002,
+  "quantile_buckets": {
+   "10": {
+    "index": 12,
+    "cdf_before": 0.0894827699,
+    "cdf_through": 0.1017777864
+   },
+   "50": {
+    "index": 23,
+    "cdf_before": 0.452448752,
+    "cdf_through": 0.5002372476
+   },
+   "90": {
+    "index": 35,
+    "cdf_before": 0.8904795132,
+    "cdf_through": 0.9141784637
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 27.0,
+    "25": 32.0,
+    "50": 37.0,
+    "75": 41.833333333333336,
+    "90": 46.666666666666664
+   },
+   "p_below_lower": 0.013333333333333334,
+   "p_above_upper": 0.06333333333333334
+  },
+  "phase1": {
+   "10": 27.0,
+   "25": 32.0,
+   "50": 37.0,
+   "75": 41.833333333333336,
+   "90": 46.666666666666664
+  },
+  "spread_phase1": 3.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-14T05:22:33+00:00",
+  "values_sha256": "a4cb2c4c597d954c6d6144e713ae01ecad8d44a891c0b55224a1cc2a1dcee9c5",
+  "spot_scoring_time": "2026-12-14T08:17:53+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 27.0,
+   "25": 32.0,
+   "50": 37.0,
+   "75": 41.833333333333336,
+   "90": 46.666666666666664
+  },
+  "p_below_lower": 0.013333333333333334,
+  "p_above_upper": 0.06333333333333334
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7621,
+   "seconds": 104.3,
+   "usage": {
+    "num_turns": 18,
+    "input": 24,
+    "cache_read": 499077,
+    "cache_write": 53928,
+    "cache_write_1h": 53928,
+    "output": 7492,
+    "thinking": 3171,
+    "web_search": 3,
+    "cost_usd_envelope": 0.7621473999999999,
+    "duration_api_ms": 95827,
+    "fetch_raw": 10,
+    "fetch_raw_text": 10
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 26.0,
+     "25": 30.0,
+     "50": 35.0,
+     "75": 41.0,
+     "90": 47.0
+    },
+    "p_below_lower": 0.01,
+    "p_above_upper": 0.1
+   },
+   "dispersion_90_10": 21.0,
+   "dispersion_basis": "Dec 24 Central Park min climatology SD ~8.5F x 2.56 ≈ 22; ECMWF ENS day-10 p10-p90 ≈ 22 (29.7-51.5); conditional in-range width after removing ~10% upper escape ≈ 21",
+   "reasoning": "Prior from Dec 24 Central Park minima 1996-2025 (median ~34F, normal 32F, SD ~8-9F). Updates: very strong El Nino, an exceptionally mild December (mins 40-41F on Dec 12-13, 50s expected Dec 14-15), and the CPC 8-14 day outlook (Dec 13) giving >70% odds of above normal in the Northeast. The ECMWF 50-member ensemble for Dec 24 splits in two (cold-front cluster ~28-32F, warm-sector cluster ~47-54F), median ~36F, 20% of members >50.5F. That share is discounted for the day-10 skill fade and for 6-hourly sampling, which overstates minimums. Market check: Kalshi KXLOWTNYC uses the same CLI source but has no Dec 24 market listed yet; nothing found on Polymarket or Manifold.",
+   "sources": [
+    "https://mesonet.agron.iastate.edu/cgi-bin/afos/retrieve.py?pil=CLINYC&limit=3&fmt=text",
+    "https://mesonet.agron.iastate.edu/cgi-bin/afos/retrieve.py?pil=AFDOKX&limit=1&fmt=text",
+    "https://mesonet.agron.iastate.edu/cgi-bin/request/daily.py?network=NY_ASOS&stations=NYC (Dec 24 min_temp_f 1996-2025)",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS 0.25 ENS, NYC, Dec 23-25 daily min)",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?event_ticker=KXLOWTNYC-26DEC24",
+    "https://api.weather.gov/gridpoints/OKX/33,37/forecast",
+    "https://www.yahoo.com/news/weather-news/articles/york-white-christmas-2026-heres-101648069.html"
+   ],
+   "reference_class": "Central Park (NYC) daily minimum temperature on Dec 24, 1996-2025, nudged toward strong-El-Nino mild Decembers"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5964,
+   "seconds": 79.9,
+   "usage": {
+    "num_turns": 16,
+    "input": 22,
+    "cache_read": 401943,
+    "cache_write": 43170,
+    "cache_write_1h": 43170,
+    "output": 5671,
+    "thinking": 1776,
+    "web_search": 2,
+    "cost_usd_envelope": 0.5963636,
+    "duration_api_ms": 80294,
+    "fetch_raw": 9,
+    "fetch_raw_text": 8,
+    "fetch_raw_no_match": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 28.0,
+     "25": 33.0,
+     "50": 38.0,
+     "75": 42.5,
+     "90": 47.0
+    },
+    "p_below_lower": 0.015,
+    "p_above_upper": 0.05
+   },
+   "dispersion_90_10": 19.5,
+   "dispersion_basis": "Empirical 10-90 spread of Dec 24 Central Park minimums 1991-2025 is ~23F (21 to 44); narrowed ~15% for modest day-10 skill (CPC >70% above-normal signal), i.e. effective SD ~7.6F x 2.56",
+   "reasoning": "Reference class: Central Park Dec 24 minimums 1991-2025, with a median of ~34F and a 10-90 range of 21-44F. The CPC 8-14 day outlook (Dec 21-27, issued Dec 13) gives the Northeast >70% chance of above-normal temperatures, with ridging persisting longest there. December minimums to date have run ~+5F, and a strong El Nino is in place. So I shift the median up ~4F to ~38F. The spread stays wide: forecast skill at a 10-day lead is low, and a trough reaching the East late in the window could bring a frontal passage on the 24th that drags the calendar-day minimum down. There is a modest upper escape (~5%) for an all-day warm-sector day like 2015, and a small lower escape (~1.5%) for an Arctic outbreak like 2022. No human market found: Kalshi NYC daily temperature markets settle on this same NWS climate report, but none is listed this far ahead; Polymarket and Manifold returned nothing.",
+   "sources": [
+    "https://data.rcc-acis.org/StnData (KNYC Dec 24 mint/maxt 1991-2025 and Dec 2026 month-to-date)",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://api.weather.gov/gridpoints/OKX/33,37/forecast",
+    "https://forecast.weather.gov/product.php?site=OKX&issuedby=OKX&product=AFD",
+    "https://www.aol.com/articles/nyc-forecasters-predict-temperatures-drop-142816000.html"
+   ],
+   "reference_class": "NWS Central Park (KNYC) daily minimum temperature on December 24, 1991-2025 (35 years)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6284,
+   "seconds": 100.6,
+   "usage": {
+    "num_turns": 17,
+    "input": 24,
+    "cache_read": 495813,
+    "cache_write": 43576,
+    "cache_write_1h": 43576,
+    "output": 6832,
+    "thinking": 2685,
+    "web_search": 2,
+    "cost_usd_envelope": 0.6284235999999999,
+    "duration_api_ms": 87179,
+    "fetch_raw": 10,
+    "fetch_raw_text": 8,
+    "fetch_raw_no_match": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 27.0,
+     "25": 33.0,
+     "50": 38.0,
+     "75": 42.0,
+     "90": 46.0
+    },
+    "p_below_lower": 0.015,
+    "p_above_upper": 0.04
+   },
+   "dispersion_90_10": 19.0,
+   "dispersion_basis": "Dec 24 Central Park minima 1991-2025 SD ~9.9F x 2.56 ~ 25F unconditional incl. tails; conditional on in-range (tails priced separately) and narrowed modestly for the strong CPC week-2 >70% above-normal regime signal -> ~19F",
+   "reasoning": "Climatology for Dec 24 minimums at Central Park (1991-2025, n=35): median 34F, mean 33F, SD ~10F, fat tails (7F in 2022, 63F in 2015). CPC 8-14 day outlook issued Dec 13 (Dec 21-27) gives the Northeast >70% odds of above normal, with ridging persisting until a western trough approaches, a setup for southerly flow, clouds and rain. December is running warm (recent minimums 40-41F vs normal 35F) under a strong El Nino. So I shift the median about 4F warmer to ~38F. At a 10-day lead, with WPC flagging large late-period uncertainty in the East, a frontal passage could still push the minimum into the 20s, so the spread stays wide. Kalshi KXLOWTNYC uses the same KNYC climate report as its source; listings were found only for Dec 7-13, and a Dec 24 page fetch returned HTTP 429, so no Dec 24 price was seen. No Polymarket or Manifold market was found.",
+   "sources": [
+    "https://data.rcc-acis.org/StnData (NYC Central Park Dec 24 mint/maxt 1970-2025)",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://forecast.weather.gov/MapClick.php?lat=40.7829&lon=-73.9654&FcstType=text",
+    "https://mesonet.agron.iastate.edu/cgi-bin/afos/retrieve.py?pil=CLINYC&limit=3&fmt=text",
+    "https://mesonet.agron.iastate.edu/cgi-bin/afos/retrieve.py?pil=PMDEPD&limit=1&fmt=text",
+    "https://mesonet.agron.iastate.edu/cgi-bin/afos/retrieve.py?pil=AFDOKX&limit=1&fmt=text",
+    "https://kalshi.com/markets/kxlowtnyc/lowest-temperature-in-nyc/kxlowtnyc-26dec11"
+   ],
+   "reference_class": "Central Park (KNYC) daily minimum temperature on December 24, 1991-2025 (ACIS), adjusted for a warm week-2 regime"
+  }
+ ]
+}
