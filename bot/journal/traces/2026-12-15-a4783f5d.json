@@ -1,0 +1,165 @@
+{
+ "record_id": "2026-12-15-a4783f5d",
+ "question": "Will measurable rain (≥1.0 mm) be recorded at Tocumen International Airport on 24 December 2026?",
+ "question_id": 47355,
+ "url": "https://www.metaculus.com/questions/47104/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-15T03:42:27+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 1.7813,
+ "pools": {
+  "pooled_runs": 0.25820508375582096,
+  "phase1": 0.25820508375582096,
+  "spread_phase1": 0.15
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T03:42:27+00:00",
+  "values_sha256": "55378f032b38ffe5a649821db9102192ce0d92222622aa15c5573ddbb5ceb9c7",
+  "spot_scoring_time": "2026-12-15T06:39:14+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "probability": 0.25820508375582096
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5687,
+   "seconds": 105.8,
+   "usage": {
+    "num_turns": 20,
+    "input": 26,
+    "cache_read": 427320,
+    "cache_write": 38626,
+    "cache_write_1h": 38626,
+    "output": 7489,
+    "thinking": 2307,
+    "web_search": 1,
+    "cost_usd_envelope": 0.5686959999999999,
+    "duration_api_ms": 87287,
+    "fetch_raw": 10,
+    "fetch_raw_failed": 3,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_text": 10
+   },
+   "estimate": 0.22,
+   "reasoning": "Base rate: late-December days at Tocumen with >=1 mm are roughly 25-30% climatologically (my estimate, not a counted series); in strong El Nino years (2015, 2009, 2023 in NOAA daily summaries) Dec 24 was dry and late December was mostly dry, implying ~15-20%. Update: ECMWF ensemble at 9-10 days has 20/50 runs >=1 mm on Dec 24 (main run 0.8 mm, 31% rain probability; GFS 2.1 mm), but these are grid-cell averages and the models forecast too many light-rain days in the tropics, so the gauge probability is lower. December 2026 has been wet (56 mm by Dec 10) and the projected rainy-season end has slipped to Dec 15-25, which offsets IMHPA's very-strong-El-Nino forecast of more dry days and an on-time or early dry-season onset. No market found (harness found none on Polymarket/Manifold; Kalshi and bookmakers not checked; a single-gauge daily contract is unlikely to exist). Official IMHPA table unreachable (Cloudflare 520).",
+   "sources": [
+    "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=9.07&longitude=-79.38&daily=precipitation_sum&models=ecmwf_ifs025",
+    "https://api.open-meteo.com/v1/forecast?latitude=9.07&longitude=-79.38&daily=precipitation_sum,precipitation_probability_max&models=ecmwf_ifs025,gfs_seamless",
+    "https://archive-api.open-meteo.com/v1/archive?latitude=9.07&longitude=-79.38&start_date=2026-12-01&end_date=2026-12-14",
+    "https://www.ncei.noaa.gov/data/global-summary-of-the-day/access/2015/78792099999.csv",
+    "https://www.ncei.noaa.gov/data/global-summary-of-the-day/access/2023/78792099999.csv",
+    "https://www.ncei.noaa.gov/data/global-summary-of-the-day/access/2024/78792099999.csv",
+    "https://www.ncei.noaa.gov/data/global-summary-of-the-day/access/2009/78792099999.csv",
+    "https://www.ncei.noaa.gov/data/global-summary-of-the-day/access/2019/78792099999.csv",
+    "https://www.laestrella.com.pa/panama/nacional/el-nino-en-panama-pronostican-sequia-calor-y-menos-agua-hasta-marzo-de-2027-HF27776346"
+   ],
+   "reference_class": "Late-December (about Dec 17-31) days at Tocumen MPTO, adjusted for strong El Nino years"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6037,
+   "seconds": 99.1,
+   "usage": {
+    "num_turns": 20,
+    "input": 26,
+    "cache_read": 421316,
+    "cache_write": 36467,
+    "cache_write_1h": 36467,
+    "output": 6819,
+    "thinking": 2278,
+    "web_search": 4,
+    "cost_usd_envelope": 0.6036581999999999,
+    "duration_api_ms": 96781,
+    "fetch_raw": 10,
+    "fetch_raw_failed": 3,
+    "fetch_raw_http_other": 3,
+    "fetch_raw_text": 7,
+    "fetch_raw_no_match": 3
+   },
+   "estimate": 0.36,
+   "reasoning": "Base rate: Tocumen averages ~11 days >=1 mm in December, front-loaded, so a late-December day is roughly 25-30% (inferred from the seasonal pattern, not counted from past 24 Decembers). The forum outlook puts the end of the rainy season for Panama Metro at 15-25 Dec, and IMHPA (via Infobae, 11 Dec) expects dry-season onset on time or up to a week early despite the very strong El Nino. Early-mid December has been wet. Models for 24 Dec (9-10 day lead): ECMWF ensemble 20/51 members >=1 mm (39%), main run 0.8 mm; GFS ensemble 17/31 (55%), main run 2.1 mm, and GFS over-forecasts light tropical rain. Light grid-box totals overstate the chance a single gauge reaches 1 mm. Blending models (~45%) with climatology (~30%) and discounting for grid-vs-gauge gives ~36%. No market found on Polymarket, Manifold or Kalshi; the IMHPA resolution page returned HTTP 520.",
+   "sources": [
+    "https://api.open-meteo.com/v1/forecast (ECMWF/GFS/ICON deterministic, Tocumen point, issued 2026-12-15)",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS 51-member and GFS 31-member ensembles for 2026-12-24)",
+    "https://www.infobae.com/panama/2026/12/11/persistencia-de-el-nino-en-panama-calentamiento-y-lluvias-aisladas/",
+    "https://meteonews.ch/en/Climate/M78792000/Tocumen_Panama",
+    "https://www.weather-atlas.com/en/panama/tocumen-climate",
+    "https://www.tvn-2.com/nacionales/clima-en-panama-diciembre-cerrara-lluvias-temporada-seca_1_2217157.html",
+    "https://www.imhpa.gob.pa/es/datos-diarios?estacion=1&mes=12&ano=2026 (attempted; HTTP 520)"
+   ],
+   "reference_class": "Daily rainfall >=1 mm at Tocumen (MPTO) on days in the 18-31 December window (dry-season transition)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6089,
+   "seconds": 106.7,
+   "usage": {
+    "num_turns": 27,
+    "input": 26,
+    "cache_read": 450413,
+    "cache_write": 40136,
+    "cache_write_1h": 40136,
+    "output": 8672,
+    "thinking": 3055,
+    "web_search": 1,
+    "cost_usd_envelope": 0.6089346000000001,
+    "duration_api_ms": 97687,
+    "fetch_raw": 21,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_text": 20,
+    "fetch_raw_empty": 1
+   },
+   "estimate": 0.21,
+   "reasoning": "Base rate: late-December days at Tocumen with >=1 mm are roughly 20-25% (my estimate; NOAA daily summaries for 18-31 Dec 2015-2024 are nearly all zeros or missing, unreliable but pointing dry, and dry in El Nino years 2015 and 2023). Status quo is the dry-season transition: the climate forum gives 15-25 Dec as the end of the rainy season for Panama Metro, a very strong El Nino is ongoing, and the 14 Dec Tocumen climatic report was 0.0 mm with dry-season-like conditions. Pushing up: 20 of 50 ECMWF ensemble members give >=1 mm on 24 Dec, most members show a rain episode around 22 Dec, GFS gives 2.1 mm, and early December was wet (56 mm on 1-10 Dec). Models run wet here (3.6 mm modelled vs 0.0 observed on 14 Dec), so I discount the ensemble 40% toward climatology. No human market found.",
+   "sources": [
+    "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=9.07&longitude=-79.38&daily=precipitation_sum&models=ecmwf_ifs025",
+    "https://api.open-meteo.com/v1/forecast?latitude=9.07&longitude=-79.38&models=ecmwf_ifs025,gfs_seamless",
+    "https://aeronautica.gob.pa/met/met.php?c=metar",
+    "https://www.ncei.noaa.gov/access/services/data/v1?dataset=global-summary-of-the-day&stations=78792099999",
+    "https://www.laestrella.com.pa/panama/nacional/el-nino-en-panama-pronostican-sequia-calor-y-menos-agua-hasta-marzo-de-2027-HF27776346"
+   ],
+   "reference_class": "Late-December (about 18-31 Dec) daily rainfall at Tocumen MPTO, with El Nino years weighted toward dry"
+  }
+ ]
+}
