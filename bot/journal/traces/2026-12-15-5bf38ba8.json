@@ -1,0 +1,154 @@
+{
+ "record_id": "2026-12-15-5bf38ba8",
+ "question": "Will any of the five major Prairie airports record at least 2 cm of snowfall on December 25, 2026?",
+ "question_id": 47371,
+ "url": "https://www.metaculus.com/questions/47120/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-15T20:14:19+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 2.0936,
+ "pools": {
+  "pooled_runs": 0.1733910585893102,
+  "phase1": 0.1733910585893102,
+  "spread_phase1": 0.12
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T20:14:19+00:00",
+  "values_sha256": "ef8969ce9430af14b3203d7fa0d3dfa1c5a7b0622067584dfbaf15493dabb76f",
+  "spot_scoring_time": "2026-12-15T23:03:02+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "probability": 0.1733910585893102
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6549,
+   "seconds": 226.5,
+   "usage": {
+    "num_turns": 21,
+    "input": 28,
+    "cache_read": 436935,
+    "cache_write": 29877,
+    "cache_write_1h": 29877,
+    "output": 7443,
+    "thinking": 2583,
+    "web_search": 3,
+    "cost_usd_envelope": 0.654897,
+    "duration_api_ms": 125951,
+    "fetch_raw": 0
+   },
+   "estimate": 0.2,
+   "reasoning": "Climatology: per-station P(>=2 cm on a given late-Dec day) ~7-12%; union across 5 correlated Prairie airports ~25-30%. At ~10-day lead, the ECMWF ensemble (50 members) gives 4/50 members >=2 mm at any site on Dec 25 (~7/50 >=1.5 mm, roughly 2 cm of snow) and the GEFS ensemble (30 members) gives 5/30 >=2 mm. Timeanddate deterministic forecasts show Christmas Day mostly dry, with snow on Dec 22-23 and Dec 27. Mild, dry December pattern. Blended ensemble (~15%) with climatology given limited day-10 skill and point-vs-grid variance -> ~20%. No market found (none on Polymarket or Manifold; Kalshi and bookmakers not specifically checked).",
+   "sources": [
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ecmwf_ifs025, 5 airport points, Dec 25 precipitation)",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (gfs05, 5 airport points, Dec 25 precipitation)",
+    "https://www.timeanddate.com/weather/canada/edmonton/ext",
+    "https://www.timeanddate.com/weather/canada/winnipeg/ext",
+    "https://www.timeanddate.com/weather/canada/regina/ext",
+    "https://www.timeanddate.com/weather/canada/saskatoon/ext",
+    "https://www.timeanddate.com/weather/canada/calgary/ext",
+    "https://www.ruralrootscanada.com/prairie-weather-this-week-december-14-to-december-20/"
+   ],
+   "reference_class": "Late-December days at the five Prairie major airports; any-of-five union of days with >=2 cm snowfall"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5191,
+   "seconds": 202.5,
+   "usage": {
+    "num_turns": 18,
+    "input": 26,
+    "cache_read": 403652,
+    "cache_write": 25391,
+    "cache_write_1h": 25391,
+    "output": 5215,
+    "thinking": 1502,
+    "web_search": 5,
+    "cost_usd_envelope": 0.5191034000000001,
+    "duration_api_ms": 85015,
+    "fetch_raw": 0,
+    "fetch_raw_failed": 1
+   },
+   "estimate": 0.23,
+   "reasoning": "Base rate: per-station chance of >=2 cm on a given late-December day is ~7-12% (about 3x the stated >=5 cm frequency: ~2.1-3.6 days/December). The union over five partly correlated stations (Calgary/Edmonton, Regina/Saskatoon, Winnipeg) is ~25-30%. This December is mild and dry, and seasonal outlooks (ECCC, The Weather Network) call for below-normal precipitation, with El Niño cited; that trims the number slightly. Low-confidence model signals show snow systems around Dec 22-23 (a Washington-state low into southern Alberta; a North Dakota system), not specifically Dec 25. Day-10 skill is minimal, so I stay near the base rate. No human market found on Polymarket, Kalshi, Manifold or bookmakers. ECCC historical data timed out, so the base rate relies on the stated climatology.",
+   "sources": [
+    "https://www.valleynewslive.com/2026/12/14/looking-snow-chances-leading-up-christmas/",
+    "https://www.ruralrootscanada.com/prairie-weather-this-week-december-14-to-december-20/",
+    "https://discoverairdrie.com/articles/winter-isnt-cancelled-the-weather-networks-2026-27-forecast",
+    "https://wisevoter.com/world/ca/ab/2026/11/28/alberta-december-2026-milder-drier-forecast",
+    "https://www.netnewsledger.com/2026/12/15/december-15-17-2026-toronto-to-winnipeg-travellers-weather-returning-snow-icy-highways-and-cold-overnight-temperatures/"
+   ],
+   "reference_class": "Single late-December days at five Prairie airport stations; per-station frequency of >=2 cm daily snowfall, combined across stations with correlation"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9196,
+   "seconds": 226.1,
+   "usage": {
+    "num_turns": 27,
+    "input": 28,
+    "cache_read": 629116,
+    "cache_write": 67607,
+    "cache_write_1h": 67607,
+    "output": 10302,
+    "thinking": 4262,
+    "web_search": 2,
+    "cost_usd_envelope": 0.9195801999999998,
+    "duration_api_ms": 102805,
+    "fetch_raw": 17,
+    "fetch_raw_failed": 5,
+    "fetch_raw_text": 17,
+    "fetch_raw_http_other": 1
+   },
+   "estimate": 0.11,
+   "reasoning": "Effectively only Calgary and Edmonton count: ECCC climate-daily feed for Saskatoon/Regina/Winnipeg Intl A has blank snow and precip fields through Dec 2025-2026 (official report pages timed out, so small allowance they differ). Base rate: either Calgary or Edmonton had >=2.0 cm on 38/182 days in 18-31 Dec 2013-2025 (~21%); 25 Dec alone only 1/13. Mild, dry El Nino December (Calgary no snow 1-14 Dec; outlooks call for a thaw and little snow). ECMWF ensemble at day 10 has 0/50 members >=2 cm at any site for 25 Dec (max 1.33 cm Edmonton), even allowing for a snow-ratio low bias. Blended ~60/40 ensemble/climatology, about 11%. No market found (harness search empty; Kalshi/bookmakers not checked separately).",
+   "sources": [
+    "https://api.weather.gc.ca/collections/climate-daily (ECCC climate-daily for climate IDs 3031092, 3012216, 4057152, 4016566, 5023227)",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS 0.25 ensemble snowfall, 25 Dec 2026)",
+    "https://www.nacionale.com/en/articles/will-edmonton-calgary-have-a-white-christmas-2026-odds-after-alberta-snow (search snippet)",
+    "https://instantweatherinc.com/article/prairies/2026/12/14/snow-freezingrain (search listing)"
+   ],
+   "reference_class": "Late-December days (18-31 Dec, 2013-2025) at Calgary Intl A or Edmonton Intl A with Total Snow >= 2.0 cm"
+  }
+ ]
+}
