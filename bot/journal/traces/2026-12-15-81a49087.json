@@ -1,0 +1,236 @@
+{
+ "record_id": "2026-12-15-81a49087",
+ "question": "What will be the total retail sales of plant-based meat and seafood in 2026?",
+ "question_id": 45611,
+ "url": "https://www.metaculus.com/questions/45422/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-15T17:58:21+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.6514,
+ "cdf_summary": {
+  "unit": "$",
+  "scaling": {
+   "range_min": 5000000000.0,
+   "range_max": 9000000000.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 62,
+    "cdf_before": 0.0939896177,
+    "cdf_through": 0.1044383016
+   },
+   "50": {
+    "index": 87,
+    "cdf_before": 0.4870077149,
+    "cdf_through": 0.5055070766
+   },
+   "90": {
+    "index": 112,
+    "cdf_before": 0.8927675577,
+    "cdf_through": 0.9022438128
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 6110000000.0,
+    "25": 6423333333.333333,
+    "50": 6733333333.333333,
+    "75": 7023333333.333333,
+    "90": 7373333333.333333
+   }
+  },
+  "phase1": {
+   "10": 6110000000.0,
+   "25": 6423333333.333333,
+   "50": 6733333333.333333,
+   "75": 7023333333.333333,
+   "90": 7373333333.333333
+  },
+  "spread_phase1": 150000000.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T17:58:22+00:00",
+  "values_sha256": "ef0a7f3b218e77a2d3023dfe785329f214b6101cfa14a7d4f7a0acf1a61fc7bc",
+  "spot_scoring_time": "2026-12-31T23:00:00+00:00",
+  "project_ids": [
+   33016
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 6110000000.0,
+   "25": 6423333333.333333,
+   "50": 6733333333.333333,
+   "75": 7023333333.333333,
+   "90": 7373333333.333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5553,
+   "seconds": 90.9,
+   "usage": {
+    "num_turns": 16,
+    "input": 18,
+    "cache_read": 266785,
+    "cache_write": 20081,
+    "cache_write_1h": 20081,
+    "output": 6506,
+    "thinking": 2583,
+    "web_search": 6,
+    "cost_usd_envelope": 0.555276,
+    "duration_api_ms": 109710,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 6080000000.0,
+     "25": 6370000000.0,
+     "50": 6650000000.0,
+     "75": 6920000000.0,
+     "90": 7220000000.0
+    }
+   },
+   "dispersion_90_10": 1050000000.0,
+   "dispersion_basis": "SD of year-to-year changes in GFI's first-published global PB meat+seafood figure (2022 6.1, 2023 6.4, 2024 6.1, 2025 6.6 => changes +0.3,-0.3,+0.5; SD ~0.4B) x 2.56 ~ 1.0B, plus a little for FX/revision method uncertainty",
+   "reasoning": "Reference class: GFI/Euromonitor first-published global plant-based meat & seafood retail sales (6.1B 2022, 6.4B 2023, 6.1B 2024, 6.6B 2025, +8% nominal / +4% real). The 2026 regional build: Europe (~$3.6B) has mixed local-currency growth (Germany +10.8% to Aug 2026; UK and Netherlands down in 2025) plus about a 2% FX tailwind from the euro averaging ~1.15 in 2026 vs ~1.13 in 2025. The US (28% of global) keeps falling about 8-10% (SPINS/Circana). The rest of the world is modestly up. Net is roughly flat to slightly up, giving a median of about $6.65B. The main uncertainties are Euromonitor's restatements of history and its FX method; the euro's sharp late-2026 drop to ~1.07-1.08 would hurt if they use late-year or fixed rates. No human prediction market found; the harness candidates (Christie's vs Sotheby's, US Nov retail sales) are unrelated.",
+   "sources": [
+    "https://gfi.org/resource/plant-based-meat-eggs-and-dairy-state-of-the-industry/",
+    "https://gfi.org/resource/analyzing-plant-based-meat-and-seafood-sales/",
+    "https://www.greenqueen.com.hk/gfi-state-of-the-industry-report-2025-2026-plant-based-sales/",
+    "https://www.dairyreporter.com/Article/2026/11/17/plant-based-food-sales-stall-in-us-but-grow-globally/",
+    "https://cultivated-x.com/studies-numbers/gfis-2026-state-of-industry-reports-detail-mixed-year-alternative-proteins-across-three-sectors/",
+    "https://www.just-food.com/news/plant-based-food-sales-europe/",
+    "https://www.poundsterlinglive.com/data/currencies/eur-pairs/EURUSD-exchange-rate/history/2026",
+    "https://gfi.org/wp-content/uploads/2024/04/2023_State-of-the-Industry-Report-Plant-based-meat-seafood-eggs-and-dairy.pdf"
+   ],
+   "reference_class": "GFI State of the Industry first-published Euromonitor global plant-based meat & seafood retail sales, 2022-2025"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6235,
+   "seconds": 102.9,
+   "usage": {
+    "num_turns": 18,
+    "input": 24,
+    "cache_read": 371716,
+    "cache_write": 21573,
+    "cache_write_1h": 21573,
+    "output": 7163,
+    "thinking": 3099,
+    "web_search": 7,
+    "cost_usd_envelope": 0.6234941999999999,
+    "duration_api_ms": 116289,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 6100000000.0,
+     "25": 6450000000.0,
+     "50": 6800000000.0,
+     "75": 7100000000.0,
+     "90": 7500000000.0
+    }
+   },
+   "dispersion_90_10": 1400000000.0,
+   "dispersion_basis": "Combined ~8% SD on a ~$6.8B level (Euromonitor restatements of prior year seen at -8% to ~0% plus ±4-5% uncertainty in nominal USD growth incl. FX) x 2.56 ≈ $1.4B",
+   "reasoning": "Reference class: GFI/Euromonitor annual global plant-based meat & seafood retail estimates, which grew roughly 0-8% a year in nominal dollars over 2022-2025 (2024 $6.1B +4%; 2025 $6.6B +8% nominal, +4% real). 2026 signals: Europe (~55% of sales) is growing (Germany +10.8% value YTD Aug 2026, France strong in H1) and the euro averaged ~1.15 vs ~1.13 in 2025 (small tailwind); North America (~29%) is still falling (SPINS -8% YTD, refrigerated -10% in Aug). The weighted mix implies ~+3-5% growth, giving ~$6.8-6.9B. Downside skew: Euromonitor restates prior years (2023 was cut ~8% from $6.4B to ~$5.9B), and the 2027 report could rebase 2025 lower. No human prediction market found; the harness candidates (Christie's vs Sotheby's, Census monthly retail sales) are unrelated.",
+   "sources": [
+    "https://gfi.org/resource/plant-based-meat-eggs-and-dairy-state-of-the-industry/",
+    "https://www.greenqueen.com.hk/gfi-state-of-the-industry-report-2025-2026-plant-based-sales/",
+    "https://gfi.org/resource/analyzing-plant-based-meat-and-seafood-sales/",
+    "https://www.dairyreporter.com/Article/2026/11/17/plant-based-food-sales-stall-in-us-but-grow-globally/",
+    "https://www.poundsterlinglive.com/data/currencies/eur-pairs/EURUSD-exchange-rate/history/2026",
+    "WebSearch: GFI 2023 SOTI global plant-based meat $6.4B (gfi.org 2023 State of the Industry report)",
+    "WebSearch: GFI 2024 SOTI global plant-based meat $6.1B +4%",
+    "WebSearch: Germany plant-based meat 2026 growth (GFI Europe / vegconomist)",
+    "WebSearch: US plant-based meat 2026 SPINS/Circana decline"
+   ],
+   "reference_class": "GFI State of the Industry global plant-based meat & seafood retail sales (Euromonitor), annual nominal USD year-on-year changes 2022-2025, including restatements"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4727,
+   "seconds": 74.1,
+   "usage": {
+    "num_turns": 14,
+    "input": 18,
+    "cache_read": 267143,
+    "cache_write": 17712,
+    "cache_write_1h": 17712,
+    "output": 5388,
+    "thinking": 1997,
+    "web_search": 5,
+    "cost_usd_envelope": 0.4726736,
+    "duration_api_ms": 88528,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 6150000000.0,
+     "25": 6450000000.0,
+     "50": 6750000000.0,
+     "75": 7050000000.0,
+     "90": 7400000000.0
+    }
+   },
+   "dispersion_90_10": 1200000000.0,
+   "dispersion_basis": "Observed year-to-year changes in GFI's headline figure (+0.3B, -0.3B, +0.5B over 2022-2025 reports, i.e. SD ~0.45B incl. Euromonitor restatements) x 2.56 ~ 1.15B, rounded up for data-source-change risk",
+   "reasoning": "GFI/Euromonitor reported global plant-based meat & seafood retail sales of $6.6B for 2025 (+8% nominal, +4% real), after published values of 6.1 (2022), 6.4 (2023), 6.1 (2024); restatements are large (±5-8%). For 2026: Europe (~$3.6B, >half of sales) is mixed — Germany strong, UK falling — and a firmer euro in 2026 adds a few % in USD (euro point from background knowledge, not checked this run). US is down ~8-10% YoY per SPINS/Circana (Q2 -9.6%, Aug -10%), dragging roughly $0.15B. Net central estimate ~$6.7-6.8B, with revision noise dominating the spread. No real-money market found (harness candidates are unrelated contracts); a Metaculus snippet showed ~$6.84B (range 6.54-7.19B), seen in search results only and not verified, broadly consistent.",
+   "sources": [
+    "https://www.greenqueen.com.hk/gfi-state-of-the-industry-report-2025-2026-plant-based-sales/",
+    "https://gfi.org/resource/analyzing-plant-based-meat-and-seafood-sales/",
+    "https://gfi.org/resource/plant-based-meat-eggs-and-dairy-state-of-the-industry/",
+    "https://www.foodnavigator.com/Article/2026/11/17/plant-based-food-sales-stall-in-us-but-grow-globally/",
+    "WebSearch results: GFI 2024 SOTI (2024 $6.1B, 2023 $6.4B), European plant-based sales 2025-2026 (GFI Europe/just-food), US SPINS/Circana 2026 meat-alternative declines, Metaculus question 45422 snippet"
+   ],
+   "reference_class": "Year-over-year changes in GFI's annually reported (Euromonitor-sourced) global plant-based meat & seafood retail sales figure, 2022-2025 reports"
+  }
+ ]
+}
