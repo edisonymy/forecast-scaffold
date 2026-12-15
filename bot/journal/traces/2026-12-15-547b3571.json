@@ -1,0 +1,245 @@
+{
+ "record_id": "2026-12-15-547b3571",
+ "question": "What will be the weekly overall influenza hospital admission rate in England for week commencing December 21, 2026?",
+ "question_id": 47185,
+ "url": "https://www.metaculus.com/questions/46931/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-15T10:32:48+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 3.0354,
+ "cdf_summary": {
+  "unit": "Admission Rate",
+  "scaling": {
+   "range_min": 6.0,
+   "range_max": 22.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.015,
+  "above": 0.026666666699999952,
+  "quantile_buckets": {
+   "10": {
+    "index": 41,
+    "cdf_before": 0.0978869371,
+    "cdf_through": 0.1012494995
+   },
+   "50": {
+    "index": 92,
+    "cdf_before": 0.4994773171,
+    "cdf_through": 0.5095644732
+   },
+   "90": {
+    "index": 154,
+    "cdf_before": 0.8991305994,
+    "cdf_through": 0.9017010919
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 9.533333333333333,
+    "25": 11.333333333333334,
+    "50": 13.233333333333334,
+    "75": 15.199999999999998,
+    "90": 17.533333333333335
+   },
+   "p_below_lower": 0.015,
+   "p_above_upper": 0.02666666666666667
+  },
+  "phase1": {
+   "10": 9.533333333333333,
+   "25": 11.333333333333334,
+   "50": 13.233333333333334,
+   "75": 15.199999999999998,
+   "90": 17.533333333333335
+  },
+  "spread_phase1": 2.1
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T10:32:48+00:00",
+  "values_sha256": "23574d877f190ecfbda07d1dfec2f77e5e32c2f9b4fab7866dd4b2536a0e6b63",
+  "spot_scoring_time": "2026-12-15T13:30:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 9.533333333333333,
+   "25": 11.333333333333334,
+   "50": 13.233333333333334,
+   "75": 15.199999999999998,
+   "90": 17.533333333333335
+  },
+  "p_below_lower": 0.015,
+  "p_above_upper": 0.02666666666666667
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.2175,
+   "seconds": 128.5,
+   "usage": {
+    "num_turns": 25,
+    "input": 36,
+    "cache_read": 1253871,
+    "cache_write": 77956,
+    "cache_write_1h": 77956,
+    "output": 11388,
+    "thinking": 5577,
+    "web_search": 5,
+    "cost_usd_envelope": 1.2174592,
+    "duration_api_ms": 130575,
+    "fetch_raw": 15,
+    "fetch_raw_text": 14,
+    "fetch_raw_empty": 1,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_404": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 9.3,
+     "25": 11.0,
+     "50": 13.0,
+     "75": 15.0,
+     "90": 17.5
+    },
+    "p_above_upper": 0.03
+   },
+   "dispersion_90_10": 7.5,
+   "dispersion_basis": "SD of log 3-week changes near season peaks in this dashboard series (2022/23, 2023/24, 2025/26; ~0.22) x 2.56 x median 13",
+   "reasoning": "Latest values: 9.0, 12.72, 14.93 (wc 30 Nov); weekly growth fell 1.79 -> 1.41 -> 1.17 and UKHSA (10 Dec) sees some indicators slowing or peaking, while hospital positivity, GP ILI and NHS beds (+51%) were still rising. Reference class: early-peaking seasons in the same series. 2025/26 peaked at 10.5 in wc 1 Dec and fell to 0.65x three weeks later, with a ~17% dip in Christmas week; 2022/23 peaked at 18.09 in wc 19 Dec. Main path: peak wc 7-14 Dec at ~15-17, then decline plus a Christmas-week dip, giving a median ~13. Upper tail: continued growth with positivity peaking around wc 21 Dec (Sithi). Lower tail: a sharp fall like 2025.",
+   "sources": [
+    "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-10-december-2026-week-50",
+    "https://sithi.net/news/flu-this-week-2026-12-10/",
+    "https://www.doctors.net.uk/news/flu-hospitalisations-at-record-levels-but-early-signs-of-rate-slowing",
+    "https://hazardwatch.org.uk/infections/"
+   ],
+   "reference_class": "Early-peaking English flu seasons in the UKHSA admission-rate series (2022/23, 2025/26): value 3 weeks after a reading taken while growth was slowing"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8992,
+   "seconds": 124.0,
+   "usage": {
+    "num_turns": 23,
+    "input": 36,
+    "cache_read": 713894,
+    "cache_write": 53881,
+    "cache_write_1h": 53881,
+    "output": 10225,
+    "thinking": 4832,
+    "web_search": 5,
+    "cost_usd_envelope": 0.8992418000000002,
+    "duration_api_ms": 124347,
+    "fetch_raw": 11,
+    "fetch_raw_text": 11
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 10.3,
+     "25": 12.4,
+     "50": 14.4,
+     "75": 16.4,
+     "90": 18.8
+    },
+    "p_below_lower": 0.01,
+    "p_above_upper": 0.03
+   },
+   "dispersion_90_10": 8.5,
+   "dispersion_basis": "near-peak 3-week log-change SD ~0.23 x 2.56 x median 14.4 (narrower than unconditional Dec 3-week spread x0.65-x3 because growth deceleration and peak signals are observed)",
+   "reasoning": "UKHSA dashboard: 9.0 (16 Nov), 12.72 (23 Nov), 14.93 (30 Nov); weekly growth fell 79%->41%->17%. Week-50 report: positivity only slightly up, ED ILI growth slowing/stopping, some indicators near peak; independent forecasts put admissions peak ~w/c 14 Dec. Target week (21 Dec) is 3 weeks past last data, likely at/just past peak, with school holidays and Christmas week damping admissions and initial reporting. Past Christmas weeks: 2022 post-peak drop 18.1->12.7; 2024 still rising 11.4->15.4; 2025 post-peak 10.5->6.8 over 3 weeks. Upside risk: GP ILI +49%, bed occupancy +51%, drifted H1N1 subclade E with low VE. No human market found for this question (Polymarket flu markets are US CDC).",
+   "sources": [
+    "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-10-december-2026-week-50",
+    "https://hazardwatch.org.uk/infections/",
+    "https://www.doctors.net.uk/news/flu-hospitalisations-at-record-levels-but-early-signs-of-rate-slowing",
+    "https://www.nacionale.com/en/articles/new-flu-strain-uk-nhs-pressure-h1n1-subclade-e-mutant-flu-hospital-51-percent",
+    "https://polymarket.com/event/flu-hospitalization-rate-week-17-2026"
+   ],
+   "reference_class": "England SARI-Watch/UKHSA dashboard weekly influenza admission rate 3 weeks after a week where growth had decelerated to <20%/week, Dec 2022-2025 seasons"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9187,
+   "seconds": 110.2,
+   "usage": {
+    "num_turns": 20,
+    "input": 30,
+    "cache_read": 727571,
+    "cache_write": 61535,
+    "cache_write_1h": 61535,
+    "output": 9132,
+    "thinking": 4347,
+    "web_search": 4,
+    "cost_usd_envelope": 0.9187012,
+    "duration_api_ms": 110281,
+    "fetch_raw": 8,
+    "fetch_raw_text": 8
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 9.0,
+     "25": 10.6,
+     "50": 12.3,
+     "75": 14.2,
+     "90": 16.3
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.02
+   },
+   "dispersion_90_10": 7.0,
+   "dispersion_basis": "3-week-ahead log-change SD ~0.22 near an epidemic peak (from 2025/26 and 2026/27 weekly log-growth changes of 0.15-0.3/wk) x 2.56 applied around median 12.3",
+   "reasoning": "UKHSA dashboard: 3.80, 5.02, 9.00, 12.72, 14.93 (w/c 30 Nov); weekly growth decelerating 79% -> 41% -> 17%, and UKHSA's 10 Dec report says some indicators suggest a peak is near. Extrapolating the log-growth deceleration puts a peak around w/c 7 Dec at ~15-16, then a decline to ~10-13 by w/c 21 Dec. The 2025/26 analog fell to 0.78x of peak 2 weeks after and 0.65x in Christmas week. Christmas week and school break-up (~18 Dec) plus first-print reporting delay pull down; the record-sized season, still-rising GP ILI and bed occupancy, and the late-Dec peak seen in 2022/23 keep a right tail. No human market found on Polymarket, Kalshi, Manifold or bookmakers.",
+   "sources": [
+    "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek",
+    "https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season/national-flu-and-covid-19-surveillance-report-10-december-2026-week-50",
+    "https://hazardwatch.org.uk/infections/",
+    "https://www.doctors.net.uk/news/flu-hospitalisations-at-record-levels-but-early-signs-of-rate-slowing",
+    "https://www.itv.com/news/2026-12-10/hospital-admissions-for-flu-in-england-jump-by-more-than-50-in-a-week"
+   ],
+   "reference_class": "England weekly influenza hospital admission rate trajectories around the epidemic peak (2025/26 season on the UKHSA dashboard; Christmas-week behaviour in recent seasons)"
+  }
+ ]
+}
