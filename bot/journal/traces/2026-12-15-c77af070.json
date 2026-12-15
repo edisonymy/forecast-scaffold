@@ -1,0 +1,244 @@
+{
+ "record_id": "2026-12-15-c77af070",
+ "question": "How much will Gold Futures total price returns exceed S&P 500 Futures in these biweekly periods of Q4 2026? (Dec 18 - Jan 1)",
+ "question_id": 47418,
+ "url": "https://www.metaculus.com/questions/47171/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-15T14:02:27+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.59,
+ "cdf_summary": {
+  "unit": "pp",
+  "scaling": {
+   "range_min": -10.0,
+   "range_max": 10.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.025,
+  "above": 0.025000000000000022,
+  "quantile_buckets": {
+   "10": {
+    "index": 35,
+    "cdf_before": 0.0989918926,
+    "cdf_through": 0.1020742944
+   },
+   "50": {
+    "index": 97,
+    "cdf_before": 0.4998,
+    "cdf_through": 0.5090400232
+   },
+   "90": {
+    "index": 159,
+    "cdf_before": 0.8994037613,
+    "cdf_through": 0.9021610907
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -5.8999999999999995,
+    "25": -2.966666666666667,
+    "50": -0.39999999999999997,
+    "75": 2.1999999999999997,
+    "90": 5.066666666666666
+   },
+   "p_below_lower": 0.024999999999999998,
+   "p_above_upper": 0.025000000000000005
+  },
+  "phase1": {
+   "10": -5.8999999999999995,
+   "25": -2.966666666666667,
+   "50": -0.39999999999999997,
+   "75": 2.1999999999999997,
+   "90": 5.066666666666666
+  },
+  "spread_phase1": 0.4
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T14:02:28+00:00",
+  "values_sha256": "7b8992c002bcc4448f65668ebdac2e7dcf33ee14e1702dd1a19620c4b86fb160",
+  "spot_scoring_time": "2026-12-15T17:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -5.8999999999999995,
+   "25": -2.966666666666667,
+   "50": -0.39999999999999997,
+   "75": 2.1999999999999997,
+   "90": 5.066666666666666
+  },
+  "p_below_lower": 0.024999999999999998,
+  "p_above_upper": 0.025000000000000005
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5325,
+   "seconds": 87.1,
+   "usage": {
+    "num_turns": 11,
+    "input": 16,
+    "cache_read": 227295,
+    "cache_write": 25408,
+    "cache_write_1h": 25408,
+    "output": 6507,
+    "thinking": 3461,
+    "web_search": 4,
+    "cost_usd_envelope": 0.532478,
+    "duration_api_ms": 97664,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -5.4,
+     "25": -2.6,
+     "50": -0.2,
+     "75": 2.3,
+     "90": 5.1
+    },
+    "p_below_lower": 0.03,
+    "p_above_upper": 0.025
+   },
+   "dispersion_90_10": 10.5,
+   "dispersion_basis": "SD of 2026 biweekly GC-ES spread (20 periods) ~4.7pp, scaled to 9-day holiday window ~4.3pp x 2.56 = 11pp, trimmed slightly because percentiles are conditional on in-range after declaring ~5.5% tail escape",
+   "reasoning": "Window is Dec 17 close to Dec 31 close (~9 trading days, holiday-thinned). 2026 biweekly GC-ES spreads had mean about -1.1pp and SD about 4.7pp (range -7.5 to +8.2). The negative mean reflects gold's 2026 bear market and isn't a forecastable drift. Gold's December daily SD is about 1.2%, the VIX is about 23.6 with the S&P 10% off its high, and the Fed's hawkish Dec 9 hike is already in prices. I set the median slightly negative for a possible late-December stock rebound and a possible ES=F contract-roll artifact. Tail mass beyond +/-10pp is priced because gold fell 13.7% in one biweekly period in November. No market prices this spread.",
+   "sources": [
+    "https://finance.yahoo.com/markets/commodities/articles/gold-price-today-december-15-110831365.html",
+    "https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dow-p-133813134.html",
+    "https://www.xauusdglobal.com/gold-price-history/2026/12/",
+    "https://docs.google.com/spreadsheets/d/1WFJ_GNmTTwrnPrCroArLgDR-K5kbtMW16VUlR8iRDS0",
+    "https://kalshi.com/markets/kxgolddiry/golddiry/kxgolddiry-26dec31h1700",
+    "https://www.forbes.com/sites/conormurray/2026/12/09/fed-dashes-hopes-of-gold-rally-after-signaling-more-interest-rate-hikes/"
+   ],
+   "reference_class": "2026 biweekly GC minus ES total-return spreads (Metaculus series spreadsheet, last 20 periods)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5197,
+   "seconds": 100.0,
+   "usage": {
+    "num_turns": 12,
+    "input": 20,
+    "cache_read": 333900,
+    "cache_write": 23464,
+    "cache_write_1h": 23464,
+    "output": 9696,
+    "thinking": 5302,
+    "web_search": 3,
+    "cost_usd_envelope": 0.519695,
+    "duration_api_ms": 97972,
+    "fetch_raw": 3,
+    "fetch_raw_text": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -5.5,
+     "25": -2.7,
+     "50": -0.4,
+     "75": 1.9,
+     "90": 4.7
+    },
+    "p_below_lower": 0.015,
+    "p_above_upper": 0.015
+   },
+   "dispersion_90_10": 10.2,
+   "dispersion_basis": "Realized weekly SD of GC-ES return gap over last 22 weeks ~3.4pp, scaled to ~1.8 weeks (~4.6), haircut to ~4.0 for holiday-thin trading; 4.0 x 2.56 = 10.2",
+   "reasoning": "Window is Dec 17 close to Dec 31 close (~9 trading days). Over the last 2 years and especially the last 6 months (gold -34% from its high, ES -8.6% crash week, VIX 24.6), the weekly GC-ES gap SD was ~3.4pp, giving ~4pp for this holiday window. Median ~-0.4 mainly because Yahoo ES=F is on the Dec contract at P0 and the March contract (~0.5% above cash) at P1, inflating the ES return; GC=F stays on Feb. No predictable drift otherwise. No matching human market (Kalshi/Polymarket only have gold year-end level markets, near-miss). Fat tails from the volatile gold regime.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=2y&interval=1wk",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=2y&interval=1wk",
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=1y&interval=1d",
+    "https://finance.yahoo.com/markets/commodities/articles/gold-price-today-december-15-110831365.html",
+    "https://portfolio-terminal.com/markets/stock-market-close/december-14-2026",
+    "https://kalshi.com/markets/kxgolddiry/golddiry/kxgolddiry-26dec31h1700"
+   ],
+   "reference_class": "Biweekly (2-week) GC=F minus ES=F Yahoo return differences, Dec 2024-Dec 2026, weighted to the last 6 months"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5378,
+   "seconds": 86.2,
+   "usage": {
+    "num_turns": 12,
+    "input": 18,
+    "cache_read": 269308,
+    "cache_write": 33746,
+    "cache_write_1h": 33746,
+    "output": 8310,
+    "thinking": 4403,
+    "web_search": 2,
+    "cost_usd_envelope": 0.5378156,
+    "duration_api_ms": 85014,
+    "fetch_raw": 5,
+    "fetch_raw_text": 5
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -6.8,
+     "25": -3.6,
+     "50": -0.6,
+     "75": 2.4,
+     "90": 5.4
+    },
+    "p_below_lower": 0.03,
+    "p_above_upper": 0.035
+   },
+   "dispersion_90_10": 12.0,
+   "dispersion_basis": "SD of non-overlapping ~10-trading-day GC-ES return differences over the last 3 months (~4.7pp) x 2.56; cross-checked against recent daily diff SD ~1.8-2.2pp x sqrt(9)",
+   "reasoning": "Window is P0=Dec 17 close to P1=Dec 31 close (~9 trading days incl. a half-day). Reference class: recent biweekly GC-ES differences in a high-vol regime (gold daily vol ~2%, ES ~1.7%, positively correlated on crash days); 10-day diffs over the past 3 months ranged about -7.3 to +6.6, SD ~4.7. Structural bias: ES=F rolls from the Dec contract (expiring Dec 18) to March, which trades ~0.7% above spot with Fed funds at 4.00-4.25%. Last year's roll (Dec 2025) added ~0.7pp to ES returns, so the median is shifted to about -0.6. Gold's Yahoo quote is already on the Feb contract and won't switch in the window. No directional edge otherwise. Fat tails priced as ~3-3.5% escape mass on each side of +/-10.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?period1=1765497600&period2=1766793600&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=1765497600&period2=1766793600&interval=1d",
+    "https://finance.yahoo.com/markets/commodities/articles/gold-price-today-december-15-110831365.html",
+    "https://www.marketscholars.com/market-outlook-december-9-2026/"
+   ],
+   "reference_class": "Recent (last 3 months) ~10-trading-day GC=F minus ES=F return differences from Yahoo Finance, adjusted for the ES December-to-March contract switch"
+  }
+ ]
+}
