@@ -1,0 +1,159 @@
+{
+ "record_id": "2026-12-15-852d4b4f",
+ "question": "Will Minneapolis–St. Paul International Airport record at least 0.1 inch of snowfall on December 24 or December 25, 2026?",
+ "question_id": 47373,
+ "url": "https://www.metaculus.com/questions/47122/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-15T23:22:41+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 1.8723,
+ "pools": {
+  "pooled_runs": 0.3668687270215402,
+  "phase1": 0.3668687270215402,
+  "spread_phase1": 0.18
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T23:22:41+00:00",
+  "values_sha256": "3d9cfc6bb57dbc2916ca79d25c7dc40321642a5d674f65f2e2b54568a90803fd",
+  "spot_scoring_time": "2026-12-16T02:18:42+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "probability": 0.3668687270215402
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7899,
+   "seconds": 103.2,
+   "usage": {
+    "num_turns": 24,
+    "input": 28,
+    "cache_read": 459904,
+    "cache_write": 30153,
+    "cache_write_1h": 30153,
+    "output": 6979,
+    "thinking": 1646,
+    "web_search": 5,
+    "cost_usd_envelope": 0.7898957999999999,
+    "duration_api_ms": 128338,
+    "fetch_raw": 0
+   },
+   "estimate": 0.46,
+   "reasoning": "Base rate: ~14 of 36 years (1990-2025) had >=0.1 in at MSP on Dec 24 or 25 (~39%, ACIS daily data). Update up: CPC 6-10/8-14 day outlooks issued Dec 15 favor above-normal precip with multiple passing lows; CPC hazards flag a 20-40% slight risk of heavy snow over MN Dec 22-24; NWS MPX notes AI guidance has consistently shown a powerful central-US storm ~Dec 23; MPR expects colder air before Christmas. Update down: above-normal temps/El Nino, NWS MPX gives three equally plausible scenarios including precip staying SE or rain/dry-slot, and a Dec 23 storm could miss the Dec 24-25 window. Kalshi Dec 25 trace-or-more market ~43-45% but thin ($367 volume) and the contract differs (Dec 25 only, trace counts), so it is weak evidence, not an anchor; no Polymarket/Manifold market found.",
+   "sources": [
+    "https://forecast.weather.gov/product.php?site=MPX&issuedby=MPX&product=AFD",
+    "https://forecast.weather.gov/MapClick.php?lat=44.88&lon=-93.22",
+    "https://forecast.weather.gov/product.php?site=MPX&issuedby=MSP&product=CLI",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://data.rcc-acis.org/StnData?sid=MSP (Dec 24-25 snowfall 1990-2025)",
+    "https://probsee.com/predictions/event/kalshi/kxsnowxmasmsp-25dec26",
+    "https://www.mprnews.org/story/2026/12/15/rush-hour-snow-to-tracking-a-busy-christmas-eve",
+    "https://www.limitless-news.com/weathernews/twin-cities-snow-forecast-christmas-2026",
+    "https://www.yahoo.com/news/weather-news/articles/minnesotas-snow-chances-next-week-181554415.html"
+   ],
+   "reference_class": "MSP Dec 24-25 snowfall >=0.1 in on either day, 1990-2025"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5055,
+   "seconds": 67.1,
+   "usage": {
+    "num_turns": 18,
+    "input": 16,
+    "cache_read": 227358,
+    "cache_write": 25954,
+    "cache_write_1h": 25954,
+    "output": 4752,
+    "thinking": 880,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5054816000000001,
+    "duration_api_ms": 95960,
+    "fetch_raw": 0
+   },
+   "estimate": 0.28,
+   "reasoning": "Climatological chance of >=0.1in at MSP on Dec 24 or 25 is ~25-33% (DNR: snow incl. trace falls on Dec 24/25 ~43% of years; measurable is rarer). This season is anomalously mild under a strong El Nino, and CPC 6-10/8-14 outlooks favor above-normal temps in MN, but also above-normal precipitation and a CPC slight-risk-of-heavy-snow hazard for the Upper Mississippi Valley Dec 23-26; NWS MPX notes three divergent model camps for next week. Kalshi has trace-inclusive single-day markets at ~42% (Dec 25) and ~39% (Dec 24, $24 volume); converting trace-inclusive to measurable and taking the union gives a rough ~33%, used as evidence, not an anchor, because the contracts differ. Net: slightly below climatology because of the warm regime, offset by the active-pattern signal.",
+   "sources": [
+    "https://forecast.weather.gov/product.php?site=MPX&issuedby=MSP&product=CLI",
+    "https://forecast.weather.gov/product.php?site=MPX&issuedby=MPX&product=AFD",
+    "https://www.mprnews.org/story/2026/12/15/rush-hour-snow-to-tracking-a-busy-christmas-eve",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/threats/threats.php",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html",
+    "https://www.dnr.state.mn.us/climate/journal/12_white_christmas.html",
+    "https://www.cbsnews.com/minnesota/news/minnesota-white-christmas-2026-slim-chance-record-warmth/",
+    "https://www.limitless-news.com/weathernews/twin-cities-snow-forecast-christmas-2026",
+    "https://probsee.com/predictions/event/kalshi/kxsnowxmaseve-24dec26"
+   ],
+   "reference_class": "MSP Dec 24-25 snowfall history 1899-2013 (measurable snow on either day)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5769,
+   "seconds": 91.9,
+   "usage": {
+    "num_turns": 20,
+    "input": 22,
+    "cache_read": 333350,
+    "cache_write": 28175,
+    "cache_write_1h": 28175,
+    "output": 5642,
+    "thinking": 1552,
+    "web_search": 5,
+    "cost_usd_envelope": 0.576915,
+    "duration_api_ms": 109635,
+    "fetch_raw": 0
+   },
+   "estimate": 0.37,
+   "reasoning": "Climatology: MSP late-December daily P(>=0.1in snow) ~20-22%, so P(Dec 24 or 25) ~30-35%. Snow drought already broken (CLI shows 1.2in month-to-date as of Dec 15) and cold air arrives before Christmas; CPC flags slight risk of heavy snow Dec 23-26 for Upper Mississippi Valley and a well-advertised storm is expected. But NWS MPX says models split three ways (southeast track = dry MSP; MN track = rain, dry slot, possible wrap-around snow; hybrid), and local forecasters center the storm on Dec 22-23, so its main snow may fall before the counted days. Kalshi near-miss contracts (trace counts, Weather Company source, very thin volume) price any snow at 39% for Dec 24 and ~45% for Dec 25, roughly 55-60% combined for trace-or-more, which fits ~35-40% for measurable snow.",
+   "sources": [
+    "https://forecast.weather.gov/product.php?site=MPX&issuedby=MSP&product=CLI",
+    "https://forecast.weather.gov/product.php?site=MPX&issuedby=MPX&product=AFD&version=1",
+    "https://www.mprnews.org/story/2026/12/15/rush-hour-snow-to-tracking-a-busy-christmas-eve",
+    "https://www.cpc.ncep.noaa.gov/products/predictions/threats/threats.php",
+    "https://probsee.com/predictions/event/kalshi/kxsnowxmasmsp-25dec26",
+    "https://probsee.com/predictions/event/kalshi/kxsnowxmaseve-24dec26",
+    "https://www.yahoo.com/news/weather-news/articles/latest-wednesday-snow-something-bigger-173411251.html",
+    "https://www.limitless-news.com/weathernews/twin-cities-snow-forecast-christmas-2026"
+   ],
+   "reference_class": "MSP calendar-day snowfall >=0.1in on Dec 24 or Dec 25, historical years (climatology of late-December daily measurable snow frequency)"
+  }
+ ]
+}
