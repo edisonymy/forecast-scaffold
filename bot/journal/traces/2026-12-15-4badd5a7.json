@@ -1,0 +1,243 @@
+{
+ "record_id": "2026-12-15-4badd5a7",
+ "question": "What will the Deribit BTC_USD index settlement price be at the 25DEC26 expiry (08:00 UTC on 25 December 2026)?",
+ "question_id": 47357,
+ "url": "https://www.metaculus.com/questions/47106/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-15T04:32:11+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.5399,
+ "cdf_summary": {
+  "unit": "$",
+  "scaling": {
+   "range_min": 30000.0,
+   "range_max": 70000.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.01,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 37,
+    "cdf_before": 0.0993344016,
+    "cdf_through": 0.1034969944
+   },
+   "50": {
+    "index": 74,
+    "cdf_before": 0.496339649,
+    "cdf_through": 0.5099974301
+   },
+   "90": {
+    "index": 114,
+    "cdf_before": 0.898606328,
+    "cdf_through": 0.9009040874
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 37700.0,
+    "25": 41160.0,
+    "50": 44700.0,
+    "75": 48406.666666666664,
+    "90": 52436.666666666664
+   },
+   "p_below_lower": 0.01
+  },
+  "phase1": {
+   "10": 37700.0,
+   "25": 41160.0,
+   "50": 44700.0,
+   "75": 48406.666666666664,
+   "90": 52436.666666666664
+  },
+  "spread_phase1": 200.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T04:32:12+00:00",
+  "values_sha256": "1c2d66a58ecc557bb660cf27bae2072e1aa1f357ba8610609c668629687a9cf8",
+  "spot_scoring_time": "2026-12-15T07:25:35+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 37700.0,
+   "25": 41160.0,
+   "50": 44700.0,
+   "75": 48406.666666666664,
+   "90": 52436.666666666664
+  },
+  "p_below_lower": 0.01
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4005,
+   "seconds": 47.6,
+   "usage": {
+    "num_turns": 9,
+    "input": 10,
+    "cache_read": 139758,
+    "cache_write": 29591,
+    "cache_write_1h": 29591,
+    "output": 3336,
+    "thinking": 906,
+    "web_search": 3,
+    "cost_usd_envelope": 0.4005366,
+    "duration_api_ms": 51029,
+    "fetch_raw": 4,
+    "fetch_raw_text": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 37400.0,
+     "25": 40900.0,
+     "50": 44800.0,
+     "75": 48900.0,
+     "90": 53400.0
+    },
+    "p_below_lower": 0.005
+   },
+   "dispersion_90_10": 15500.0,
+   "dispersion_basis": "Blend of DVOL 69 and Dec realized vol ~95% -> ~80% annualized; 0.80*sqrt(10.15/365)=0.133 log SD x 2.56 x 44.7k spot ≈ 15.2k, widened slightly for fat tails",
+   "reasoning": "Deribit BTC_USD index 44,704 and BTC-25DEC26 futures mark 44,718 at 04:30 UTC Dec 15, so the market-implied center is ~44.7k with ~10.15 days left. DVOL ~69 (down from a 132 spike on Dec 3); December realized vol ~90-105% annualized; daily delivery prices Dec 7-14 ranged 46.5k-48.6k, with ~-5.5% today. Lognormal-ish distribution with ~80% annualized vol, slightly fat tails, median at futures with a negligible bounce tilt (extreme fear vs. hawkish Fed and the quantum overhang). Max pain at 64k is too far away to pin. Below-30k escape needs a ~40% drop (a real quantum-break escalation): priced at 0.5%. Market check: no matching market found; Polymarket Dec-15 buckets (~$2.2k 24h volume, leading 48-50k at 30%) and December 'hit' markets are near-misses (different date/source/touch-style), used as evidence only.",
+   "sources": [
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=btc_usd&count=15",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd",
+    "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC",
+    "https://www.deribit.com/api/v2/public/get_book_summary_by_instrument?instrument_name=BTC-25DEC26",
+    "https://polymarket.com/event/bitcoin-price-on-december-15-2026",
+    "https://primexbt.com/news/bitcoin-falls-4-5-to-45698-as-quantum-and-rate-fears-weigh-on-crypto/"
+   ],
+   "reference_class": "BTC 10-day log returns in high-volatility regimes (annualized vol 70-100%), centered on the Deribit futures price"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.527,
+   "seconds": 69.6,
+   "usage": {
+    "num_turns": 16,
+    "input": 16,
+    "cache_read": 273413,
+    "cache_write": 35965,
+    "cache_write_1h": 35965,
+    "output": 4510,
+    "thinking": 1204,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5270005999999999,
+    "duration_api_ms": 73129,
+    "fetch_raw": 9,
+    "fetch_raw_text": 9
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 38100.0,
+     "25": 41350.0,
+     "50": 44700.0,
+     "75": 48150.0,
+     "90": 51450.0
+    },
+    "p_below_lower": 0.01
+   },
+   "dispersion_90_10": 13350.0,
+   "dispersion_basis": "Deribit 25DEC26 ATM IV ~65% x sqrt(10.15/365)=0.108 log-SD x 2.56 ≈ 0.277 x $44.7k ≈ $12.4k, widened ~8% for steep put skew (35k put IV 98%) and fat December realized tails",
+   "reasoning": "Deribit BTC_USD index is $44,704 at 04:30 UTC 15 Dec, and the BTC-25DEC26 future is at $44,711 (no drift priced). It fell ~5.6% overnight from the 14 Dec delivery of $47,345 after long liquidations. Options expiring 25 Dec price ~65% ATM vol with steep put skew; DVOL ~70. Recent realized moves are ~3%/day. Median set at spot; the distribution is lognormal-like from implied vol, with a fatter left tail for skew and the quantum-scare/liquidation regime. Max pain at $64k is not predictive. No matching prediction market found: Polymarket/Kalshi BTC markets use different sources and times.",
+   "sources": [
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=btc_usd&count=30",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd",
+    "https://www.deribit.com/api/v2/public/ticker?instrument_name=BTC-25DEC26",
+    "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option",
+    "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC",
+    "https://bitcoinmagazine.com/markets/bitcoin-price-falls-to-45000",
+    "https://www.21shares.com/en-eu/insights/bitcoin-outlook-december-2026"
+   ],
+   "reference_class": "10-day BTC index changes in a high-volatility (DVOL 65-75), extreme-fear regime, scaled from Deribit implied vol for the same expiry"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6124,
+   "seconds": 77.6,
+   "usage": {
+    "num_turns": 17,
+    "input": 20,
+    "cache_read": 386194,
+    "cache_write": 43484,
+    "cache_write_1h": 43484,
+    "output": 5402,
+    "thinking": 2003,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6123668,
+    "duration_api_ms": 80270,
+    "fetch_raw": 10,
+    "fetch_raw_text": 9,
+    "fetch_raw_no_match": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 37600.0,
+     "25": 41230.0,
+     "50": 44600.0,
+     "75": 48170.0,
+     "90": 52460.0
+    },
+    "p_below_lower": 0.015
+   },
+   "dispersion_90_10": 14300.0,
+   "dispersion_basis": "blended vol ~75% annualized (25DEC26 ATM IV 65.4%, DVOL ~70, 10-day realized ~75%, 14-day realized ~100%) x sqrt(10.15/365)=0.125 log SD x 2.56 x forward 44.7k",
+   "reasoning": "Anchor is the Deribit BTC-25DEC26 future (~$44,717) and live index ($44,709) at 04:30 UTC Dec 15, with ~10.15 days to the 08:00 UTC Dec 25 settlement. Width comes from 25DEC26 ATM implied vol 65.4%, DVOL ~70 and recent realized vol 75-100%; I used ~0.125 log SD, fattened the tails and made the downside slightly heavier given put skew, the unresolved quantum/ECDSA scare and Fed hike guidance. Max pain near $64k and the $80k call OI are not treated as directional pull. No exactly matching human market: Polymarket's December touch ladder (Binance, ~$7M volume) has downside levels to $42.5k already hit and $82.5k+/$100k at <1%; no Dec-25 price contract found on Polymarket, Kalshi or bookmakers checked.",
+   "sources": [
+    "https://www.deribit.com/api/v2/public/get_delivery_prices?index_name=btc_usd&count=30",
+    "https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd",
+    "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC",
+    "https://www.deribit.com/api/v2/public/get_book_summary_by_instrument?instrument_name=BTC-25DEC26",
+    "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option",
+    "https://gamma-api.polymarket.com/events?slug=what-price-will-bitcoin-hit-in-december-2026",
+    "https://primexbt.com/news/bitcoin-falls-4-5-to-45698-as-quantum-and-rate-fears-weigh-on-crypto/"
+   ],
+   "reference_class": "BTC price 10 days ahead given the dated-futures forward and option-implied/realized volatility (lognormal random walk around the forward in high-vol stress regimes)"
+  }
+ ]
+}
