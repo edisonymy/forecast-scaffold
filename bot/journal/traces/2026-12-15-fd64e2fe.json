@@ -1,0 +1,245 @@
+{
+ "record_id": "2026-12-15-fd64e2fe",
+ "question": "What will the Paraná River level at the Santa Fe port be on 25 December 2026?",
+ "question_id": 47360,
+ "url": "https://www.metaculus.com/questions/47109/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-15T08:03:33+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 3.3493,
+ "cdf_summary": {
+  "unit": "m",
+  "scaling": {
+   "range_min": 4.795,
+   "range_max": 6.805,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 202,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 42,
+    "cdf_before": 0.0891789438,
+    "cdf_through": 0.1041702116
+   },
+   "50": {
+    "index": 59,
+    "cdf_before": 0.493498098,
+    "cdf_through": 0.5201344052
+   },
+   "90": {
+    "index": 79,
+    "cdf_before": 0.8980852878,
+    "cdf_through": 0.9084205509
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 5.170000000000001,
+    "25": 5.276666666666666,
+    "50": 5.376666666666668,
+    "75": 5.486666666666667,
+    "90": 5.636666666666667
+   }
+  },
+  "phase1": {
+   "10": 5.170000000000001,
+   "25": 5.276666666666666,
+   "50": 5.376666666666668,
+   "75": 5.486666666666667,
+   "90": 5.636666666666667
+  },
+  "spread_phase1": 0.04
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T08:03:33+00:00",
+  "values_sha256": "949795de66075ca8ac10db76ddc1ccb1e4eb593ca7d483672eb2492799fa3e9b",
+  "spot_scoring_time": "2026-12-15T10:54:30+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 5.170000000000001,
+   "25": 5.276666666666666,
+   "50": 5.376666666666668,
+   "75": 5.486666666666667,
+   "90": 5.636666666666667
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.2495,
+   "seconds": 153.3,
+   "usage": {
+    "num_turns": 32,
+    "input": 38,
+    "cache_read": 979742,
+    "cache_write": 70909,
+    "cache_write_1h": 70909,
+    "output": 11041,
+    "thinking": 4436,
+    "web_search": 5,
+    "cost_usd_envelope": 1.2494774,
+    "duration_api_ms": 151964,
+    "fetch_raw": 12,
+    "fetch_raw_text": 12
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 5.16,
+     "25": 5.27,
+     "50": 5.37,
+     "75": 5.48,
+     "90": 5.61
+    }
+   },
+   "dispersion_90_10": 0.45,
+   "dispersion_basis": "INA's own 11-day forecast band for Santa Fe (5.00-5.70, ~0.70 wide, treated as a wider-than-80% band) combined with the spread of 11-day changes in the Santa Fe series Oct-Dec 2026 outside the sharp-rise phase (about -0.37 to +0.3 m)",
+   "reasoning": "Persistence base: Santa Fe at 5.22 m (14 Dec 00:00), having bottomed at 5.18 on 12 Dec and now rising ~1.5-2 cm/day. INA's newest Santa Fe forecast (Fri 11 Dec) is 5.32 m for 22 Dec (range 5.00-5.70), cut from the 9 Dec projection of 5.63 for 23 Dec. INA's 14 Dec bulletin expects Santa Fe to stay roughly flat for 7 days, probably go back above the 5.30 m alert level, then rise gradually. Yacyretá outflow (31.8k m3/s) and Corrientes (6.29 m, rising) are strongly bullish, but this year's Corrientes-to-Santa Fe lag (~15-28 days) puts most of that surge after 25 Dec. Median about 5.37, a little above INA's 22 Dec central to allow for continued slow rise, with a right skew for heavy local rain or a faster-arriving wave. No prediction market found (Polymarket, Kalshi, Manifold).",
+   "sources": [
+    "https://alerta.ina.gob.ar/a5/diario/reporte_diario",
+    "https://alerta.ina.gob.ar/a5/obs/puntual/series/30/observaciones?timestart=2026-10-01&timeend=2026-12-16",
+    "https://alerta.ina.gob.ar/a5/obs/puntual/series/19/observaciones?timestart=2026-10-01&timeend=2026-12-16",
+    "https://www.lt9.com.ar/repunta-el-rio-parana-en-santa-fe-y-se-espera-que-supere-el-nivel-de-alerta-antes-de-navidad/",
+    "https://www.examedia.com.ar/portada/post/88420996",
+    "https://www.unosantafe.com.ar/santa-fe/el-parana-volvio-subir-santa-fe-alcanzo-los-523-metros-y-podria-superar-el-nivel-alerta-n10297555.html",
+    "https://www.unosantafe.com.ar/santa-fe/el-ina-pronostico-un-nuevo-repunte-del-rio-parana-y-proyecto-que-volvera-superar-el-nivel-alerta-santa-fe-antes-navidad-n10297078.html",
+    "https://biendespiertos.com/el-rio-parana-volvio-a-repuntar-en-santa-fe-y-superaria-el-nivel-de-alerta-antes-de-navidad/",
+    "https://www.ellitoral.com/area-metropolitana/emergencia-hidrica-poletti-repunte-rio-parana-santafe-lluvias-brasil-compuertas-yacyreta-caudal-agua-ciudad-region_0_obhBHGw2Qq.html",
+    "https://www.perfil.com/clima/pronostico-del-rio-parana-en-diciembre-anticipan-un-nuevo-repunte-hacia-fin-de-mes-por-lluvias-y-descargas-a50-ayd7Q0S6ki8H"
+   ],
+   "reference_class": "INA 7-11-day Santa Fe forecasts and 11-day level changes at the Santa Fe Prefectura gauge during the Oct-Dec 2026 flood regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.1074,
+   "seconds": 146.8,
+   "usage": {
+    "num_turns": 27,
+    "input": 38,
+    "cache_read": 978661,
+    "cache_write": 68762,
+    "cache_write_1h": 68762,
+    "output": 12047,
+    "thinking": 6124,
+    "web_search": 5,
+    "cost_usd_envelope": 1.1073872,
+    "duration_api_ms": 131616,
+    "fetch_raw": 18,
+    "fetch_raw_text": 18
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 5.19,
+     "25": 5.27,
+     "50": 5.36,
+     "75": 5.46,
+     "90": 5.6
+    }
+   },
+   "dispersion_90_10": 0.4,
+   "dispersion_basis": "Error of upstream-lag routing plus INA model band: INA 11-Dec run gives a 0.70 m inferior-superior band at ~11-day lead, which has been too wide and biased high this month; 10-day changes at Santa Fe in the last 6 weeks ranged -0.35 to +0.86 m unconditionally; conditioning on the known upstream state gives ~0.40 m for the 10-90 width",
+   "reasoning": "Santa Fe read 5.22 m (INA series 30) on 14 Dec, up from a 5.18 m low on 12 Dec and rising 1-3 cm/day. Santa Fe follows Corrientes with a lag of about 2.5-3 weeks: the 24 Nov Corrientes low matched Santa Fe's 12 Dec low. Corrientes' 6.36 m peak on 4-5 Dec maps to about 5.30-5.40 m at Santa Fe around 20-25 Dec. INA's 11 Dec model run gives 5.32 m for 22 Dec (range 5.00-5.70), and its 14 Dec report expects about 7 days of steady levels with an alert-level crossing, then a gradual rise. The upside risk is the large new Yacyretá wave (outflow 31,800 m3/s and rising), the Paraguay River pulse and heavy local rain, but most of the routed wave should reach Santa Fe after 25 Dec. Earlier INA projections (5.60-5.63 m) have run 30-40 cm high, so I discount them. No prediction market was found.",
+   "sources": [
+    "https://alerta.ina.gob.ar/a5/obs/puntual/series/30/observaciones?timestart=2026-11-01&timeend=2026-12-15",
+    "https://alerta.ina.gob.ar/a5/obs/puntual/series/19/observaciones?timestart=2026-11-26&timeend=2026-12-16",
+    "https://alerta.ina.gob.ar/a5/sim/calibrados/289/corridas/last?series_id=1542&estacion_id=30&includeProno=true",
+    "https://alerta.ina.gob.ar/a5/diario/reporte_diario",
+    "https://www.cadena3.com/noticia/sociedad/el-rio-parana-volvio-a-crecer-en-santa-fe-y-queda-nuevamente-cerca-del-nivel-de-alerta_621977",
+    "https://www.unosantafe.com.ar/santa-fe/el-parana-volvio-subir-santa-fe-alcanzo-los-523-metros-y-podria-superar-el-nivel-alerta-n10297555.html",
+    "https://www.meteored.com.ar/noticias/prediccion/nuevos-picos-de-crecida-evacuados-y-mas-lluvias-el-panorama-que-preocupa-en-los-rios-parana-paraguay-y-uruguay.html",
+    "https://www.miradorprovincial.com/2026/12/14/cual-es-la-altura-del-rio-parana-en-santa-fe-este-lunes-y-a-cuanto-esta-del-nivel-de-alerta/"
+   ],
+   "reference_class": "Santa Fe Prefectura gauge 10-day-ahead levels during the 2026 middle-Paraná high-water season, routed from Corrientes stage with a ~18-21 day lag, cross-checked against INA SLHi model runs"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9924,
+   "seconds": 154.2,
+   "usage": {
+    "num_turns": 22,
+    "input": 26,
+    "cache_read": 581675,
+    "cache_write": 56473,
+    "cache_write_1h": 56473,
+    "output": 11750,
+    "thinking": 6537,
+    "web_search": 5,
+    "cost_usd_envelope": 0.992424,
+    "duration_api_ms": 156512,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 5.16,
+     "25": 5.29,
+     "50": 5.4,
+     "75": 5.52,
+     "90": 5.7
+    }
+   },
+   "dispersion_90_10": 0.54,
+   "dispersion_basis": "INA's 11-day Santa Fe forecast band (5.00-5.70 m, treated as ~5-95%) rescaled to a 10-90 width: 0.70 x 2.56/3.29 = 0.54 m; the raw 10-day change spread in this flood regime (-0.35 to +1.2 m) is wider but unconditioned on the known upstream state",
+   "reasoning": "Reference class: INA's middle-Paraná 7-11-day forecasts at Santa Fe, with the trajectory analog from the October-November 2026 transit. Santa Fe stopped falling at ~5.2 m (5.18 on 12 Dec, 5.19, 5.22, 5.21 on 15 Dec 00:00). The INA run reported from 14 Dec gives 5.25 on 15 Dec and 5.32 on 22 Dec (range 5.00-5.70), down from the 9 Dec run's 5.63 on 23 Dec. Upstream is surging: Yacyretá outflow 31,800 m3/s and rising, record inflows of 39-41k m3/s expected, Corrientes forecast ~7.9 m by 22 Dec, and the Paraguay River is in flood. In October, Santa Fe rose only ~0.4 m over the two weeks while Corrientes climbed to its peak, and its crest came about four weeks after Corrientes peaked, so most of the new pulse likely arrives after 25 Dec. Median ~5.40 m: the INA path extended three days, nudged up for the new rain and Yacyretá surprise. The upper tail reaches ~5.7 m if local rain or an earlier wave arrival speeds the rise. No Polymarket, Manifold, Kalshi or bookmaker market found.",
+   "sources": [
+    "https://alerta.ina.gob.ar/a5/diario/reporte_diario",
+    "https://alerta.ina.gob.ar/a5/obs/puntual/series/30/observaciones?timestart=2026-10-01&timeend=2026-12-16",
+    "https://rioalert.com.ar/rios/parana",
+    "https://www.examedia.com.ar/portada/post/88420996",
+    "https://www.lt9.com.ar/repunta-el-rio-parana-en-santa-fe-y-se-espera-que-supere-el-nivel-de-alerta-antes-de-navidad/",
+    "https://www.unosantafe.com.ar/santa-fe/el-ina-pronostico-un-nuevo-repunte-del-rio-parana-y-proyecto-que-volvera-superar-el-nivel-alerta-santa-fe-antes-navidad-n10297078.html",
+    "https://www.ellitoral.com.ar/sociedad/2026-12-14-18-5-0-crecida-del-rio-parana-yacyreta-advirtio-que-el-caudal-llegara-a-41-000-m-s-y-el-puerto-de-ituzaingo-alcanzo-el-nivel-de-evacuacion",
+    "https://www.examedia.com.ar/portada/post/88422052",
+    "https://www.perfil.com/nea/alerta-en-corrientes-por-la-crecida-del-rio-parana-alcanzara-los-769-metros-antes-de-navidad-aiikt3G6wzZk",
+    "https://www.miradorprovincial.com/2026/12/14/cual-es-la-altura-del-rio-parana-en-santa-fe-este-lunes-y-a-cuanto-esta-del-nivel-de-alerta/"
+   ],
+   "reference_class": "INA middle-Paraná 7-11-day stage forecasts at Santa Fe and the Oct-Nov 2026 upstream-wave transit analog (Corrientes peak to Santa Fe rise lag)"
+  }
+ ]
+}
