@@ -1,0 +1,236 @@
+{
+ "record_id": "2026-12-15-4df30768",
+ "question": "How many distinct organizations will be represented among the top 5 models in OpenRouter's daily token rankings for December 25, 2026?",
+ "question_id": 47372,
+ "url": "https://www.metaculus.com/questions/47121/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-15T21:22:57+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.2135,
+ "cdf_summary": {
+  "unit": "orgs",
+  "scaling": {
+   "range_min": 0.5,
+   "range_max": 5.5,
+   "zero_point": null,
+   "lower_open": false,
+   "upper_open": false,
+   "cdf_size": 6,
+   "interpolation": "pchip"
+  },
+  "below": 0.0,
+  "above": 0.0,
+  "quantile_buckets": {
+   "10": {
+    "index": 3,
+    "cdf_before": 0.0902681465,
+    "cdf_through": 0.5370481404
+   },
+   "50": {
+    "index": 3,
+    "cdf_before": 0.0902681465,
+    "cdf_through": 0.5370481404
+   },
+   "90": {
+    "index": 4,
+    "cdf_before": 0.5370481404,
+    "cdf_through": 0.9171411884
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 2.6233333333333335,
+    "25": 2.9233333333333333,
+    "50": 3.42,
+    "75": 4.006666666666667,
+    "90": 4.383333333333333
+   }
+  },
+  "phase1": {
+   "10": 2.6233333333333335,
+   "25": 2.9233333333333333,
+   "50": 3.42,
+   "75": 4.006666666666667,
+   "90": 4.383333333333333
+  },
+  "spread_phase1": 0.22
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T21:22:57+00:00",
+  "values_sha256": "3cd47276a357aa1304623a31562a1b2c8fc9766258edce9700c2e86729dee755",
+  "spot_scoring_time": "2026-12-16T00:19:16+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 2.6233333333333335,
+   "25": 2.9233333333333333,
+   "50": 3.42,
+   "75": 4.006666666666667,
+   "90": 4.383333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7406,
+   "seconds": 121.3,
+   "usage": {
+    "num_turns": 20,
+    "input": 22,
+    "cache_read": 406757,
+    "cache_write": 45623,
+    "cache_write_1h": 45623,
+    "output": 11900,
+    "thinking": 7585,
+    "web_search": 2,
+    "cost_usd_envelope": 0.7405924,
+    "duration_api_ms": 125579,
+    "fetch_raw": 13,
+    "fetch_raw_text": 13
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 2.6,
+     "25": 2.87,
+     "50": 3.32,
+     "75": 3.9,
+     "90": 4.31
+    }
+   },
+   "dispersion_90_10": 1.7,
+   "dispersion_basis": "Implied by discrete scenario masses P(2)=0.04, P(3)=0.555, P(4)=0.37, P(5)=0.03; observed daily counts over Dec 9-14 ranged 3-4 (span 1), widened for an 11-day horizon with a new-snapshot regime change",
+   "reasoning": "Prior from recent days: the top-5 org count was 4 on Dec 9-13 and 3 on Dec 14, when DeepSeek's new V4.1 Flash 1214 snapshot debuted at #3 (2.06T tokens). In the Oct-17 analog, the new snapshot reached #1 within 2 days while the prior snapshot kept about half its traffic and stayed #2; the snapshot before that held flat in absolute tokens. So 1214 and 1017 should both be top 3 with Meta's Muse Ember free, leaving #4-5 to DeepSeek 0910 (~1.5-1.8T) vs GLM 5.3 Flash, Opus 5.5, GPT-6 Luna and Kimi. 0910 was in the top two of that group on every day Dec 10-14, and Christmas likely depresses Anthropic/OpenAI coding traffic more than sticky pinned DeepSeek usage, so 3 is modal. Count 4 if 0910 is edged out or a new entrant takes a slot; 2 if a DeepSeek free variant or a second Meta variant enters. No human market found on Polymarket, Kalshi, Manifold or bookmakers.",
+   "sources": [
+    "https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-12-15.json",
+    "https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-12-14.json",
+    "https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-10-25.json",
+    "https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-11-14.json",
+    "https://letsdatascience.com/news/deepseek-releases-v41-flash-1214-with-open-weights-and-compu-e8a3ce5f",
+    "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214:free",
+    "https://tokenmaxxing.com/openrouter-rankings"
+   ],
+   "reference_class": "OpenRouter daily top-5 distinct-author counts over Dec 9-14 2026, plus the Oct 17 2026 DeepSeek snapshot-transition analog"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8209,
+   "seconds": 142.8,
+   "usage": {
+    "num_turns": 22,
+    "input": 20,
+    "cache_read": 365367,
+    "cache_write": 49270,
+    "cache_write_1h": 49270,
+    "output": 13198,
+    "thinking": 8735,
+    "web_search": 3,
+    "cost_usd_envelope": 0.8208924,
+    "duration_api_ms": 146647,
+    "fetch_raw": 14,
+    "fetch_raw_text": 14
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 2.63,
+     "25": 2.92,
+     "50": 3.4,
+     "75": 4.02,
+     "90": 4.41
+    }
+   },
+   "dispersion_90_10": 1.78,
+   "dispersion_basis": "Discrete scenario distribution P(2)=0.03,P(3)=0.52,P(4)=0.38,P(5)=0.07 interpolated over unit bins; spread driven by whether DeepSeek 0910 holds the #4/#5 slot after the 1214 launch",
+   "reasoning": "Reference: recent daily top-5 counts (4 on 12-09..12-13, 3 on 12-14 when the new DeepSeek V4.1 Flash 1214 snapshot debuted at #3 with 5.3%). Oct analog: when 1017 launched, the prior incumbent 0910 fell 24%->8% over 9 days but stayed in the top 5, while the older 0731 snapshot held steady. Projecting Dec 25: 1214 ~20%+, 1017 ~10%, Meta Muse Ember free ~8-10%, 0910 ~4.4% vs GLM ~4.5-5%, Opus/Luna ~3.5%, so three DeepSeek variants in the top 5 (count 3) is modal. Count 4 if 0910 slips below Opus/Luna/Kimi or a new launch, or 1017 collapses faster than in the Oct analog. Count 5 requires only one DeepSeek model in the top 5 (~7%). No human market found for this contract (a Manifold market on December's top company differs).",
+   "sources": [
+    "https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-12-15.json",
+    "https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-11-15.json",
+    "https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-12-14.json",
+    "https://www.remio.ai/articles/deepseek-v4-1-flash-lands-on-openrouter",
+    "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
+    "https://manifold.markets/R0N5U/which-company-will-have-the-top-mod"
+   ],
+   "reference_class": "OpenRouter daily top-5 distinct-author counts over the trailing ~2 weeks, plus the Oct 17 DeepSeek snapshot-transition analog"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.652,
+   "seconds": 100.3,
+   "usage": {
+    "num_turns": 18,
+    "input": 22,
+    "cache_read": 377580,
+    "cache_write": 39853,
+    "cache_write_1h": 39853,
+    "output": 9064,
+    "thinking": 5004,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6520140000000001,
+    "duration_api_ms": 105411,
+    "fetch_raw": 10,
+    "fetch_raw_text": 10
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 2.64,
+     "25": 2.98,
+     "50": 3.54,
+     "75": 4.1,
+     "90": 4.43
+    }
+   },
+   "dispersion_90_10": 1.8,
+   "dispersion_basis": "Implied by scenario pmf {2:0.04,3:0.44,4:0.45,5:0.07}; recent 5-day history of the count itself ranged 3-4 (Dec 10-14), and the Oct 1017-launch analog shows top-5 composition reshuffles of 1-2 slots within ~10 days",
+   "reasoning": "Daily exports show 4 distinct orgs on Dec 10-13 and 3 on Dec 14, when DeepSeek's new V4.1 Flash 1214 snapshot debuted at #3 (5.3%), giving DeepSeek three of the top five (1017 31.9%, 1214, 0910 4.6%) plus Meta's Muse Ember free (9.7%) and GLM 5.3 Flash (4.5%). In the Oct 1017-launch analog, the prior flagship kept ~8-11% and the two-generation-old snapshot fell to ~2.8%, outside the top 5. 1017 and 1214 should both hold top-5 slots and Meta likely too, so 3 vs 4 depends on whether the declining 0910 (~4.6%) stays ahead of GLM, Claude Opus 5.5, GPT-6 Luna and Kimi for one remaining slot, which is near a coin flip. Christmas-day traffic adds noise. No matching human market found (Polymarket's OpenRouter lab-share market is weekly and closed; Kalshi/Polymarket AI markets are Arena-based).",
+   "sources": [
+    "https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-12-15.json",
+    "https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-11-15.json",
+    "https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-12-14.json",
+    "https://openrouter.ai/rankings",
+    "https://www.testingcatalog.com/deepseek-releases-v4-1-flash-1214-with-better-computer-use/",
+    "https://polymarket.com/event/top-ai-lab-by-openrouter-market-share-week-of-november-30"
+   ],
+   "reference_class": "OpenRouter daily top-5 distinct-author counts over the trailing 30-day export window (Nov-Dec 2026), plus the Oct 17 DeepSeek snapshot-launch transition as a dynamics analog"
+  }
+ ]
+}
