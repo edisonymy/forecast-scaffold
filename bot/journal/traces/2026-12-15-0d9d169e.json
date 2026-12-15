@@ -1,0 +1,246 @@
+{
+ "record_id": "2026-12-15-0d9d169e",
+ "question": "How many UKMTO 'Attack' alerts will be recorded with incident dates of 24 or 25 December 2026 in the UKMTO Voluntary Reporting Area?",
+ "question_id": 47363,
+ "url": "https://www.metaculus.com/questions/47112/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-15T10:13:18+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.9344,
+ "cdf_summary": {
+  "unit": "alerts",
+  "scaling": {
+   "range_min": -0.5,
+   "range_max": 8.5,
+   "zero_point": null,
+   "lower_open": false,
+   "upper_open": true,
+   "cdf_size": 10,
+   "interpolation": "pchip"
+  },
+  "below": 0.0,
+  "above": 0.013333333299999972,
+  "quantile_buckets": {
+   "10": {
+    "index": 1,
+    "cdf_before": 0.0,
+    "cdf_through": 0.2209972114
+   },
+   "50": {
+    "index": 3,
+    "cdf_before": 0.4785811437,
+    "cdf_through": 0.6865780971
+   },
+   "90": {
+    "index": 6,
+    "cdf_before": 0.8822621405,
+    "cdf_through": 0.9224495754
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -0.02666666666666666,
+    "25": 0.6,
+    "50": 1.5533333333333335,
+    "75": 2.8366666666666664,
+    "90": 4.553333333333334
+   },
+   "p_above_upper": 0.013333333333333334
+  },
+  "phase1": {
+   "10": -0.02666666666666666,
+   "25": 0.6,
+   "50": 1.5533333333333335,
+   "75": 2.8366666666666664,
+   "90": 4.553333333333334
+  },
+  "spread_phase1": 0.8
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T10:13:19+00:00",
+  "values_sha256": "ff86650c68e72bd995048fd23754a5743a2284c3027e0e154b40bb7b12999bc1",
+  "spot_scoring_time": "2026-12-15T13:09:18+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -0.02666666666666666,
+   "25": 0.6,
+   "50": 1.5533333333333335,
+   "75": 2.8366666666666664,
+   "90": 4.553333333333334
+  },
+  "p_above_upper": 0.013333333333333334
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5589,
+   "seconds": 93.7,
+   "usage": {
+    "num_turns": 16,
+    "input": 18,
+    "cache_read": 276774,
+    "cache_write": 22996,
+    "cache_write_1h": 22996,
+    "output": 5683,
+    "thinking": 2499,
+    "web_search": 6,
+    "cost_usd_envelope": 0.5589138,
+    "duration_api_ms": 108895,
+    "fetch_raw": 2,
+    "fetch_raw_text": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.18,
+     "25": 0.3,
+     "50": 1.2,
+     "75": 2.5,
+     "90": 4.3
+    },
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 4.5,
+   "dispersion_basis": "Mixture: 12% lull (~0) + 88% negative binomial mean 1.9, k=2, fit to Dec 1-14 two-day window counts (0-4); its 10-90 range ~0 to ~4.3",
+   "reasoning": "Reference class: two-day windows in Dec 1-14 2026 for UKMTO VRA Attack alerts (refs 229-26 to 245-26 span Dec 2-14; ~12-14 Attack-category alerts, ~0.9/day). Two-day window counts were ~1,2,3,2,0,1,3-4, clustered (Fujairah Dec 4-6, Khasab x3 Dec 14). Iran continues near-daily strikes; talks stalled (72h pause rejected), so status quo is continued attacks; ~12% weight on a lull/de-escalation by Dec 24-25 (Nov 1-9 had no Hormuz attacks). Upside: Houthi threats vs Jeddah/Red Sea shipping, clustered strike days. Downside: initial 'incident' classification not reclassified to Attack. No human market on this contract found (Polymarket/Kalshi only price Hormuz traffic normalization).",
+   "sources": [
+    "https://palaemonmaritime.com/post/maritime-security-report-30th-november-6th-december-2026",
+    "https://defconlevel.com/alert/2026-12-15-projectiles-strike-two-tankers-in-strait-of-hormuz-near-khasab",
+    "https://cyprus-mail.com/2026/12/14/fresh-tanker-attack-in-hormuz-puts-shipping-companies-on-alert",
+    "https://hormuzstraitmonitor.com/crisis-timeline/",
+    "https://www.engine.online/news/middle-east-war-strait-of-hormuz-may-end-2026-as-active-conflict-zone-858f",
+    "https://www.ukmto.org/recent-incidents",
+    "https://aa.com.tr/en/middle-east/tanker-hit-by-unidentified-projectile-in-strait-of-hormuz-triggering-fire-ukmto/4159551"
+   ],
+   "reference_class": "Two-day windows of UKMTO VRA 'Attack' alerts during Dec 1-14 2026 (Iran war active phase), plus Nov 2026 pattern"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.795,
+   "seconds": 85.6,
+   "usage": {
+    "num_turns": 18,
+    "input": 22,
+    "cache_read": 515731,
+    "cache_write": 53125,
+    "cache_write_1h": 53125,
+    "output": 6553,
+    "thinking": 2909,
+    "web_search": 6,
+    "cost_usd_envelope": 0.7949852000000001,
+    "duration_api_ms": 92223,
+    "fetch_raw": 8,
+    "fetch_raw_text": 8
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.1,
+     "25": 0.5,
+     "50": 1.46,
+     "75": 2.81,
+     "90": 4.36
+    },
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 4.4,
+   "dispersion_basis": "Overdispersed (negative binomial) daily attack-alert count, Dec 1-14 2026 ~0.9/day; 2-day sums ranged 0-5; NB mean ~1.6, var ~3, SD ~1.7 x 2.56 ≈ 4.4",
+   "reasoning": "Reference class: UKMTO VRA 'Attack' alerts per 2-day incident-date window during the current Iran war phase (Nov-Dec 2026). Dec 1-14 saw ~12-14 Attack alerts (refs 229-245: 2,4,4,5,5,6,7x2,8,11,13x1-2,14x3), ~0.9/day, highly clustered (2-day sums 0-5, median ~2). Iran conflict escalating (5 alerts on 13-14 Dec), talks stalled, Houthis threatening Saudi-linked shipping; offset by ~10% chance of a pause/deal, category misclassification (Advisory/Other) and late reporting of 25 Dec incidents before the 26 Dec cutoff. No human market on this contract (Polymarket/Manifold/Kalshi checked; only Hormuz-normalization markets, Kalshi 31% for 2027).",
+   "sources": [
+    "https://www.defconlevel.com/alert/2026-12-15-projectiles-strike-two-tankers-in-strait-of-hormuz-near-khasab",
+    "https://palaemonmaritime.com/post/maritime-security-report-30th-november-6th-december-2026",
+    "https://palaemonmaritime.com/blog",
+    "https://www.defconalerts.com/p/ukmto-reports-attacks-on-dhow-and",
+    "https://www.eurasiareview.com/15122026-tanker-catches-fire-in-strait-of-hormuz-iran-reports-two-more-ships-struck-mines/",
+    "https://en.wikipedia.org/wiki/List_of_ships_attacked_during_the_2026_Iran_war",
+    "https://news.kalshi.com/p/strait-of-hormuz-odds-traders-see-31-chance-of-normal-traffic-in-2027-after-lng-tanker-attack",
+    "https://www.ukmto.org/recent-incidents"
+   ],
+   "reference_class": "UKMTO VRA Attack-category alerts per 2-day incident-date window, Nov-Dec 2026 (Iran war renewed phase)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5805,
+   "seconds": 93.9,
+   "usage": {
+    "num_turns": 18,
+    "input": 22,
+    "cache_read": 359694,
+    "cache_write": 24064,
+    "cache_write_1h": 24064,
+    "output": 6334,
+    "thinking": 2417,
+    "web_search": 7,
+    "cost_usd_envelope": 0.5804728000000001,
+    "duration_api_ms": 104721,
+    "fetch_raw": 3,
+    "fetch_raw_text": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.2,
+     "25": 1.0,
+     "50": 2.0,
+     "75": 3.2,
+     "90": 5.0
+    },
+    "p_above_upper": 0.02
+   },
+   "dispersion_90_10": 4.8,
+   "dispersion_basis": "Empirical spread of UKMTO Attack counts in 13 rolling 2-day windows 1-14 Dec 2026 (0 to 5, mean ~2.2), widened for overdispersion/regime risk (lull or ceasefire vs escalation) via a negative-binomial-like spread",
+   "reasoning": "Reference class: rolling 2-day windows in 1-14 Dec 2026. UKMTO warnings 229-245 include about 16 Attack alerts (Hormuz/Fujairah projectile strikes plus Gulf of Aden skiff firings), about 1.1 per day, on 9 of 14 days. Only 1 of 13 two-day windows had zero, and the median was 2. The tempo is not falling (5 on 13-14 Dec, more strikes on 15 Dec). Iran-US talks are stalled and there is no ceasefire signal, so the status quo is continued attacks. I shrink toward 0 for bursty lulls, possible diplomacy, and uncertainty over how UKMTO categorises some incidents. The upper tail comes from escalation or renewed Houthi Red Sea strikes. No human market on this question was found; Polymarket and Kalshi have only Hormuz-normalization markets (<1% normal by Dec 31).",
+   "sources": [
+    "https://palaemonmaritime.com/post/maritime-security-report-30th-november-6th-december-2026",
+    "https://defconlevel.com/alert/2026-12-15-projectiles-strike-two-tankers-in-strait-of-hormuz-near-khasab",
+    "https://www.defconalerts.com/p/ukmto-reports-attacks-on-dhow-and",
+    "https://www.ukmto.org/-/media/ukmto/products/20261214-ukmto_warning_241-26.pdf?rev=59fb4ef1f2674df3a9704c8bc49fe68e",
+    "https://monitor-the-situation.com/middle-east/ukmto-236-26-tanker-struck-by-bffd69a5",
+    "https://www.ukmto.org/-/media/ukmto/products/20261120-ukmto_warning_214-26.pdf?rev=15b89f479d88438e9399a9140c1e3de2",
+    "https://news.kalshi.com/p/strait-of-hormuz-odds-traders-see-31-chance-of-normal-traffic-in-2027-after-lng-tanker-attack",
+    "https://aa.com.tr/en/middle-east/tanker-hit-by-unidentified-projectile-in-strait-of-hormuz-triggering-fire-ukmto/4159551",
+    "https://www.ukmto.org/recent-incidents"
+   ],
+   "reference_class": "UKMTO VRA Attack-category alert counts per 2-day window, 1-14 December 2026 (Iran war Hormuz campaign phase)"
+  }
+ ]
+}

@@ -1,0 +1,235 @@
+{
+ "record_id": "2026-12-15-3106d08a",
+ "question": "What will the spot silver (XAG/USD) closing price be on 24 December 2026?",
+ "question_id": 47362,
+ "url": "https://www.metaculus.com/questions/47111/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-15T10:11:42+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.3146,
+ "cdf_summary": {
+  "unit": "$/oz",
+  "scaling": {
+   "range_min": 30.0,
+   "range_max": 60.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 59,
+    "cdf_before": 0.0902800959,
+    "cdf_through": 0.1014577467
+   },
+   "50": {
+    "index": 85,
+    "cdf_before": 0.4955759855,
+    "cdf_through": 0.5119950681
+   },
+   "90": {
+    "index": 113,
+    "cdf_before": 0.8980585171,
+    "cdf_through": 0.9073517038
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 38.0,
+    "25": 40.166666666666664,
+    "50": 42.63333333333333,
+    "75": 45.23333333333333,
+    "90": 47.833333333333336
+   }
+  },
+  "phase1": {
+   "10": 38.0,
+   "25": 40.166666666666664,
+   "50": 42.63333333333333,
+   "75": 45.23333333333333,
+   "90": 47.833333333333336
+  },
+  "spread_phase1": 0.3
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T10:11:43+00:00",
+  "values_sha256": "4b36f89ac875ebcd29898092e23d20542dec470eb95eba8d052e69d88adf75d4",
+  "spot_scoring_time": "2026-12-15T13:06:21+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 38.0,
+   "25": 40.166666666666664,
+   "50": 42.63333333333333,
+   "75": 45.23333333333333,
+   "90": 47.833333333333336
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3883,
+   "seconds": 47.6,
+   "usage": {
+    "num_turns": 10,
+    "input": 12,
+    "cache_read": 153349,
+    "cache_write": 20802,
+    "cache_write_1h": 20802,
+    "output": 3202,
+    "thinking": 812,
+    "web_search": 3,
+    "cost_usd_envelope": 0.38833379999999995,
+    "duration_api_ms": 56899,
+    "fetch_raw": 0,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 37.9,
+     "25": 40.0,
+     "50": 42.5,
+     "75": 45.2,
+     "90": 47.7
+    }
+   },
+   "dispersion_90_10": 9.8,
+   "dispersion_basis": "December realized daily SD ~3.3% x sqrt(7.5 trading days) ~9% horizon SD x 2.56 x $42.5 spot",
+   "reasoning": "Spot is ~$42.6-42.7 on 15 Dec 2026 (FXStreet $42.73 after Monday's ~$41.86 close, a 3-week low). Reference class: random walk from spot over ~7.5 trading days at December's realized volatility (daily moves of 3-8%, about 3.3% SD). Bearish drivers are a hawkish Fed (January/March hikes priced), the dollar index at a 21-month high, and silver below its 50- and 200-day moving averages. These are offset by the most crowded managed-money short since February 2024, which adds squeeze risk, so the median stays near spot. The Christmas Eve close is thin and early, which adds noise. Market check: Polymarket and Manifold have none; Kalshi has daily, weekly and 31 Dec silver contracts, but the 31 Dec page returned HTTP 429, so no price was recorded, and it is a different-date contract in any case. Escapes beyond $30 or $60 need a ~30-40% move in a week, so I judge them negligible.",
+   "sources": [
+    "https://finance.yahoo.com/markets/commodities/articles/silver-price-today-silver-falls-110954868.html",
+    "https://fortune.com/article/current-price-of-silver-12-14-2026/",
+    "https://www.fxleaders.com/news/2026/12/15/silver-price-forecast-xag-usd-holds-41-73-as-funds-pile-into-shorts-before-ppi/",
+    "https://www.fxstreet.com/news/silver-price-forecast-xag-usd-picks-up-above-4250-with-us-dollar-strength-capping-gains-202612150640",
+    "https://kalshi.com/markets/kxsilvermon/silver-monthly-price/kxsilvermon-26dec3117"
+   ],
+   "reference_class": "Random walk from current spot silver over a ~7-trading-day horizon, using December 2026 realized volatility"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3813,
+   "seconds": 46.6,
+   "usage": {
+    "num_turns": 9,
+    "input": 14,
+    "cache_read": 183210,
+    "cache_write": 20049,
+    "cache_write_1h": 20049,
+    "output": 3027,
+    "thinking": 660,
+    "web_search": 3,
+    "cost_usd_envelope": 0.38129300000000005,
+    "duration_api_ms": 52384,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 37.6,
+     "25": 40.0,
+     "50": 42.6,
+     "75": 45.3,
+     "90": 48.2
+    }
+   },
+   "dispersion_90_10": 10.6,
+   "dispersion_basis": "Assumed ~3.5%/day realized vol (recent Dec daily moves RMS ~4.3%) x sqrt(7.5 trading days) ≈ 9.6% log SD; x2.56 x $42.7 ≈ $10.6",
+   "reasoning": "Random-walk anchor on the current spot price: Investing.com shows $42.73 on Dec 15, with about 7.5 trading days to the thin Christmas Eve close. Realized vol is extreme (daily moves of 8.2%, 4.6%, 4.3% in the last week), which implies a ~9-10% horizon SD and fat tails. Headwinds: a hawkish Fed hike, signalled further hikes and the DXY at a 21-month high, with support levels at $41.73/$40.34/$39.10. Upside: funds hold the largest net short since Feb 2024 (squeeze risk), and a soft PPI could target $45.5. Kalshi weekly silver for Dec 18 shows ~52% above $42.99 (different contract: 5pm ET time, different date), consistent with a median near the current spot. No Polymarket/Manifold market found. Escaping $30-60 needs a -30%/+40% move in 8 days, which is negligible.",
+   "sources": [
+    "https://www.investing.com/currencies/xag-usd-historical-data",
+    "https://finance.yahoo.com/markets/commodities/articles/silver-price-today-silver-falls-110954868.html",
+    "https://www.fxleaders.com/news/2026/12/15/silver-price-forecast-xag-usd-holds-41-73-as-funds-pile-into-shorts-before-ppi/",
+    "https://www.fxstreet.com/news/silver-price-forecast-xag-usd-rises-to-near-4250-despite-hawkish-fed-outlook-202612150419",
+    "https://kalshi.com/markets/kxsilverw/silver-weekly-price/kxsilverw-26dec1817"
+   ],
+   "reference_class": "Log-random-walk of spot silver over ~8-trading-day windows in the 2026 high-volatility regime (daily vol 3-4%)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.545,
+   "seconds": 60.5,
+   "usage": {
+    "num_turns": 14,
+    "input": 20,
+    "cache_read": 313472,
+    "cache_write": 36959,
+    "cache_write_1h": 36959,
+    "output": 4543,
+    "thinking": 1557,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5449934,
+    "duration_api_ms": 63792,
+    "fetch_raw": 4,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 3,
+    "fetch_raw_empty": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 38.5,
+     "25": 40.5,
+     "50": 42.8,
+     "75": 45.2,
+     "90": 47.6
+    }
+   },
+   "dispersion_90_10": 9.0,
+   "dispersion_basis": "Blend of Kalshi-implied (~2.8%/day from KXSILVERW Dec-18 strikes) and December realized (~3.5%/day) => ~3.0%/day x sqrt(7.5 trading days) = 8.2% log-SD x 2.56 x $42.8 spot ≈ $9.0",
+   "reasoning": "Spot XAG/USD ~$42.85 on 15 Dec 2026 (rebounding 2.3% after Monday's drop to ~$41.9); resolution is the Investing.com close on 24 Dec, ~7.5 trading days out. Random-walk prior centered on spot with no drift: bearish Fed/dollar momentum vs oversold conditions and pending ECB/BOE/BOJ hikes that could soften the dollar roughly offset. Kalshi weekly contract for Dec 18 5pm ET (near-miss: different date/source, thin ~hundreds to ~1.6k contracts per strike) prices P(>42.99)=~0.49, P(>44.99)=~0.175, P(>40.99)=~0.80, implying median ~$42.95 and ~2.8%/day vol; December realized swings are larger, so I use ~3%/day, giving 10-90 of ~$38.5-47.6. Escape beyond $30/$60 requires a -30%/+40% move in ~7 days: negligible.",
+   "sources": [
+    "https://tradingeconomics.com/commodity/silver",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?event_ticker=KXSILVERW-26DEC1817",
+    "https://fortune.com/article/current-price-of-silver-12-14-2026/",
+    "https://wisevoter.com/world/2026/12/13/silver-falls-week-fed-rate-hike",
+    "https://www.tmgm.com/en/analysis/market-news/article/silver-price-forecast-xag-usd-plummets-below-43-as-hawkish-fed-bets-remain-in-mainstream-202612140832"
+   ],
+   "reference_class": "Short-horizon (7-8 trading day) log-returns of spot silver in the high-volatility 2026 regime; random-walk centered on current spot"
+  }
+ ]
+}
