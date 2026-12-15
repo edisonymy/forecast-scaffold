@@ -1,0 +1,157 @@
+{
+ "record_id": "2026-12-15-4322b18d",
+ "question": "Will the 850 hPa temperature at Pratica di Mare (central Italy) be below 0 °C at 12:00 UTC on 25 December 2026?",
+ "question_id": 47365,
+ "url": "https://www.metaculus.com/questions/47114/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-15T11:22:41+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 1.9892,
+ "pools": {
+  "pooled_runs": 0.16628451443095157,
+  "phase1": 0.16628451443095157,
+  "spread_phase1": 0.03
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T11:22:41+00:00",
+  "values_sha256": "a63041e6108fc2abee4007eb31e1393662776412580452df7392398a672b6469",
+  "spot_scoring_time": "2026-12-15T14:17:38+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "probability": 0.16628451443095157
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5361,
+   "seconds": 86.4,
+   "usage": {
+    "num_turns": 19,
+    "input": 18,
+    "cache_read": 263554,
+    "cache_write": 26683,
+    "cache_write_1h": 26683,
+    "output": 5085,
+    "thinking": 764,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5361248000000001,
+    "duration_api_ms": 92470,
+    "fetch_raw": 0
+   },
+   "estimate": 0.17,
+   "reasoning": "Climatology: late-Dec T850 at Pratica di Mare averages roughly +2 to +3 C with SD ~3.5 C, so P(<0) is about 20-25%; I could not count past cases because the Wyoming archive returned 503 for the 2022-2025 Christmas soundings. Latest guidance points mild: ECMWF weekly anomaly +1 to +3 C for 21-27 Dec; 3B Meteo (14 Dec) says ~50% of members favour high pressure over Italy for 24-26 Dec and only ~30% cold/unstable; ilMeteo (15 Dec) sees mild westerlies, then high pressure building. The 00Z 15 Dec sounding read +4.8 C. Scenario mix (cold 30% x 55%, ridge 50% x 5%, other 20% x 15%) gives ~0.2; shaded down for the warm ECMWF anomaly. No Polymarket/Manifold market found; no own Kalshi/bookmaker search done.",
+   "sources": [
+    "https://www.3bmeteo.com/giornale-meteo/tendenza-meteo-settimana-natale-saccatura-fredda-anticiclone-1000123888",
+    "https://www.ilmeteo.it/notizie/tendenza-meteo-verso-natale-2026-si-apre-la-porta-atlantica-dal-17-dicembre-poi-incognita-alta-pressione-122001",
+    "https://www.meteotoscana.it/2026/12/meteo-dicembre-schizofrenico-dallipotesi-di-inverno-crudo-a-quella-di-un-natale-quasi-autunnale/",
+    "https://www.ilmeteo.net/notizie/previsioni/meteo-natale-2026-freddo-o-pioggia-ecco-la-tendenza-per-il.html",
+    "https://www.tempoitalia.it/2026/12/meteo-news/meteo-natale-svolta-del-modello-europeo-cosa-dicono-le-carte/",
+    "https://www.ultimenotizieflash.com/cronaca/attualita-italiana/meteo-natale-2026-cambiano-le-previsioni-che-tempo-fara-il-24-25-e-26-dicembre",
+    "https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-15%2000:00:00&id=16245&type=TEXT:LIST",
+    "https://www.meteo.it/notizie/meteo-italia-natale-con-anticiclone-previsioni-d66727d5"
+   ],
+   "reference_class": "12 UTC 850 hPa temperatures at Pratica di Mare (16245) in late December, conditioned on a medium-range forecast at ~10 days lead"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6591,
+   "seconds": 104.6,
+   "usage": {
+    "num_turns": 13,
+    "input": 22,
+    "cache_read": 478154,
+    "cache_write": 46102,
+    "cache_write_1h": 46102,
+    "output": 6694,
+    "thinking": 3085,
+    "web_search": 2,
+    "cost_usd_envelope": 0.6590528,
+    "duration_api_ms": 76634,
+    "fetch_raw": 4,
+    "fetch_raw_text": 4,
+    "fetch_raw_failed": 2
+   },
+   "estimate": 0.18,
+   "reasoning": "Day-10 forecast. ECMWF ENS (Open-Meteo, gridpoint 41.75N 12.5E): 7/50 perturbed members below 0C at 25 Dec 12Z, ens mean ~+2.5C, control +1.2C, with a cluster of members between -0.5 and +1C. GEFS 0.5deg: 5/30 members below 0C (control +4.2C). GFS deterministic -0.6C (brief cold pulse). Late-December climatology for sub-zero 850 hPa at Pratica di Mare roughly 15-20% (estimated, not counted). Media outlooks of 15 Dec still show a cold-Balkan versus subtropical-ridge split. I nudged slightly above the raw ensemble fraction because 10-day ensembles tend to be underdispersive and the deterministic GFS is cold. No human market found (Polymarket, Manifold, Kalshi only list US Christmas snow markets).",
+   "sources": [
+    "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=41.65&longitude=12.43&hourly=temperature_850hPa&models=ecmwf_ifs025",
+    "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=41.65&longitude=12.43&hourly=temperature_850hPa&models=gfs05",
+    "https://api.open-meteo.com/v1/forecast?latitude=41.65&longitude=12.43&hourly=temperature_850hPa&models=ecmwf_ifs025,gfs_seamless,icon_seamless",
+    "https://corrieretneo.it/2026/12/15/previsioni-meteo-natale-2026-italia-sicilia-tendenze",
+    "https://kalshi.com/christmas"
+   ],
+   "reference_class": "Late-December 12Z 850 hPa temperatures at Pratica di Mare (16245) below 0C; and 10-day ensemble exceedance fractions"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.794,
+   "seconds": 115.7,
+   "usage": {
+    "num_turns": 21,
+    "input": 30,
+    "cache_read": 668899,
+    "cache_write": 54061,
+    "cache_write_1h": 54061,
+    "output": 8636,
+    "thinking": 3026,
+    "web_search": 2,
+    "cost_usd_envelope": 0.7940418,
+    "duration_api_ms": 90734,
+    "fetch_raw": 7,
+    "fetch_raw_text": 7,
+    "fetch_raw_failed": 5,
+    "fetch_raw_http_other": 4
+   },
+   "estimate": 0.15,
+   "reasoning": "Day-10 ensembles at the 41.75N/12.5E grid point for 25 Dec 12Z: ECMWF ensemble 7/51 members below 0 C (14%, most cold members only -0.1 to -0.8, one at -3.6), GFS ensemble 5/31 (16%), ECMWF AI ensemble 0/51 (warmer, median ~+4 C). Approximate late-December climatology (mean ~+2-3 C, SD ~3.5 C) implies ~20-25% below 0 C; I could not verify it because the Wyoming archive was rate-limited. Italian outlooks from 9-15 Dec lean toward Atlantic flow or a returning ridge and call a widespread freeze less likely. I weighted the ensembles about 60% and climatology about 40%, then allowed for grid-point vs balloon error with many members just above 0 C, giving ~15%. No matching market found.",
+   "sources": [
+    "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=41.65&longitude=12.43&hourly=temperature_850hPa&models=ecmwf_ifs025",
+    "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=41.65&longitude=12.43&hourly=temperature_850hPa&models=gfs05",
+    "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=41.65&longitude=12.43&hourly=temperature_850hPa&models=ecmwf_aifs025",
+    "https://www.corrieretneo.it/2026/12/15/previsioni-meteo-natale-2026-italia-sicilia-tendenze/",
+    "https://weather.uwyo.edu/wsgi/sounding?datetime=2025-12-25%2012:00:00&id=16245&type=TEXT:LIST",
+    "https://www.ilmeteo.it/notizie/tendenza-meteo-verso-natale-2026-si-apre-la-porta-atlantica-dal-17-dicembre-poi-incognita-alta-pressione-122001"
+   ],
+   "reference_class": "Late-December 12Z 850 hPa temperatures at Pratica di Mare / central Italy (climatology), updated by day-10 ensemble member fractions"
+  }
+ ]
+}
