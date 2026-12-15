@@ -1,0 +1,250 @@
+{
+ "record_id": "2026-12-15-3b8c3bae",
+ "question": "How many combat clashes will the Ukrainian General Staff report on December 25, 2026 — the middle day of the proposed Christmas ceasefire?",
+ "question_id": 47368,
+ "url": "https://www.metaculus.com/questions/47117/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-15T13:32:43+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.3516,
+ "cdf_summary": {
+  "unit": "clashes",
+  "scaling": {
+   "range_min": 0.0,
+   "range_max": 300.0,
+   "zero_point": null,
+   "lower_open": false,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.0,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 36,
+    "cdf_before": 0.0967868175,
+    "cdf_through": 0.1016057585
+   },
+   "50": {
+    "index": 65,
+    "cdf_before": 0.4832380415,
+    "cdf_through": 0.5018102124
+   },
+   "90": {
+    "index": 91,
+    "cdf_before": 0.8981625396,
+    "cdf_through": 0.9083703447
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 55.333333333333336,
+    "25": 77.33333333333333,
+    "50": 99.33333333333333,
+    "75": 121.66666666666667,
+    "90": 145.0
+   }
+  },
+  "phase1": {
+   "10": 55.333333333333336,
+   "25": 77.33333333333333,
+   "50": 99.33333333333333,
+   "75": 121.66666666666667,
+   "90": 145.0
+  },
+  "spread_phase1": 10.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T13:32:43+00:00",
+  "values_sha256": "ad38af2e51dab8ba7594ddc79547f395852fbad278c61bfa92b5ce9a917fe296",
+  "spot_scoring_time": "2026-12-15T16:29:46+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 55.333333333333336,
+   "25": 77.33333333333333,
+   "50": 99.33333333333333,
+   "75": 121.66666666666667,
+   "90": 145.0
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7966,
+   "seconds": 113.6,
+   "usage": {
+    "num_turns": 22,
+    "input": 26,
+    "cache_read": 469909,
+    "cache_write": 25725,
+    "cache_write_1h": 25725,
+    "output": 6632,
+    "thinking": 2523,
+    "web_search": 14,
+    "cost_usd_envelope": 0.7966208,
+    "duration_api_ms": 152850,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 62.0,
+     "25": 80.0,
+     "50": 98.0,
+     "75": 118.0,
+     "90": 140.0
+    }
+   },
+   "dispersion_90_10": 75.0,
+   "dispersion_basis": "Truce-day ratio uncertainty (SD ~0.12 x baseline 141 ≈ 17) combined with day-to-day baseline noise (SD ~18 over Dec 8-14) → SD ~25 x 2.56 ≈ 64, widened to ~75 for truce-collapse/cancellation and deeper-truce tails",
+   "reasoning": "Truce Dec 24 00:01–Dec 26 00:01 Moscow confirmed by both Russia's MoD and Zelensky, so Dec 25 is a full truce day. Baseline Dec 8-14 GS counts: 149,164,110,131,132,157,145 (mean ~141). Reference class of prior truce full days kept ~0.6-0.75 of pre-truce clash levels: Easter 2025 96 vs about 130 (estimated); Easter 2026 107 vs 163-173; May 2026 mutual US-brokered truce 147/180/174 vs 245 the day before. Applied to ~141 → ~85-105, median ~98. Downside: more diplomatic momentum and Zelensky's explicit front-line ceasefire pledge; upside: collapse or cancellation (~8%) returns the count to ~145. No human market prices the clash count (only lasting-ceasefire contracts, which don't match this question).",
+   "sources": [
+    "https://www.aljazeera.com/news/2026/12/14/russia-agrees-additional-holiday-pause-in-hostilities-against-ukraine",
+    "https://www.ukrinform.net/rubric-ato/4111769-war-update-91-clashes-on-frontline-7696-ceasefire-violations-recorded-since-truce-begins.html",
+    "https://www.ukrinform.net/rubric-ato/4111801-war-update-107-combat-clashes-on-frontline-over-past-day.html",
+    "https://www.pravda.com.ua/eng/news/2026/04/10/8029550/",
+    "https://www.pravda.com.ua/eng/news/2025/04/21/7508449/",
+    "https://www.ukrinform.net/rubric-ato/4121813-war-update-180-combat-engagements-over-past-day.html",
+    "https://www.ukrinform.net/rubric-ato/4122242-war-update-174-combat-clashes-over-past-day-32-russian-assaults-halted-in-pokrovsk-sector.html",
+    "https://www.ukrinform.net/rubric-ato/4121393-war-update-245-clashes-on-frontline-over-past-day-heaviest-fighting-in-pokrovsk-sector.html",
+    "https://euromaidanpress.com/2026/05/11/isw-russias-victory-day-ceasefire-reduced-combat-but-didnt-stop-it/",
+    "https://en.lb.ua/news/2026/12/14/54566_general_staff_145_clashes.html",
+    "https://www.ukrinform.net/rubric-ato/4194688-war-update-132-clashes-on-front-line-over-past-day-kostiantynivka-sector-sees-fiercest-fighting.html",
+    "https://en.wikipedia.org/wiki/April_2026_Russo-Ukrainian_truce",
+    "https://en.wikipedia.org/wiki/May_2026_Russo-Ukrainian_truce"
+   ],
+   "reference_class": "Ukrainian General Staff full-day combat-clash counts on full days of mutually declared/holiday truces (Easter 2025, Easter 2026, May 2026) relative to the pre-truce baseline"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8224,
+   "seconds": 109.3,
+   "usage": {
+    "num_turns": 19,
+    "input": 24,
+    "cache_read": 403854,
+    "cache_write": 36399,
+    "cache_write_1h": 36399,
+    "output": 6231,
+    "thinking": 2254,
+    "web_search": 13,
+    "cost_usd_envelope": 0.8223638000000001,
+    "duration_api_ms": 140476,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 62.0,
+     "25": 84.0,
+     "50": 105.0,
+     "75": 127.0,
+     "90": 150.0
+    }
+   },
+   "dispersion_90_10": 88.0,
+   "dispersion_basis": "December baseline ~143 (SD ~18) times truce-day ratio spread 0.45-1.0 seen across four prior truces, plus truce-collapse and genuine-quiet tails; 10-90 width about 85-90 clashes",
+   "reasoning": "Russia's MoD confirmed a mutual Dec 24 00:01 to Dec 26 00:01 Moscow-time truce, which Zelensky says Ukraine will observe, so Dec 25 is a full truce day. Reference class: General Staff full-day clash counts on prior truce days relative to the days just before: Easter 2025 96 (ratio ~0.7), May 2025 117 (~0.75), Easter 2026 107 vs 163 (~0.66), and the US-mediated mutual May 2026 truce 147/180/174 (~0.8 of normal, with escalation on day 2). The current baseline (Dec 8-14) averages ~143, so about 0.72x gives a center near 103-105. Upside risks: the truce collapsing or day-2 escalation (toward 140-160). Downside: a more serious pause alongside the prisoner-exchange package (40-60). Market check: no Polymarket, Kalshi or Manifold market on clash counts; the Polymarket ceasefire-by-Dec-31 contracts don't match this question and weren't used as an anchor.",
+   "sources": [
+    "https://www.aljazeera.com/news/2026/12/14/russia-agrees-additional-holiday-pause-in-hostilities-against-ukraine",
+    "https://www.ukrinform.net/rubric-ato/4194911-war-update-157-clashes-on-front-lines-over-past-day.html",
+    "https://en.lb.ua/news/2026/12/14/54566_general_staff_145_clashes.html",
+    "https://www.ukrinform.net/rubric-ato/4111801-war-update-107-combat-clashes-on-frontline-over-past-day.html",
+    "https://www.ukrinform.net/rubric-ato/4111049-war-update-163-clashes-on-frontline-over-past-day-hottest-fighting-in-pokrovsk-kostiantynivka-sectors.html",
+    "https://www.pravda.com.ua/eng/news/2025/04/21/7508449/",
+    "https://kyivindependent.com/over-100-clashes-reported-on-the-front-line-since-russias-victory-day-ceasefire-began/",
+    "https://www.pravda.com.ua/eng/news/2026/05/10/8034033/",
+    "https://www.ukrinform.net/rubric-ato/4122242-war-update-174-combat-clashes-over-past-day-32-russian-assaults-halted-in-pokrovsk-sector.html",
+    "https://www.ukrinform.net/rubric-ato/4121393-war-update-245-clashes-on-frontline-over-past-day-heaviest-fighting-in-pokrovsk-sector.html",
+    "https://euromaidanpress.com/2026/05/11/isw-russias-victory-day-ceasefire-reduced-combat-but-didnt-stop-it/",
+    "https://en.wikipedia.org/wiki/May_2026_Russo-Ukrainian_truce",
+    "https://www.dailymaverick.co.za/article/2026-12-15-russia-says-it-will-observe-ukraine-ceasefire-for-western-christmas-on-december-24-25/",
+    "https://cryptorenews.com/news/polymarket-ukraine-odds-for-russia-ceasefire-slashed-to-13/"
+   ],
+   "reference_class": "Ukrainian General Staff daily combat-clash counts on full truce days in declared Russia-Ukraine truces (Easter 2025, May 2025, Easter 2026, May 2026), scaled by the current December 2026 baseline"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7327,
+   "seconds": 104.6,
+   "usage": {
+    "num_turns": 19,
+    "input": 22,
+    "cache_read": 357182,
+    "cache_write": 33599,
+    "cache_write_1h": 33599,
+    "output": 6562,
+    "thinking": 2647,
+    "web_search": 9,
+    "cost_usd_envelope": 0.7326634000000001,
+    "duration_api_ms": 131399,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 42.0,
+     "25": 68.0,
+     "50": 95.0,
+     "75": 120.0,
+     "90": 145.0
+    }
+   },
+   "dispersion_90_10": 100.0,
+   "dispersion_basis": "Baseline daily SD ~33 (Dec 2026 counts 102-203) x2.56 = 85, scaled by truce multiplier ~0.68 gives ~58; widened to ~100 for uncertainty in the truce multiplier itself (0.3 if genuinely held to ~1.0 if it collapses).",
+   "reasoning": "Normal days in December 2026 average about 145 clashes (range 102-203). Dec 25 falls inside the Russia-Ukraine Christmas ceasefire (00:01 Moscow Dec 24 to 00:01 Dec 26), which the US brokered and both sides confirmed. In past truces the General Staff kept publishing counts and fighting fell to 0.6-0.75 of normal: May 2026 (US-brokered) went from 245 to 147 and 180; Easter 2026 went from about 160 to 107; Easter 2025 was 96. 145 x 0.68 gives about 99. I nudged the median down to 95 because this deal is billed as a full frontline ceasefire, leaving some room for a genuinely quiet day. The upper tail allows for the truce collapsing. No human market prices this number; Polymarket only has ceasefire-by-year-end markets.",
+   "sources": [
+    "https://www.aljazeera.com/news/2026/12/14/russia-agrees-additional-holiday-pause-in-hostilities-against-ukraine",
+    "https://www.dailymaverick.co.za/article/2026-12-15-russia-says-it-will-observe-ukraine-ceasefire-for-western-christmas-on-december-24-25/",
+    "https://www.pravda.com.ua/eng/news/2026/05/10/8034033/",
+    "https://euromaidanpress.com/2026/05/11/isw-russias-victory-day-ceasefire-reduced-combat-but-didnt-stop-it/",
+    "https://kyivindependent.com/russia-violates-easter-ceasefire-2-299-times-at-least-4-killed-and-35-injured-in-ukraine-over-past-day/",
+    "https://censor.net/en/photonews/3610163/107-engagements-on-the-front-line-in-24-hours-the-general-staff-has-assessed-the-ceasefire",
+    "https://www.ukrinform.net/rubric-ato/4195295-war-update-152-clashes-on-front-lines-over-past-day-pokrovsk-sector-hottest.html",
+    "https://en.wikipedia.org/wiki/May_2026_Russo-Ukrainian_truce",
+    "https://oddsshift.com/radar/russia-x-ukraine-ceasefire-by-december-31-2026"
+   ],
+   "reference_class": "Daily General Staff combat-clash counts on full truce days of declared Russia-Ukraine holiday truces (Easter 2025, May 2025, Easter 2026, May 2026), relative to the normal level before each truce"
+  }
+ ]
+}
