@@ -1,0 +1,238 @@
+{
+ "record_id": "2026-12-15-6797309d",
+ "question": "How many Sheveluch volcanic ash advisories will Tokyo VAAC itself issue between 00:00 UTC on 24 December and 23:59 UTC on 25 December 2026?",
+ "question_id": 47359,
+ "url": "https://www.metaculus.com/questions/47108/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-15T06:04:28+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.6581,
+ "cdf_summary": {
+  "unit": "advisories",
+  "scaling": {
+   "range_min": -0.5,
+   "range_max": 20.5,
+   "zero_point": null,
+   "lower_open": false,
+   "upper_open": true,
+   "cdf_size": 22,
+   "interpolation": "pchip"
+  },
+  "below": 0.0,
+  "above": 0.008333333299999968,
+  "quantile_buckets": {
+   "10": {
+    "index": 1,
+    "cdf_before": 0.0,
+    "cdf_through": 0.209889895
+   },
+   "50": {
+    "index": 4,
+    "cdf_before": 0.4575606433,
+    "cdf_through": 0.5868702792
+   },
+   "90": {
+    "index": 9,
+    "cdf_before": 0.8941395164,
+    "cdf_through": 0.9093044994
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -0.016666666666666666,
+    "25": 0.7000000000000001,
+    "50": 2.8000000000000003,
+    "75": 4.733333333333333,
+    "90": 7.066666666666666
+   },
+   "p_above_upper": 0.008333333333333333
+  },
+  "phase1": {
+   "10": -0.016666666666666666,
+   "25": 0.7000000000000001,
+   "50": 2.8000000000000003,
+   "75": 4.733333333333333,
+   "90": 7.066666666666666
+  },
+  "spread_phase1": 0.4
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-15T06:04:28+00:00",
+  "values_sha256": "cb3c0dc04384241cae0f8abbeada728ca76d2b5321d2d65357c28d306e2c3450",
+  "spot_scoring_time": "2026-12-15T08:56:13+00:00",
+  "project_ids": [
+   33228
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -0.016666666666666666,
+   "25": 0.7000000000000001,
+   "50": 2.8000000000000003,
+   "75": 4.733333333333333,
+   "90": 7.066666666666666
+  },
+  "p_above_upper": 0.008333333333333333
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4709,
+   "seconds": 68.9,
+   "usage": {
+    "num_turns": 8,
+    "input": 14,
+    "cache_read": 237258,
+    "cache_write": 36741,
+    "cache_write_1h": 36741,
+    "output": 5264,
+    "thinking": 2792,
+    "web_search": 1,
+    "cost_usd_envelope": 0.4709396,
+    "duration_api_ms": 64796,
+    "fetch_raw": 4,
+    "fetch_raw_text": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.05,
+     "25": 0.8,
+     "50": 2.6,
+     "75": 4.6,
+     "90": 6.8
+    },
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 6.7,
+   "dispersion_basis": "Empirical spread of 2-day Tokyo-originated Sheveluch advisory counts over 1 Nov-14 Dec 2026 (0 to 6), widened for regime-shift uncertainty over a 9-11 day lead (mixture of Dec-active and Nov-quiet regimes)",
+   "reasoning": "Counted Tokyo-numbered SHEVELUCH entries on the JMA VAAC list: Dec 1-14 = 29 in 14 days (~2.1/day, only 1 of 13 two-day windows zero, typical 3-6); November = 22 in 30 days (~0.7/day, ~43% of two-day windows zero); year-to-date ~1.2/day (advisory #415 by 14 Dec). KVERT holds ORANGE with dome growth and repeated 11 km explosions, and Tokyo restarted a new series on 12-14 Dec after transferring the 10 Dec event to Anchorage. With 9-11 days of lead, regime persistence is uncertain, so I used a ~50/50 mix of active (mean ~4) and quiet (mean ~1.5, P0~0.4) regimes: P(0)~0.22, median ~2-3, right tail for a paroxysm like 4 Dec (6/day). No human market found on Polymarket, Manifold, Kalshi or bookmakers.",
+   "sources": [
+    "https://www.data.jma.go.jp/vaac/data/vaac_list.html",
+    "https://www.data.jma.go.jp/vaac/data/Archives/2026_vaac_list.html",
+    "http://kvert.febras.net/",
+    "http://kvert.febras.net/volc?lang=en&name=Sheveluch",
+    "https://www.natureworldnews.com/articles/74247/20261204/kamchatkas-shiveluch-volcano-erupts-sending-ash-about-10-kilometres-high-triggering-red.htm"
+   ],
+   "reference_class": "Daily counts of Tokyo-VAAC-originated Sheveluch advisories, 2-day windows, Nov 1 - Dec 14 2026 (plus 2026 year-to-date rate)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5401,
+   "seconds": 212.0,
+   "usage": {
+    "num_turns": 12,
+    "input": 18,
+    "cache_read": 325646,
+    "cache_write": 36268,
+    "cache_write_1h": 36268,
+    "output": 5774,
+    "thinking": 3014,
+    "web_search": 3,
+    "cost_usd_envelope": 0.5401241999999999,
+    "duration_api_ms": 78159,
+    "fetch_raw": 3,
+    "fetch_raw_text": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 0.0,
+     "25": 0.7,
+     "50": 3.0,
+     "75": 5.0,
+     "90": 7.5
+    },
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 7.0,
+   "dispersion_basis": "Observed 10th-90th range of Tokyo-issued Sheveluch advisory counts in all 2-day windows, 1 Nov-14 Dec 2026 (0 to ~6), widened to ~7 for the more active December regime and the 9-day lead time",
+   "reasoning": "I counted Tokyo-numbered Sheveluch advisories day by day from the JMA list. From 1 Nov to 14 Dec, about one in three 2-day windows (14 of 43) had zero. Since 1 Dec Tokyo issued 29 in 14 days (2/day), and only one 2-day window in December had none; the December median is about 4. Tokyo issued new advisories 2026/408-415 on 12-14 Dec after the 10 Dec handoff to Anchorage, and KVERT is still ORANGE, so explosive activity continues. Because the window starts 9 days out and activity may fade, I put about 25-30% on zero, with a right tail from a paroxysm like 4 Dec (6 advisories in one day). I found no human prediction market for this (checked Polymarket, Kalshi, Manifold and bookmakers).",
+   "sources": [
+    "https://www.data.jma.go.jp/vaac/data/vaac_list.html",
+    "https://www.data.jma.go.jp/vaac/data/Archives/2026_vaac_list.html",
+    "http://kvert.febras.net/volc?lang=en&name=Sheveluch",
+    "https://www.volcanodiscovery.com/sheveluch/news/446028/vaac-advisory-2026-412.html",
+    "https://www.natureworldnews.com/articles/74247/20261204/kamchatkas-shiveluch-volcano-erupts-sending-ash-about-10-kilometres-high-triggering-red.htm"
+   ],
+   "reference_class": "Daily counts of Tokyo-issued Sheveluch VAAs grouped into 2-day windows, Oct 14-Dec 14 2026, from the JMA rolling list and 2026 archive"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6471,
+   "seconds": 78.7,
+   "usage": {
+    "num_turns": 11,
+    "input": 18,
+    "cache_read": 322586,
+    "cache_write": 53594,
+    "cache_write_1h": 53594,
+    "output": 6464,
+    "thinking": 3590,
+    "web_search": 1,
+    "cost_usd_envelope": 0.6470552,
+    "duration_api_ms": 74963,
+    "fetch_raw": 5,
+    "fetch_raw_text": 5,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -0.1,
+     "25": 0.6,
+     "50": 2.8,
+     "75": 4.6,
+     "90": 6.9
+    },
+    "p_above_upper": 0.005
+   },
+   "dispersion_90_10": 7.0,
+   "dispersion_basis": "Empirical 2-day Tokyo Sheveluch advisory counts Sep 14-Dec 14 2026 from the JMA list/archive: range 0-12, ~33-45% zeros in background regime, 3-6 in the December surge; mixture 10-90 width ~7",
+   "reasoning": "Counted Tokyo-numbered (non-Anchorage) Sheveluch VAAs per day from the JMA list and 2026 archive. In the autumn background pattern Tokyo issued on only ~30-40% of days and 2-day windows were zero ~33-45% of the time; since Dec 4 the volcano has been in a surge, with 10 of 11 days active and every 2-day window at 3-6 (Tokyo issued 408-415 on Dec 12-14 after the Dec 10 'no further advisories'). KVERT is still ORANGE, but earlier surges lasted about 3 days, so I put ~50% on the surge persisting to Dec 24-25 and blended an active distribution (median ~4-5) with the background one (P(0)~0.45). Result: P(0)~0.24, median ~3, long right tail (12 in one 2-day window in September). No human market found on Polymarket, Manifold, Kalshi or bookmakers.",
+   "sources": [
+    "https://www.data.jma.go.jp/vaac/data/vaac_list.html",
+    "https://www.data.jma.go.jp/vaac/data/Archives/2026_vaac_list.html",
+    "http://kvert.febras.net/volc?lang=en&name=Sheveluch",
+    "https://www.natureworldnews.com/articles/74247/20261204/kamchatkas-shiveluch-volcano-erupts-sending-ash-about-10-kilometres-high-triggering-red.htm"
+   ],
+   "reference_class": "Two-day windows of Tokyo VAAC-originated Sheveluch advisories, Sep 14-Dec 14 2026 (JMA list + 2026 archive)"
+  }
+ ]
+}
