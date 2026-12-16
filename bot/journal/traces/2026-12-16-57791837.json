@@ -1,0 +1,240 @@
+{
+ "record_id": "2026-12-16-57791837",
+ "question": "What will be the ending value of the ICE BofA US High Yield Option-Adjusted Spread for these biweekly periods of Q4 2026? (Dec 21 - Jan 1 (wider range))",
+ "question_id": 47222,
+ "url": "https://www.metaculus.com/questions/46010/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-16T16:12:17+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.7132,
+ "cdf_summary": {
+  "unit": "pp",
+  "scaling": {
+   "range_min": 1.745,
+   "range_max": 4.755,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 302,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.03333333329999999,
+  "quantile_buckets": {
+   "10": {
+    "index": 180,
+    "cdf_before": 0.0992825051,
+    "cdf_through": 0.1005996341
+   },
+   "50": {
+    "index": 219,
+    "cdf_before": 0.4922960314,
+    "cdf_through": 0.5049823308
+   },
+   "90": {
+    "index": 271,
+    "cdf_before": 0.8971930351,
+    "cdf_through": 0.9005344924
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 3.56,
+    "25": 3.733333333333334,
+    "50": 3.92,
+    "75": 4.12,
+    "90": 4.366666666666667
+   },
+   "p_above_upper": 0.03333333333333333
+  },
+  "phase1": {
+   "10": 3.56,
+   "25": 3.733333333333334,
+   "50": 3.92,
+   "75": 4.12,
+   "90": 4.366666666666667
+  },
+  "spread_phase1": 0.02
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-16T16:12:17+00:00",
+  "values_sha256": "f5c446b7e94f469ee5ecc6e3daf9c31fe307a405cd852aa98b1f96e26e5d591b",
+  "spot_scoring_time": "2026-12-18T13:00:00+00:00",
+  "project_ids": [
+   33131
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 3.56,
+   "25": 3.733333333333334,
+   "50": 3.92,
+   "75": 4.12,
+   "90": 4.366666666666667
+  },
+  "p_above_upper": 0.03333333333333333
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6138,
+   "seconds": 88.6,
+   "usage": {
+    "num_turns": 17,
+    "input": 24,
+    "cache_read": 391243,
+    "cache_write": 31839,
+    "cache_write_1h": 31839,
+    "output": 6353,
+    "thinking": 1821,
+    "web_search": 5,
+    "cost_usd_envelope": 0.6137836,
+    "duration_api_ms": 98698,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.57,
+     "25": 3.74,
+     "50": 3.92,
+     "75": 4.12,
+     "90": 4.36
+    },
+    "p_above_upper": 0.03
+   },
+   "dispersion_90_10": 0.75,
+   "dispersion_basis": "SD of daily HY OAS changes over the last month (~8.5bp) x sqrt(12 trading days to Dec 31) ~0.29pp x 2.56; tempered slightly for holiday-thinned trading, fattened for the stress-regime right tail",
+   "reasoning": "HY OAS at 3.91 on Dec 15 (FRED), up from 2.60 late Aug and 3.48 on Dec 3, the widest since the April 2025 selloff. The Fed hiked to 4.00-4.25% on Dec 9 and signals more; a January hike is ~75% on prediction markets. Hot PPI, AI-capex/financing worries, S&P -2.4% in two sessions, VIX 25. Resolution is almost surely the Dec 31 value (Jan 1 is a holiday), about 12 trading days out. Base case is a random walk from 3.91: momentum and the Dec 2018 parallel (Fed hiking into a selloff, ~+110bp into year-end) offset year-end seasonal tightening and futures up ~0.5% this morning. Right skew for spreads gapping wider; ~3% chance of exceeding 4.755. No Polymarket, Kalshi or Manifold market on HY OAS found.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+    "https://www.riotimesonline.com/global-economy-briefing-december-16-2026",
+    "https://www.home.saxo/en-ch/content/articles/morning-brew/morning-brew-december-16-2026-16122026",
+    "https://finwire.io/news/stock-markets-news/junk-bond-spreads-widen-42bp-despite-equity-rebound-a-year-end-warning",
+    "https://reflectionsofreality.substack.com/p/polymarketkalshi-macro-weekly-2026-058"
+   ],
+   "reference_class": "12-trading-day changes in ICE BofA US HY OAS during stress/widening regimes (e.g. Dec 2018, Mar-Apr 2025, Oct-Dec 2026)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6392,
+   "seconds": 92.7,
+   "usage": {
+    "num_turns": 19,
+    "input": 26,
+    "cache_read": 455933,
+    "cache_write": 34146,
+    "cache_write_1h": 34146,
+    "output": 6764,
+    "thinking": 1524,
+    "web_search": 6,
+    "cost_usd_envelope": 0.6391955999999999,
+    "duration_api_ms": 93009,
+    "fetch_raw": 2,
+    "fetch_raw_text": 2,
+    "fetch_raw_failed": 4,
+    "fetch_raw_http_other": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.54,
+     "25": 3.72,
+     "50": 3.91,
+     "75": 4.12,
+     "90": 4.4
+    },
+    "p_above_upper": 0.04
+   },
+   "dispersion_90_10": 0.8,
+   "dispersion_basis": "Recent 30-day daily log-change SD ~2.2-2.5% of a 3.91 level, scaled by sqrt(11 trading days) -> SD ~0.29-0.31pp, x2.56 -> ~0.77pp; widened slightly for fat right tail in a stress regime",
+   "reasoning": "Latest FRED print 3.91 (Dec 15, 2026), up from 2.60 in late Aug and 3.48 on Dec 3, after hawkish Fed hikes (Dec 9 to 4.00-4.25%) and AI-financing worries. Resolution falls on Jan 1, 2027, a market holiday, so the Dec 31 print should resolve it, about 11 trading days ahead. Momentum and a stressed regime skew risk toward wider spreads, while year-end seasonality and thin holiday liquidity often bring some tightening (2023 and 2025 tightened late in December). Median is roughly the random-walk value of 3.91, with a right-skewed tail and 4% for a move above 4.755 (needs about +85bp, as in the April 2025 spike). No Kalshi, Polymarket, Manifold or bookmaker market found.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2&cosd=2025-06-01",
+    "https://www.thornhillfinancialservices.net/market-commentary/market-commentary-december-14th-2026/",
+    "https://www.cnbc.com/2026/12/09/fed-rate-decision-december-2026-live-updates.html",
+    "https://tyriantrade.com/social/home/post/9b9d7bc7-be17-435c-9246-a53f953128f5",
+    "https://hdfcsky.com/news/dow-jones-falls-786-points-as-nvidia-slumps-and-wholesale-inflation-pressures-us-markets-dec-16-2026"
+   ],
+   "reference_class": "11-trading-day changes in the ICE BofA US HY OAS (FRED BAMLH0A0HYM2), weighted toward widening/stress regimes such as Oct 2025, Mar 2026 and Apr 2025"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4603,
+   "seconds": 82.1,
+   "usage": {
+    "num_turns": 15,
+    "input": 20,
+    "cache_read": 320333,
+    "cache_write": 16191,
+    "cache_write_1h": 16191,
+    "output": 6226,
+    "thinking": 1600,
+    "web_search": 5,
+    "cost_usd_envelope": 0.46026560000000005,
+    "duration_api_ms": 94261,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.57,
+     "25": 3.74,
+     "50": 3.93,
+     "75": 4.12,
+     "90": 4.34
+    },
+    "p_above_upper": 0.03
+   },
+   "dispersion_90_10": 0.69,
+   "dispersion_basis": "Current stressed-regime daily SD of HY OAS ~0.08pp x sqrt(11 trading days to Dec 31) = ~0.27pp, x2.56 = 0.69pp; widened slightly and right-skewed for fat-tailed stress regime",
+   "reasoning": "Resolves on the Dec 31, 2026 FRED print (Jan 1 holiday). Latest FRED value 3.91 (Dec 15), after widening from 2.60 in late Aug and 3.48 on Dec 3, driven by Fed hikes (Dec 9 to 4.00-4.25% with more signalled), an AI-linked equity/credit selloff, S&P -1.3% and VIX 25 on Dec 15. Random-walk anchor at current level; late-December seasonal tightening and mean reversion after spikes roughly offset momentum and a Dec-2018-style continuation risk, so median ~3.93 with right skew. No Polymarket/Kalshi/Manifold/bookmaker market on HY OAS found; Kalshi only lists Fed and 10Y-2Y contracts, which don't match. Upper escape (>4.755) priced ~3% for a disorderly year-end credit event.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+    "https://www.cbsnews.com/news/fomc-meeting-fed-interest-rate-decision-december-2026/",
+    "https://www.fixedincomenews.com.au/us-junk-bond-spreads-post-biggest-weekly-blowout-of-2026-as-cccs-lead-sell-off/",
+    "https://finwire.io/news/stock-markets-news/junk-bond-spreads-widen-42bp-despite-equity-rebound-a-year-end-warning",
+    "https://www.riotimesonline.com/global-economy-briefing-december-16-2026",
+    "https://tyriantrade.com/social/home/post/9b9d7bc7-be17-435c-9246-a53f953128f5"
+   ],
+   "reference_class": "11-trading-day changes in ICE BofA US HY OAS during elevated-volatility widening episodes (e.g. Dec 2018, Oct-Nov 2026), anchored on the latest FRED level"
+  }
+ ]
+}
