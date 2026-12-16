@@ -1,0 +1,234 @@
+{
+ "record_id": "2026-12-16-2f5daec5",
+ "question": "What will be the ending value of the UST 10Y Yield for these biweekly periods of Q4 2026? (Dec 21 - Jan 1)",
+ "question_id": 46241,
+ "url": "https://www.metaculus.com/questions/46014/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-16T17:13:27+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.0398,
+ "cdf_summary": {
+  "unit": "pp",
+  "scaling": {
+   "range_min": 4.255,
+   "range_max": 6.255,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 45,
+    "cdf_before": 0.0940610415,
+    "cdf_through": 0.1098399527
+   },
+   "50": {
+    "index": 62,
+    "cdf_before": 0.4936726068,
+    "cdf_through": 0.5202384575
+   },
+   "90": {
+    "index": 79,
+    "cdf_before": 0.8912758064,
+    "cdf_through": 0.9065058823
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 4.656666666666667,
+    "25": 4.763333333333333,
+    "50": 4.866666666666667,
+    "75": 4.973333333333334,
+    "90": 5.083333333333333
+   }
+  },
+  "phase1": {
+   "10": 4.656666666666667,
+   "25": 4.763333333333333,
+   "50": 4.866666666666667,
+   "75": 4.973333333333334,
+   "90": 5.083333333333333
+  },
+  "spread_phase1": 0.01
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-16T17:13:27+00:00",
+  "values_sha256": "1f6cc93471afd16ec89ee36719864633a2343050f4593b2e0dc07abb28abe745",
+  "spot_scoring_time": "2026-12-21T04:00:00+00:00",
+  "project_ids": [
+   33131
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 4.656666666666667,
+   "25": 4.763333333333333,
+   "50": 4.866666666666667,
+   "75": 4.973333333333334,
+   "90": 5.083333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.2767,
+   "seconds": 43.5,
+   "usage": {
+    "num_turns": 9,
+    "input": 12,
+    "cache_read": 165718,
+    "cache_write": 14181,
+    "cache_write_1h": 14181,
+    "output": 3420,
+    "thinking": 1049,
+    "web_search": 2,
+    "cost_usd_envelope": 0.2767306,
+    "duration_api_ms": 43657,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 4.66,
+     "25": 4.77,
+     "50": 4.87,
+     "75": 4.97,
+     "90": 5.08
+    }
+   },
+   "dispersion_90_10": 0.42,
+   "dispersion_basis": "Sampled 10-trading-day DGS10 changes in 2026 regime ~ +/-15-30bp (SD ~17-19bp); trimmed slightly for holiday-thin trading -> SD ~16.5bp x 2.56",
+   "reasoning": "Period ends Jan 1 (holiday), so resolves on Dec 31 DGS10 close, ~10 trading days from now. Current level ~4.86 (FRED Dec 14) / ~4.85-4.89 Dec 16. Fed hiked Dec 9 and signals 2027 hikes, but 10Y has drifted down from 5.07 and the curve is flattening; no strong directional edge, so median ~ current. Width from realized 10-day changes this year with slight holiday dampening; lower bound 4.255 needs a ~60bp drop (<0.5%), no escape mass declared. Kalshi daily/year-end markets exist but were inaccessible (HTTP 429); none found on Polymarket/Manifold.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+    "https://tradingeconomics.com/united-states/government-bond-yield",
+    "https://www.cnbc.com/2026/12/08/treasury-yields-fed-rate-decision-december.html",
+    "https://invezz.com/news/2026/12/10/us-treasuries-steady-after-fed-rate-hike-have-bond-yields-peaked/",
+    "https://political.org/2026/12/15/treasury-yield-curve-flattens-to-two-year-low-as-fed-hikes-leave-investors-unsure-what-bond-market-is-signaling/"
+   ],
+   "reference_class": "10-trading-day changes in DGS10 during 2025-2026, centered on the current level (random-walk)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.37,
+   "seconds": 60.0,
+   "usage": {
+    "num_turns": 13,
+    "input": 18,
+    "cache_read": 272347,
+    "cache_write": 18937,
+    "cache_write_1h": 18937,
+    "output": 5155,
+    "thinking": 1673,
+    "web_search": 2,
+    "cost_usd_envelope": 0.36996039999999997,
+    "duration_api_ms": 58900,
+    "fetch_raw": 4,
+    "fetch_raw_text": 3,
+    "fetch_raw_no_match": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 4.65,
+     "25": 4.76,
+     "50": 4.86,
+     "75": 4.97,
+     "90": 5.08
+    }
+   },
+   "dispersion_90_10": 0.42,
+   "dispersion_basis": "SD of daily DGS10 changes Oct-Dec 2026 ~5.8bp x sqrt(10 trading days) ~18bp, damped ~10% for holiday liquidity -> ~16.5bp x 2.56",
+   "reasoning": "Resolves on FRED DGS10 for Thu Dec 31, 2026, because Jan 1 is a market holiday. Latest prints: 4.86 (Dec 14) and 4.84 (Dec 15, Treasury). Intraday quotes on Dec 16 ranged from about 4.83 to 4.89. Anchor is a random walk from today's level, about 4.86. The Fed hiked to 4.00-4.25% on Dec 9 and signalled two more hikes in 2027. Yields have eased from 5.08 since early December while PPI and retail sales ran hot, so I see no strong directional drift. Trading Economics' quarter-end projection is 4.88. Realized vol is high (daily SD ~5.8bp), partly offset by thin holiday trading. Market check: Kalshi lists daily 10Y contracts but its page was rate-limited (HTTP 429), so I could not read prices. No Dec 31 contract found on Polymarket or Manifold; no bookmaker market found.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve",
+    "https://tradingeconomics.com/united-states/government-bond-yield",
+    "https://leprivatebanker.com/2026/12/11/treasury-rate-regime-after-the-feds-hike-yields-fall-on-the-week-as-futures-price-two-more-increases/"
+   ],
+   "reference_class": "10-trading-day changes in DGS10 in the 2025-2026 regime, random walk from the current level"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3931,
+   "seconds": 47.3,
+   "usage": {
+    "num_turns": 11,
+    "input": 16,
+    "cache_read": 240173,
+    "cache_write": 23008,
+    "cache_write_1h": 23008,
+    "output": 3862,
+    "thinking": 1015,
+    "web_search": 3,
+    "cost_usd_envelope": 0.39312559999999996,
+    "duration_api_ms": 51775,
+    "fetch_raw": 2,
+    "fetch_raw_text": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 4.66,
+     "25": 4.76,
+     "50": 4.87,
+     "75": 4.98,
+     "90": 5.09
+    }
+   },
+   "dispersion_90_10": 0.41,
+   "dispersion_basis": "Recent (Sep-Dec 2026) DGS10 daily change SD ~5-6bp x sqrt(11 trading days to Dec 31) ~16-18bp, slightly damped for holiday liquidity; x2.56 = ~0.41",
+   "reasoning": "Resolution date Jan 1 2027 is a market holiday, so value = DGS10 for Dec 31 2026 (~11 trading days ahead). Latest FRED print 4.86 (Dec 14); market quotes Dec 16 ~4.83-4.89 after a stronger retail sales/hot core PPI rebound off a 3-month low. Random-walk anchor at ~4.87 with ~16bp SD from recent realized vol. Kalshi KXNOTE10Y Dec 31 contract (thin, ~$5-16k volume/strike): P(>4.74)~0.78, P(>4.99)~0.22-0.25, P(>5.09)~0.045 — consistent with median ~4.88; used as a check, not blended mechanically. No Polymarket/Manifold market found. Fed hiked to 4.00-4.25% Dec 9; trend since mid-Nov is down but momentum is weak evidence over 2 weeks.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+    "https://tradingeconomics.com/united-states/government-bond-yield",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?event_ticker=KXNOTE10Y-26DEC31",
+    "https://www.cnbc.com/2026/12/08/treasury-yields-fed-rate-decision-december.html",
+    "https://kitco.com/news/article/2026-12-15/gold-and-silver-prices-rebound-despite-hotter-expected-core-ppi-kitco-am"
+   ],
+   "reference_class": "11-trading-day changes in DGS10 during the 2025-2026 regime (random walk from the current level)"
+  }
+ ]
+}
