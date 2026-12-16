@@ -1,0 +1,248 @@
+{
+ "record_id": "2026-12-16-8e27538a",
+ "question": "How much will Nasdaq-100 Futures total price returns exceed S&P 500 Futures in these biweekly periods of Q4 2026? (Dec 21 - Jan 1)",
+ "question_id": 46223,
+ "url": "https://www.metaculus.com/questions/46011/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-16T17:24:37+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.4446,
+ "cdf_summary": {
+  "unit": "pp",
+  "scaling": {
+   "range_min": -5.0,
+   "range_max": 5.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.015,
+  "above": 0.012333333299999971,
+  "quantile_buckets": {
+   "10": {
+    "index": 56,
+    "cdf_before": 0.0993278785,
+    "cdf_through": 0.1020644877
+   },
+   "50": {
+    "index": 102,
+    "cdf_before": 0.4929327703,
+    "cdf_through": 0.5056420053
+   },
+   "90": {
+    "index": 146,
+    "cdf_before": 0.8973283764,
+    "cdf_through": 0.900205836
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -1.9833333333333334,
+    "25": -0.8833333333333333,
+    "50": 0.08333333333333333,
+    "75": 1.0333333333333334,
+    "90": 2.1
+   },
+   "p_below_lower": 0.015,
+   "p_above_upper": 0.012333333333333333
+  },
+  "phase1": {
+   "10": -1.9833333333333334,
+   "25": -0.8833333333333333,
+   "50": 0.08333333333333333,
+   "75": 1.0333333333333334,
+   "90": 2.1
+  },
+  "spread_phase1": 0.05
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-16T17:24:37+00:00",
+  "values_sha256": "104df0d190544480a8f00f3791b2178a23955c9ed05dd2c187ff2de74171fa9f",
+  "spot_scoring_time": "2026-12-21T04:00:00+00:00",
+  "project_ids": [
+   33131
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -1.9833333333333334,
+   "25": -0.8833333333333333,
+   "50": 0.08333333333333333,
+   "75": 1.0333333333333334,
+   "90": 2.1
+  },
+  "p_below_lower": 0.015,
+  "p_above_upper": 0.012333333333333333
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3547,
+   "seconds": 65.1,
+   "usage": {
+    "num_turns": 11,
+    "input": 18,
+    "cache_read": 256740,
+    "cache_write": 15331,
+    "cache_write_1h": 15331,
+    "output": 5266,
+    "thinking": 1537,
+    "web_search": 2,
+    "cost_usd_envelope": 0.354652,
+    "duration_api_ms": 72772,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -2.1,
+     "25": -0.95,
+     "50": 0.05,
+     "75": 1.05,
+     "90": 2.2
+    },
+    "p_below_lower": 0.01,
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 4.2,
+   "dispersion_basis": "Daily NQ-ES spread SD ~0.6pp (blend of current stressed ~0.8pp and holiday-thinned ~0.45pp) x sqrt(8 trading days) ~1.7pp SD, x2.56 ~4.3pp; slight trim for holiday liquidity",
+   "reasoning": "Window: P0=Dec 18 close, P1=Dec 31 close (~8 trading days incl. Dec 24 half-day). Yahoo NQ=F/ES=F last 3 months show a high-vol tech-led selloff: NQ ~-20% vs ES ~-12% peak-to-trough, with single-day NQ-ES gaps of +/-1.6-2.1pp, i.e. NQ beta ~1.4-1.5 to ES. On Dec 15 the S&P 500 was at 6,893, down 6.1% month-to-date, with Fed hikes priced in and Nvidia under pressure, so spread volatility is about double normal. The median is ~0 because the directions offset: continued declines favour ES, a Santa/relief rally favours NQ, and tax-loss selling hurts tech. No Kalshi/Polymarket/Manifold market prices this spread (Kalshi only has year-end level markets), so there is no crowd anchor. Holiday thinning trims volatility somewhat. Fat tails, with ~1% escape mass beyond +/-5pp on each side.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES%3DF?range=3mo&interval=1d",
+    "https://investinglive.com/news/investinglive-americas-fx-news-wrap-15-dec-dow-and-nasdaq-erase-their-2026-gains/",
+    "https://kalshi.com/financials/stock-market-predictions",
+    "https://www.cnbc.com/2026/12/15/prediction-markets-sp-500-year-end-performance.html"
+   ],
+   "reference_class": "Biweekly (8-trading-day) NQ minus ES return differentials, Yahoo continuous futures, in elevated-volatility regimes (2022-style tech selloffs)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.638,
+   "seconds": 114.0,
+   "usage": {
+    "num_turns": 19,
+    "input": 24,
+    "cache_read": 403790,
+    "cache_write": 34566,
+    "cache_write_1h": 34566,
+    "output": 11677,
+    "thinking": 7432,
+    "web_search": 2,
+    "cost_usd_envelope": 0.6380490000000001,
+    "duration_api_ms": 118342,
+    "fetch_raw": 12,
+    "fetch_raw_text": 12
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -1.85,
+     "25": -0.8,
+     "50": 0.1,
+     "75": 1.0,
+     "90": 2.0
+    },
+    "p_below_lower": 0.015,
+    "p_above_upper": 0.012
+   },
+   "dispersion_90_10": 3.8,
+   "dispersion_basis": "Relative daily vol NQ-ES: last month realized ~0.72-0.92%/day (Yahoo NQ=F, ES=F), normal regime ~0.4%/day; blended ~0.52%/day x sqrt(8.5 trading days incl. Dec 18 open-to-close) ~1.5pp SD x 2.56 ~3.8",
+   "reasoning": "Period is Dec 18 close to Dec 31 close, about 8 trading days. The relative return is roughly zero-mean noise: NQ's higher beta and long-run outperformance add a slight positive drift. In Dec 2025 and Sep 2026, Yahoo's expiry-day close was the contract's final settlement price, then it switched to the March contract. March NQ carries a larger premium than ES because NDX pays lower dividends, a roll gift to NQ of about +0.12-0.16pp. Today's NQ=F/ES=F prices already sit about 1% above the indexes, suggesting the roll may have happened, so I take about half: +0.07pp. Current regime is high-vol (Nasdaq worst month in 4 years, recent relative daily moves up to 2pp), damped by holiday trading, so tails are wide. Kalshi year-end medians imply about +0.3pp NDX vs SPX from today: weak supportive evidence, not an anchor. No market prices the NQ-ES return gap directly.",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=1mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=1mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?period1=1765238400&period2=1766534400&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?period1=1765238400&period2=1766534400&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?range=1mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=1mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?period1=1765238400&period2=1766534400&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=1765238400&period2=1766534400&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?period1=1789344000&period2=1790294400&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?period1=1789344000&period2=1790294400&interval=1d",
+    "https://kalshi.com/financials/stock-market-predictions",
+    "https://www.benzinga.com/markets/equities/26/12/64058445/nasdaq-100-melts-down-as-wall-of-worry-builds"
+   ],
+   "reference_class": "Past ~8-trading-day windows of NQ=F minus ES=F percent returns (Yahoo continuous futures), 2025-2026, including contract roll effects"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4519,
+   "seconds": 82.9,
+   "usage": {
+    "num_turns": 11,
+    "input": 16,
+    "cache_read": 231887,
+    "cache_write": 22413,
+    "cache_write_1h": 22413,
+    "output": 8399,
+    "thinking": 4218,
+    "web_search": 2,
+    "cost_usd_envelope": 0.4518924,
+    "duration_api_ms": 89103,
+    "fetch_raw": 2,
+    "fetch_raw_text": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -2.0,
+     "25": -0.9,
+     "50": 0.1,
+     "75": 1.05,
+     "90": 2.1
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.015
+   },
+   "dispersion_90_10": 4.1,
+   "dispersion_basis": "Blend of normal-regime biweekly NQ-ES SD (~1.2pp) and Sep-Dec 2026 realized 9-day relative SD (~2.3pp from 12 windows of Yahoo NQ=F/ES=F closes), discounted for holiday liquidity -> SD ~1.6pp x 2.56",
+   "reasoning": "Period is Dec 18 close -> Dec 31 close (8 sessions incl. half-day Dec 24). Reference class: biweekly NQ-ES return spreads, mean ~0, SD ~1-1.3pp normally. Current regime is extremely volatile (AI-financing selloff, 3.7% inflation, Fed hikes): NQ -17% from Oct peak vs ES -11%, daily relative moves up to +/-2pp, 9-day spreads ranging -4.3 to +3.4 (SD ~2.3). Median nudged to +0.1 for the Dec->Mar contract roll (NQ carry exceeds ES by ~0.1pp, if Yahoo's Dec 18 print is still the Dec contract) and possible year-end tech rebound, offset by December seasonality favoring the S&P 500. No market prices this spread; Kalshi only has year-end level brackets (near-miss, context only).",
+   "sources": [
+    "https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ES=F?range=3mo&interval=1d",
+    "https://247wallst.com/investing/2026/12/11/the-nasdaqs-2026-gain-is-almost-gone-after-a-3-plunge/",
+    "https://kalshi.com/financials/stock-market-predictions",
+    "https://www.stonex.com/en-us/insights/nasdaq-vs-sandp-500-in-december-shows-tech-trailing-the-broad-index/"
+   ],
+   "reference_class": "Biweekly NQ minus ES futures percentage return spreads (Metaculus biweekly series / Yahoo history), adjusted for the Sep-Dec 2026 high-volatility regime"
+  }
+ ]
+}
