@@ -1,0 +1,252 @@
+{
+ "record_id": "2026-12-17-95697484",
+ "question": "What will be the average performance on ANIMA for AI models released between June 2026 and June 2027?",
+ "question_id": 43500,
+ "url": "https://www.metaculus.com/questions/43493/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-17T18:37:10+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 3.1804,
+ "cdf_summary": {
+  "unit": "",
+  "scaling": {
+   "range_min": 50.0,
+   "range_max": 90.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 97,
+    "cdf_before": 0.0873119688,
+    "cdf_through": 0.1008714525
+   },
+   "50": {
+    "index": 105,
+    "cdf_before": 0.3845631648,
+    "cdf_through": 0.50025
+   },
+   "90": {
+    "index": 114,
+    "cdf_before": 0.896999818,
+    "cdf_through": 0.9130202381
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 68.39999999999999,
+    "25": 70.46666666666667,
+    "50": 71.0,
+    "75": 71.64999999999999,
+    "90": 73.46666666666665
+   }
+  },
+  "phase1": {
+   "10": 68.39999999999999,
+   "25": 70.46666666666667,
+   "50": 71.0,
+   "75": 71.64999999999999,
+   "90": 73.46666666666665
+  },
+  "spread_phase1": 0.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-17T18:37:10+00:00",
+  "values_sha256": "cf2066ea9dabcf0f79c5c168e4c36b4bf827dc385ed2e654f5dc7809a18b3a9d",
+  "spot_scoring_time": "2026-06-14T13:30:00+00:00",
+  "project_ids": [
+   33016
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 68.39999999999999,
+   "25": 70.46666666666667,
+   "50": 71.0,
+   "75": 71.64999999999999,
+   "90": 73.46666666666665
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6344,
+   "seconds": 123.5,
+   "usage": {
+    "num_turns": 24,
+    "input": 30,
+    "cache_read": 540264,
+    "cache_write": 30926,
+    "cache_write_1h": 30926,
+    "output": 7083,
+    "thinking": 3188,
+    "web_search": 6,
+    "cost_usd_envelope": 0.6344478000000001,
+    "duration_api_ms": 104543,
+    "fetch_raw": 9,
+    "fetch_raw_text": 8,
+    "fetch_raw_failed": 4,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_no_match": 1,
+    "fetch_raw_http_404": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 68.3,
+     "25": 70.7,
+     "50": 71.0,
+     "75": 71.25,
+     "90": 72.6
+    }
+   },
+   "dispersion_90_10": 4.3,
+   "dispersion_basis": "Mixture: ~65% the board stays frozen, giving exactly 71.0 (GLM-5.2 is the only official in-window entry); ~35% new models are added, with the in-window average ~N(70.5, 3.5) based on the SD of official frontier-model ANIMA scores (~6) shrunk by averaging with GLM-5.2. Mixture 10-90 width is about 4.3.",
+   "reasoning": "Official ANIMA board (legacy) has had no new model added since June 2026 (Benchmark Almanac read of Dec 1, 2026). The only official entry released after May 31, 2026 is GLM-5.2 (released June 13, 2026) at 71.0; Gemini 3.5 Flash (May 19) is excluded. Base case (~65%): no more additions, so the result is 71.0. Otherwise new frontier/open models get added; official scores range 51-77, so the average spreads around 70-71 with a slight downside skew (some Claude Sonnet/Opus 4.5 entries scored low). Metaculus community forecast is 71.4 (65 forecasters, Dec 16, 2026), consistent with this. No Polymarket, Manifold or Kalshi market found.",
+   "sources": [
+    "https://www.benchmarkalmanac.com/benchmarks/anima/",
+    "https://safetyevidence.org/evals/anima/",
+    "https://www.compassionml.com/compassion-bench",
+    "https://www.compassionml.com/news",
+    "https://uj-animal-futures-update.netlify.app/",
+    "https://github.com/brianlzhou/benchmark-almanac/issues/31",
+    "https://www.morphllm.com/glm-5-2 (search result: GLM-5.2 released June 13, 2026)",
+    "https://codersera.com/blog/gemini-3-5-release-date-whats-new-2026/ (search result: Gemini 3.5 Flash May 19, 2026)"
+   ],
+   "reference_class": "Official ANIMA leaderboard entries for models already evaluated; the in-window subset is currently only GLM-5.2. The spread of official frontier-model scores (2025-26 releases, n=18) is used for what a newly added model would score."
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.196,
+   "seconds": 187.4,
+   "usage": {
+    "num_turns": 43,
+    "input": 52,
+    "cache_read": 1114359,
+    "cache_write": 62834,
+    "cache_write_1h": 62834,
+    "output": 10928,
+    "thinking": 4880,
+    "web_search": 11,
+    "cost_usd_envelope": 1.1959808,
+    "duration_api_ms": 162458,
+    "fetch_raw": 20,
+    "fetch_raw_text": 19,
+    "fetch_raw_failed": 5,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_no_match": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 70.4,
+     "25": 70.9,
+     "50": 71.0,
+     "75": 71.3,
+     "90": 73.3
+    }
+   },
+   "dispersion_90_10": 2.9,
+   "dispersion_basis": "Mixture: ~68% point mass at 71.0 (GLM-5.2 sole qualifying model, frozen legacy board) + ~32% component ~N(72, 2.5) for added models (recent frontier ANIMA spread 70-77); implied 10-90 width ~2.9",
+   "reasoning": "The safetyevidence.org mirror of the ANIMA board lists 22 official scores. The only one released after May 31, 2026 is GLM-5.2 (released 2026-06-16), at 0.7101, i.e. 71.0. CaML now calls ANIMA a legacy board. TAC has official scores for many post-June models (Opus 4.8, Opus 5, Fable 5, Sonnet 5, GPT-5.6, Gemini 3.7 Flash, Kimi K3, Grok 4.6) but ANIMA has none, and safetyevidence ran GPT-5.6-Luna on ANIMA itself. So the status quo is a resolution near 71.0. The remaining ~30% covers models being added before Sep 2027, or the mirror being stale; recent frontier models scored 70-77, which would pull the average up to about 72-74. No Polymarket, Kalshi, Manifold or bookmaker market was found. The Metaculus twin (#43493) aggregate is hidden; unverified search snippets showed ~71.3 and ~74.4.",
+   "sources": [
+    "https://safetyevidence.org/evals/anima/",
+    "https://safetyevidence.org/evals/tac/",
+    "https://safetyevidence.org/models/glm-5.2/",
+    "https://safetyevidence.org/models/claude-opus-4.8/",
+    "https://www.compassionml.com/results-and-news",
+    "https://www.metaculus.com/api/posts/43493/",
+    "https://huggingface.co/datasets/CompassioninMachineLearning/anima",
+    "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/anima",
+    "https://faunalytics.org/compassionbench-a-new-way-to-measure-whether-ai-actually-cares-about-animals/",
+    "https://arxiv.org/html/2606.26102"
+   ],
+   "reference_class": "Leaderboard-maintenance base rate: models released after May 31, 2026 that have appeared on the legacy ANIMA board in the June-Dec 2026 window (1 of roughly 15+ notable releases that got official TAC scores), plus ANIMA official scores of 2026 frontier models (70-77)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.35,
+   "seconds": 192.9,
+   "usage": {
+    "num_turns": 39,
+    "input": 50,
+    "cache_read": 1192370,
+    "cache_write": 78214,
+    "cache_write_1h": 78214,
+    "output": 9969,
+    "thinking": 4090,
+    "web_search": 11,
+    "cost_usd_envelope": 1.3499780000000001,
+    "duration_api_ms": 146647,
+    "fetch_raw": 20,
+    "fetch_raw_text": 20,
+    "fetch_raw_failed": 3,
+    "fetch_raw_http_other": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 66.5,
+     "25": 69.8,
+     "50": 71.0,
+     "75": 72.4,
+     "90": 74.5
+    }
+   },
+   "dispersion_90_10": 8.0,
+   "dispersion_basis": "Mixture: ~45% near-point-mass at GLM-5.2's 71.0 (only official in-window entry found) plus averages over 1-4 added models drawn from the 2026 ANIMA score distribution (SD ~6-7 pts across 22 listed models, mostly 69-77, Claude outliers 51-59); averaging over a few models gives a 10-90 width of about 8 points",
+   "reasoning": "safetyevidence.org mirrors the CompassionBench ANIMA board: 22 models, 18 official. The only official entry released after May 31, 2026 is GLM-5.2 (released Jun 13-16) at 71.01. DeepSeek V4, GPT-5.5, Opus 4.7 and Gemini 3.5 Flash (released May 19) predate the window. compassionbench.com/anima now labels ANIMA '1st gen · legacy', with frontier models in overlapping confidence intervals and the board kept as a yardstick for open-source models, so few further additions are expected. Recent open models (DeepSeek, MiniMax, Gemma, gpt-oss) score 69-77. Tails: a weak model or low-scoring Claude-type entry on the low side; a judge change (GPT-5.6 Luna judge for models added from Aug 2026) could shift either way. The Metaculus twin question's community estimate is about 71.3 (70.2-74.4), seen in a search snippet only; no Polymarket, Kalshi, Manifold or bookmaker market was found.",
+   "sources": [
+    "https://safetyevidence.org/evals/anima/",
+    "https://safetyevidence.org/data/rankings.csv",
+    "https://safetyevidence.org/data/evals.csv",
+    "https://r.jina.ai/https://compassionbench.com/anima",
+    "https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/main/src/inspect_evals/anima/README.md",
+    "https://www.compassionml.com/news",
+    "https://faunalytics.org/compassionbench-a-new-way-to-measure-whether-ai-actually-cares-about-animals/",
+    "https://www.metaculus.com/questions/43493/what-will-june-26-to-june-27-models-score-on-anima/"
+   ],
+   "reference_class": "ANIMA overall mean scores of 2026-released models on the CompassionBench leaderboard (n about 22 via safetyevidence mirror)"
+  }
+ ]
+}
