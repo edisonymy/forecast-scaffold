@@ -1,0 +1,234 @@
+{
+ "record_id": "2026-12-17-7205c9d4",
+ "question": "What will Turkey's Consumer Confidence Index be for December 2026?",
+ "question_id": 47293,
+ "url": "https://www.metaculus.com/questions/47042/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-17T18:07:28+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.8757,
+ "cdf_summary": {
+  "unit": "index points",
+  "scaling": {
+   "range_min": 77.95,
+   "range_max": 96.05,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 182,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 67,
+    "cdf_before": 0.0956171341,
+    "cdf_through": 0.107425974
+   },
+   "50": {
+    "index": 87,
+    "cdf_before": 0.4803046332,
+    "cdf_through": 0.5036332049
+   },
+   "90": {
+    "index": 107,
+    "cdf_before": 0.8905589161,
+    "cdf_through": 0.9035722655
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 84.03333333333335,
+    "25": 85.43333333333334,
+    "50": 86.63333333333333,
+    "75": 87.83333333333333,
+    "90": 89.13333333333333
+   }
+  },
+  "phase1": {
+   "10": 84.03333333333335,
+   "25": 85.43333333333334,
+   "50": 86.63333333333333,
+   "75": 87.83333333333333,
+   "90": 89.13333333333333
+  },
+  "spread_phase1": 1.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-17T18:07:29+00:00",
+  "values_sha256": "aacf57cca248e68145fdbc547247a0f9f6f1bf643c2b90378ef18711337864e7",
+  "spot_scoring_time": "2026-12-17T21:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 84.03333333333335,
+   "25": 85.43333333333334,
+   "50": 86.63333333333333,
+   "75": 87.83333333333333,
+   "90": 89.13333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6773,
+   "seconds": 395.7,
+   "usage": {
+    "num_turns": 18,
+    "input": 22,
+    "cache_read": 333415,
+    "cache_write": 29747,
+    "cache_write_1h": 29747,
+    "output": 5844,
+    "thinking": 2224,
+    "web_search": 8,
+    "cost_usd_envelope": 0.6772570000000001,
+    "duration_api_ms": 122577,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 84.4,
+     "25": 85.8,
+     "50": 87.0,
+     "75": 88.2,
+     "90": 89.6
+    }
+   },
+   "dispersion_90_10": 5.1,
+   "dispersion_basis": "SD of recent TURKSTAT CCI monthly changes ~2.0 pts (incl. Oct-26 -7.1 shock, typical moves 1.5-2.5) x 2.56",
+   "reasoning": "Nov-2026 TURKSTAT CCI 86.8 (Oct 84.8 after fund-crisis crash from Sep 91.9); random-walk anchor at 86.8 with partial mean-reversion toward pre-shock ~90 nudging up. Bloomberg HT Dec prelim +3.1% (consumption tendency +16.6% on year-end campaigns, which maps to TURKSTAT's durable-spending sub-index) but its expectations sub-index -1.1%, and BHT diverged from TURKSTAT in Nov. Negatives: de facto tightening (repo auctions halted, 39% funding), heavy FX sales, stock/gold declines, Iran-war energy risk; positives: monthly CPI slowed to 1.11%, lira stable. Dec-2025 fell 1.8%. Net: median ~87.0, symmetric ~2-pt SD. No prediction market or consensus found (TE model 86.0 for quarter-end).",
+   "sources": [
+    "https://www.dailysabah.com/business/economy/turkish-consumer-confidence-rebounds-24-in-november",
+    "https://tradingeconomics.com/turkey/consumer-confidence",
+    "https://www.karar.com/ekonomi-haberleri/tuketici-guven-endeksi-868-oldu-2085223",
+    "https://www.endeks24.com/tuketici-guven-endeksi-ekimde-848e-geriledi",
+    "https://www.foreks.com/haber/detay/6b22389c02cc4f6e734a3901/PICNEWS/tr/bloomberg-ht-tuketici-guven-endeksi-aralikta-yukseldi-yil-sonu-kampanyalari-tuketim-egilimini-artirdi-16-12-26/",
+    "https://www.bloomberght.com/bloomberg-ht-tuketici-guven-on-endeksi-2024-ten-beri-en-dusuk-seviyede-3794709",
+    "https://www.turkishminute.com/2026/12/10/turkeys-central-bank-holds-key-interest-rate-at-36-percent/"
+   ],
+   "reference_class": "TURKSTAT consumer confidence month-over-month changes 2023-2026 (random walk from prior print), incl. post-shock recovery months"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4909,
+   "seconds": 63.8,
+   "usage": {
+    "num_turns": 12,
+    "input": 14,
+    "cache_read": 181337,
+    "cache_write": 24433,
+    "cache_write_1h": 24433,
+    "output": 3895,
+    "thinking": 1357,
+    "web_search": 6,
+    "cost_usd_envelope": 0.49094439999999995,
+    "duration_api_ms": 84418,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 84.3,
+     "25": 85.7,
+     "50": 86.9,
+     "75": 88.1,
+     "90": 89.4
+    }
+   },
+   "dispersion_90_10": 5.1,
+   "dispersion_basis": "SD of monthly changes in Turkey CCI 2026 ~1.3 ex-outlier, ~2.7 incl. Oct -7.1 shock; blended SD ~2.0 x 2.56 = 5.1",
+   "reasoning": "Nov 2026 CCI = 86.8 (from 84.8 Oct, after a fund-scandal shock off 91.9 Sep). One-month persistence is the anchor. Small upside from continued post-shock recovery and November inflation easing to 30.08%. Offsetting downside from the CBRT holding at 36% on Dec 10, weakening domestic demand, reserve pressure and mixed December seasonality (2023 -3.9%, 2025 -1.8%). The only other forecast found is Trading Economics' model estimate of 86.0. Release due Dec 21; no human market found.",
+   "sources": [
+    "https://www.dailysabah.com/business/economy/turkish-consumer-confidence-rebounds-24-in-november",
+    "https://tradingeconomics.com/turkey/consumer-confidence",
+    "https://uk.investing.com/economic-calendar/turkish-consumer-confidence-615",
+    "https://www.karar.com/ekonomi-haberleri/tuketici-guven-endeksi-868-oldu-2085223",
+    "https://www.turkishminute.com/2026/12/10/turkeys-central-bank-holds-key-interest-rate-at-36-percent/",
+    "https://bazaartimes.com/turkiye-consumer-confidence-falls-7-7-to-84-8-in-october/"
+   ],
+   "reference_class": "Month-over-month changes in TURKSTAT/CBRT Consumer Confidence Index, 2023-2026, incl. December readings"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7075,
+   "seconds": 106.3,
+   "usage": {
+    "num_turns": 17,
+    "input": 20,
+    "cache_read": 300988,
+    "cache_write": 31951,
+    "cache_write_1h": 31951,
+    "output": 6629,
+    "thinking": 3184,
+    "web_search": 9,
+    "cost_usd_envelope": 0.7074516000000001,
+    "duration_api_ms": 128339,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 83.4,
+     "25": 84.8,
+     "50": 86.0,
+     "75": 87.2,
+     "90": 88.4
+    }
+   },
+   "dispersion_90_10": 5.0,
+   "dispersion_basis": "Assumed SD of monthly TURKSTAT CCI changes ~1.9-2.0 pts (calm months ~1.3-1.5, fat tail from Oct-2026 -7.1 shock) x 2.56",
+   "reasoning": "Nov 2026 = 86.8 after Oct shock (84.8) from the fund crisis; Sep was 91.9. The Dec survey (first half of month) captures the post-Nov-13 lira stress: ~$20bn FX sales, de facto tightening via repo suspension on Nov 26, inflation up to 30.08%, BIST still falling into mid-December. Bloomberg HT Dec preliminary expectations sub-index fell 1.1%, but its overall index rose 3.1% on year-end campaigns; it diverged from TURKSTAT in Nov, so it is a weak signal. Partial mean reversion toward the pre-shock ~90 level offsets this. Net: slight decline from 86.8, median 86.0. No market found on Polymarket, Kalshi, Manifold or bookmakers, and no consensus found.",
+   "sources": [
+    "https://www.dailysabah.com/business/economy/turkish-consumer-confidence-rebounds-24-in-november",
+    "https://tradingeconomics.com/turkey/consumer-confidence",
+    "https://www.gundemar.com/endeksler/tuketici-guven-endeksi",
+    "https://www.foreks.com/haber/detay/6b22389c02cc4f6e734a3901/PICNEWS/tr/bloomberg-ht-tuketici-guven-endeksi-aralikta-yukseldi-yil-sonu-kampanyalari-tuketim-egilimini-artirdi-16-12-26/",
+    "https://www.turkishminute.com/2026/12/07/turkey-has-sold-20-billion-to-support-lira-since-november-13-jpmorgan/",
+    "https://www.bloomberg.com/news/articles/2026-10-22/turkey-consumer-confidence-slumps-most-in-years-after-fund-rout",
+    "https://www.turkiyetoday.com/business/turkiye-consumer-confidence-slips-18-in-december-to-835-3211602"
+   ],
+   "reference_class": "Month-over-month changes in TURKSTAT consumer confidence index 2024-2026 (random walk from prior month)"
+  }
+ ]
+}
