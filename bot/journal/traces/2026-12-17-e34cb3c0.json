@@ -1,0 +1,244 @@
+{
+ "record_id": "2026-12-17-e34cb3c0",
+ "question": "What will be Mexico's forecasted meat consumption for 2027?",
+ "question_id": 43598,
+ "url": "https://www.metaculus.com/questions/43601/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-17T18:18:56+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 3.1833,
+ "cdf_summary": {
+  "unit": "1000 MT CWE",
+  "scaling": {
+   "range_min": 10000.0,
+   "range_max": 12000.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 68,
+    "cdf_before": 0.0928760696,
+    "cdf_through": 0.1165796933
+   },
+   "50": {
+    "index": 79,
+    "cdf_before": 0.4918099825,
+    "cdf_through": 0.5354260393
+   },
+   "90": {
+    "index": 90,
+    "cdf_before": 0.8923816357,
+    "cdf_through": 0.9128153414
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 10643.333333333334,
+    "25": 10716.666666666666,
+    "50": 10781.666666666666,
+    "75": 10846.666666666666,
+    "90": 10925.0
+   }
+  },
+  "phase1": {
+   "10": 10643.333333333334,
+   "25": 10716.666666666666,
+   "50": 10781.666666666666,
+   "75": 10846.666666666666,
+   "90": 10925.0
+  },
+  "spread_phase1": 75.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-17T18:18:56+00:00",
+  "values_sha256": "1c67de53c7e6c06550466d324a8375d44cb2b0cb2030cb211c4adcd504b085c6",
+  "spot_scoring_time": "2026-06-14T13:30:00+00:00",
+  "project_ids": [
+   33016
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 10643.333333333334,
+   "25": 10716.666666666666,
+   "50": 10781.666666666666,
+   "75": 10846.666666666666,
+   "90": 10925.0
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 1.2817,
+   "seconds": 181.0,
+   "usage": {
+    "num_turns": 33,
+    "input": 44,
+    "cache_read": 855080,
+    "cache_write": 47924,
+    "cache_write_1h": 47924,
+    "output": 10787,
+    "thinking": 4928,
+    "web_search": 13,
+    "cost_usd_envelope": 1.281673,
+    "duration_api_ms": 176019,
+    "fetch_raw": 7,
+    "fetch_raw_text": 7,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 10640.0,
+     "25": 10720.0,
+     "50": 10790.0,
+     "75": 10860.0,
+     "90": 10950.0
+    }
+   },
+   "dispersion_90_10": 300.0,
+   "dispersion_basis": "Reconstruction error of the Oct-2026 official components from rounded published figures (pork ±15, chicken ±60, beef ±60; combined SD ~85) plus ~25% chance resolver uses a later Jan/Apr-2027 revision (SD of revisions ~100) -> combined SD ~115 x 2.56 ~ 300",
+   "reasoning": "USDA's first 2027 forecast was published Oct 9 2026 (Livestock & Poultry: World Markets and Trade), so the value is effectively fixed; I reconstructed it from components. Pork: prod 1.49 + imports 1.76 - exports 0.24 = ~3,010. Chicken: Post/official +3% to ~5.5 MMT (prod +2% ~4.3-4.4, imports +4% ~1.1-1.15) -> ~5,490. Beef: official exports +7.5%, imports -5%, production up; Post had 2.2 MMT with a larger +25% export jump, so official likely ~2,270-2,330. Total ~10,790. Metaculus community ~10.7-10.9k (consistent); no Polymarket/Kalshi/Manifold market found. Residual risk is component rounding and resolver possibly reading a revised later value.",
+   "sources": [
+    "https://meatingplace.com/daily-livestock-report-usda-forecasts-higher-global-chicken-production-flat-beef-and-pork-markets/",
+    "https://www.3tres3.com/en-af/latest_swine_news/global-swine-production-usdas-initial-estimates-for-2027_731/",
+    "https://americanporkclub.com/Home/news/news-whole-world/global-pork-production-forecast-2027",
+    "https://www.wlj.net/an-update-on-global-beef-trade-numbers/",
+    "https://meatingplace.com/daily-livestock-report-what-usdas-latest-revisions-mean-for-2027-meat-supplies/",
+    "https://www.opportimes.com/en/projection-of-poultry-meat-imports-into-mexico/",
+    "WebSearch snippets of USDA FAS GAIN Mexico Livestock and Products Annual (Aug 2026) and Poultry and Products Annual 2026"
+   ],
+   "reference_class": "USDA PSD year-ahead Mexico meat (beef+chicken+pork) consumption first forecasts, 2020-2026: annual growth +3-4% (~+300-420k MT/yr) applied to 2026 level ~10,600"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9125,
+   "seconds": 123.8,
+   "usage": {
+    "num_turns": 28,
+    "input": 36,
+    "cache_read": 616236,
+    "cache_write": 37475,
+    "cache_write_1h": 37475,
+    "output": 8021,
+    "thinking": 3398,
+    "web_search": 11,
+    "cost_usd_envelope": 0.9125072000000004,
+    "duration_api_ms": 126787,
+    "fetch_raw": 4,
+    "fetch_raw_failed": 6,
+    "fetch_raw_http_other": 5,
+    "fetch_raw_text": 3,
+    "fetch_raw_no_match": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 10690.0,
+     "25": 10755.0,
+     "50": 10815.0,
+     "75": 10875.0,
+     "90": 10945.0
+    }
+   },
+   "dispersion_90_10": 255.0,
+   "dispersion_basis": "Reconstruction error of the already-published Oct-2026 PSD 2027 figure: beef SD~60, chicken SD~40, pork SD~25, plus revision risk to Apr-2027 SD~50 -> combined SD~95-100 x 2.56",
+   "reasoning": "USDA FAS published its first 2027 Mexico forecasts in the Oct 9, 2026 Livestock & Poultry circular, so this is reconstruction, not true forecasting. Pork: official Oct numbers (prod 1.49, imports 1.76, exports 0.24 MMT) imply ~3,010. Chicken: attache annual says consumption +3% to 5.5 MMT (prod 4.4, imports ~1.1) -> ~5,450-5,500. Beef: attache says consumption -4% to 2.2 MMT on a 25% export jump; official Oct is more conservative (exports +8%, imports -5%), implying ~2,280-2,360. Sum ~10,810 vs 10,601 for 2026. Main uncertainty is the beef figure and possible later revisions. No Polymarket, Kalshi, Manifold or bookmaker market found.",
+   "sources": [
+    "https://www.3tres3.com/en/latest_swine_news/global-swine-production-usdas-initial-estimates-for-2027_22955/",
+    "https://avinews.com/en/asia-demand-reshapes-global-chicken-trade-usda-report/",
+    "https://meatingplace.com/usda-revises-meat-production-forecasts-heading-into-2027/",
+    "https://www.fas.usda.gov/data/gain/2026/08/mexico-livestock-and-products-annual (search snippets)",
+    "https://www.fas.usda.gov/data/gain/2026/08/mexico-poultry-and-products-annual (search snippets)",
+    "https://apps.fas.usda.gov/psdonline/circulars/livestock_poultry.pdf (search snippets)"
+   ],
+   "reference_class": "Year-over-year change in USDA PSD Mexico combined beef+chicken+pork domestic consumption, 2020-2026 (+300 to +420 per year)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.9891,
+   "seconds": 138.7,
+   "usage": {
+    "num_turns": 26,
+    "input": 36,
+    "cache_read": 621328,
+    "cache_write": 40680,
+    "cache_write_1h": 40680,
+    "output": 9178,
+    "thinking": 4403,
+    "web_search": 9,
+    "cost_usd_envelope": 0.9891076000000001,
+    "duration_api_ms": 137791,
+    "fetch_raw": 4,
+    "fetch_raw_failed": 3,
+    "fetch_raw_http_other": 3,
+    "fetch_raw_text": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 10600.0,
+     "25": 10675.0,
+     "50": 10740.0,
+     "75": 10805.0,
+     "90": 10880.0
+    }
+   },
+   "dispersion_90_10": 280.0,
+   "dispersion_basis": "Component uncertainty about already-published Oct-2026 PSD values (beef SD~80, chicken SD~60, pork SD~30, combined ~105) plus possible Jan/Apr 2027 revisions; 105 x 2.56 ≈ 270-280",
+   "reasoning": "The first USDA 2027 meat forecasts came out in the October 2026 Livestock & Poultry circular, so this is a reconstruction of an existing number. Pork: USDA Oct has Mexico at production 1.49 Mt, imports 1.76 Mt, exports 0.24 Mt, so consumption is about 3,010 (vs 2,955 in 2026). Chicken: the Post (attaché) annual forecasts 2027 consumption +3% to about 5.5 Mt, about 5,460-5,500. Beef: Post forecasts consumption -4% to about 2.2 Mt with exports +25%, but USDA Oct shows Mexican beef production rising, so the official figure is likely about 2,200-2,320. Sum is about 10,740. No crowd market found (Polymarket, Manifold, Kalshi, bookmakers).",
+   "sources": [
+    "https://www.3tres3.com/en/latest_swine_news/global-swine-production-usdas-initial-estimates-for-2027_22955/",
+    "https://www.wlj.net/an-update-on-global-beef-trade-numbers/",
+    "https://meatingplace.com/usda-revises-meat-production-forecasts-heading-into-2027/",
+    "https://www.foodbusinessmea.com/mexico-chicken-demand-projected-to-rise-3-as-world-cup-tourism-lifts-consumption-usda/",
+    "https://apps.fas.usda.gov/psdonline/circulars/livestock_poultry.pdf",
+    "https://www.fas.usda.gov/data/gain/2026/08/mexico-livestock-and-products-annual",
+    "https://www.fas.usda.gov/data/gain/2026/08/mexico-poultry-and-products-annual"
+   ],
+   "reference_class": "USDA PSD year-over-year changes in Mexico combined beef+chicken+pork domestic consumption, 2020-2026 (+3.3% to +4.2%/yr, average about +350k MT)"
+  }
+ ]
+}
