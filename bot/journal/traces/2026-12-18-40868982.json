@@ -1,0 +1,245 @@
+{
+ "record_id": "2026-12-18-40868982",
+ "question": "How much will Nvidia's stock price returns exceed Apple's in these biweekly periods of Q4 2026? (Dec 21 - Jan 1)",
+ "question_id": 47423,
+ "url": "https://www.metaculus.com/questions/47176/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-18T12:32:29+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.4319,
+ "cdf_summary": {
+  "unit": "pp",
+  "scaling": {
+   "range_min": -15.0,
+   "range_max": 15.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.0533333333,
+  "above": 0.06000000000000005,
+  "quantile_buckets": {
+   "10": {
+    "index": 23,
+    "cdf_before": 0.0978316741,
+    "cdf_through": 0.100440253
+   },
+   "50": {
+    "index": 103,
+    "cdf_before": 0.4967666667,
+    "cdf_through": 0.5036272361
+   },
+   "90": {
+    "index": 182,
+    "cdf_before": 0.8977214254,
+    "cdf_through": 0.9003765966
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -9.333333333333334,
+    "25": -4.633333333333334,
+    "50": 0.3,
+    "75": 5.1000000000000005,
+    "90": 9.766666666666667
+   },
+   "p_below_lower": 0.05333333333333334,
+   "p_above_upper": 0.06
+  },
+  "phase1": {
+   "10": -9.333333333333334,
+   "25": -4.633333333333334,
+   "50": 0.3,
+   "75": 5.1000000000000005,
+   "90": 9.766666666666667
+  },
+  "spread_phase1": 0.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-18T12:32:31+00:00",
+  "values_sha256": "5431f49958c3e8042e2172790ba643d97fe685ba6342d4fe18cae40e755ed596",
+  "spot_scoring_time": "2026-12-18T15:30:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -9.333333333333334,
+   "25": -4.633333333333334,
+   "50": 0.3,
+   "75": 5.1000000000000005,
+   "90": 9.766666666666667
+  },
+  "p_below_lower": 0.05333333333333334,
+  "p_above_upper": 0.06
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4925,
+   "seconds": 81.3,
+   "usage": {
+    "num_turns": 11,
+    "input": 14,
+    "cache_read": 191863,
+    "cache_write": 24650,
+    "cache_write_1h": 24650,
+    "output": 4952,
+    "thinking": 1870,
+    "web_search": 4,
+    "cost_usd_envelope": 0.4925086000000001,
+    "duration_api_ms": 98325,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -8.5,
+     "25": -4.0,
+     "50": 0.3,
+     "75": 4.5,
+     "90": 9.0
+    },
+    "p_below_lower": 0.06,
+    "p_above_upper": 0.07
+   },
+   "dispersion_90_10": 17.0,
+   "dispersion_basis": "NVDA realized daily vol ~4.7% (last 20 sessions ex the +31% day), haircut to ~3.8% for holiday week; AAPL ~2%; corr ~0.4 -> spread SD ~3.3%/day x sqrt(7.5 days) ~ 9pp, x2.56 ~ 23pp unconditional; conditional on staying inside [-15,15] after ~13% tail mass outside, 10-90 width ~17pp",
+   "reasoning": "Window: P0 = Dec 18 adj close, P1 = Dec 31 close (~7.5 trading days incl. Dec 24 half-day). The reference class (past biweekly NVDA-AAPL return spreads) centers near 0, so the median is ~0. NVDA is in a crisis-level volatility regime: down 42% from its October high, a CEO board investigation, SEC/DOJ inquiries, export-control hearings, daily moves of -14%/+31%/+12% in the last month, realized vol ~4.7%/day. AAPL is also elevated (~2%/day, -7% in a week). Holiday trading dampens this somewhat, but the spread SD is still ~8-9pp, so I price fat tails, with ~6-7% on each side beyond +/-15pp. No human market prices this contract (Manifold candidate is unrelated; OKX has only daily NVDA price thresholds).",
+   "sources": [
+    "https://stockanalysis.com/stocks/nvda/history/",
+    "https://www.fool.com/coverage/stock-market-today/2026/12/16/stock-market-today-dec-16-nvidia-rises-after-beijing-readout-on-expanded-chip-exports/",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-15-2026/",
+    "https://www.economies.com/investing/stocks/is-nvidia-stock-a-good-buy-after-its-12-jump-dec-2026-233",
+    "https://www.heygotrade.com/en/news/apple-aapl-stock-news-december-11-2026/",
+    "https://www.euronews.com/2026/12/18/nvidia-shares-jump-nearly-12-as-lutnick-says-ceo-jensen-huang-shouldnt-face-charges",
+    "https://247wallst.com/investing/2026/12/17/apple-stock-sinks-to-its-lowest-since-september/",
+    "https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-call"
+   ],
+   "reference_class": "Biweekly NVDA minus AAPL return spreads, 2024-2026, scaled to the current high-volatility NVDA regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.3931,
+   "seconds": 65.8,
+   "usage": {
+    "num_turns": 8,
+    "input": 10,
+    "cache_read": 123641,
+    "cache_write": 20839,
+    "cache_write_1h": 20839,
+    "output": 4643,
+    "thinking": 2353,
+    "web_search": 3,
+    "cost_usd_envelope": 0.3931422,
+    "duration_api_ms": 79535,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -10.5,
+     "25": -5.4,
+     "50": 0.3,
+     "75": 5.8,
+     "90": 10.8
+    },
+    "p_below_lower": 0.05,
+    "p_above_upper": 0.06
+   },
+   "dispersion_90_10": 21.0,
+   "dispersion_basis": "NVDA 15-session realized daily SD ~4.6%, AAPL ~1.8%, corr ~0.45 -> diff daily SD ~4.1% x sqrt(7.5 trading days) ~11pp, haircut to ~8.5pp for holiday-week thin trading / vol mean reversion; x2.56 ~ 21.8, conditional-on-range truncation trims slightly",
+   "reasoning": "Window: Dec 18 close (P0) to Dec 31 close (P1), ~7.5 effective trading days incl. Dec 24 half-day. Expected relative return ~0; the forecast is about spread. NVDA is in an extreme vol regime (-42% from Oct peak; daily moves of +31%, -14%, -7.8%, +11.75% in the past month; governance/spy scandal, 10-Q material weakness, export-control and indictment headlines), so the NVDA-AAPL difference has ~9pp 2-week SD with fat tails. Slightly positive median on rebound momentum, but basically symmetric. ~5-6% per side tail mass beyond +/-15pp from headline-driven jumps. No human market matches this contract.",
+   "sources": [
+    "https://stockanalysis.com/stocks/nvda/history/",
+    "https://www.fool.com/coverage/stock-market-today/2026/12/16/stock-market-today-dec-16-nvidia-rises-after-beijing-readout-on-expanded-chip-exports/",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-15-2026/",
+    "https://www.euronews.com/2026/12/18/nvidia-shares-jump-nearly-12-as-lutnick-says-ceo-jensen-huang-shouldnt-face-charges",
+    "https://247wallst.com/investing/2026/12/17/apple-stock-sinks-to-its-lowest-since-september/",
+    "https://www.tokenpost.com/news/investing/77370"
+   ],
+   "reference_class": "Two-week NVDA minus AAPL return differences in high-volatility regimes (realized NVDA vol ~70%+ annualized), scaled from recent daily return dispersion"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5462,
+   "seconds": 98.0,
+   "usage": {
+    "num_turns": 12,
+    "input": 16,
+    "cache_read": 226386,
+    "cache_write": 26022,
+    "cache_write_1h": 26022,
+    "output": 6257,
+    "thinking": 2980,
+    "web_search": 5,
+    "cost_usd_envelope": 0.5462232,
+    "duration_api_ms": 116242,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -9.0,
+     "25": -4.5,
+     "50": 0.3,
+     "75": 5.0,
+     "90": 9.5
+    },
+    "p_below_lower": 0.05,
+    "p_above_upper": 0.05
+   },
+   "dispersion_90_10": 18.5,
+   "dispersion_basis": "8-trading-day NVDA-AAPL spread SD ~9-10pp (NVDA daily SD 3.5-4.6% from 56% IV / 15-day realized, AAPL ~1.7%, corr ~0.4, x sqrt(8)); fat-tailed t4 shape 10-90 ~2.1 SD, conditional on landing inside +/-15",
+   "reasoning": "Window: Dec 18 close to Dec 31 close (8 trading days). Prior is a zero-centered spread whose width comes from current volatility. NVDA is in an extreme volatility regime: recent daily moves of +31%, -14% and +11.75% (Dec 17, on Lutnick's no-charges testimony and Anthropic chip-financing reports), and it sits 42% below its October high with SEC/DOJ/Commerce probes still open. AAPL is calm (~0.7% daily moves). That implies a spread SD of about 9-10pp with fat tails and roughly 5% mass beyond each +/-15pp bound. Median tilted slightly positive for a year-end rally favoring high-beta stocks, offset by NVDA's negative momentum. No matching human market; Polymarket's largest-company market only informs the extreme tail.",
+   "sources": [
+    "https://stockanalysis.com/stocks/nvda/history/",
+    "https://www.fool.com/coverage/stock-market-today/2026/12/17/stock-market-today-dec-17-apple-rises-amid-micron-deal-as-tech-stocks-rebound/",
+    "https://www.fool.com/coverage/stock-market-today/2026/12/16/stock-market-today-dec-16-nvidia-rises-after-beijing-readout-on-expanded-chip-exports/",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-15-2026/",
+    "https://www.euronews.com/2026/12/18/nvidia-shares-jump-nearly-12-as-lutnick-says-ceo-jensen-huang-shouldnt-face-charges",
+    "https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-call",
+    "https://polymarket.com/event/largest-company-end-of-december-2026"
+   ],
+   "reference_class": "Biweekly NVDA-minus-AAPL return differences (Metaculus series), rescaled to the current high-volatility regime for NVDA"
+  }
+ ]
+}
