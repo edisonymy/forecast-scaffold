@@ -1,0 +1,244 @@
+{
+ "record_id": "2026-12-18-d1793db4",
+ "question": "How much will Nvidia's stock price returns exceed Microsoft's in these biweekly periods of Q4 2026? (Dec 21 - Jan 1)",
+ "question_id": 47421,
+ "url": "https://www.metaculus.com/questions/47174/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-18T11:02:09+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.4634,
+ "cdf_summary": {
+  "unit": "pp",
+  "scaling": {
+   "range_min": -15.0,
+   "range_max": 15.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.0333333333,
+  "above": 0.040000000000000036,
+  "quantile_buckets": {
+   "10": {
+    "index": 35,
+    "cdf_before": 0.0983803559,
+    "cdf_through": 0.1013007108
+   },
+   "50": {
+    "index": 102,
+    "cdf_before": 0.4924559208,
+    "cdf_through": 0.5001732912
+   },
+   "90": {
+    "index": 172,
+    "cdf_before": 0.8986791959,
+    "cdf_through": 0.9015351795
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": -8.466666666666667,
+    "25": -4.266666666666667,
+    "50": 0.2333333333333333,
+    "75": 4.733333333333333,
+    "90": 9.066666666666668
+   },
+   "p_below_lower": 0.03333333333333333,
+   "p_above_upper": 0.04
+  },
+  "phase1": {
+   "10": -8.466666666666667,
+   "25": -4.266666666666667,
+   "50": 0.2333333333333333,
+   "75": 4.733333333333333,
+   "90": 9.066666666666668
+  },
+  "spread_phase1": 0.1
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-18T11:02:09+00:00",
+  "values_sha256": "131b8844ec40b885b1c47a3f5f20bc809f02a1b714a156dbc76387caca78f594",
+  "spot_scoring_time": "2026-12-18T14:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": -8.466666666666667,
+   "25": -4.266666666666667,
+   "50": 0.2333333333333333,
+   "75": 4.733333333333333,
+   "90": 9.066666666666668
+  },
+  "p_below_lower": 0.03333333333333333,
+  "p_above_upper": 0.04
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4644,
+   "seconds": 66.8,
+   "usage": {
+    "num_turns": 9,
+    "input": 12,
+    "cache_read": 158805,
+    "cache_write": 23462,
+    "cache_write_1h": 23462,
+    "output": 4066,
+    "thinking": 1825,
+    "web_search": 5,
+    "cost_usd_envelope": 0.46436,
+    "duration_api_ms": 79402,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -8.0,
+     "25": -3.8,
+     "50": 0.3,
+     "75": 4.4,
+     "90": 9.0
+    },
+    "p_below_lower": 0.02,
+    "p_above_upper": 0.03
+   },
+   "dispersion_90_10": 17.0,
+   "dispersion_basis": "NVDA ATM IV ~60-70% and MSFT ~30-35% with corr ~0.5 give spread sigma ~3.2%/day x sqrt(7.5 trading days) ~8.7pp; damped to ~6.7pp for holiday-period realized vol; x2.56 ~17pp",
+   "reasoning": "Window: Dec 18 close to Dec 31 close, about 7.5 effective trading days. NVDA is in a scandal/export-probe regime: 52-week low on Dec 14, +12% on Dec 17 after Lutnick's testimony, front-month IV about 60-70%. MSFT is less volatile (+4% on Dec 17, -13% over the past month). The spread's SD comes out about 7-9pp and was damped for the holidays. The median is near 0 with a slight positive skew from NVDA's convexity. Small open-tail masses cover headline shocks (indictment, restatement, China export decision). No human market matches this spread.",
+   "sources": [
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-15-2026/",
+    "https://www.tradingkey.com/news/market-movers/262353239-market-movers-msft-20261217",
+    "https://www.investing.com/news/stock-market-news/nvidia-shares-jump-aslutnick-defends-china-chip-controls-5093197",
+    "https://optioncharts.io/options/NVDA/volatility-skew",
+    "https://www.gurufocus.com/news/9262639/microsoft-msft-jumps-40-gf-score-99100",
+    "https://www.fool.com/investing/2026/12/11/nvidia-stock-is-down-for-2026-is-it-a-buy-heading-into-2027/",
+    "https://polymarket.com/event/nvidia-below-pre-jensen-return-closing-low-by"
+   ],
+   "reference_class": "Two-week NVDA-minus-MSFT return differences in high-volatility regimes (2022, 2024-2026), as in the Metaculus biweekly series"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4423,
+   "seconds": 64.8,
+   "usage": {
+    "num_turns": 9,
+    "input": 12,
+    "cache_read": 156919,
+    "cache_write": 23153,
+    "cache_write_1h": 23153,
+    "output": 3749,
+    "thinking": 1450,
+    "web_search": 5,
+    "cost_usd_envelope": 0.4423078,
+    "duration_api_ms": 75917,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -8.4,
+     "25": -4.4,
+     "50": 0.2,
+     "75": 4.8,
+     "90": 8.9
+    },
+    "p_below_lower": 0.035,
+    "p_above_upper": 0.04
+   },
+   "dispersion_90_10": 17.3,
+   "dispersion_basis": "Spread vol from IV: sqrt(0.58^2+0.37^2-2*0.45*0.58*0.37)=~0.52 annualized x sqrt(8/252)=9.3pp SD, scaled x0.8 for IV premium/holiday quiet = ~7.5pp SD; x2.56 = 19pp unconditional, ~17.3pp conditional on landing inside +/-15 after removing ~7.5% tail mass",
+   "reasoning": "Window: Dec 18 close (P0) to Dec 31 close (P1), about 8 trading days including the Dec 24 half-day. Both names are in a high-volatility regime: per the reports found, NVDA rose 11.75% on Dec 17 on an unconfirmed Anthropic chip-deal report after a 52-week low on Dec 14; NVDA IV is about 58-69% and MSFT 30-day IV about 36.5% (94th percentile). The spread SD is about 7.5pp after discounting the IV premium and the quiet holiday period. Median is slightly positive because of NVDA's higher beta, partly offset by the risk that the Dec 17 jump on an unconfirmed report reverses. Fat tails, so about 4% of mass sits outside each +/-15 bound. No matching human prediction market found (Polymarket's largest-company market and the Manifold Big Tech vs BTC market are near-misses, not anchors).",
+   "sources": [
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-18-2026/",
+    "https://tradingpedia.com/2026/12/18/microsoft-rebounds-technicals-keep-recovery-unproven",
+    "https://www.gurufocus.com/news/9262639/microsoft-msft-jumps-40-gf-score-99100",
+    "https://optioncharts.io/options/NVDA/volatility-skew",
+    "https://marketchameleon.com/Overview/MSFT/IV/",
+    "https://polymarket.com/event/largest-company-end-of-december-2026",
+    "https://www.heygotrade.com/en/news/nvidia-nvda-stock-news-december-15-2026/"
+   ],
+   "reference_class": "Two-week (8-10 trading day) NVDA minus MSFT return differences, 2023-2026, scaled to the current implied-volatility regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5568,
+   "seconds": 95.5,
+   "usage": {
+    "num_turns": 14,
+    "input": 18,
+    "cache_read": 254879,
+    "cache_write": 27091,
+    "cache_write_1h": 27091,
+    "output": 6359,
+    "thinking": 2585,
+    "web_search": 5,
+    "cost_usd_envelope": 0.5567818,
+    "duration_api_ms": 113395,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": -9.0,
+     "25": -4.6,
+     "50": 0.2,
+     "75": 5.0,
+     "90": 9.3
+    },
+    "p_below_lower": 0.045,
+    "p_above_upper": 0.05
+   },
+   "dispersion_90_10": 18.3,
+   "dispersion_basis": "Realized daily NVDA-MSFT return-spread SD ~4.1pp (Nov25-Dec17 2026, excluding Nov20-24 jump days) x sqrt(7.5 trading days) ~11pp, damped to ~8.5pp for holiday-season lower vol and vol mean reversion; x2.56 ~22 unconditional, ~18 conditional on staying inside +/-15 after ~9.5% tail mass",
+   "reasoning": "Window: P0 = Dec 18 close, P1 = Dec 31 close (~7.5 trading days including the Dec 24 half day). Short-window large-cap return differences center near zero, so the forecast is about volatility. NVDA is in an extreme regime: CEO Jensen Huang resigned Nov 12 over affairs, one with a woman US officials suspect of Chinese intelligence ties, was reinstated Nov 23 (+31% day), and admitted further affairs at Dec 16 hearings; chip-export news and the Anthropic financing deal add more risk. Daily moves run 3-12% (Dec 17 +11.75%). MSFT is also down ~2-4% on many days. Realized spread SD is ~4pp/day; I damp it for the holidays, which still leaves ~5% in each tail beyond +/-15pp. Median slightly positive for NVDA's higher beta and the late-December tendency. No matching human market: Polymarket has NVDA price-level, market-cap and Huang-related markets, none on NVDA-minus-MSFT.",
+   "sources": [
+    "https://stockanalysis.com/stocks/nvda/history/",
+    "https://stockanalysis.com/stocks/msft/history/",
+    "https://www.fool.com/coverage/stock-market-today/2026/12/17/stock-market-today-dec-17-stocks-surge-as-nvidia-jumps-nearly-12-is-wall-street-s-ai-sell-off-over/",
+    "https://www.tipranks.com/news/stock-market-today-dec-18-micron-mu-slides-despite-q1-earnings-beat-weighing-on-futures-after-tech-rally",
+    "https://polymarket.com/event/jensen-huang-rejoins-nvidia-byptptpt",
+    "https://techcrunch.com/2026/12/16/nvidia-ceo-jensen-huangs-affair-with-alleged-chinese-spy-a-timeline/"
+   ],
+   "reference_class": "Two-week (8 trading day) return differences between NVDA and MSFT; mean ~0, scale set by the current realized spread volatility"
+  }
+ ]
+}
