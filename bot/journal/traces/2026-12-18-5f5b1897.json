@@ -1,0 +1,235 @@
+{
+ "record_id": "2026-12-18-5f5b1897",
+ "question": "What will US seasonally-adjusted initial jobless claims be for the week of December 26, 2026?",
+ "question_id": 47294,
+ "url": "https://www.metaculus.com/questions/47043/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-18T03:02:42+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.6973,
+ "cdf_summary": {
+  "unit": "thousand claims",
+  "scaling": {
+   "range_min": 149.5,
+   "range_max": 250.5,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 102,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.012499999999999956,
+  "quantile_buckets": {
+   "10": {
+    "index": 23,
+    "cdf_before": 0.09812286,
+    "cdf_through": 0.1075976064
+   },
+   "50": {
+    "index": 37,
+    "cdf_before": 0.4870828801,
+    "cdf_through": 0.5219837203
+   },
+   "90": {
+    "index": 57,
+    "cdf_before": 0.8972848295,
+    "cdf_through": 0.9013772868
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 171.83333333333334,
+    "25": 178.83333333333334,
+    "50": 185.66666666666666,
+    "75": 193.16666666666666,
+    "90": 202.66666666666666
+   },
+   "p_above_upper": 0.0125
+  },
+  "phase1": {
+   "10": 171.83333333333334,
+   "25": 178.83333333333334,
+   "50": 185.66666666666666,
+   "75": 193.16666666666666,
+   "90": 202.66666666666666
+  },
+  "spread_phase1": 7.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-18T03:02:42+00:00",
+  "values_sha256": "07b2b8633aaa6ef92ccec2a007be1c0d85e55977c2fee21427c6f5fae89a985f",
+  "spot_scoring_time": "2026-12-18T06:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 171.83333333333334,
+   "25": 178.83333333333334,
+   "50": 185.66666666666666,
+   "75": 193.16666666666666,
+   "90": 202.66666666666666
+  },
+  "p_above_upper": 0.0125
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6743,
+   "seconds": 115.3,
+   "usage": {
+    "num_turns": 22,
+    "input": 28,
+    "cache_read": 415975,
+    "cache_write": 27845,
+    "cache_write_1h": 27845,
+    "output": 6327,
+    "thinking": 1979,
+    "web_search": 6,
+    "cost_usd_envelope": 0.6743310000000001,
+    "duration_api_ms": 140349,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 172.5,
+     "25": 179.5,
+     "50": 186.0,
+     "75": 194.0,
+     "90": 204.0
+    },
+    "p_above_upper": 0.015
+   },
+   "dispersion_90_10": 31.0,
+   "dispersion_basis": "Christmas-week SA change vs prior week 2015-2025 ranged ~-16K to +20K (SD ~11K) plus ~2-week-ahead level uncertainty (~5K) -> SD ~12K x 2.56 ≈ 31K",
+   "reasoning": "Recent SA claims: 191 (Nov21), 181 (Nov28), 195 (Dec5 rev), 181 (Dec12); 4wk avg 187K, underlying level ~185-190K. Reference class: Christmas-week initial prints vs prior week, which usually dip (2025 -16, 2024 -8, 2021 -8) but sometimes rise (2022 +9, 2023 +13, 2015 +20). Cyberattacks on 17+ state UI systems are holding claims down now (6 states sent estimates; ~188K without the outages); Connecticut relaunches Dec 22 with backdating, so a backlog could hit the Dec 26 week. That makes the upper tail fatter. Kalshi for the Dec 19 week implies a median of ~183K (thin, $1.8K volume); no market found for the Dec 26 week on Kalshi, Polymarket or Manifold.",
+   "sources": [
+    "https://www.zerohedge.com/markets/jobless-claims-crash-back-1969-lows-hacked-states-are-now-guessing",
+    "https://www.cnbc.com/2026/12/17/cyberattacks-unemployment-benefits.html",
+    "https://probsee.com/predictions/event/kalshi/kxjoblessclaims-26dec23",
+    "https://verifiedinvesting.com/blogs/us-economic-metrics/jobless-claims-week-ending-december-12-2026",
+    "https://stockanalysis.com/news/jobless-claims-december-17-2026/",
+    "https://finance.yahoo.com/news/us-jobless-claims-fall-199-135722246.html"
+   ],
+   "reference_class": "Christmas-week SA initial claims first prints 2015-2025 relative to the trailing 4-week average"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5005,
+   "seconds": 79.7,
+   "usage": {
+    "num_turns": 12,
+    "input": 16,
+    "cache_read": 206817,
+    "cache_write": 22888,
+    "cache_write_1h": 22888,
+    "output": 5152,
+    "thinking": 2232,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5004573999999999,
+    "duration_api_ms": 91929,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 168.0,
+     "25": 175.0,
+     "50": 182.0,
+     "75": 189.5,
+     "90": 199.0
+    }
+   },
+   "dispersion_90_10": 30.0,
+   "dispersion_basis": "Weekly SA claims SD ~9-11K in 2025-26 (e.g. 181->195->181), inflated ~1.2x for Christmas-week seasonal-factor noise and 2-week horizon: ~11.5K x 2.56 ≈ 30K",
+   "reasoning": "Latest SA claims: 181K (wk Dec 12), 195K (Dec 5 rev), 181K (Nov 28); 4-wk avg 187K, lowest since 1969. Reference class: the week containing Christmas vs the prior 4-wk average. 2025 checked this run (199K vs ~219K avg); 2021-2024 ratios (~0.94-0.96) and pre-pandemic ~1.00 (2015, Fri Christmas, +5%) are from memory, not sources opened this run. Weighting recent years more gives a ratio of ~0.95-0.97, so ~178-182K. Kalshi's thin market (~$1.8K) on the Dec 19 week has a median ~183K, consistent with that. No market exists for the Dec 26 week (Kalshi/Polymarket/Manifold checked); the Dec 19 Kalshi contract is a near miss, used as level evidence only. Slight right skew for holiday noise and mean reversion from record lows.",
+   "sources": [
+    "https://stockanalysis.com/news/jobless-claims-december-17-2026/",
+    "https://www.calculatedriskblog.com/2025/12/weekly-initial-unemployment-claims_31.html",
+    "https://probsee.com/predictions/event/kalshi/kxjoblessclaims-26dec23",
+    "https://www.heygotrade.com/en/news/jobless-claims/",
+    "https://mlq.ai/news/us-jobless-claims-fall-to-181000-the-lowest-weekly-reading-of-2026/"
+   ],
+   "reference_class": "Seasonally adjusted initial claims in the week containing Christmas, as a ratio to the prior 4-week average (2014-2025, excluding 2020)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5225,
+   "seconds": 101.4,
+   "usage": {
+    "num_turns": 14,
+    "input": 16,
+    "cache_read": 218242,
+    "cache_write": 24660,
+    "cache_write_1h": 24660,
+    "output": 5600,
+    "thinking": 2628,
+    "web_search": 6,
+    "cost_usd_envelope": 0.5224713999999999,
+    "duration_api_ms": 123034,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 175.0,
+     "25": 182.0,
+     "50": 189.0,
+     "75": 196.0,
+     "90": 205.0
+    },
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 30.0,
+   "dispersion_basis": "SD of Christmas-week SA claims vs prior 4-wk avg (~10k) plus backlog uncertainty from cyberattack-hit state reopenings, combined SD ~12k x 2.56",
+   "reasoning": "Recent SA claims are 181-202k with a 4-week average of 187k; the 181k print for Dec 12 was likely held down ~7k by the cyberattack portal outages (estimate ~188k). In Christmas weeks from 2019 to 2025 the print usually came in about 5-8k below the prior 4-week average, with an SD of about 10k (2018 was +15k). Connecticut, Kansas, Maine and Maryland are restoring portals around Dec 21-22 with backdated filing, so a backlog of 0-15k could land in the target week and skews the risk upward. Kalshi has no market for the Dec 26 week yet; its Dec 19 contract has about $1.8k volume and a median near 184k, a different week so used as evidence, not an anchor. Polymarket and Manifold had no market. Median about 189k.",
+   "sources": [
+    "https://tradingeconomics.com/united-states/jobless-claims",
+    "https://www.zerohedge.com/markets/jobless-claims-crash-back-1969-lows-hacked-states-are-now-guessing",
+    "https://www.cnbc.com/2026/12/17/cyberattacks-unemployment-benefits.html",
+    "https://probsee.com/predictions/event/kalshi/kxjoblessclaims-26dec23",
+    "https://www.bloomberg.com/news/articles/2025-12-31/us-jobless-claims-fall-to-199-000-during-christmas-week",
+    "https://stockanalysis.com/news/jobless-claims-november-25-2026/"
+   ],
+   "reference_class": "US SA initial claims in the Christmas week, 2018-2025, relative to the prior 4-week average"
+  }
+ ]
+}
