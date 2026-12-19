@@ -1,0 +1,238 @@
+{
+ "record_id": "2026-12-19-7c2135c0",
+ "question": "What will Anthropic's (Nasdaq: ANT) closing share price be on December 31, 2026?",
+ "question_id": 47296,
+ "url": "https://www.metaculus.com/questions/47045/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-19T21:02:13+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.4175,
+ "cdf_summary": {
+  "unit": "$",
+  "scaling": {
+   "range_min": 50.0,
+   "range_max": 150.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.48,
+  "quantile_buckets": {
+   "10": {
+    "index": 137,
+    "cdf_before": 0.096222657,
+    "cdf_through": 0.1003732933
+   },
+   "50": {
+    "index": 198,
+    "cdf_before": 0.4973941176,
+    "cdf_through": 0.5049294118
+   },
+   "90": {
+    "index": 201,
+    "cdf_before": 0.52,
+    "cdf_through": 1.0
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 111.16666666666667,
+    "25": 122.5,
+    "50": 133.0,
+    "75": 141.5,
+    "90": 146.6
+   },
+   "p_above_upper": 0.48
+  },
+  "phase1": {
+   "10": 111.16666666666667,
+   "25": 122.5,
+   "50": 133.0,
+   "75": 141.5,
+   "90": 146.6
+  },
+  "spread_phase1": 6.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-19T21:02:13+00:00",
+  "values_sha256": "0e948ce12b2e385080f7d072a8274c1344de7bca6a15ea12acf644dae0a25f4b",
+  "spot_scoring_time": "2026-12-20T00:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 111.16666666666667,
+   "25": 122.5,
+   "50": 133.0,
+   "75": 141.5,
+   "90": 146.6
+  },
+  "p_above_upper": 0.48
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5149,
+   "seconds": 78.6,
+   "usage": {
+    "num_turns": 12,
+    "input": 14,
+    "cache_read": 188416,
+    "cache_write": 24636,
+    "cache_write_1h": 24636,
+    "output": 4500,
+    "thinking": 1875,
+    "web_search": 6,
+    "cost_usd_envelope": 0.5149062000000001,
+    "duration_api_ms": 97464,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 112.5,
+     "25": 122.5,
+     "50": 133.0,
+     "75": 141.5,
+     "90": 146.5
+    },
+    "p_above_upper": 0.47
+   },
+   "dispersion_90_10": 34.0,
+   "dispersion_basis": "Lognormal, 8 trading days, annualized vol ~0.95 (IV30 78-90%, near-dated IV ~120%) -> log SD ~0.17; unconditional 10-90 width ~$65 around median $148; percentiles are conditional on landing in [50,150], whose 10-90 width under that same distribution is ~$34",
+   "reasoning": "ANT closed at a record $155.07 on Fri Dec 18 (+12.8% on index-fund buying day, +27% week, +109% from Nov 25 low). Eight sessions remain to Dec 31; no lock-up unlock before Jan 5. Options IV ~80-120% implies ~17% log SD over the horizon. Median shaded slightly below spot (~$148) for post-index-inclusion reversal risk (Tesla precedent) and stretched valuation vs consensus target $145; momentum/AI news keeps upside fat. P(close>150) ~47%, declared as p_above_upper; below $50 negligible. Manifold near-miss market (>125 at 91%, tiny volume, priced when stock ~$123) consistent but not an anchor.",
+   "sources": [
+    "https://finance.yahoo.com/quote/ANT/",
+    "https://finance.yahoo.com/markets/article/anthropic-market-cap-tops-2-trillion-as-stock-soars-to-record-high-221009618.html",
+    "https://manifold.markets/Terminator2/will-anthropic-ant-stock-close-abov",
+    "https://www.benzinga.com/markets/equities/26/12/64322265/anthropic-overtakes-meta-tsmc-broadcom-nasdaq-100-inclusion",
+    "https://optioncharts.io/options/ANT",
+    "https://hyperbook.trade/anthropic-lockup",
+    "https://finance.yahoo.com/markets/stocks/articles/anthropic-shares-rise-nasdaq-100-110022330.html"
+   ],
+   "reference_class": "Short-horizon (8 trading day) lognormal moves of high-volatility recent mega-IPOs/new index entrants, scaled by option-implied volatility"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4229,
+   "seconds": 70.4,
+   "usage": {
+    "num_turns": 11,
+    "input": 12,
+    "cache_read": 152347,
+    "cache_write": 22114,
+    "cache_write_1h": 22114,
+    "output": 4542,
+    "thinking": 1563,
+    "web_search": 4,
+    "cost_usd_envelope": 0.4228554,
+    "duration_api_ms": 86670,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 105.0,
+     "25": 118.0,
+     "50": 130.0,
+     "75": 140.0,
+     "90": 146.0
+    },
+    "p_above_upper": 0.47
+   },
+   "dispersion_90_10": 39.0,
+   "dispersion_basis": "Implied vol ~120% annualized -> 8-trading-day log SD ~0.21 around a ~$148 median; full 10-90 width ~$78, but percentiles are conditional on landing inside [50,150] (truncated at 150 with 47% escape mass), giving a conditional 10-90 width of ~$39",
+   "reasoning": "ANT closed at a record $155.07 on Fri Dec 18 (+12-13%, with ~6% in the final 10 minutes from index-fund buying ahead of Monday's Nasdaq-100 entry). Eight sessions remain to Dec 31. Base: random walk from $155 with IV ~120% (log SD ~0.21 over the horizon). Adjusted the median down ~4-5% for the typical reversal after an index-inclusion spike and lock-up supply, offset partly by momentum, the reported Nvidia chip deal and a $170 Piper target. Result: ~47% above $150 (the open upper bound); below $50 is negligible. Manifold (low volume, Yahoo-based) prices >$125 at 91%; this forecast puts ~85% above $125, which is consistent.",
+   "sources": [
+    "https://finance.yahoo.com/markets/article/anthropic-market-cap-tops-2-trillion-as-stock-soars-to-record-high-221009618.html",
+    "https://finance.biggo.com/news/48a3d2c3-2387-4c57-bfbd-036030f44a3a",
+    "https://manifold.markets/Terminator2/will-anthropic-ant-stock-close-abov",
+    "https://www.moomoo.com/community/feed/anthropic-options-price-expensive-two-way-fight-after-lock-up-117796825530373",
+    "https://www.coinbase.com/stock/ANT"
+   ],
+   "reference_class": "Random walk over 8 trading days for a hot recent IPO with ~120% implied volatility, adjusted for post-index-inclusion reversal (e.g., Tesla S&P 500 Dec 2020)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4798,
+   "seconds": 81.8,
+   "usage": {
+    "num_turns": 12,
+    "input": 14,
+    "cache_read": 181861,
+    "cache_write": 22931,
+    "cache_write_1h": 22931,
+    "output": 4827,
+    "thinking": 1724,
+    "web_search": 5,
+    "cost_usd_envelope": 0.47975120000000004,
+    "duration_api_ms": 96012,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 116.0,
+     "25": 127.0,
+     "50": 136.0,
+     "75": 143.0,
+     "90": 147.3
+    },
+    "p_above_upper": 0.5
+   },
+   "dispersion_90_10": 31.0,
+   "dispersion_basis": "Unconditional lognormal sigma ~0.145 (5.1% daily realized vol x sqrt(8 trading days)) around median ~$151 gives a 10-90 width of ~$54; percentiles are CONDITIONAL on landing in [50,150] (about 48% of mass), and that truncated slice has a 10-90 width of ~$31",
+   "reasoning": "Last close $155.07 on Dec 18 (record, +12.8% day, +27.5% week); Nasdaq-100 entry effective Dec 21, with index buying mostly at Friday's close. 8 sessions remain. Base: random walk from $155 with ~5% daily vol, slight negative drift for typical post-inclusion fade (avg -3% over 5 days, 12/35 rose day one), mean reversion after a parabolic week, and selling ahead of the Jan 5 lockup (300M+ shares). Offsets: momentum, OpenAI funding woes pushing capital to ANT, analyst mean target ~$150-153. Median ~$151, so P(>150) is about 0.52; declared escape mass is capped at 0.5. Manifold >$125 at 91% (thin, near-miss contract) is consistent with my ~89%.",
+   "sources": [
+    "https://www.coinbase.com/stock/ANT",
+    "https://manifold.markets/Terminator2/will-anthropic-ant-stock-close-abov",
+    "https://coinpaper.com/40785/anthropic-stock-hits-2-trillion-what-would-it-take-to-reach-3-trillion",
+    "https://finance.yahoo.com/markets/stocks/articles/anthropic-stock-key-dates-watch-100000518.html",
+    "https://finance.yahoo.com/markets/stocks/articles/anthropics-nasdaq-100-entry-could-172525583.html",
+    "https://cnbc.com/2026/12/18/anthropic-stock-ipo-market-cap.html",
+    "https://fortune.com/2026/12/16/openai-struggles-to-close-funding-round-investors-anthropic-ipo/"
+   ],
+   "reference_class": "8-trading-day returns of high-volatility mega-cap stocks right after index inclusion / post-IPO momentum runs (e.g. TSLA S&P inclusion Dec 2020; Nasdaq-100 additions 2022-2026)"
+  }
+ ]
+}
