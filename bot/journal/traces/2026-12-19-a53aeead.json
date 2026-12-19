@@ -1,0 +1,241 @@
+{
+ "record_id": "2026-12-19-a53aeead",
+ "question": "What will India's total meat production per capita be during 2026-2027?",
+ "question_id": 43490,
+ "url": "https://www.metaculus.com/questions/43481/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-19T18:44:37+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.9392,
+ "cdf_summary": {
+  "unit": "kg per capita",
+  "scaling": {
+   "range_min": 7.0,
+   "range_max": 8.5,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 60,
+    "cdf_before": 0.0991620759,
+    "cdf_through": 0.1120532619
+   },
+   "50": {
+    "index": 80,
+    "cdf_before": 0.4964019707,
+    "cdf_through": 0.5198421795
+   },
+   "90": {
+    "index": 101,
+    "cdf_before": 0.892722397,
+    "cdf_through": 0.9029989078
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 7.403333333333333,
+    "25": 7.503333333333333,
+    "50": 7.593333333333334,
+    "75": 7.683333333333334,
+    "90": 7.803333333333334
+   }
+  },
+  "phase1": {
+   "10": 7.403333333333333,
+   "25": 7.503333333333333,
+   "50": 7.593333333333334,
+   "75": 7.683333333333334,
+   "90": 7.803333333333334
+  },
+  "spread_phase1": 0.01
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-19T18:44:37+00:00",
+  "values_sha256": "bd2b783cc6ffe02716f3ea9c19c005c33e015776cd138503a542aadc85241104",
+  "spot_scoring_time": "2026-06-14T13:31:00+00:00",
+  "project_ids": [
+   33016
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 7.403333333333333,
+   "25": 7.503333333333333,
+   "50": 7.593333333333334,
+   "75": 7.683333333333334,
+   "90": 7.803333333333334
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6258,
+   "seconds": 102.1,
+   "usage": {
+    "num_turns": 17,
+    "input": 20,
+    "cache_read": 295391,
+    "cache_write": 31502,
+    "cache_write_1h": 31502,
+    "output": 6869,
+    "thinking": 2731,
+    "web_search": 7,
+    "cost_usd_envelope": 0.6258322000000001,
+    "duration_api_ms": 109551,
+    "fetch_raw": 2,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 7.44,
+     "25": 7.52,
+     "50": 7.59,
+     "75": 7.66,
+     "90": 7.76
+    }
+   },
+   "dispersion_90_10": 0.31,
+   "dispersion_basis": "SD of annual changes in DAHD per-capita meat availability 2018-19 to 2025-26 (~0.12 kg) x 2.56; includes methodology/frame-revision risk",
+   "reasoning": "BAHS 2026 (released 26 Nov 2026) puts 2025-26 meat at 10.63 Mt (+1.19%) and per-capita availability at 7.52 kg (from 7.50). Poultry fell 0.86%; other meat rose about 3.4%. Population growth implied by milk/egg per-head figures is about 0.9%. Meat growth has slowed sharply (about 5% -> 2.46% -> 1.19%). In 2026-27 poultry faces a 25% breeder production cut (June 2026), high soybean feed costs and bird-flu outbreaks (Kerala, Tamil Nadu), while other meat keeps growing about 2-4%. Central case is total growth of about 1.8%, so per capita is about 7.52*1.018/1.009 = 7.59. Risks: Livestock Census frame change, revised population projections, a bird-flu shock. No human market found (Polymarket/Manifold/Kalshi: none).",
+   "sources": [
+    "https://www.civique.io/pib/briefs/bahs-2026-milk-growth-slows-to-2-4-percent-97-percent-of-target-poultry-meat-falls-2026-27-target-assumes-9-3-percent",
+    "https://nicobartimes.com/national-news/year-end-review-of-animal-husbandry-and-dairy-department-for-the-year-2026/",
+    "https://currentaffairspulse.com/article/2026-11-26-national-milk-day-2026-bahs-2026-milk-253-81-mt",
+    "https://www.asian-agribiz.com/2026/06/12/indian-breeders-to-cut-production-as-seasonal-demand-slows/",
+    "https://www.dahd.gov.in/static/uploads/2026/11/627af9e2afb6583034a481ae819901d7.pdf (via search snippets)"
+   ],
+   "reference_class": "Year-on-year changes in DAHD-reported per-capita meat availability, 2018-19 to 2025-26 (6.15 -> 7.52 kg; recent increments +0.28, +0.29, +0.11, +0.02)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.711,
+   "seconds": 114.9,
+   "usage": {
+    "num_turns": 21,
+    "input": 26,
+    "cache_read": 418504,
+    "cache_write": 36669,
+    "cache_write_1h": 36669,
+    "output": 7403,
+    "thinking": 3263,
+    "web_search": 8,
+    "cost_usd_envelope": 0.7109878,
+    "duration_api_ms": 118910,
+    "fetch_raw": 5,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_no_match": 1,
+    "fetch_raw_text": 4
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 7.39,
+     "25": 7.51,
+     "50": 7.6,
+     "75": 7.69,
+     "90": 7.81
+    }
+   },
+   "dispersion_90_10": 0.41,
+   "dispersion_basis": "SD of annual per-capita growth in DAHD series 2018-19..2025-26 ~2.1% (~0.16 kg) x 2.56 ≈ 0.41, plus allowance for census-rebasing risk",
+   "reasoning": "BAHS 2026 (released 26 Nov 2026) gives 2025-26 meat output of 10.63 Mt (+1.19%, poultry -0.86%) and per-capita availability of 7.52 kg (2024-25: 7.51). The government's implied population grows ~0.8-1.1%/yr, so per capita moves by roughly output growth minus about 1 point. Output growth has slowed (4.95% -> 2.46% -> 1.19%), but non-poultry meat still grew ~3%, and ICRA expects broiler prices and volumes to recover in FY27 after FY26 placement cuts. Downside: high soybean feed costs, a weak June monsoon, the Nov 2026 Tamil Nadu bird flu and ~12% wholesale inflation. Median output growth ~2% gives ~7.60 kg; the range is widened for a possible 21st Livestock Census rebasing. No human market found on Polymarket, Manifold, Kalshi or bookmakers.",
+   "sources": [
+    "https://chartforest.com/india-milk-production-livestock-statistics/",
+    "https://www.civique.io/pib/briefs/bahs-2026-milk-growth-slows-to-2-4-percent-97-percent-of-target-poultry-meat-falls-2026-27-target-assumes-9-3-percent",
+    "https://www.dahd.gov.in/static/uploads/2026/11/627af9e2afb6583034a481ae819901d7.pdf (via search excerpts)",
+    "https://www.outlookbusiness.com/news/icra-sees-poultry-earnings-improving-as-broiler-prices-recover-in-fy27",
+    "https://www.socialnews.xyz/2026/11/17/bird-flu-scare-hits-namakkal-egg-exports-pushes-prices-below-production-cost",
+    "https://www.drishtiias.com/daily-updates/daily-news-analysis/basic-animal-husbandry-statistics-2024 (via search excerpt)",
+    "https://www.tribuneindia.com/news/punjab/poultry-count-doubles-in-punjab"
+   ],
+   "reference_class": "Year-over-year changes in DAHD BAHS per-capita meat availability, 2018-19 to 2025-26 (yearly changes of about +0.01 to +0.37 kg; latest three +0.29, +0.12, +0.01)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6024,
+   "seconds": 100.3,
+   "usage": {
+    "num_turns": 16,
+    "input": 20,
+    "cache_read": 297244,
+    "cache_write": 28845,
+    "cache_write_1h": 28845,
+    "output": 5965,
+    "thinking": 2407,
+    "web_search": 7,
+    "cost_usd_envelope": 0.6024028000000001,
+    "duration_api_ms": 104447,
+    "fetch_raw": 1,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 7.38,
+     "25": 7.48,
+     "50": 7.59,
+     "75": 7.7,
+     "90": 7.84
+    }
+   },
+   "dispersion_90_10": 0.44,
+   "dispersion_basis": "Production growth 10-90 range of about -2% to +5.5% (spread of the last 7 years' growth, 1.2% to 6%, widened for poultry shocks), mapped through 7.52*(1+g)/1.009, gives about 7.31 to 7.86, roughly 0.45 wide",
+   "reasoning": "BAHS 2026 (released 26 Nov 2026) reports 2025-26 meat production of 10.63 MT (+1.19%) and per capita of 7.52 kg, only +0.02 on 7.50. Per-capita increments have slowed from about +0.29/yr to +0.11 and then +0.02. Implied population growth is about 0.9%. The 2026-27 survey window (Mar 2026-Feb 2027) faces poultry headwinds: feed costs up sharply, a 25% breeder production cut announced June 2026, and bird flu in Tamil Nadu in Nov 2026. Upside comes from growth mean-reverting toward 4-5%, the ministry's 11% target, and industry claims of 6-7% broiler growth (official data has not tracked these). Median production growth is about 2%, giving about 7.59 kg. Market check: Metaculus question exists (search snippets show a median of about 7.82, probably from before the BAHS 2026 release); no Polymarket, Kalshi, Manifold or bookmaker market found.",
+   "sources": [
+    "https://www.civique.io/pib/briefs/bahs-2026-milk-growth-slows-to-2-4-percent-97-percent-of-target-poultry-meat-falls-2026-27-target-assumes-9-3-percent",
+    "https://factly.in/meat-production-rises-29-in-india-but-five-states-drive-most-of-the-supply/",
+    "https://www.asian-agribiz.com/2026/06/12/indian-breeders-to-cut-production-as-seasonal-demand-slows/",
+    "https://www.vprintinfotech.com/the-feed-trap",
+    "https://www.metaculus.com/questions/43481/what-will-indias-meat-production-per-capita-be-in-2026-2027/"
+   ],
+   "reference_class": "Year-over-year changes in India's official per-capita meat figure from BAHS, 2018-19 to 2025-26"
+  }
+ ]
+}
