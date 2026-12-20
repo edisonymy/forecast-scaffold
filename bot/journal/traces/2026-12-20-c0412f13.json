@@ -1,0 +1,241 @@
+{
+ "record_id": "2026-12-20-c0412f13",
+ "question": "What will be the maximum intraday value of the VIX over these biweekly periods in Q4 2026? (Dec 21 - Jan 1)",
+ "question_id": 46247,
+ "url": "https://www.metaculus.com/questions/46015/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-20T17:32:23+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.5338,
+ "cdf_summary": {
+  "unit": "pp",
+  "scaling": {
+   "range_min": 10.0,
+   "range_max": 50.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.009666666700000048,
+  "quantile_buckets": {
+   "10": {
+    "index": 37,
+    "cdf_before": 0.0976487029,
+    "cdf_through": 0.1059740089
+   },
+   "50": {
+    "index": 49,
+    "cdf_before": 0.483573285,
+    "cdf_through": 0.5113216406
+   },
+   "90": {
+    "index": 84,
+    "cdf_before": 0.8995593584,
+    "cdf_through": 0.9012958001
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 17.3,
+    "25": 18.3,
+    "50": 19.666666666666668,
+    "75": 21.933333333333334,
+    "90": 25.133333333333336
+   },
+   "p_above_upper": 0.009666666666666665
+  },
+  "phase1": {
+   "10": 17.3,
+   "25": 18.3,
+   "50": 19.666666666666668,
+   "75": 21.933333333333334,
+   "90": 25.133333333333336
+  },
+  "spread_phase1": 0.6
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-20T17:32:24+00:00",
+  "values_sha256": "0e0c1385832e51bbe24191bfc08244ef31dc2c29b146d42ff8fb1f51a47d214d",
+  "spot_scoring_time": "2026-12-21T04:00:00+00:00",
+  "project_ids": [
+   33131
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 17.3,
+   "25": 18.3,
+   "50": 19.666666666666668,
+   "75": 21.933333333333334,
+   "90": 25.133333333333336
+  },
+  "p_above_upper": 0.009666666666666665
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5217,
+   "seconds": 84.1,
+   "usage": {
+    "num_turns": 17,
+    "input": 22,
+    "cache_read": 353264,
+    "cache_write": 33707,
+    "cache_write_1h": 33707,
+    "output": 5660,
+    "thinking": 2057,
+    "web_search": 2,
+    "cost_usd_envelope": 0.5217418,
+    "duration_api_ms": 80530,
+    "fetch_raw": 8,
+    "fetch_raw_text": 7,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_no_match": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 17.2,
+     "25": 18.3,
+     "50": 19.8,
+     "75": 22.2,
+     "90": 25.6
+    },
+    "p_above_upper": 0.015
+   },
+   "dispersion_90_10": 8.0,
+   "dispersion_basis": "In a high-vol regime, the log of (8-day max high / start close) has SD ~0.18; x2.56 x 17.4 start level ≈ 8, right-skewed",
+   "reasoning": "Cboe CSV: VIX closed 17.39 on Dec 18 after quad witching. Q4 two-week blocks all reached highs of 23.9 to 40, and single-day swings have been very large. Base rate for 8-day holiday windows: max high about 1.03-1.10x the prior close, 1.15-1.2x+ in stressed years. Holiday thinning and gamma relief after expiry point to calm. Mean reversion toward the recent ~21 average and this regime's spike frequency fatten the right tail. Median ~19.8, floor ~17. No Kalshi, Polymarket or Manifold market found.",
+   "sources": [
+    "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "https://vistapglobal.com/wall-street-weekly-market-summary-december-18-2026-stocks-rally-into-record-options-expiry-as-anthropic-tops-2-trillion-and-the-fed-rethinks-its-dot-plot-amzn-ant-crwd-eprx-googl-nvda-p/",
+    "https://www.zacks.com/stock/news/3047739/stock-market-news-for-dec-18-2026",
+    "https://closinglook.substack.com/p/friday-december-18-2026",
+    "https://theglassdesk.substack.com/p/weekly-market-review-dec-18-2026"
+   ],
+   "reference_class": "Max intraday VIX over the late-December holiday 2-week window (Dec ~20 - Jan 1, 8 trading days) relative to the prior Friday close, 2018-2025, scaled to the current high-vol Q4 2026 regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5038,
+   "seconds": 89.3,
+   "usage": {
+    "num_turns": 15,
+    "input": 20,
+    "cache_read": 299187,
+    "cache_write": 29663,
+    "cache_write_1h": 29663,
+    "output": 6850,
+    "thinking": 2232,
+    "web_search": 3,
+    "cost_usd_envelope": 0.5038134,
+    "duration_api_ms": 87273,
+    "fetch_raw": 7,
+    "fetch_raw_text": 7
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 17.3,
+     "25": 18.1,
+     "50": 19.3,
+     "75": 21.2,
+     "90": 24.0
+    },
+    "p_above_upper": 0.004
+   },
+   "dispersion_90_10": 6.5,
+   "dispersion_basis": "Historical 8-trading-day max-high/close ratio 10-90 range roughly 0.99-1.36 at VIX 15-20 in spiky regimes, x 17.39 start = ~6.4 pp; widened slightly for recurrent Oct-Dec 2026 spikes",
+   "reasoning": "VIX closed 17.39 on Fri Dec 18 after a 25% weekly drop from ~25; the regime is spiky (highs of 23.9, 28.4, 26.5, 25.6 since late Oct) with a Fed hiking cycle. The window has 8 trading days (Dec 21-24, 28-31), with PCE on Dec 23. Christmas-window analogs (2022-2025) put the max high at 1.03-1.14x the prior Friday close (2024's post-Fed-spike analog: 1.09x, Monday high 20.0). Median ~19.3; the floor is close to the Monday open/high near 17-17.5; fat right tail from the hike regime and thin holiday liquidity. No human market found (Polymarket/Manifold/Kalshi).",
+   "sources": [
+    "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "https://www.roic.ai/news/vix-drops-below-20-for-first-time-since-december-10-as-volatility-retreats-12-18-2026",
+    "https://www.investing.com/news/stock-market-news/investingcoms-stocks-to-watch-in-the-week-ahead-december-2125-2026-5097170",
+    "https://predictionmarketspicks.com/tools/fed-rate-tracker/december-2026"
+   ],
+   "reference_class": "Late-December 8-trading-day windows (2022-2025) and generic 8-day VIX max-high/close ratios at starting levels 15-20 after a recent spike"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5083,
+   "seconds": 78.6,
+   "usage": {
+    "num_turns": 17,
+    "input": 22,
+    "cache_read": 351641,
+    "cache_write": 34640,
+    "cache_write_1h": 34640,
+    "output": 5670,
+    "thinking": 2253,
+    "web_search": 2,
+    "cost_usd_envelope": 0.5082532,
+    "duration_api_ms": 76881,
+    "fetch_raw": 10,
+    "fetch_raw_text": 9,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_no_match": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 17.4,
+     "25": 18.5,
+     "50": 19.9,
+     "75": 22.4,
+     "90": 25.8
+    },
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 8.4,
+   "dispersion_basis": "8-trading-day max-high / starting-close ratio: holiday-window history ~1.03-1.20, current-regime windows from ~17-18 reached 1.4-2.3x; blended log-ratio SD ~0.17 at a base of ~17.5-18 gives a 10-90 width of ~8",
+   "reasoning": "VIX closed at 17.39 on Dec 18 after a record-OPEX collapse from 23.8 two days earlier. The window has 8 trading days (Dec 21-31, Dec 24 a half day) and its max includes the Monday Dec 21 session, which usually gaps up after an expiry Friday, so the floor is about 17. Holiday windows are usually calm: the max typically comes in 3-14% above the prior close (historical figures recalled, not re-checked this run). The current regime is very volatile, though: from ~17-18, VIX hit 28.4, 40.0 and 28.0 within two weeks three times since late October, with the Fed hiking and CPI hot. Median about 19.9 with a fat right tail. No human market found on Kalshi, Polymarket or Manifold.",
+   "sources": [
+    "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    "https://www.roic.ai/news/vix-drops-below-20-for-first-time-since-december-10-as-volatility-retreats-12-18-2026",
+    "https://vistapglobal.com/wall-street-weekly-market-summary-december-18-2026-stocks-rally-into-record-options-expiry-as-anthropic-tops-2-trillion-and-the-fed-rethinks-its-dot-plot-amzn-ant-crwd-eprx-googl-nvda-p/",
+    "https://predictionmarketspicks.com/tools/fed-rate-tracker/december-2026"
+   ],
+   "reference_class": "Maximum intraday VIX high over the late-December holiday two-week window (2018-2025), scaled by the prior Friday close, adjusted for 2026 Q4 high vol-of-vol windows"
+  }
+ ]
+}
