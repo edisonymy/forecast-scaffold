@@ -1048,7 +1048,8 @@ def test_cloud_workflow_is_hourly_subscription_only_and_hard_capped() -> None:
     assert "minute 17 UTC" in workflow
     assert 'not_before="2026-07-15T00:00:00Z"' in workflow
     gate = workflow.index("id: activation")
-    checkout = workflow.index("uses: actions/checkout@v4")
+    # Find the first checkout, even if a later one has the expected pin.
+    checkout = workflow.index("uses: actions/checkout@")
     assert gate < checkout  # no checkout, install, secrets, or spend before the gate
     step_blocks = workflow.split("\n      - ")[1:]
     activation_index = next(
@@ -1085,17 +1086,23 @@ def test_cloud_workflow_survives_a_job_that_dies_mid_flight() -> None:
         encoding="utf-8"
     )
     # Start from current main: a queued tick's pinned SHA can carry a stale phase file.
-    assert (
-        "- uses: actions/checkout@v4\n"
-        "        if: steps.activation.outputs.active == 'true'\n"
-        "        with:\n"
-        "          ref: main" in workflow
+    assert re.search(
+        r"^      - uses: actions/checkout@[0-9a-f]{40} +# v4\.\d+\.\d+\n"
+        r"        if: steps\.activation\.outputs\.active == 'true'\n"
+        r"        with:\n"
+        r"          ref: main$",
+        workflow,
+        re.MULTILINE,
     )
     # cancelled() is load-bearing: a timeout kill and a reclaimed runner are
     # cancellations, not failures, and failure() alone would skip both steps.
     assert workflow.count("(failure() || cancelled())") == 2
     # The journal survives as an artifact rather than dying with the runner.
-    assert "actions/upload-artifact@v4" in workflow
+    assert re.search(
+        r"^        uses: actions/upload-artifact@[0-9a-f]{40} +# v4\.\d+\.\d+$",
+        workflow,
+        re.MULTILINE,
+    )
     assert "unpublished-manifold-journal-${{ github.run_id }}" in workflow
     assert "bot/journal/manifold.jsonl" in workflow
     assert "bot/journal/manifold-phase.json" in workflow

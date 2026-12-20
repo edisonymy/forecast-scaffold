@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -310,7 +311,13 @@ def test_workflows_use_content_free_scanner_and_tournament_publish_safely() -> N
         encoding="utf-8"
     )
     assert "--autostash" not in bot
-    assert "- uses: actions/checkout@v4\n        with:\n          ref: main" in bot
+    assert re.search(
+        r"^      - uses: actions/checkout@[0-9a-f]{40} +# v4\.\d+\.\d+\n"
+        r"        with:\n"
+        r"          ref: main$",
+        bot,
+        re.MULTILINE,
+    )
     assert "schedule:" not in bot
     assert "workflow_dispatch:" in bot
     assert "forecast-bot-kicker" in bot
