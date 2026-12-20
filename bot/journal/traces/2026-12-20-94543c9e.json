@@ -1,0 +1,244 @@
+{
+ "record_id": "2026-12-20-94543c9e",
+ "question": "What will be the ending value of the ICE BofA US High Yield Option-Adjusted Spread for these biweekly periods of Q4 2026? (Dec 21 - Jan 1 (wider range))",
+ "question_id": 47222,
+ "url": "https://www.metaculus.com/questions/46010/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-20T16:32:10+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.6485,
+ "cdf_summary": {
+  "unit": "pp",
+  "scaling": {
+   "range_min": 1.745,
+   "range_max": 4.755,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 302,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.01166666670000005,
+  "quantile_buckets": {
+   "10": {
+    "index": 154,
+    "cdf_before": 0.0999452005,
+    "cdf_through": 0.1015149038
+   },
+   "50": {
+    "index": 186,
+    "cdf_before": 0.4983929144,
+    "cdf_through": 0.5141275323
+   },
+   "90": {
+    "index": 228,
+    "cdf_before": 0.8988295628,
+    "cdf_through": 0.9011571015
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 3.3000000000000003,
+    "25": 3.4433333333333334,
+    "50": 3.5933333333333337,
+    "75": 3.76,
+    "90": 3.97
+   },
+   "p_above_upper": 0.011666666666666667
+  },
+  "phase1": {
+   "10": 3.3000000000000003,
+   "25": 3.4433333333333334,
+   "50": 3.5933333333333337,
+   "75": 3.76,
+   "90": 3.97
+  },
+  "spread_phase1": 0.08
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-20T16:32:10+00:00",
+  "values_sha256": "81dab36e121c2e77ea5c76441e1438719aa205c98c0b7f3932a37f72fcc6c836",
+  "spot_scoring_time": "2026-12-18T13:00:00+00:00",
+  "project_ids": [
+   33131
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 3.3000000000000003,
+   "25": 3.4433333333333334,
+   "50": 3.5933333333333337,
+   "75": 3.76,
+   "90": 3.97
+  },
+  "p_above_upper": 0.011666666666666667
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5686,
+   "seconds": 86.3,
+   "usage": {
+    "num_turns": 13,
+    "input": 18,
+    "cache_read": 285787,
+    "cache_write": 35723,
+    "cache_write_1h": 35723,
+    "output": 4826,
+    "thinking": 1933,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5685733999999999,
+    "duration_api_ms": 91923,
+    "fetch_raw": 3,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.31,
+     "25": 3.46,
+     "50": 3.62,
+     "75": 3.8,
+     "90": 4.03
+    },
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 0.69,
+   "dispersion_basis": "Current Nov-Dec 2026 regime daily SD ~0.09pp x sqrt(9 trading days) ~0.27 x 2.56 = 0.69, plus small uncertainty on unpublished Dec 18 starting level",
+   "reasoning": "FRED last print 3.71 (Dec 17), down from a 3.91 peak on Dec 15, the widest since Apr 2025. Friday Dec 18 evidence (HYG +0.27% despite rising yields, VIX 25.6->17.4, Bloomberg junk spread 338bp at week end) implies ICE ~3.60-3.66 on Dec 18. The resolution value is Dec 31 (Jan 1 is a holiday). Random-walk anchor from ~3.63, with a slight tightening drift from holiday seasonality and post-opex risk-on, offset by Fed hikes, CCC distress, AI/private-credit financing strain, Dec 23 CPI and a typical small positive month-end rebalance effect. Elevated-volatility regime, so a wide band with mild right skew. No prediction market found on Polymarket/Kalshi/Manifold.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+    "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+    "https://creditbubblebulletin.blogspot.com/",
+    "https://www.financialmarkets.com/article/stocks-shrugged-off-the-credit-market-this-week-junk-bond-spreads-hit-their-wide",
+    "WebSearch: HYG Dec 18 2026 results (closinglook.substack.com, finance.biggo.com snippets)",
+    "WebSearch: Kalshi/Polymarket credit spread markets - none found"
+   ],
+   "reference_class": "9-trading-day changes in BAMLH0A0HYM2 during elevated-volatility regimes (Mar-May 2025, Oct-Dec 2026), centered on the latest level"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6035,
+   "seconds": 88.6,
+   "usage": {
+    "num_turns": 19,
+    "input": 26,
+    "cache_read": 410384,
+    "cache_write": 33719,
+    "cache_write_1h": 33719,
+    "output": 5776,
+    "thinking": 1932,
+    "web_search": 5,
+    "cost_usd_envelope": 0.6034998,
+    "duration_api_ms": 99968,
+    "fetch_raw": 8,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 8
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.26,
+     "25": 3.4,
+     "50": 3.54,
+     "75": 3.7,
+     "90": 3.9
+    },
+    "p_above_upper": 0.01
+   },
+   "dispersion_90_10": 0.56,
+   "dispersion_basis": "Recent stress-regime daily SD of HY OAS ~0.07-0.09pp; ~9 trading days (Dec 18 -> Dec 31, holiday-thinned) plus Dec 18 nowcast uncertainty gives horizon SD ~0.21-0.22 x 2.56 ≈ 0.55; widened slightly for right skew and month-end rebalance jumps",
+   "reasoning": "Resolves on the Dec 31, 2026 FRED value because Jan 1 is a holiday. Last print was 3.71 on Dec 17, down from a 3.91 peak on Dec 15 after widening from 2.66 since late September. Dec 18 saw a strong risk-on rally (S&P +1.46%, VIX -15% to 17.2, HYG up despite going ex-dividend), so the Dec 18 value is probably near 3.60. After past spikes spreads have reverted (Aug 2024), and late December tends to drift tighter, so the median is set slightly below the current level at about 3.54. Upside risks: CCC stress (~13.5pp), the 10-year near 4.98% with a hawkish Fed, Fed minutes on Dec 30, and the month-end rebalance. No human prediction market found on Polymarket, Manifold, Kalshi or bookmakers.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+    "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+    "https://www.financialmarkets.com/article/junk-bond-spreads-hit-their-widest-since-april-2025-on-tuesday-then-they-fell-20",
+    "https://www.metatradingclub.com/close-recap-dec-18-2026-stock-market-rally-micron-carnival/",
+    "WebSearch: S&P 500 close Dec 18 2026 (ceoeconomy.com / swingfolio.com results)",
+    "WebSearch: HYG Dec 18 2026 close $76.04"
+   ],
+   "reference_class": "Changes in the ICE BofA HY OAS over ~2-week windows following a sharp spike and partial retracement (e.g., Aug 2024, Apr 2025, Mar-Apr 2026), plus late-December seasonal drift in 2023 and 2025"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4764,
+   "seconds": 68.7,
+   "usage": {
+    "num_turns": 11,
+    "input": 16,
+    "cache_read": 240138,
+    "cache_write": 32429,
+    "cache_write_1h": 32429,
+    "output": 4231,
+    "thinking": 1609,
+    "web_search": 3,
+    "cost_usd_envelope": 0.4764496,
+    "duration_api_ms": 74575,
+    "fetch_raw": 3,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 3
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 3.33,
+     "25": 3.47,
+     "50": 3.62,
+     "75": 3.78,
+     "90": 3.98
+    },
+    "p_above_upper": 0.015
+   },
+   "dispersion_90_10": 0.64,
+   "dispersion_basis": "Recent realized daily SD ~8bp (Nov-Dec 2026), ~10 trading days from last print to Dec 31 -> ~25bp SD x 2.56 = 0.64, holiday-thinned vol offset by fat right tail",
+   "reasoning": "Last FRED print 3.71 (Dec 17) after a 3.91 peak on Dec 15, the widest since Apr 2025; Dec 18's equity rally (+1.5% S&P, HY +0.2% for the week despite higher yields) implies about 3.62-3.68. Late-December seasonality, low issuance and post-spike mean reversion argue for flat to slightly tighter. Risks are CPI on Dec 23, Fed hike pricing at ~85% for January, CCC distress and AI-equity volatility, so the distribution is skewed right. Year-end rebalance effects have historically been a few bp. No prediction market found for this contract (harness search of Polymarket/Manifold found none; Kalshi/bookmakers not checked by this run).",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+    "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+    "https://vistamark.com/insights/market-recap-outlook-your-weekly-market-compass-december-18-2026/",
+    "https://www.financialmarkets.com/article/stocks-shrugged-off-the-credit-market-this-week-junk-bond-spreads-hit-their-wide"
+   ],
+   "reference_class": "10-trading-day changes in ICE BofA US HY OAS during elevated-volatility regimes (2024-2026 FRED history), including late-December windows"
+  }
+ ]
+}
