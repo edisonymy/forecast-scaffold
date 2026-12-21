@@ -1,0 +1,235 @@
+{
+ "record_id": "2026-12-21-c9a87b3b",
+ "question": "What proportion of global fish production will be from aquaculture in 2040?",
+ "question_id": 43185,
+ "url": "https://www.metaculus.com/questions/43170/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-21T19:17:01+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.6606,
+ "cdf_summary": {
+  "unit": "%",
+  "scaling": {
+   "range_min": 30.0,
+   "range_max": 90.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 87,
+    "cdf_before": 0.0943639497,
+    "cdf_through": 0.1227610438
+   },
+   "50": {
+    "index": 97,
+    "cdf_before": 0.4998,
+    "cdf_through": 0.5441703386
+   },
+   "90": {
+    "index": 108,
+    "cdf_before": 0.8974118667,
+    "cdf_through": 0.9179485269
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 55.1,
+    "25": 57.0,
+    "50": 58.800000000000004,
+    "75": 60.800000000000004,
+    "90": 63.03333333333333
+   }
+  },
+  "phase1": {
+   "10": 55.1,
+   "25": 57.0,
+   "50": 58.800000000000004,
+   "75": 60.800000000000004,
+   "90": 63.03333333333333
+  },
+  "spread_phase1": 0.9
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-21T19:17:12+00:00",
+  "values_sha256": "42f1e9121209bf8dadc0fc7be5fd607c9bed705ff65c90fb9f653b556b9642b6",
+  "spot_scoring_time": "2026-06-14T13:30:00+00:00",
+  "project_ids": [
+   33016
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 55.1,
+   "25": 57.0,
+   "50": 58.800000000000004,
+   "75": 60.800000000000004,
+   "90": 63.03333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5358,
+   "seconds": 93.4,
+   "usage": {
+    "num_turns": 15,
+    "input": 18,
+    "cache_read": 261200,
+    "cache_write": 26805,
+    "cache_write_1h": 26805,
+    "output": 5998,
+    "thinking": 2566,
+    "web_search": 6,
+    "cost_usd_envelope": 0.535843,
+    "duration_api_ms": 100592,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 55.0,
+     "25": 56.8,
+     "50": 58.5,
+     "75": 60.3,
+     "90": 62.4
+    }
+   },
+   "dispersion_90_10": 7.4,
+   "dispersion_basis": "Aquaculture CAGR 1%-3% over 2024-2040 (16 yrs) from 96.5 Mt with capture ~89-90 Mt gives ~55.4%-63.3%; plus ENSO-driven capture swings of +/-4 Mt (~+/-1pp)",
+   "reasoning": "OECD 2024 base: 52.1% (FAO SOFIA 2026: 53%). OECD-FAO Outlook 2025-34 and 2026-35 both project ~56% by 2034/2035 (121/216 Mt), ~0.3pp/yr; carried forward that gives ~57.5% in 2040. Past OECD projections were fair to slightly low on aquaculture (2017 edition: 53% by 2026, already ~52-53% in 2024). Trend since 2010 (~40%->53%) is ~0.9-1pp/yr but slowing as China's aquaculture growth falls to ~0-1%/yr. Independent check: DNV-style 1.9% aquaculture CAGR with flat capture gives ~59%. Median 58.5%. No human market found; a Metaculus twin exists but its community prediction could not be viewed (403).",
+   "sources": [
+    "https://www.oecd.org/en/publications/2025/07/oecd-fao-agricultural-outlook-2025-2034_3eb15914/full-report/fish-and-other-aquatic-products_ed13346f.html",
+    "https://www.iffo.com/summary-oecd-fao-agricultural-outlook-2026-2035",
+    "https://openknowledge.fao.org/server/api/core/bitstreams/09d03e2f-7097-4d59-bf94-db65e95f44fd/content/sofia-2026/executive-summary.html",
+    "https://www.fao.org/in-action/globefish/news-events/news/news-detail/Fish-projections-in-the-OECD-FAO-Agricultural-Outlook-2017-2026/en",
+    "https://foodinstitute.com/focus/report-global-seafood-production-could-rise-20-to-2050/",
+    "https://www.metaculus.com/questions/43170/what-share-of-global-fish-production-will-be-aquaculture-in-2040/"
+   ],
+   "reference_class": "Historical OECD/FAO aquaculture share trajectory 2010-2024 plus OECD-FAO 10-year Outlook projection paths (2017-2026 through 2026-2035 editions) extrapolated"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6196,
+   "seconds": 95.7,
+   "usage": {
+    "num_turns": 15,
+    "input": 16,
+    "cache_read": 235267,
+    "cache_write": 29803,
+    "cache_write_1h": 29803,
+    "output": 7052,
+    "thinking": 3554,
+    "web_search": 8,
+    "cost_usd_envelope": 0.6196374,
+    "duration_api_ms": 119817,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 55.3,
+     "25": 57.4,
+     "50": 59.4,
+     "75": 61.6,
+     "90": 63.9
+    }
+   },
+   "dispersion_90_10": 8.5,
+   "dispersion_basis": "Annual share gain plausibly 0.2-0.8pp/yr (OECD-projected 0.3pp/yr vs recent observed ~0.7-1pp/yr) over 15-16 years from ~53% gives 56-65%, plus ~±1pp single-year El Niño capture noise and revision/definition noise",
+   "reasoning": "Base: aquaculture 53% of aquatic animal production in 2024 per FAO SOFIA 2026 (103 Mt vs 92 Mt capture); the OECD Data Explorer shows 52.1%. The OECD-FAO Outlook 2026-2035 projects 56% in 2035 (121 vs 95 Mt), and extending that to 2040 gives about 57.5-58%. The World Bank business-as-usual case (1.9%/yr aquaculture growth, flat capture) gives about 60%. The OECD projection track record is good: the 2016 Outlook projected 52% for 2025 and the actual was ~53%. Recent momentum is stronger (China aquaculture +4% in 2025; share +1pp/yr 2022-24, partly revisions), which pushes the estimate up. No Polymarket, Manifold or Kalshi market. The Metaculus twin (open-question community forecast, page returned 403 so figures come from search snippets) shows a 61.6% median (57-68.2), which I weight partially. Median ~59.4%. No plausible way out of the 30-90 range.",
+   "sources": [
+    "https://fisheriesindia.com/2026/11/oecd-fao-fish-output-to-hit-216m-tonnes-by-2035.html",
+    "https://www.iffo.com/summary-oecd-fao-agricultural-outlook-2026-2035",
+    "https://www.fao.org/newsroom/detail/sofia-2026--global-fisheries-and-aquaculture-production-reaches-new-highs/en",
+    "https://www.fao.org/3/cd0683en/online/sofia/2024/fisheries-aquaculture-projections.html",
+    "https://www.oecd.org/en/publications/2025/07/oecd-fao-agricultural-outlook-2025-2034_3eb15914/full-report/fish-and-other-aquatic-products_ed13346f.html",
+    "https://openknowledge.fao.org/server/api/core/bitstreams/3edea408-8a7a-4b33-9444-e70ada1747df/content",
+    "https://www.metaculus.com/questions/43170/what-share-of-global-fish-production-will-be-aquaculture-in-2040/",
+    "https://www.undercurrentnews.com/2026/08/31/china-seafood-output-rises-4-as-aquaculture-distant-water-catch-expand/",
+    "https://documents1.worldbank.org/curated/en/099062325120031041/pdf/P175786-db3d7dea-5971-4c3c-9f12-1cf892450594.pdf"
+   ],
+   "reference_class": "Trajectory of aquaculture share of global aquatic animal production (FAO/OECD series 2000-2024) and OECD-FAO 10-year Outlook projections of that share"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5051,
+   "seconds": 94.1,
+   "usage": {
+    "num_turns": 11,
+    "input": 14,
+    "cache_read": 190617,
+    "cache_write": 25296,
+    "cache_write_1h": 25296,
+    "output": 6865,
+    "thinking": 3926,
+    "web_search": 5,
+    "cost_usd_envelope": 0.5050904,
+    "duration_api_ms": 106449,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 55.0,
+     "25": 56.8,
+     "50": 58.5,
+     "75": 60.5,
+     "90": 62.8
+    }
+   },
+   "dispersion_90_10": 7.8,
+   "dispersion_basis": "Scenario spread: aquaculture CAGR 2024-2040 from 0.8% to 2.5% (103 Mt base) with capture 88-96 Mt gives 2040 share ~55.5-62.5%, plus about 1pp of single-year noise (El Nino/anchoveta) and data-revision risk",
+   "reasoning": "Base: FAO SOFIA 2026 has 2024 aquaculture at 103 Mt against capture at 92 Mt, so 53%; the OECD vintage cited in the question shows 52.1%. Capture has been flat at 86-94 Mt since the late 1980s, so the share is driven by aquaculture growth. The OECD-FAO Outlook 2026-2035 projects 121 vs 95 Mt in 2035, i.e. 56% (about 0.3pp/yr); extrapolated, that gives about 57.5% in 2040. The share actually grew about 1pp/yr over the past decade, and recent outlooks were revised upward (SOFIA 2024 projected 54% by 2032, but 53% was reached by 2024), so I skew slightly above the OECD path, to a median of 58.5. Downside: a China slowdown or statistical revisions, or strong anchoveta years. Resolution will likely rest on a smooth OECD projection, which limits the spread. No human market found (Polymarket, Kalshi, Manifold, bookmakers); only the Metaculus question itself showed up.",
+   "sources": [
+    "https://www.oecd.org/en/publications/2025/07/oecd-fao-agricultural-outlook-2025-2034_3eb15914/full-report/fish-and-other-aquatic-products_ed13346f.html",
+    "https://fisheriesindia.com/2026/11/oecd-fao-fish-output-to-hit-216m-tonnes-by-2035.html",
+    "https://www.iffo.com/summary-oecd-fao-agricultural-outlook-2026-2035",
+    "https://www.fao.org/newsroom/detail/sofia-2026--global-fisheries-and-aquaculture-production-reaches-new-highs/en",
+    "https://www.fao.org/3/cd0683en/online/sofia/2024/fisheries-aquaculture-projections.html",
+    "https://www.metaculus.com/questions/43170/what-share-of-global-fish-production-will-be-aquaculture-in-2040/"
+   ],
+   "reference_class": "OECD-FAO/FAO trajectory of aquaculture share of aquatic animal production (2000: ~26%, 2010: ~40%, 2020: ~49%, 2024: ~53%) and its official 10-year projections (56% by 2034/2035)"
+  }
+ ]
+}
