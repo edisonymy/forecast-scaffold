@@ -1,0 +1,233 @@
+{
+ "record_id": "2026-12-21-5b3459d7",
+ "question": "What will the total stablecoin market capitalization be on December 31, 2026?",
+ "question_id": 47301,
+ "url": "https://www.metaculus.com/questions/47050/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-21T18:03:18+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.9423,
+ "cdf_summary": {
+  "unit": "Billions of USD",
+  "scaling": {
+   "range_min": 245.0,
+   "range_max": 320.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.0010000000000000009,
+  "quantile_buckets": {
+   "10": {
+    "index": 78,
+    "cdf_before": 0.08210332,
+    "cdf_through": 0.1180485196
+   },
+   "50": {
+    "index": 85,
+    "cdf_before": 0.4745433029,
+    "cdf_through": 0.5449374246
+   },
+   "90": {
+    "index": 92,
+    "cdf_before": 0.8977437084,
+    "cdf_through": 0.9280728707
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 273.3666666666666,
+    "25": 275.09999999999997,
+    "50": 276.6333333333333,
+    "75": 278.1333333333333,
+    "90": 279.8333333333333
+   }
+  },
+  "phase1": {
+   "10": 273.3666666666666,
+   "25": 275.09999999999997,
+   "50": 276.6333333333333,
+   "75": 278.1333333333333,
+   "90": 279.8333333333333
+  },
+  "spread_phase1": 0.5
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-21T18:03:18+00:00",
+  "values_sha256": "3533dc38450483064b35d38a440fd17495b00dfa9e3e0183c2b036a8cac68989",
+  "spot_scoring_time": "2026-12-21T21:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 273.3666666666666,
+   "25": 275.09999999999997,
+   "50": 276.6333333333333,
+   "75": 278.1333333333333,
+   "90": 279.8333333333333
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5953,
+   "seconds": 84.3,
+   "usage": {
+    "num_turns": 15,
+    "input": 26,
+    "cache_read": 463166,
+    "cache_write": 41174,
+    "cache_write_1h": 41174,
+    "output": 6321,
+    "thinking": 3136,
+    "web_search": 2,
+    "cost_usd_envelope": 0.5953211999999999,
+    "duration_api_ms": 82167,
+    "fetch_raw": 8,
+    "fetch_raw_text": 7,
+    "fetch_raw_no_match": 1,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 274.0,
+     "25": 275.5,
+     "50": 276.9,
+     "75": 278.2,
+     "90": 279.7
+    }
+   },
+   "dispersion_90_10": 5.0,
+   "dispersion_basis": "Recent 10-day % changes in DefiLlama total (~-1%..+1% in this regime; 7d -0.48%, 30d -0.68%, 90d -7.5%) => SD ~0.7% of 277.6 ≈ 1.95B x 2.56 ≈ 5.0B, widened slightly for methodology/coin-inclusion revisions",
+   "reasoning": "DefiLlama headline total is $277.581B on Dec 21, 2026 (-0.48% 7d, -0.68% 30d), down from $278.523B on Dec 11; the 90-day trend is -7.5% but has slowed sharply. With 10 days left, the status quo dominates: blending the 7d and 30d drifts gives a median of ~$276.9B. The spread reflects typical 10-day volatility of about ±1% plus some risk that DefiLlama changes which coins it counts (its headline sits ~$1.5B below its raw API pegged-USD total). No Polymarket/Kalshi/Manifold market on stablecoin market cap was found; the harness candidates are total-crypto-cap contracts, which don't match. Leaving the 245-320 range would need a ~12% move in 10 days, so that's treated as negligible.",
+   "sources": [
+    "https://defillama.com/stablecoins",
+    "https://stablecoins.llama.fi/stablecoincharts/all",
+    "https://www.altcoinbuzz.io/stablecoin-market-cap-falls-7-5-to-281-7b-in-90-days"
+   ],
+   "reference_class": "10-day changes in DefiLlama total stablecoin market cap during the 2026 slow-contraction regime"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8028,
+   "seconds": 139.6,
+   "usage": {
+    "num_turns": 20,
+    "input": 30,
+    "cache_read": 569543,
+    "cache_write": 50553,
+    "cache_write_1h": 50553,
+    "output": 11678,
+    "thinking": 7632,
+    "web_search": 2,
+    "cost_usd_envelope": 0.8027556,
+    "duration_api_ms": 141494,
+    "fetch_raw": 12,
+    "fetch_raw_text": 12
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 273.2,
+     "25": 274.9,
+     "50": 276.4,
+     "75": 277.9,
+     "90": 279.8
+    }
+   },
+   "dispersion_90_10": 5.0,
+   "dispersion_basis": "SD of 10-day changes in DefiLlama USD-pegged supply in the Nov-Dec 2026 drift regime ~1.7B combined with ~0.8B uncertainty in the frontend-vs-API offset -> ~1.9B x 2.56 ≈ 5",
+   "reasoning": "DefiLlama API (Dec 21 live): USD-pegged circulating in USD = 279.07B; all-peg sum ≈ 281.4B. Question background says frontend total was 278.52B on Dec 11, when API USD-pegged ≈ 280.5B (all-peg ≈ 282.3B), implying frontend ≈ API minus ~2.0B (USD-pegged) or ~3.8B (all-peg), so frontend now ≈ 277.0-277.6B. Trend is a slow bear-market drift (~-1.6% per 30d per TokenPost/DefiLlama; API USD-pegged fell from ~281.9B in late Nov to 279.1B), so projecting 10 days gives a median ≈ 276.4B. Upper tail slightly widened for convention risk (resolver reading an all-peg figure ~280B). No matching human market found (Polymarket candidates are about total crypto market cap). Discounted an outlier '400B' article that contradicts the data.",
+   "sources": [
+    "https://stablecoins.llama.fi/stablecoincharts/all",
+    "https://www.tokenpost.com/news/investing/78187",
+    "https://wisevoter.com/world/2026/12/12/stablecoin-market-cap-falls-december-2026",
+    "https://www.techsuppose.com/business/stablecoin-market-cap-reaches-400-billion-dollars-december-2026/",
+    "https://polymarket.com/market/will-total-crypto-market-cap-dip-to-1pt5t-in-2026-20260721192934672"
+   ],
+   "reference_class": "10-day changes in DefiLlama total stablecoin market cap during 2025-2026, applied to the current frontend-equivalent level"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.5442,
+   "seconds": 80.0,
+   "usage": {
+    "num_turns": 13,
+    "input": 24,
+    "cache_read": 406698,
+    "cache_write": 38137,
+    "cache_write_1h": 38137,
+    "output": 5536,
+    "thinking": 2793,
+    "web_search": 2,
+    "cost_usd_envelope": 0.5442276,
+    "duration_api_ms": 77511,
+    "fetch_raw": 7,
+    "fetch_raw_text": 7
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 272.9,
+     "25": 274.9,
+     "50": 276.6,
+     "75": 278.3,
+     "90": 280.0
+    }
+   },
+   "dispersion_90_10": 7.0,
+   "dispersion_basis": "Estimated SD of 10-day % changes in DefiLlama total stablecoin mcap during the 2026 contraction regime ~1.0% (~$2.7b) x 2.56 ≈ 6.9b, plus ~0.5b resolution/methodology noise (dedup, partial-day Dec 31 point)",
+   "reasoning": "DefiLlama resolution page shows $277.581b on Dec 21, 2026 (after double-count removal), -0.48% 7d, -0.68% 30d; it was $278.523b on Dec 11. USDT redemptions (-$2.3b/7d, -$4.9b/30d) are driving a slow decline that USDC/USDS/RLUSD/PYUSD growth only partly offsets; the total fell ~6.7% YoY. With 10 days left, a random walk with modest continued drift (~-0.07%/day, partly mean-reverting) gives a median of ~$276.6b. No human prediction market found on total stablecoin mcap (the Polymarket candidates are about total crypto mcap, a contract mismatch). I see no plausible way to leave the 245-320 range in 10 days.",
+   "sources": [
+    "https://defillama.com/stablecoins",
+    "https://stablecoins.llama.fi/stablecoincharts/all",
+    "https://wisevoter.com/world/2026/12/12/stablecoin-market-cap-falls-december-2026",
+    "https://www.tokenpost.com/news/investing/79274",
+    "https://www.kucoin.com/news/flash/stablecoin-market-cap-drops-0-68-in-7-days-1-02-in-30-days"
+   ],
+   "reference_class": "10-day changes in DefiLlama total stablecoin market cap during the 2026 slow-contraction regime (random walk from current level with recent drift)"
+  }
+ ]
+}
