@@ -41,7 +41,8 @@ _DROP_REQUEST = frozenset({"host", "content-length", "connection", "keep-alive",
 _DROP_RESPONSE = frozenset({"connection", "keep-alive", "transfer-encoding", "te",
                             "trailer", "upgrade", "content-length"})
 # With tool_choice relaxed to auto the model MAY answer from memory, and the CLI hands
-# that text back as "search results" without complaint (verified against CLI 2.1.285).
+# that text back as "search results" without complaint (verified against CLI 2.1.285;
+# searches and fetches re-checked with Opus 5.6 on 2.1.354).
 # The nudge makes searching the expected move; the counters below measure any misses.
 SEARCH_NUDGE = "Call the web_search tool for this query. Do not answer from memory."
 _TOOL_USE_MARK = b"server_tool_use"

@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/)
 and mirror `.claude-plugin/plugin.json`.
 
+## [Unreleased]
+
+### Changed
+- **The forecasting model is Claude Opus 5.6** (`AGENT_MODEL`), still at `high`, with the CLI
+  pinned at 2.1.354 (5.6 needs it) in every workflow except Manifold's. Tested on ten open
+  questions, three runs each, subscription, no failures in 90 runs:
+
+  | per research run (mean) | 5.5 high | 5.6 high | 5.6 medium |
+  |---|---|---|---|
+  | pages read unsummarised (`fetch_raw`) | 3.0 | 14.3 | 9.3 |
+  | runs that read none | 18 of 30 | 0 of 30 | 1 of 30 |
+  | searches | 3.9 | 7.2 | 5.5 |
+  | seconds | 94 | 117 | 68 |
+  | list-price cost | $0.49 | $0.91 | $0.66 |
+
+  Six of the ten forecasts barely moved. The four that did (46825, 46827, 46948, 47039)
+  were read in the traces: judgement or newer evidence, no fault found. None had resolved, so
+  this shows no regression in behaviour, not a gain in score. Two OpenRouter runs
+  searched and fetched normally. Replaying the question windows since 20 November, the slower
+  runs still reach every question that stays open long enough to answer.
+
 ## [0.6.0] - 2026-11-19
 
 **The tournament bot is one loop again: N independent research runs, pooled.** A review of
