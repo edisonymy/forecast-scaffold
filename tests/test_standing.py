@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from bench.standing import own_split, recent_bot_tournaments, report, summarize
+from bench.standing import _line, own_split, recent_bot_tournaments, report, summarize
 
 
 def _entry(name, rank, score, n, prize=0):
@@ -108,3 +108,13 @@ def test_recent_bot_tournaments_keeps_a_long_tournament_still_running():
     ]
     slugs = [p["slug"] for p in recent_bot_tournaments(projects, now, 75)]
     assert slugs == ["fall-futureeval-2026", "market-pulse-26q4"]
+
+
+def test_report_line_shows_prize_money_only_where_there_is_some():
+    board = {"finalized": False, "max_coverage": 40.0, "entries": [
+        _entry("us-bot", 25, 2489.0, 134, prize=671.26),
+        _entry("unpaid", 140, 10.0, 134),
+    ]}
+    result = summarize(board, "us-bot")
+    assert _line(result["me"]).endswith("(+18.6/q)  $671")
+    assert "$" not in _line(result["top"][-1])

@@ -212,8 +212,9 @@ def board_basis(questions: list[dict[str, Any]], overlay: dict[int, dict[str, An
 
 def _line(row: dict[str, Any]) -> str:
     per_q = f"{row['per_q']:+.1f}/q" if row["per_q"] is not None else "n/a"
+    prize = f"  ${row['prize']:,.0f}" if row.get("prize") else ""
     return (f"#{row['rank']} {row['username']}  {row['score']:+.1f} over {row['n']} "
-            f"({per_q})")
+            f"({per_q}){prize}")
 
 
 def report(slug: str, name: str, board: dict[str, Any] | None, split: dict[str, Any]) -> str:
