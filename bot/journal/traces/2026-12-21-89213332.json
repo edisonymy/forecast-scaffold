@@ -1,0 +1,241 @@
+{
+ "record_id": "2026-12-21-89213332",
+ "question": "How many New World screwworm cases will be confirmed in Mexico in total before July 2027?",
+ "question_id": 43511,
+ "url": "https://www.metaculus.com/questions/43507/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "numeric",
+ "forecast_at": "2026-12-21T19:09:39+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 1.8464,
+ "cdf_summary": {
+  "unit": "cases",
+  "scaling": {
+   "range_min": 30000.0,
+   "range_max": 100000.0,
+   "zero_point": null,
+   "lower_open": true,
+   "upper_open": true,
+   "cdf_size": 201,
+   "interpolation": "pchip"
+  },
+  "below": 0.001,
+  "above": 0.020000000000000018,
+  "quantile_buckets": {
+   "10": {
+    "index": 106,
+    "cdf_before": 0.0985986803,
+    "cdf_through": 0.1007556938
+   },
+   "50": {
+    "index": 135,
+    "cdf_before": 0.4953866297,
+    "cdf_through": 0.5123735512
+   },
+   "90": {
+    "index": 170,
+    "cdf_before": 0.8962332937,
+    "cdf_through": 0.9006471635
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 67500.0,
+    "25": 72000.0,
+    "50": 76833.33333333333,
+    "75": 82166.66666666667,
+    "90": 88000.0
+   },
+   "p_above_upper": 0.02
+  },
+  "phase1": {
+   "10": 67500.0,
+   "25": 72000.0,
+   "50": 76833.33333333333,
+   "75": 82166.66666666667,
+   "90": 88000.0
+  },
+  "spread_phase1": 3500.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-21T19:09:39+00:00",
+  "values_sha256": "72e409de53ce7e75311b906a29254cca00d82d6afa0de5fa904130d88a745bb1",
+  "spot_scoring_time": "2026-06-14T13:30:00+00:00",
+  "project_ids": [
+   33016
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 67500.0,
+   "25": 72000.0,
+   "50": 76833.33333333333,
+   "75": 82166.66666666667,
+   "90": 88000.0
+  },
+  "p_above_upper": 0.02
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.4441,
+   "seconds": 103.9,
+   "usage": {
+    "num_turns": 13,
+    "input": 16,
+    "cache_read": 225489,
+    "cache_write": 16611,
+    "cache_write_1h": 16611,
+    "output": 5085,
+    "thinking": 2067,
+    "web_search": 5,
+    "cost_usd_envelope": 0.44413779999999997,
+    "duration_api_ms": 99306,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 66500.0,
+     "25": 71000.0,
+     "50": 75500.0,
+     "75": 80500.0,
+     "90": 86000.0
+    }
+   },
+   "dispersion_90_10": 18500.0,
+   "dispersion_basis": "Average daily-rate uncertainty ~65-145 cases/day (spanning last winter's 74/day and the 2026 Apr-Nov 148/day) over ~200 remaining days = ~16k, plus ~1-2k level/source (USDA vs SENASICA) uncertainty",
+   "reasoning": "Cumulative Mexican NWS animal cases: 14,321 (Jan 20 2026), 20,591 (Apr 15), 51,156 (Nov 7), 54,434 (Dec 2), 55,490 (Dec 11). Last winter-spring pace ~74/day; Apr-Nov 2026 ~148/day; early Dec still ~120/day, with active cases (~1,500) above last winter's (~870-1,145) but falling with cold fronts. Projecting ~200 days to end of June at ~100/day average (winter dip, spring rebound) gives ~75.5k. Downside: Metapa sterile-fly plant ramping to 100M/week, colder winter; upside: continued northward spread, higher active base, early spring. No matching prediction market found (Kalshi has only border-closure contracts; harness Polymarket candidate unrelated).",
+   "sources": [
+    "https://www.aphis.usda.gov/livestock-poultry-disease/stop-screwworm/current-status?page=1",
+    "https://forbes.com.mx/mexico-acumula-14321-casos-de-gusano-barrenador/",
+    "https://www.cuartopoder.mx/chiapas/plaga-del-gbg-supera-los-55-mil-casos-acumulados/601083",
+    "https://www.informador.mx/jalisco/disminuyen-por-el-frio-los-casos-del-gusano-barrenador-en-mexico-senasica-20261126-0165.html",
+    "https://www.devdiscourse.com/article/law-order/3764203-mexicos-active-screwworm-cases-down-57-since-mid-december-ministry-says",
+    "https://www.westernagreporter.com/articles/new-world-screwworm-update/",
+    "https://predictionnews.com/story/mexican-ranchers-use-kalshi-to-hedge-screwworm-border-closure-risk"
+   ],
+   "reference_class": "Mexico's own NWS cumulative-case trajectory: daily accrual rates in prior seasonal windows (winter-spring 2026 ~74/day, Apr-Nov 2026 ~148/day)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7569,
+   "seconds": 178.5,
+   "usage": {
+    "num_turns": 23,
+    "input": 26,
+    "cache_read": 427716,
+    "cache_write": 25180,
+    "cache_write_1h": 25180,
+    "output": 8642,
+    "thinking": 4378,
+    "web_search": 9,
+    "cost_usd_envelope": 0.7568651999999999,
+    "duration_api_ms": 178394,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 66500.0,
+     "25": 71000.0,
+     "50": 76000.0,
+     "75": 81500.0,
+     "90": 88000.0
+    },
+    "p_above_upper": 0.02
+   },
+   "dispersion_90_10": 21000.0,
+   "dispersion_basis": "Projected Dec-2026→Jun-2027 increment ~22,000 cases; uncertainty on the average weekly rate ~0.6x-1.55x (last year's same-window rate 560/wk scaled by 1.5x active-case ratio vs. 2026 Apr-Nov 1,050-1,200/wk), giving increment 10-90 of ~13k-34k",
+   "reasoning": "USDA: 54,434 Mexico animal cases as of Dec 2 2026 (1,674 active); recent pace ~920/week. Reference: same seasonal window last year (Dec 2025→late Jun 2026) added ~16,800 cases (~13,265 end-2025 → ~28,000 end-Jun-2026), with Jan-Feb ~380/wk and spring ~650-700/wk. Active cases now ~1.5x a year ago and spread over many more states, so scaled increment ~22-25k; winter dip in new northern areas and doubling of Metapa sterile-fly output pull down, spring surge pushes up. Median ~76k. Lower bound unreachable (already 54k); >100k requires ~1,550/wk average, above last summer's peak, ~2%. No human prediction market on Mexico case counts found (Kalshi only has border-reopening contracts; harness Polymarket trade-deal candidate irrelevant).",
+   "sources": [
+    "https://www.tsln.com/news/screwworm-cases-multiply-fourth-u-s-port-of-entry-opened-to-livestock/",
+    "https://forbes.com.mx/mexico-acumula-14321-casos-de-gusano-barrenador/",
+    "https://www.elsiglodedurango.com.mx/noticia/2026/durango-registra-baja-incidencia-de-casos-activos-de-gusano-barrenador-en-diciembre.html",
+    "https://www.informador.mx/jalisco/disminuyen-por-el-frio-los-casos-del-gusano-barrenador-en-mexico-senasica-20261126-0165.html",
+    "https://www.agcanada.com/daily/mexicos-active-screwworm-cases-down-57-per-cent-since-mid-december-ministry-says",
+    "https://globalhealthreports.health.ny.gov (NY Global Health Updates Jan/Feb/Jul 2026, via search)",
+    "https://www.aphis.usda.gov/livestock-poultry-disease/stop-screwworm/current-status?page=1",
+    "https://oklahomafarmreport.com/ag-news-blog/969821",
+    "https://predictionnews.com/story/mexican-ranchers-use-kalshi-to-hedge-screwworm-border-closure-risk"
+   ],
+   "reference_class": "Same seasonal window one year earlier (early Dec 2025 to late Jun 2026) cumulative Mexico NWS animal case growth, scaled by active-case ratio"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.6454,
+   "seconds": 121.2,
+   "usage": {
+    "num_turns": 16,
+    "input": 20,
+    "cache_read": 311217,
+    "cache_write": 21571,
+    "cache_write_1h": 21571,
+    "output": 5577,
+    "thinking": 2305,
+    "web_search": 8,
+    "cost_usd_envelope": 0.6453944,
+    "duration_api_ms": 120102,
+    "fetch_raw": 0
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 69500.0,
+     "25": 74000.0,
+     "50": 79000.0,
+     "75": 84500.0,
+     "90": 90000.0
+    },
+    "p_above_upper": 0.02
+   },
+   "dispersion_90_10": 18000.0,
+   "dispersion_basis": "Remaining additions ~23k cases over ~200 days; observed daily rates across 2026 windows ranged 74-179/day (~±35% rate uncertainty), giving SD ~7k on the increment x 2.56",
+   "reasoning": "Reference: SENASICA cumulative counts (which USDA mirrors): 14,321 (Jan 20 2026), 20,591 (Apr 15), 34,315 (late Jul), 43,812 (Sep 19), ~53,000 (late Nov), ~55,300 (Dec 5-6). Implied rates were 74/day last winter and 130-180/day in the warm season; active cases now are ~1,500, about 1.7x last January, so winter growth is likely 90-120/day and spring 110-170/day. That adds ~22-24k to ~55.5k, giving ~79k by the last report before July 1, 2027. Downside: sterile-fly production doubling to 100M/week in early 2027. Upside: spread across northern states and a warm-season resurgence. No human prediction market found (the Polymarket candidate is an unrelated US-Mexico trade-deal contract). Exceeding 100k would need ~240/day sustained, above any observed period.",
+   "sources": [
+    "https://www.aphis.usda.gov/livestock-poultry-disease/stop-screwworm/current-status?page=1",
+    "https://forbes.com.mx/mexico-acumula-14321-casos-de-gusano-barrenador/",
+    "https://www.informador.mx/jalisco/disminuyen-por-el-frio-los-casos-del-gusano-barrenador-en-mexico-senasica-20261126-0165.html",
+    "https://www.elsiglodedurango.com.mx/noticia/2026/durango-registra-baja-incidencia-de-casos-activos-de-gusano-barrenador-en-diciembre.html",
+    "https://amykfewell.substack.com/p/weekly-ag-brief-july-28-2026",
+    "https://globalhealthreports.health.ny.gov/sites/default/files/2026-12/Global%20Health%20Update%2012.10.26%20-%20Final.pdf",
+    "SENASICA Sep 19 2026 report via search (43,812 cumulative)"
+   ],
+   "reference_class": "Mexico NWS cumulative animal case growth rates over comparable 6-month windows in 2026 (winter ~74/day, summer 130-180/day)"
+  }
+ ]
+}

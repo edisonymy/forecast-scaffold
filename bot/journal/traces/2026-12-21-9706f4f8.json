@@ -1,0 +1,247 @@
+{
+ "record_id": "2026-12-21-9706f4f8",
+ "question": "What percentage of companies globally will fulfill their pre-2026 cage-free commitments in 2026 and 2027?",
+ "question_id": 43282,
+ "url": "https://www.metaculus.com/questions/43277/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "discrete",
+ "forecast_at": "2026-12-21T19:03:42+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-5",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "quantile_mean(angles=P,P,P)",
+ "cost_usd": 2.2614,
+ "cdf_summary": {
+  "unit": "%",
+  "scaling": {
+   "range_min": 3.5603715185,
+   "range_max": 30.1857584965,
+   "zero_point": null,
+   "lower_open": false,
+   "upper_open": true,
+   "cdf_size": 87,
+   "interpolation": "pchip"
+  },
+  "below": 0.0,
+  "above": 0.0433333333,
+  "quantile_buckets": {
+   "10": {
+    "index": 12,
+    "cdf_before": 0.0947196149,
+    "cdf_through": 0.1065570013
+   },
+   "50": {
+    "index": 33,
+    "cdf_before": 0.495853011,
+    "cdf_through": 0.51537229
+   },
+   "90": {
+    "index": 69,
+    "cdf_before": 0.8979905227,
+    "cdf_through": 0.9028504557
+   }
+  }
+ },
+ "pools": {
+  "pooled_runs": {
+   "percentiles": {
+    "10": 7.0,
+    "25": 9.799999999999999,
+    "50": 13.166666666666666,
+    "75": 17.433333333333334,
+    "90": 22.333333333333332
+   },
+   "p_above_upper": 0.043333333333333335
+  },
+  "phase1": {
+   "10": 7.0,
+   "25": 9.799999999999999,
+   "50": 13.166666666666666,
+   "75": 17.433333333333334,
+   "90": 22.333333333333332
+  },
+  "spread_phase1": 3.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-21T19:03:42+00:00",
+  "values_sha256": "b8a44c0f487d6c42071a822e3844f6215fc722297f2e9e136030653343fd02b5",
+  "spot_scoring_time": "2027-06-30T23:00:00+00:00",
+  "project_ids": [
+   33016
+  ]
+ },
+ "submitted": {
+  "percentiles": {
+   "10": 7.0,
+   "25": 9.799999999999999,
+   "50": 13.166666666666666,
+   "75": 17.433333333333334,
+   "90": 22.333333333333332
+  },
+  "p_above_upper": 0.043333333333333335
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.7785,
+   "seconds": 178.0,
+   "usage": {
+    "num_turns": 23,
+    "input": 38,
+    "cache_read": 685561,
+    "cache_write": 41473,
+    "cache_write_1h": 41473,
+    "output": 9667,
+    "thinking": 5310,
+    "web_search": 5,
+    "cost_usd_envelope": 0.7784911999999999,
+    "duration_api_ms": 155820,
+    "fetch_raw": 7,
+    "fetch_raw_text": 6,
+    "fetch_raw_failed": 4,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_no_match": 1,
+    "fetch_raw_http_404": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 6.0,
+     "25": 8.4,
+     "50": 11.5,
+     "75": 15.5,
+     "90": 20.0
+    },
+    "p_above_upper": 0.03
+   },
+   "dispersion_90_10": 14.0,
+   "dispersion_basis": "Scenario spread: deadline-mix share of 2026/2027 commitments (25-50% of 323) x 2026-cohort one-year fulfillment-recording rate (20-45%, anchored on 2025 cohort ~28-36%) x OWA report timing (before/after Jan 2028) gives ~6-20%",
+   "reasoning": "The question's grid (step 100/323, min 12/323) implies a denominator of 323 commitments with 2026+ deadlines and about 12 (3.7%) fulfilled at creation in April 2026. Reference class is the 2025-deadline cohort: backing out from OWA/Chicken Watch totals, only ~28-36% of the 1,094 commitments due in 2025 were recorded fulfilled 2-11 months later, far below the 93% for 2024. The 2026+ cohort is similar (multinational, Asian, Latin American). By Jan 2028 I expect ~30% of 2026-due, ~8% of 2027-due and ~5% of later commitments to be recorded fulfilled, i.e. roughly 10-15% overall. Risk: Chicken Watch updates cluster around the annual OWA report (Jul 2025, Nov 2026); a 2027 report after Jan 1 2028 lowers the value. No Polymarket/Manifold/Kalshi/bookmaker market found; the Metaculus community forecast was not visible.",
+   "sources": [
+    "https://www.metaculus.com/api/posts/43277/",
+    "https://faunalytics.org/tactics-in-practice-the-data-behind-corporate-outreach/",
+    "https://www.einpresswire.com/article/958554978/more-than-1-700-corporate-cage-free-egg-commitments-now-fulfilled-worldwide-new-report-finds",
+    "https://chickenwatch.org/progress-tracker?filterK=Cage-free"
+   ],
+   "reference_class": "Chicken Watch fulfillment recording for the 2025-deadline cage-free cohort about one year after its deadline, plus the early-fulfillment baseline of the 2026+ cohort (12/323 in April 2026)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.632,
+   "seconds": 128.1,
+   "usage": {
+    "num_turns": 20,
+    "input": 30,
+    "cache_read": 462708,
+    "cache_write": 32278,
+    "cache_write_1h": 32278,
+    "output": 6642,
+    "thinking": 2719,
+    "web_search": 6,
+    "cost_usd_envelope": 0.6319976,
+    "duration_api_ms": 118944,
+    "fetch_raw": 3,
+    "fetch_raw_text": 3,
+    "fetch_raw_failed": 4,
+    "fetch_raw_http_404": 2,
+    "fetch_raw_http_other": 2
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 8.0,
+     "25": 10.5,
+     "50": 13.5,
+     "75": 17.3,
+     "90": 22.0
+    },
+    "p_above_upper": 0.03
+   },
+   "dispersion_90_10": 13.0,
+   "dispersion_basis": "Combined uncertainty: current unobserved ratio (~9-12%, +/-4pt from inferred denominators ~400-550 and ~50 early fulfillments) plus 2026-27 cohort additions (0-10pt depending on fulfillment rate and reporting lag); quadrature ~5pt SD x 2.56",
+   "reasoning": "Couldn't read the JavaScript-rendered Chicken Watch tracker directly. Inferred from OWA 2026 report (1,700+ fulfilled of 2,900+; 1,094 due 2025 ~40% of all) and Faunalytics' Feb-2026 Chicken Watch figures (64% of <=2025 pledges fulfilled): roughly 400-550 pre-2026 pledges have deadlines in 2026 or later, with perhaps ~50 already fulfilled early, so ~9-12% now. By Jan 2028, reports on pledges due 2026-27 should push it up a few points, but many denominator pledges are due 2028-2030 and come from lower-fulfillment regions. Tournament forecaster consensus is 13.5% (12.1-12.9% on Metaculus), and the sister broiler question is at 4.64%. No Polymarket/Manifold/Kalshi/bookmaker market found. Median ~13.5%, small mass above 30%.",
+   "sources": [
+    "https://faunalytics.org/tactics-in-practice-the-data-behind-corporate-outreach/",
+    "https://www.einpresswire.com/article/958554978/more-than-1-700-corporate-cage-free-egg-commitments-now-fulfilled-worldwide-new-report-finds",
+    "https://uj-animal-futures-update.netlify.app/",
+    "https://chickenwatch.org/progress-tracker?filterK=Cage-free"
+   ],
+   "reference_class": "Chicken Watch cage-free commitments fulfilled ahead of deadline (pre-deadline fulfillment share of not-yet-due pledges), informed by cohort fulfillment rates by deadline year (93% for 2024, 64% for <=2025)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-5",
+   "cost_usd": 0.8509,
+   "seconds": 163.2,
+   "usage": {
+    "num_turns": 28,
+    "input": 36,
+    "cache_read": 652374,
+    "cache_write": 38331,
+    "cache_write_1h": 38331,
+    "output": 10245,
+    "thinking": 5123,
+    "web_search": 6,
+    "cost_usd_envelope": 0.8508617999999999,
+    "duration_api_ms": 158626,
+    "fetch_raw": 8,
+    "fetch_raw_text": 6,
+    "fetch_raw_failed": 3,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_no_match": 2,
+    "fetch_raw_http_404": 1
+   },
+   "estimate": {
+    "percentiles": {
+     "10": 7.0,
+     "25": 10.5,
+     "50": 14.5,
+     "75": 19.5,
+     "90": 25.0
+    },
+    "p_above_upper": 0.07
+   },
+   "dispersion_90_10": 18.0,
+   "dispersion_basis": "Current level is unobserved (back-of-envelope range ~0-35% from OWA totals), plus growth from 2026-deadline fulfillments; implied SD ~7pp x 2.56",
+   "reasoning": "Resolution = share of Chicken Watch cage-free pledges (victory 1990-2025, deadline 2026+) with 'Reporting Fulfilled' on Jan 1 2028. OWA Nov-2026 report: 2,900+ commitments, 1,700+ fulfilled; 1,094 due 2025; 64% of <=2025 pledges fulfilled (Feb 2026), 93% for <=2024; 250 reporting progress + 548 not reporting among <=2025. Back-solving implies ~2,300-2,500 pledges due <=2025, leaving ~400-600 in the 2026+ group with only ~0-200 fulfilled, so the current share is plausibly ~10%. The 2026 deadline cohort plus the 2027 OWA reporting cycle should raise it, but reporting lag and many 2028-2030 deadlines cap the gain. Metaculus community forecast on this question ~12.9-13.5% (42 forecasters); no Polymarket/Kalshi/Manifold/bookmaker market found. Could not access the live tracker (JS-rendered), so the evidence is thin and I stay near the crowd/base.",
+   "sources": [
+    "https://menafn.com/1112014495/MORE-THAN-1700-CORPORATE-CAGE-FREE-EGG-COMMITMENTS-NOW-FULFILLED-WORLDWIDE-NEW-REPORT-FINDS",
+    "https://faunalytics.org/tactics-in-practice-the-data-behind-corporate-outreach/",
+    "https://uj-animal-futures-update.netlify.app/",
+    "https://humanprogress.org/cage-free-progress-benefits-millions-of-hens/",
+    "https://chickenwatch.org/cage-free",
+    "https://chickenwatch.org/progress-tracker?filterK=Cage-free"
+   ],
+   "reference_class": "Early fulfillment share of corporate cage-free pledges not yet due (Chicken Watch/OWA cohort data; analog: BCC 2026+ fulfilled ~4.6% crowd, cage-free pre-deadline fulfillments)"
+  }
+ ]
+}
