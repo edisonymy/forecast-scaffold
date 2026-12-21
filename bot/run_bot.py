@@ -175,7 +175,7 @@ ALWAYS_DISALLOWED = ("Read(//proc/**),Read(~/.claude/**),Read(~/.claude.json),"
 #: written out, never left to the model's default: Opus 5 defaulted to high and Opus 5.5 to
 #: medium, so the 2026-09-22 model switch cut every research run to about a third of the
 #: work (296 s -> 80 s, 9.7 sources -> 5.6) with no line of this repository changing.
-AGENT_MODEL = "claude-opus-5-5"
+AGENT_MODEL = "claude-opus-5-6"
 AGENT_EFFORT = "high"
 #: The research-tools MCP server (bot/research_tools.py): raw, unsummarised page text.
 RESEARCH_TOOLS = "mcp__research__fetch_raw"

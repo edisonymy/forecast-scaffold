@@ -89,6 +89,7 @@ class TestOpenrouterModelCmd:
 
     @pytest.mark.parametrize(("model", "slug"), [
         # Anthropic dashes a minor version; OpenRouter dots it. A wrong slug is silent.
+        ("claude-opus-5-6", "anthropic/claude-opus-5.6"),
         ("claude-opus-5-5", "anthropic/claude-opus-5.5"),
         ("claude-haiku-4-5", "anthropic/claude-haiku-4.5"),
         ("claude-opus-5", "anthropic/claude-opus-5"),

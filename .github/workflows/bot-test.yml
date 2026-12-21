@@ -31,7 +31,7 @@ on:
         default: false
       model:
         description: "Model for the agent (a candidate model, or a cheap one for diagnostics)"
-        default: "claude-opus-5-5"
+        default: "claude-opus-5-6"
       model_effort:
         description: "The model's effort level"
         type: choice
@@ -66,7 +66,7 @@ jobs:
       - name: Install
         run: |
           pip install -e .
-          npm install -g @anthropic-ai/claude-code@2.1.280
+          npm install -g @anthropic-ai/claude-code@2.1.354
 
       - name: Research tools smoke test
         # Live calls to third-party sites: red is a signal, never a gate on the run below.
@@ -107,7 +107,7 @@ jobs:
           python bot/run_bot.py "${target[@]}" \
             --provider "${INPUT_PROVIDER:-subscription}" \
             --effort "${INPUT_EFFORT:-medium}" \
-            --model "${INPUT_MODEL:-claude-opus-5-5}" \
+            --model "${INPUT_MODEL:-claude-opus-5-6}" \
             --model-effort "${INPUT_MODEL_EFFORT:-high}" \
             --budget 12 \
             --parallel-runs "${INPUT_PARALLEL_RUNS:-1}" \
