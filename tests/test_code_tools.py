@@ -115,7 +115,7 @@ def test_run_agent_in_its_own_directory(monkeypatch, tmp_path: Path):
     cmd = shlex.join(launch(tmp_path)[0])
     text, cost, _ = run_bot.run_agent(cmd, "q", None, 10, workdir=tmp_path)
     assert (text, cost, seen["cwd"]) == (ANSWER, 0.5, tmp_path)
-    assert seen["env"]["CLAUDE_CODE_TMPDIR"] == str(tmp_path)
+    assert Path(seen["env"]["TMPDIR"]).parent == tmp_path  # not the temp folder runs share
     assert [c["tool"] for c in run_bot.last_call_tools()] == ["Bash", "Bash", "WebFetch", "Write"]
 
 
@@ -161,13 +161,13 @@ def test_a_shell_whose_every_command_fails_raises_one_alert(monkeypatch, capsys)
 
 GOOD = {"internet": 200, "denied": ["HTTPError: 403"], "direct": "OSError", "secret_names": [],
         "files": {"/repo": "PermissionError"}, "siblings": ["forecast-run-me"],
-        "processes": 3, "writes": {"/usr/x": "OSError"}, "own": "WROTE"}
+        "processes": 3, "escaped": [], "own": "WROTE"}
 
 
 @pytest.mark.parametrize("change", [
     {}, {"internet": "URLError"}, {"denied": [200]}, {"direct": "CONNECTED"},
     {"secret_names": ["X"]}, {"files": {"/repo": "READ"}}, {"siblings": ["forecast-run-other"]},
-    {"processes": 150}, {"writes": {"/usr/x": "WROTE"}}, {"own": "OSError"}])
+    {"processes": 150}, {"escaped": ["/usr/x"]}, {"own": "OSError"}])
 def test_the_selftest_names_every_open_wall(change):
     assert bool(code_tools.problems({**GOOD, **change}, "forecast-run-me")) == bool(change)
 

@@ -970,8 +970,8 @@ def run_agent(
     _set_call_usage(None)  # a failed call must not inherit the previous call's usage
     _CALL_USAGE.tools = []
     agent_env = agent_environment(provider)
-    if workdir is not None:  # the CLI's own temp files too: /tmp/claude-<uid> is shared
-        agent_env["CLAUDE_CODE_TMPDIR"] = str(workdir)
+    if workdir is not None:
+        agent_env.update(code_tools.private_tmp(workdir))
     try:
         result = subprocess.run(
             cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",

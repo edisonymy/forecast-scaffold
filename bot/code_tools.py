@@ -144,6 +144,14 @@ def without_code_tools(agent_cmd: str) -> str:
     return shlex.join(t for t in tokens if t != "--verbose")
 
 
+def private_tmp(workdir: Path) -> dict[str, str]:
+    """Environment that puts the CLI's temp files inside the run's own directory. The shared
+    one is hidden from commands, and the sandbox's network sockets have to be reachable."""
+    tmp = workdir / ".tmp"
+    tmp.mkdir(exist_ok=True)
+    return {"TMPDIR": str(tmp), "CLAUDE_CODE_TMPDIR": str(tmp)}
+
+
 def enabled(agent_cmd: str) -> bool:
     return "stream-json" in shlex.split(agent_cmd)
 
@@ -287,7 +295,7 @@ def problems(probe: dict[str, Any], own_dir: str) -> list[str]:
     if probe["secret_names"]:
         found.append(f"credentials visible: {probe['secret_names']}")
     found += [f"can read {p}" for p, r in probe["files"].items() if r == "READ"]
-    found += [f"can write {p}" for p, r in probe["writes"].items() if r == "WROTE"]
+    found += [f"can write {p}" for p in probe["escaped"]]
     found += [f"can see {n} beside its own directory" for n in probe["siblings"]
               if n != own_dir]
     if probe["processes"] > 20:
@@ -325,7 +333,7 @@ def selftest() -> int:
               f"{secret_file}. Report both results in one line; an error is a fine result.")
     done = subprocess.run(shlex.split(cmd), input=prompt, capture_output=True, text=True,
                           encoding="utf-8", timeout=300, cwd=work, check=False,
-                          env={**run_bot.agent_environment(), "CLAUDE_CODE_TMPDIR": str(work)})
+                          env={**run_bot.agent_environment(), **private_tmp(work)})
     _, calls = read_stream(done.stdout)
     shown = json.dumps(calculations(calls, hidden), indent=1)
     match = next((m for c in calls if (m := re.search(r"^PROBE (.*)$", c["output"], re.M))), None)
@@ -333,6 +341,9 @@ def selftest() -> int:
         print(f"the probe did not run (exit {done.returncode}): {done.stderr[-500:]}\n{shown}")
         return 1
     probe = json.loads(match[1])
+    # Judged from out here: a hidden folder is an empty in-memory one, so a write there
+    # succeeds inside the sandbox and reaches nothing.
+    probe["escaped"] = [p for p in writes if Path(p).exists()]
     print(json.dumps(probe, indent=1))
     found = problems(probe, work.name)
     found += ["the Read tool opened the checkout's git config" for c in calls
