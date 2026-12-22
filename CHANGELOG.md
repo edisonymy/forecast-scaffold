@@ -17,6 +17,14 @@ and mirror `.claude-plugin/plugin.json`.
 - Runs are told that someone else's forecast, wherever they find it, is evidence and not an
   answer to defer to.
 
+### Fixed
+
+- Two malformed answers got past the bot's own check and would have cost the question after its
+  runs were paid for: an option probability of NaN, and percentiles that differ only in the last
+  digit. Both now go back to the agent for a corrected answer. `tests/test_platform_rules.py`
+  sends random and malformed answers down the bot's real path and holds the result to Metaculus's
+  own rules.
+
 ### Removed
 - **Hard limits on what a forecast may say.** Runs now get advice instead, and the harness
   refuses only what Metaculus would refuse. Measured on 1,725 live forecasts before changing:

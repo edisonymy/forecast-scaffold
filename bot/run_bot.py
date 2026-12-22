@@ -1153,6 +1153,14 @@ def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[
                 upper_open=bool(question.get("open_upper_bound")),
             )
         )
+        if not errors and rmin is not None and rmax is not None:
+            # The real test of the numbers is whether they make a curve Metaculus takes.
+            # Found out here, the agent can correct them; found out after pooling, the
+            # question is lost with every run already paid for.
+            try:
+                build_submitted_cdf(payload, question)
+            except ValueError as exc:
+                errors.append(f"these percentiles cannot be turned into a curve: {exc}")
         return errors
     return [f"unsupported question type {qtype!r}"]
 
@@ -2486,9 +2494,6 @@ def build_submitted_cdf(
             p_above_upper=p_above_upper,
             interpolation=cdf_scaling["interpolation"],
         )
-        if p_below_lower is not None or p_above_upper is not None:
-            print(f"  declared escape mass: below {submitted_cdf[0]:.3f}, "
-                  f"above {1.0 - submitted_cdf[-1]:.3f}")
     return submitted_cdf, cdf_scaling, p_below_lower, p_above_upper
 
 
@@ -2506,6 +2511,9 @@ def build_record(
     submitted_cdf, cdf_scaling, p_below_lower, p_above_upper = build_submitted_cdf(
         payload, question
     )
+    if submitted_cdf and (p_below_lower is not None or p_above_upper is not None):
+        print(f"  declared escape mass: below {submitted_cdf[0]:.3f}, "
+              f"above {1.0 - submitted_cdf[-1]:.3f}")
     return ForecastRecord(
         question=title,
         question_type=qtype if qtype in ("binary", "multiple_choice", "date") else "numeric",

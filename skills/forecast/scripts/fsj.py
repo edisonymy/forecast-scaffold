@@ -1163,7 +1163,7 @@ def validate_mc(options: list[str], probabilities: list[float]) -> list[str]:
         return errors
     if len(options) < 2:
         errors.append("multiple_choice needs at least 2 options")
-    if any(p < 0.0 or p > 1.0 for p in probabilities):
+    if not all(0.0 <= p <= 1.0 for p in probabilities):  # written so that NaN fails too
         errors.append("every probability must be in [0, 1]")
     total = sum(probabilities)
     if abs(total - 1.0) > 0.01:
