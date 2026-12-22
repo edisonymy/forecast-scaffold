@@ -232,10 +232,10 @@ it is computed over) BEFORE adjusting on news, and state the rough "base_rate" i
 dict over the SAME exact option labels for multiple_choice, or a number in the question's units
 for numeric/discrete/date; base_rate is an anchor, not your submission (it need not sum to 1).
 An even spread you cannot trace to a reference class is the known failure mode.
-Your binary number is submitted as you give it, down to 0.001 and up to 0.999. Before going past
-0.01 or 0.99, weigh the score: 0.001 instead of 0.01 earns under 1 extra point when you are right
-and loses about 230 when you are wrong, so it pays only if you would be wrong less than once in
-250 such calls — in practice, when the outcome is already settled.
+Your binary number is submitted as you give it. Going past 1% or 99% adds under 1 point when you
+are right and costs 100 to 230 when you are wrong, so it pays only if you would be wrong less than
+once in 250 such calls, counting misread criteria, odd resolutions and surprises you have not
+thought of. That fits an outcome already settled. It rarely fits one with months left to run.
 For multiple_choice (probabilities over the EXACT option labels given, summing to 1):
 ```json
 {"probabilities": {"<option A>": 0.5, "<option B>": 0.5}, "reasoning": "...",

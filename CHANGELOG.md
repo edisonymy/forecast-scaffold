@@ -17,6 +17,24 @@ and mirror `.claude-plugin/plugin.json`.
 - Runs are told that someone else's forecast, wherever they find it, is evidence and not an
   answer to defer to.
 
+### Removed
+- **Hard limits on what a forecast may say.** Runs now get advice instead, and the harness
+  refuses only what Metaculus would refuse. Measured on 1,725 live forecasts before changing:
+
+  | limit | what it did | now |
+  |---|---|---|
+  | at most 50% past one end of the range, 60% past both | held 50 runs on 11 questions at the cap; 3 of the 6 that resolved landed outside | up to 98% together (the curve needs the rest), with a prompt to check units and source first |
+  | binary answers clamped to 1%-99% | 17 submissions sat on it; none has resolved, so untested | Metaculus's own 0.1%-99.9%; the prompt gives the arithmetic for going past 1% |
+  | fewer than 3 sources, twice: answer discarded | cost 46188 its only three forecasts when a provider's search was down | asked once to research again, then the answer is used |
+  | no reference class or stated spread: rejected | never happened in 4,694 runs | advice |
+  | range under 0.75x the run's own stated spread: rejected | three rejections in 366 runs, all unit mix-ups | advice |
+  | background cut at 4,000 characters | hid the rest of a long question | full text |
+
+- A question with no forecast that fails three times is retried after 3 hours, not 24.
+- When some runs declare out-of-range mass and others say nothing, silence now counts as 1%
+  in the average instead of being skipped. Outcomes escaped 2 of the 303 bounds where runs
+  were silent, and without this one run's 90% could stand as the pool of three.
+
 ### Fixed
 - The domain deny-list matched bare hosts only, so a blind run could still open
   `www.metaculus.com`. Subdomains are now included, and test (dry) runs are kept off
