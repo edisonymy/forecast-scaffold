@@ -112,8 +112,8 @@ class TestPoolPercentiles:
 
 
 class TestPoolEscapeMass:
-    def test_mean_over_the_declaring_runs_only(self) -> None:
-        assert pool_escape_mass([0.1, None, 0.2]) == pytest.approx(0.15)
+    def test_mean_over_all_runs_when_all_declare(self) -> None:
+        assert pool_escape_mass([0.1, 0.4, 0.1]) == pytest.approx(0.2)
 
     def test_all_none_is_none(self) -> None:
         assert pool_escape_mass([None, None, None]) is None
@@ -121,10 +121,11 @@ class TestPoolEscapeMass:
     def test_empty_is_none(self) -> None:
         assert pool_escape_mass([]) is None
 
-    def test_a_lone_declaration_survives_the_pool(self) -> None:
-        # A run that omits the field said nothing about the tail, not that it is zero —
-        # averaging silence in as 0 would re-create the undeclared-tail failure.
-        assert pool_escape_mass([None, 0.3, None]) == pytest.approx(0.3)
+    def test_a_silent_run_counts_as_the_rate_silence_is_wrong(self) -> None:
+        # Not zero (silence is not a claim) and not skipped (it is not agreement either):
+        # one run's 0.9 must not become the pool of three.
+        assert pool_escape_mass([None, 0.9, None]) == pytest.approx(0.92 / 3)
+        assert pool_escape_mass([0.1, None, 0.2]) == pytest.approx(0.31 / 3)
 
 
 class TestPoolMC:

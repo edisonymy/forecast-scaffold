@@ -768,6 +768,7 @@ def forecast_market(
     min_sources = max(0, int(tier_params.get("min_sources", 0) or 0))
     if min_sources:
         brief += "\n" + run_bot.SOURCE_FLOOR_SECTION.format(floor=min_sources)
+        brief += "A bet rides on this answer, so one with fewer sources is not used.\n"
     base_cmd = args.agent_cmd
     system = run_bot.build_system(tier, blind, config)
     agent_cmd = agent_cmd_for(base_cmd, blind)

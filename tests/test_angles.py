@@ -179,7 +179,7 @@ class TestAngleMode:
         assert "Angle A — anomaly hunt" in (agent.calls[2]["system"] or "")
         # each angle run is a FULL research run (source floor present), not a reasoning run
         for call in agent.calls:
-            assert "Research floor (this run" in (call["system"] or "")
+            assert "at least" in (call["system"] or "") and "## Sources" in call["system"]
             assert "Dossier (multi-run mode" not in (call["system"] or "")
             assert "Reasoning run (shared dossier)" not in (call["system"] or "")
 
@@ -413,8 +413,8 @@ class TestNonBinaryPoolsAreJournaled:
         # spread is in question units: medians 30/40/50
         assert record["spread_phase1"] == pytest.approx(20.0)
         assert record["aggregation"] == "quantile_mean(angles=P,P,P)"
-        # escape mass averages over the runs that declared one
-        assert record["p_above_upper"] == pytest.approx(0.1)
+        # a run that declared no escape mass counts as 0.01
+        assert record["p_above_upper"] == pytest.approx(0.04)
         assert record["run_escapes"] == [[None, None], [None, 0.1], [None, None]]
 
     def test_mc_pool_and_leader_spread(
