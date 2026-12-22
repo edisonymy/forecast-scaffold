@@ -218,7 +218,7 @@ class ForecastRecord:
     percentiles: dict[str, float] | None = None  # numeric/date: {"10": v, ...} monotone
     expected_value: float | None = None  # optional point estimate / EV alongside percentiles
     # Declared out-of-bound ("escape") mass on an OPEN bound (v0.4.23). Unconditional
-    # probabilities in [0, 0.5] that the outcome lands entirely outside the question's range;
+    # probabilities that the outcome lands entirely outside the question's range;
     # when either is set the five percentiles describe the distribution CONDITIONAL on landing
     # inside. Valid only where the corresponding bound is open (see validate_escape_mass).
     # Both default None and are omitted from the serialized record, so a run that declares
@@ -227,17 +227,15 @@ class ForecastRecord:
     p_above_upper: float | None = None  # numeric/discrete/date: P(outcome > range_max)
     # Self-stated dispersion contract (v0.4.26): the 10-90 width in question units that the
     # run's OWN dispersion analysis implies, stated before the percentiles were tuned, and
-    # the named computation behind it. The bot's validate/repair loop refuses a percentile
-    # set materially narrower than this number (bot/run_bot.py, DISPERSION_WIDTH_FLOOR) —
+    # the named computation behind it, for the run to check its percentiles against —
     # motivated by the 2026-08-10 Parana miss (q45325, -142.4), whose reasoning stated an
     # 11-day SD of 0.5 m and whose declared 10-90 implied 0.34: the prose held the right
-    # dispersion and the percentiles quietly clipped it. All three fields default None and
+    # dispersion and the percentiles quietly clipped it. (Until 2026-12-22 the bot rejected
+    # such a set; the only three rejections were unit mix-ups.) All three fields default None and
     # are omitted from the serialized record, so prior records are byte-identical.
     dispersion_90_10: float | None = None
     dispersion_basis: str | None = None  # e.g. "SD of 11-day changes 0.5 m x 2.56"
-    # Attempt-0 percentiles from a run whose first payload the dispersion-width guard
-    # rejected (kept ONLY in that case), so resolution can score the guard's effect paired
-    # against the run's own pre-guard answer — no A/B arm needed.
+    # Old records only: the first answer of a run that the retired dispersion check rejected.
     percentiles_pre_guard: dict[str, float] | None = None
     # Multi-run provenance for the non-binary types (v0.4.28), the analogue of ``raw_draws``
     # on binaries: the per-run values the pool was built from, research run FIRST, plus that
@@ -752,8 +750,9 @@ def apply_recalibration(
     deployment is byte-for-byte a no-op.
 
     ``clamp_band`` exists for callers whose own submission band is WIDER than the DEFAULTS
-    one (the bot clamps to [0.01, 0.99]): ACTIVATING recalibration must never tighten the
-    effective band, so such a caller passes its band instead of inheriting the default."""
+    one (the bot clamps to the platform's [0.001, 0.999]): ACTIVATING recalibration must
+    never tighten the effective band, so such a caller passes its band instead of inheriting
+    the default."""
     if (a, b) == (1.0, 0.0):
         return p
     if clamp_band is None:
@@ -997,18 +996,21 @@ def pool_percentiles(
     return dict(zip(POOL_PERCENTILE_KEYS, pooled, strict=True))
 
 
-def pool_escape_mass(values: list[float | None]) -> float | None:
-    """Arithmetic mean of the declared out-of-bound masses, ignoring the runs that declared
-    nothing; ``None`` when no run declared any.
+#: What a run that declares no escape mass is taken to mean when another run did declare some.
+#: Outcomes escaped 2 of the 303 open bounds on which some or all runs said nothing.
+SILENT_ESCAPE_MASS = 0.01
 
-    Not a mean over ALL runs on purpose: a run that omits the field has said nothing about
-    the tail (the contract asks for it only when the run can name a mechanism), not that the
-    tail is zero — averaging a silence in as a 0 would let one silent run halve a declared
-    escape and reintroduce exactly the undeclared-tail failure the field exists to fix."""
-    present = [float(v) for v in values if v is not None]
-    if not present:
+
+def pool_escape_mass(values: list[float | None]) -> float | None:
+    """Arithmetic mean of the out-of-bound masses, a silent run counting as
+    ``SILENT_ESCAPE_MASS``; ``None`` when no run declared any.
+
+    Silence is not zero (that would undercut the runs that priced a tail), but it is not
+    agreement either: skipping silent runs, as this did while a declaration was capped at
+    0.5, would let one run's 0.9 stand as the pool of three."""
+    if all(v is None for v in values):
         return None
-    return sum(present) / len(present)
+    return sum(SILENT_ESCAPE_MASS if v is None else float(v) for v in values) / len(values)
 
 
 def pool_mc(runs: list[dict[str, float]]) -> dict[str, float]:
@@ -1103,12 +1105,13 @@ def validate_percentiles(percentiles: dict[str, float]) -> list[str]:
     return errors
 
 
-#: Ceiling on each declared escape mass, and on the two together. A forecaster who believes
-#: more than half the mass sits outside the range has the wrong range, not a tail — and past
-#: 0.6 combined there is barely an in-range distribution left to elicit. Both are guard rails
-#: against a fat-finger 0.9, not calibration advice.
-MAX_ESCAPE_MASS = 0.5
-MAX_TOTAL_ESCAPE_MASS = 0.6
+#: The most probability a forecast can put outside the range, both sides together. This is
+#: arithmetic, not advice: the platform wants at least 0.01 spread evenly INSIDE the range
+#: (``CDF_UNIFORM_MIX``), and nothing else limits it. It used to be 0.5 a side and 0.6 in all,
+#: on the reasoning that a likely escape means "the wrong range" — but the platform picks the
+#: range, not the forecaster. That cap held runs at exactly 0.50 on every refresh of questions
+#: that then resolved outside (q46181, q46410, q46570).
+MAX_TOTAL_ESCAPE_MASS = 0.98
 
 
 def validate_escape_mass(
@@ -1141,15 +1144,15 @@ def validate_escape_mass(
                 f"{name} is only valid when the {bound} bound is OPEN — this question's "
                 f"{bound} bound is closed, so no outcome can land past it"
             )
-        if not 0.0 <= float(value) <= MAX_ESCAPE_MASS:
-            errors.append(f"{name}={value} must be in [0, {MAX_ESCAPE_MASS}]")
+        if not 0.0 <= float(value) <= MAX_TOTAL_ESCAPE_MASS:
+            errors.append(f"{name}={value} must be a fraction in [0, {MAX_TOTAL_ESCAPE_MASS}]")
     if errors:
         return errors
     total = float(p_below_lower or 0.0) + float(p_above_upper or 0.0)
     if total > MAX_TOTAL_ESCAPE_MASS:
         errors.append(
             f"p_below_lower + p_above_upper = {total:.3f} exceeds {MAX_TOTAL_ESCAPE_MASS} — "
-            "that much escape mass means the range is wrong, not the tails"
+            "the platform needs some probability left inside the range"
         )
     return errors
 

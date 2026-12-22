@@ -101,6 +101,11 @@ SUPPORTED_TYPES = ("binary", "multiple_choice", *CONTINUOUS)
 # still see earlier runs' failures.
 MAX_QUESTION_FAILURES = 3
 FAILURE_WINDOW_HOURS = 24.0
+# A question that has no forecast at all is not left alone for a day: three quick failures on
+# 2026-10-10 did that to q46188, and it closed unforecast.
+NEW_QUESTION_FAILURE_WINDOW_HOURS = 3.0
+# What the platform accepts for a binary question. The bot adds no narrower band of its own.
+PLATFORM_BAND = (0.001, 0.999)
 # main()'s exit status when at least one question failed because EVERY agent call errored
 # (subscription out of credit, auth outage, rate limit). bot.yml reruns on OpenRouter only
 # on this code; 1 (question-level failures only) alerts but does not re-spend elsewhere.
@@ -221,12 +226,16 @@ For binary:
 Every payload (all question types) must include "sources": the URLs or named datasets you
 ACTUALLY consulted this run — not background knowledge. Listing sources you did not open
 is never acceptable; an empty list is honest only where a run genuinely retrieved nothing
-new — a research run has a tier minimum stated in its prompt and enforced by the harness.
+new.
 On a research run, derive your prior from a NAMED "reference_class" (the class of past cases
 it is computed over) BEFORE adjusting on news, and state the rough "base_rate" it implies — a
 dict over the SAME exact option labels for multiple_choice, or a number in the question's units
 for numeric/discrete/date; base_rate is an anchor, not your submission (it need not sum to 1).
 An even spread you cannot trace to a reference class is the known failure mode.
+Your binary number is submitted as you give it, down to 0.001 and up to 0.999. Before going past
+0.01 or 0.99, weigh the score: 0.001 instead of 0.01 earns under 1 extra point when you are right
+and loses about 230 when you are wrong, so it pays only if you would be wrong less than once in
+250 such calls — in practice, when the outcome is already settled.
 For multiple_choice (probabilities over the EXACT option labels given, summing to 1):
 ```json
 {"probabilities": {"<option A>": 0.5, "<option B>": 0.5}, "reasoning": "...",
@@ -243,10 +252,8 @@ the example shows an upper escape priced at 8%, see the Bounds section for how t
 On a research run, state "dispersion_90_10" BEFORE you tune percentiles: the 10-90 width,
 in question units, that your OWN dispersion analysis implies (reference-class SD x 2.56,
 realized vol scaled to the horizon, the historical spread of the quantity) — and name that
-computation in "dispersion_basis". Your declared p90-p10 must not come out materially
-narrower than this number: the harness rejects the payload if it does. If after reflection
-you believe the distribution really is tighter than the reference class, the fix is to
-restate dispersion_90_10 with a basis that says why — never to quietly clip the percentiles:
+computation in "dispersion_basis". Use it as a check on yourself: if your p90-p10 comes out
+much narrower than that number, one of the two is wrong, so work out which and say why:
 ```json
 {"percentiles": {"10": 1.0, "25": 2.0, "50": 3.0, "75": 4.0, "90": 5.0},
  "expected_value": 3.2, "p_above_upper": 0.08,
@@ -257,46 +264,32 @@ restate dispersion_90_10 with a basis that says why — never to quietly clip th
 ```
 """
 
-# Announced in the research (full) run's system prompt AND enforced mechanically in its
-# validate/repair loop — prevention at the earliest point, not a post-hoc catch. The first
-# live batch (2026-07) put its most crowd-divergent calls on its thinnest research: the MC
-# and numeric questions run single-run, so nothing structural ever asked them to research
-# (q44381: 0 sources; q44382/q44511: 2). A count of distinct consulted sources is a contract
-# field the harness can check in code — the pattern behind every proven win (v0.4.0) —
-# unlike "write a dossier", which can be satisfied narratively from memory. Known limit:
-# a count can be padded with unread URLs; the public journal's source list is the audit
-# trail.
+# Announced in the research run's prompt. A run that lists fewer is asked ONCE to research
+# again (research_run) and its answer is then used either way. The first live batch (2026-07)
+# put its most crowd-divergent calls on its thinnest research (q44381: 0 sources), which is why
+# we ask; discarding the second answer too cost q46188 its only forecasts (2026-10-10, three
+# runs on a provider with no working search), which is why we no longer insist.
 SOURCE_FLOOR_SECTION = """
-## Research floor (this run — mandatory)
+## Sources
 
-This is the research run: "sources" in your json must list at least {floor} DISTINCT
-sources you actually consulted this run (URLs or named datasets; duplicates count once).
-Fewer is an invalid payload at this tier and will be rejected — do the searches before
-estimating. If the evidence you find is thin or one-sided, say so in the reasoning and
-stay closer to the base rate; thin evidence changes the number, never the floor.
+This is the research run: aim for at least {floor} DISTINCT sources you actually consulted this
+run (URLs or named datasets; duplicates count once), and do the searches before estimating. If
+fewer exist, or your search tools fail, list what you really have and say so in the reasoning.
+Thin or one-sided evidence is a reason to stay closer to the base rate.
 """
 
-# Announced in the research run's prompt AND enforced in its validate/repair loop, the same
-# earliest-point pattern as the source floor. The binary contract example already asked for a
-# reference_class/base_rate; the MC and numeric examples did not, and nothing checked either —
-# so a live MC bucket question (Vanguard ETF filing counts, 2026-07) came back an even
-# 32/31/34 when a Poisson/historical reference class implied ~50/35/16, because nothing
-# structural ever asked the MC run to derive a prior before adjusting on news. Requiring a
-# NAMED class the harness can see empty-check turns "derive a base rate" from narrative advice
-# into a contract field. Known limits: a named class can still be hand-waved into the string
-# (this floor cannot verify the class actually fits the question), and the record's base_rate
-# field is a scalar, so an MC base-rate dict is validated here but not journaled — the audit
-# trail there is reference_class plus the reasoning text.
+# The binary contract example asks for a reference_class/base_rate; this asks the same of MC and
+# continuous runs, after a live MC question (Vanguard ETF filing counts, 2026-07) came back an
+# even 32/31/34 when a historical class implied ~50/35/16. Advice only: no research run in the
+# traces (4,694 calls to 2026-12-22) ever left it out.
 REFERENCE_CLASS_SECTION = """
-## Reference-class floor (this run — mandatory)
+## Reference class
 
-"reference_class" is REQUIRED on this run and will be REJECTED if missing: before adjusting on
-news, derive your prior from a NAMED class of past cases and put that class in
-"reference_class" (a non-empty string). Also give the rough "base_rate" it implies — for
-multiple_choice a dict over the SAME exact option labels, for numeric/discrete/date a number in
-the question's units. base_rate is an anchor, not your submission: it need not sum to 1, and
-you adjust off it with the evidence. An even spread you cannot trace to a reference class is the
-known failure mode.
+Before adjusting on news, derive your prior from a NAMED class of past cases and put that class
+in "reference_class". Also give the rough "base_rate" it implies — for multiple_choice a dict
+over the SAME exact option labels, for numeric/discrete/date a number in the question's units.
+base_rate is an anchor, not your submission: it need not sum to 1, and you adjust off it with the
+evidence. An even spread you cannot trace to a reference class is the known failure mode.
 """
 
 # The research CHECKLIST from docs/forecasting-tips-draft-2026-08-09.md, shipped in v0.4.24 —
@@ -589,7 +582,7 @@ def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | N
         "\n## Fine print",
         question_text(post, question, "fine_print"),
         "\n## Background",
-        question_text(post, question, "description")[:4000],
+        question_text(post, question, "description"),
     ]
     if question.get("type") == "multiple_choice":
         parts.append(f"\n## Options\n{json.dumps(question.get('options') or [])}")
@@ -613,9 +606,13 @@ def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | N
             "altogether — collapse, shutdown, delisting or ruin on the low side; a regime "
             "break, compounding or a redefinition on the high side — and price it. If there "
             "is a concrete mechanism, declare that probability as \"p_below_lower\" and/or "
-            "\"p_above_upper\" (each in [0, 0.5]; together at most 0.6); your five "
+            "\"p_above_upper\" (fractions, e.g. 0.08); your five "
             "percentiles then describe the distribution CONDITIONAL on landing inside the "
-            "range. Omit a field where you see no such mechanism, and never declare mass "
+            "range. The range was set when the question was written, so the likeliest outcome "
+            "can sit outside it: if the latest value or the best estimate is already past a "
+            "bound, more than half belongs there. Check the units and the resolution source "
+            "first, then give the number you believe. "
+            "Omit a field where you see no such mechanism, and never declare mass "
             "past a CLOSED bound — that is an invalid payload."
         )
     if crowd is not None:
@@ -1089,12 +1086,6 @@ def distinct_source_count(payload: dict[str, Any]) -> int:
     return len({str(s).strip() for s in raw if str(s).strip()})
 
 
-#: Reject a numeric payload whose declared p90-p10 is below this fraction of the run's own
-#: stated ``dispersion_90_10``. 0.75 leaves honest room for mild, argued tightening while
-#: firing on the observed failure (Parana q45325 declared 0.69x its own stated width).
-DISPERSION_WIDTH_FLOOR = 0.75
-
-
 def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[str]:
     qtype = question.get("type", "binary")
     if qtype == "binary":
@@ -1144,7 +1135,7 @@ def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[
                     f"({rmin}, {rmax}); violating: {', '.join(bad)}"
                 )
         # Declared escape mass (v0.4.23), same earliest-point rule: a field on a closed
-        # bound or out of [0, 0.5] is repairable feedback, not a crash at CDF build.
+        # bound or outside [0, 1) is repairable feedback, not a crash at CDF build.
         escape: dict[str, float | None] = {}
         for name in ("p_below_lower", "p_above_upper"):
             if payload.get(name) is None:
@@ -1163,45 +1154,6 @@ def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[
                 upper_open=bool(question.get("open_upper_bound")),
             )
         )
-        # Dispersion consistency (v0.4.26). The 2026-08-10 Parana miss (q45325, -142.4
-        # spot peer): the run's own reasoning stated an 11-day reference-class SD of
-        # 0.5 m — a 1.28 m 10-90 width — and then declared a 0.88 m one, with p10 pinned
-        # at the shallowest edge of its own stated recession-rate floor. The prose
-        # contained the right dispersion; the percentiles quietly clipped it. So the
-        # contract asks for the analysis-implied 10-90 width as a NUMBER beside its named
-        # basis, and this check refuses a percentile set materially narrower than the
-        # run's own stated math — repairable feedback quoting both numbers, the same
-        # earliest-point pattern as the source and reference-class floors. A genuinely
-        # tight question (a pegged FX rate) passes by stating a tight dispersion: nothing
-        # here pushes width in any direction, it only forbids numbers that contradict the
-        # run's own analysis (blanket widening was tested and killed, wave 2). Skipped
-        # when declared escape mass exceeds 5%: the percentiles are then CONDITIONAL on
-        # landing inside the range and legitimately narrower than the unconditional
-        # dispersion (e.g. q45299, 45% above-bound).
-        disp_raw = payload.get("dispersion_90_10")
-        if disp_raw is not None:
-            disp: float | None
-            try:
-                disp = float(disp_raw)
-            except (TypeError, ValueError):
-                errors.append(f"dispersion_90_10 must be a number, got {disp_raw!r}")
-                disp = None
-            if disp is not None and disp <= 0:
-                errors.append(f"dispersion_90_10 must be > 0, got {disp}")
-                disp = None
-            total_escape = (escape["p_below_lower"] or 0.0) + (escape["p_above_upper"] or 0.0)
-            if (disp is not None and total_escape <= 0.05
-                    and "10" in values and "90" in values):
-                declared_width = values["90"] - values["10"]
-                if declared_width < DISPERSION_WIDTH_FLOOR * disp:
-                    errors.append(
-                        f"your declared 10-90 interval (p90-p10 = {declared_width:g}) is "
-                        f"narrower than {DISPERSION_WIDTH_FLOOR}x your own stated "
-                        f"dispersion_90_10 ({disp:g}) — the percentiles contradict your "
-                        f"dispersion analysis. Either widen the percentiles to match it, or "
-                        f'restate dispersion_90_10 with a "dispersion_basis" that actually '
-                        f"implies the tighter width"
-                    )
         return errors
     return [f"unsupported question type {qtype!r}"]
 
@@ -1241,8 +1193,8 @@ def build_system(
     tier_line = f"Run it at effort tier: {tier}."
     if multi_run:
         tier_line += (
-            f" Tier parameters (from config — execute, don't re-derive): "
-            f"searches={params.get('searches', '?')}. The harness runs and pools multiple "
+            f" Around {params.get('searches', '?')} searches is typical: use fewer when the "
+            f"answer is settled and more when it is not. The harness runs and pools multiple "
             f"independent runs of this question itself — produce ONE final "
             f"{MULTI_RUN_ANSWER.get(qtype, 'percentile set')}; "
             f"skip Step 4's in-context draw ensemble."
@@ -1271,8 +1223,8 @@ def failures_path(journal_path: str) -> Path:
     return Path(journal_path).parent / "failures.jsonl"
 
 
-def recent_failure_counts(path: Path) -> dict[Any, int]:
-    """question_id -> failures inside FAILURE_WINDOW_HOURS. Unparseable lines and
+def recent_failure_counts(path: Path, hours: float = FAILURE_WINDOW_HOURS) -> dict[Any, int]:
+    """question_id -> failures inside the last ``hours``. Unparseable lines and
     entries without a question id are ignored — the ledger is advisory, never fatal."""
     try:
         # Decode JSON per line. A torn multibyte write must not hide other entries.
@@ -1282,7 +1234,7 @@ def recent_failure_counts(path: Path) -> dict[Any, int]:
     except OSError as exc:
         print(f"  warning: could not read failure ledger ({type(exc).__name__})")
         return {}
-    cutoff = datetime.now(UTC) - timedelta(hours=FAILURE_WINDOW_HOURS)
+    cutoff = datetime.now(UTC) - timedelta(hours=hours)
     counts: dict[Any, int] = {}
     for line in lines:
         try:
@@ -2013,12 +1965,14 @@ def research_run(
 ) -> tuple[dict[str, Any] | None, str, list[str]]:
     """One agent call (plus at most one repair retry) against this question's contract.
 
-    ``min_sources`` turns on the research floors TOGETHER: distinct sources, plus (on
-    MC/continuous) the reference-class and dispersion requirements."""
+    Only an answer the platform could not accept is refused. One that merely lists fewer than
+    ``min_sources`` distinct sources is asked to research again, once, and is kept if the
+    second try is no better or never arrives: a thin forecast beats none."""
     question, args, deadline, qtype = state.question, state.args, state.deadline, state.qtype
     errors: list[str] = []
     first_error: str | None = None
     candidate: dict[str, Any] | None = None
+    thin: tuple[dict[str, Any], str] | None = None  # a usable first answer, short of sources
     model = ""
     started = time.monotonic()
     # This run's own spend: state.cost is shared, and with --parallel-runs a delta on it
@@ -2091,11 +2045,16 @@ def research_run(
         # sorted back into (phase, run_index) order before it is written.
         state.trace_calls.append(entry)
 
-    # Attempt-0 percentiles kept ONLY when the dispersion-width guard was among the
-    # rejection reasons, journaled as percentiles_pre_guard so resolution can score
-    # the guard's effect PAIRED on exactly the questions it fired on (no A/B arm
-    # needed — the counterfactual is the run's own first answer).
-    pre_guard_percentiles: dict[str, Any] | None = None
+    def accept(cand: dict[str, Any]) -> dict[str, Any]:
+        # Keep a valid answer when optional journal metadata has the wrong shape. This is
+        # AFTER the source check, before either trace or record.
+        for key in ("what_would_change_my_mind", "raw_draws", "sources"):
+            if key in cand and not isinstance(cand[key], list):
+                print(f"  warning: ignoring non-list {key}")
+                del cand[key]
+        add_trace(True, cand, [])
+        return cand
+
     for attempt in range(2):
         if attempt and deadline is not None and time.monotonic() > deadline:
             # The repair retry can add a whole agent-call to a run already past the
@@ -2113,11 +2072,6 @@ def research_run(
             # to a clean first attempt.
             first_error = errors[0] if errors else None
             attempt0_errors = list(errors)
-            if (isinstance(candidate, dict)
-                    and isinstance(candidate.get("percentiles"), dict)
-                    and any("dispersion_90_10" in e and "narrower" in e
-                            for e in errors)):
-                pre_guard_percentiles = dict(candidate["percentiles"])
         # Every call is bounded by the WALL CLOCK as well as by --timeout [ADDED
         # 2026-09-03]: --timeout is per call, so with 3-7 calls per question a single
         # hung subprocess could burn the whole 85-minute tick while the deadline checks
@@ -2181,80 +2135,27 @@ def research_run(
                 fail_closed_metered(state)
             continue
         errors = validate_payload(candidate, question)
-        if min_sources > 0 and (found := distinct_source_count(candidate)) < min_sources:
-            # The research floor: reject BEFORE the forecast is accepted, so the
-            # repair retry re-researches rather than a gate catching it post-hoc.
-            errors.append(
-                f'research run listed {found} distinct source(s); this tier requires '
-                f'at least {min_sources} — run real searches and list in "sources" '
-                f'only what you actually consulted'
-            )
-        # Reference-class floor: research runs on MC/continuous must name the class their
-        # prior is computed over (binary's contract example is its own guard, so it is
-        # left alone here). Same reject-before-accept point as the source
-        # floor — the live 32/31/34 even-spread failure was an MC run that never derived a
-        # prior from a reference class. See the block comment on REFERENCE_CLASS_SECTION.
-        if min_sources > 0 and qtype in ("multiple_choice", *CONTINUOUS):
-            if not str(candidate.get("reference_class") or "").strip():
-                errors.append(
-                    'research run must name a "reference_class" (the class of past cases '
-                    'your prior is computed over) as a non-empty string — derive the prior '
-                    'from it before adjusting on news; an even spread you cannot trace to a '
-                    'reference class is the known failure mode'
-                )
-            # Dispersion floor (v0.4.26), continuous only: the research run must state
-            # the width its own analysis implies BEFORE the percentiles are accepted,
-            # so the consistency check in validate_payload() has a number to hold the
-            # percentiles against. Same reject-before-accept point as the source floor;
-            # motivation on the check itself (Parana q45325).
-            if qtype in CONTINUOUS:
-                if candidate.get("dispersion_90_10") is None:
-                    errors.append(
-                        'research run must state "dispersion_90_10" — the 10-90 width '
-                        "in question units your OWN dispersion analysis implies "
-                        "(reference-class SD x 2.56, realized vol scaled to the "
-                        "horizon, historical spread) — computed BEFORE tuning the "
-                        'percentiles, with the computation named in "dispersion_basis"'
-                    )
-                elif not str(candidate.get("dispersion_basis") or "").strip():
-                    errors.append(
-                        '"dispersion_basis" must name the computation behind '
-                        'dispersion_90_10 (e.g. "SD of 11-day changes 0.5 x 2.56") '
-                        "as a non-empty string"
-                    )
-            base_rate = candidate.get("base_rate")
-            if qtype == "multiple_choice" and isinstance(base_rate, dict):
-                options = [str(o) for o in question.get("options") or []]
-                # Same invented-label hazard as the probabilities check: a base_rate keyed
-                # on a label that is not an option is a prior over a case that cannot happen.
-                extra = [k for k in base_rate if k not in options]
-                if extra:
-                    errors.append(
-                        f'"base_rate" keys must be the exact option labels given (do not '
-                        f'invent labels): {extra}'
-                    )
-                try:
-                    [float(v) for v in base_rate.values()]
-                except (TypeError, ValueError):
-                    errors.append('every "base_rate" value must be a number')
-        if not errors:
-            # Keep a valid answer when optional journal metadata has the wrong
-            # shape. This is AFTER the source check, before either trace or record.
-            for key in ("what_would_change_my_mind", "raw_draws", "sources"):
-                if key in candidate and not isinstance(candidate[key], list):
-                    print(f"  warning: ignoring non-list {key}")
-                    del candidate[key]
-            # Only a real guard retry can supply its own before-image.
-            candidate.pop("percentiles_pre_guard", None)
-            if attempt:
-                print(
-                    f"  repaired on retry: {question.get('id')} "
-                    f"({(first_error or '')[:200]})"
-                )
-                if pre_guard_percentiles is not None:
-                    candidate["percentiles_pre_guard"] = pre_guard_percentiles
-            add_trace(True, candidate, [])
-            return candidate, model, []
+        if errors:
+            continue
+        found = distinct_source_count(candidate)
+        if attempt == 0 and found < min_sources:
+            thin = candidate, model
+            errors = [
+                f'it listed {found} distinct source(s) and a research run should have at least '
+                f'{min_sources} — run real searches and list in "sources" only what you '
+                f'actually consulted'
+            ]
+            continue
+        if attempt:
+            print(f"  repaired on retry: {question.get('id')} ({(first_error or '')[:200]})")
+        if found < min_sources:
+            print(f"  warning: {question.get('id')} rests on {found} source(s)")
+        return accept(candidate), model, []
+    if thin is not None:
+        candidate, model = thin
+        print(f"  warning: {question.get('id')} keeps its first answer, short of sources "
+              f"(second try: {'; '.join(errors)[:200]})")
+        return accept(candidate), model, []
     add_trace(False, None, errors)
     return None, "", errors
 
@@ -2459,17 +2360,13 @@ def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
         state.spread_phase1 = max(run_medians) - min(run_medians)
         below = pool_escape_mass([pair[0] for pair in run_escapes])
         above = pool_escape_mass([pair[1] for pair in run_escapes])
-        # Each run's pair passed validate_escape_mass on its own, but two runs can each
-        # declare a legal half and pool past the COMBINED ceiling. Scale the pair down
-        # (keeping their ratio) rather than let percentiles_to_cdf raise on a question whose
-        # forecast has already been paid for.
+        # A silent run counts as 0.01, so one-sided declarations can pool a hair past what the
+        # platform allows outside the range. Scale both down rather than lose the question.
         total_escape = (below or 0.0) + (above or 0.0)
         if total_escape > MAX_TOTAL_ESCAPE_MASS:
             factor = MAX_TOTAL_ESCAPE_MASS / total_escape
             below = None if below is None else below * factor
             above = None if above is None else above * factor
-            print(f"  pooled escape mass {total_escape:.2f} scaled to "
-                  f"{MAX_TOTAL_ESCAPE_MASS}")
         medians = "/".join(f"{run['50']:.4g}" for run in run_percentiles)
         print(f"  pooled {len(run_percentiles)} {pool_source}: medians {medians} -> "
               f"{pooled_pcts['50']:.4g}")
@@ -2530,11 +2427,11 @@ def normalize_for_platform(payload: dict[str, Any], question: dict[str, Any]) ->
         # is the narrower DEFAULTS [0.02, 0.98], and inheriting it would mean ACTIVATING
         # recalibration silently tightens what a params-free run could submit.
         recal_pooled = apply_recalibration(
-            raw_pooled, recal_a, recal_b, clamp_band=(0.01, 0.99)
+            raw_pooled, recal_a, recal_b, clamp_band=PLATFORM_BAND
         )
         if recal_pooled != raw_pooled:
             raw_probability = raw_pooled
-        payload["probability"] = clamp(recal_pooled, 0.01, 0.99)
+        payload["probability"] = clamp(recal_pooled, *PLATFORM_BAND)
     elif qtype == "multiple_choice":
         payload["probabilities"] = mc_within_api_bounds(
             {str(o): float(payload["probabilities"][str(o)])
@@ -2642,10 +2539,6 @@ def build_record(
         dispersion_basis=(
             str(payload["dispersion_basis"]).strip() or None
             if payload.get("dispersion_basis") is not None else None
-        ),
-        percentiles_pre_guard=(
-            {str(k): float(v) for k, v in payload["percentiles_pre_guard"].items()}
-            if isinstance(payload.get("percentiles_pre_guard"), dict) else None
         ),
         # Multi-run provenance, written ONLY when a pool actually happened (a single-run
         # forecast journals byte-identically to before v0.4.28). run_*[0] is the research
@@ -2991,6 +2884,7 @@ def main(argv: list[str] | None = None) -> int:
             posts = kept
     ledger = failures_path(args.journal)
     failure_counts = recent_failure_counts(ledger)
+    new_failure_counts = recent_failure_counts(ledger, NEW_QUESTION_FAILURE_WINDOW_HOURS)
     pending = []
     refresh = []  # standing forecasts old enough to re-forecast (see --refresh-hours)
     for post in posts:
@@ -3018,11 +2912,15 @@ def main(argv: list[str] | None = None) -> int:
             if str(question.get("id")) in banned:
                 print(f"skip (banned question id): {title!r}")
                 continue
-            if failure_counts.get(question.get("id"), 0) >= MAX_QUESTION_FAILURES:
+            standing = client.already_forecasted(question)
+            window, counts = (
+                (FAILURE_WINDOW_HOURS, failure_counts) if standing
+                else (NEW_QUESTION_FAILURE_WINDOW_HOURS, new_failure_counts))
+            if counts.get(question.get("id"), 0) >= MAX_QUESTION_FAILURES:
                 print(f"skip (failed {MAX_QUESTION_FAILURES}x in the last "
-                      f"{FAILURE_WINDOW_HOURS:.0f}h — backing off): {title!r}")
+                      f"{window:.0f}h — backing off): {title!r}")
                 continue
-            if single or args.include_forecasted or not client.already_forecasted(question):
+            if single or args.include_forecasted or not standing:
                 pending.append((post, question))
             elif args.refresh_hours > 0:
                 # Re-forecast gate (v0.4.9): a standing forecast qualifies for refresh

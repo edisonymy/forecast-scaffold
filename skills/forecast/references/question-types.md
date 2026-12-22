@@ -42,8 +42,10 @@ run its validators rather than eyeballing.
 - **Where a bound is OPEN, price the escape before you price the shape.** Ask what would take the
   quantity out of the range entirely — collapse, shutdown or ruin below; a regime break or
   compounding above — and if there is a concrete mechanism, declare that unconditional probability
-  as `--p-below-lower` / `--p-above-upper` (each in [0, 0.5], together at most 0.6; valid only on
-  an open bound). The five percentiles then describe the distribution *conditional* on landing
+  as `--p-below-lower` / `--p-above-upper` (fractions; valid only on an open bound). The range was
+  set when the question was written, so the likeliest outcome can sit outside it: if the best
+  estimate is already past a bound, more than half belongs there — check the units and the
+  source first. The five percentiles then describe the distribution *conditional* on landing
   inside the range, and the built CDF carries the declared mass at the endpoint instead of the
   platform's 0.001 floor. Omit them when you see no such mechanism — the CDF is then unchanged.
 

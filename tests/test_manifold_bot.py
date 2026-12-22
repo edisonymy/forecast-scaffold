@@ -1544,7 +1544,8 @@ def test_run_source_floor_announced_and_journaled(
     args = make_args(tmp_path)  # medium tier -> min_sources = 3
     assert run_manifold.run(args) == 0
     # Announced in the brief the blind AND sighted agents saw.
-    assert agent.calls and all("Research floor" in c["prompt"] for c in agent.calls)
+    assert agent.calls
+    assert all("one with fewer sources is not used" in c["prompt"] for c in agent.calls)
     assert all("at least 3 DISTINCT" in c["prompt"] for c in agent.calls)
     # Journaled on both records.
     rows = read_journal(args.journal)

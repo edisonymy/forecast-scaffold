@@ -13,6 +13,7 @@ import json
 import shlex
 import sys
 import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -713,9 +714,9 @@ class TestNonBinaryPooling:
             self.pcts(20, 30, 40, 50, 60),
             self.pcts(30, 40, 50, 60, 70),
         ]
-        # escape mass averages over the runs that DECLARED one (silence is not a zero)
+        # a run that declared no escape mass counts as 0.01
         assert record["run_escapes"] == [[None, 0.1], [None, None], [None, 0.2]]
-        assert record["p_above_upper"] == pytest.approx(0.15)
+        assert record["p_above_upper"] == pytest.approx(0.31 / 3)
         assert record["aggregation"] == "quantile_mean(angles=P,P,P)"
         assert record["reasoning"].splitlines()[0] == (
             "[pooled 3 independent research runs (angles P,P,P): medians 30/40/50 -> 40; "
@@ -858,11 +859,9 @@ class TestAngleModeNonBinary:
         assert record["probabilities_run1"] == runs[0]
         assert record["aggregation"] == "geo_mean_mc(angles=P,P,P)"
 
-    def test_angle_research_runs_get_the_reference_class_floor(
+    def test_angle_research_runs_get_the_research_advice(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        # min_sources > 0 makes an angle run a gated research run on non-binary types —
-        # the announced contract must match the mechanical gate in one_run.
         config = config_with_tiers({"medium": {
             "draws": 5, "searches": 5, "runs": 3, "min_sources": 1,
             "run_angles": ["P", "P"],
@@ -876,8 +875,8 @@ class TestAngleModeNonBinary:
         agent, record, ok = run(monkeypatch, tmp_path, [fenced(payload), fenced(payload)],
                                 config=config, question=TestNonBinaryPooling.NUMERIC_Q)
         assert ok and record is not None
-        assert "Reference-class floor" in (agent.calls[0]["system"] or "")
-        assert "Research floor" in (agent.calls[0]["system"] or "")
+        assert "## Reference class" in (agent.calls[0]["system"] or "")
+        assert "## Sources" in (agent.calls[0]["system"] or "")
         # the dispersion fields journaled stay the research (first) run's own
         assert record["dispersion_90_10"] == 40.0
         assert record["aggregation"] == "quantile_mean(angles=P,P)"
@@ -890,21 +889,23 @@ class TestLiveSubmission:
 
     LOW = {"low": {"draws": 1, "searches": 1, "runs": 1}}
 
-    def test_binary_journal_records_the_submitted_clamped_number(
-        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    @pytest.mark.parametrize("answer, sent", [
+        (0.998, 0.998), (0.004, 0.004), (0.9999, 0.999), (0.0001, 0.001)])
+    def test_binary_is_submitted_as_given_within_the_platform_band(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, answer: float, sent: float
     ) -> None:
         client = SubmitCaptureClient()
         agent, record, ok = run(
             monkeypatch, tmp_path,
-            [fenced({"probability": 0.998, "reasoning": "x", "sources": []})],
+            [fenced({"probability": answer, "reasoning": "x", "sources": []})],
             config=config_with_tiers(self.LOW), effort="low",
             dry_run=False, client=client,
         )
         assert ok
         kind, submitted = client.submitted[0]
         assert kind == "binary"
-        assert submitted == pytest.approx(0.99)
-        assert record is not None and record["probability"] == pytest.approx(0.99)
+        assert submitted == pytest.approx(sent)
+        assert record is not None and record["probability"] == pytest.approx(sent)
         assert receipt(tmp_path, record)["values_sha256"] == values_digest(submitted)
 
     def test_mc_normalized_before_the_record_and_identical_at_submit(
@@ -1293,6 +1294,23 @@ class TestMainPrefilters:
         assert code == 0
         assert forecasted == [15]
 
+    @pytest.mark.parametrize("standing", [False, True])
+    def test_a_question_without_a_forecast_is_retried_within_hours(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, standing: bool,
+    ) -> None:
+        # q46188 failed three times in 20 minutes, was left alone for a day, and closed.
+        at = (datetime.now(UTC) - timedelta(hours=4)).isoformat()
+        (tmp_path / "failures.jsonl").write_text(
+            f'{{"question_id": 11, "at": "{at}"}}\n' * run_bot.MAX_QUESTION_FAILURES,
+            encoding="utf-8")
+        question: dict[str, Any] = {"id": 11, "type": "binary", "title": "flaky"}
+        if standing:
+            question["my_forecasts"] = {"latest": {"start_time": time.time() - 90 * 3600}}
+        code, forecasted = run_main(monkeypatch, tmp_path, [{"id": 1, "question": question}],
+                                    extra=["--refresh-hours", "48"])
+        assert code == 0
+        assert forecasted == ([] if standing else [11])
+
     def test_unavailable_failure_ledger_does_not_abort_batch(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys,
     ) -> None:
@@ -1361,9 +1379,15 @@ class TestPayloadValidation:
         assert errors and "only valid when the upper bound is OPEN" in errors[0]
 
     def test_out_of_range_escape_mass_is_rejected(self) -> None:
-        errors = run_bot.validate_payload({**self.PCTS, "p_below_lower": 0.9},
+        errors = run_bot.validate_payload({**self.PCTS, "p_below_lower": 13},
                                           self.NUMERIC_Q)
-        assert errors and "must be in [0, 0.5]" in errors[0]
+        assert errors and "must be a fraction" in errors[0]
+
+    def test_most_of_the_mass_may_sit_outside_the_range(self) -> None:
+        # q46181, q46410, q46570: runs wanted 0.55-0.72 outside, were held at 0.50, and the
+        # outcome landed outside.
+        assert run_bot.validate_payload({**self.PCTS, "p_below_lower": 0.9},
+                                        self.NUMERIC_Q) == []
 
     def test_non_numeric_escape_mass_is_an_error_not_a_crash(self) -> None:
         errors = run_bot.validate_payload({**self.PCTS, "p_below_lower": "a lot"},
