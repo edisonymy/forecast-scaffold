@@ -818,6 +818,25 @@ class TestCodeTools:
             assert call["calculations"] == [
                 {"ok": True, "code": "python base_rate.py", "output": "0.42"}]
 
+    @pytest.mark.parametrize("dry_run", [True, False])
+    def test_only_a_test_run_is_kept_off_metaculus(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, dry_run: bool
+    ) -> None:
+        cmds: list[str] = []
+
+        def agent(cmd: str, *_a: Any, **_k: Any) -> tuple[str, float, str]:
+            cmds.append(cmd)
+            raise RuntimeError("agent failed (1): stop here")
+
+        monkeypatch.setattr(run_bot, "run_agent", agent)
+        args = argparse.Namespace(
+            blind=False, effort="high", provider="subscription", timeout=60, dry_run=dry_run,
+            comment=False, budget=0.0, agent_cmd=run_bot.agent_command())
+        run_bot.forecast_question(StubClient(), POST, QUESTION, args,
+                                  config_with_angles(["D"]), Journal(str(tmp_path / "j.jsonl")),
+                                  {"usd": 0.0}, None)
+        assert cmds and all(("metaculus.com" in cmd) is dry_run for cmd in cmds)
+
     def test_without_a_sandbox_the_run_is_what_it_was_and_the_operator_hears_once(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: Any
     ) -> None:

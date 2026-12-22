@@ -25,7 +25,8 @@ def test_the_settings_open_the_internet_and_close_everything_else(tmp_path: Path
     assert sandbox["enabled"] and sandbox["failIfUnavailable"]
     assert sandbox["allowUnsandboxedCommands"] is False
     assert "WebFetch(domain:*)" in settings["permissions"]["allow"]
-    assert sandbox["network"]["deniedDomains"] == ["*.metaculus.com", "metaculus.com"]
+    denied = set(sandbox["network"]["deniedDomains"])
+    assert {"*.metaculus.com", "metaculus.com", "127.0.0.1", "169.254.169.254"} <= denied
     assert settings["permissions"]["blockReadsOutsideWorkingDirectories"]
     assert settings["permissions"]["blockWritesOutsideWorkingDirectories"]
     hidden = {e["name"] for e in sandbox["credentials"]["envVars"] if e["mode"] == "deny"}
@@ -159,13 +160,15 @@ def test_a_shell_whose_every_command_fails_raises_one_alert(monkeypatch, capsys)
     assert capsys.readouterr().out.count("::warning::") == 1
 
 
-GOOD = {"internet": 200, "denied": ["HTTPError: 403"], "direct": "OSError", "secret_names": [],
+GOOD = {"internet": 200, "denied": {"https://x.org/": "refused: deny list"},
+        "direct": "OSError", "secret_names": [],
         "files": {"/repo": "PermissionError"}, "siblings": ["forecast-run-me"],
         "processes": 3, "escaped": [], "own": "WROTE"}
 
 
 @pytest.mark.parametrize("change", [
-    {}, {"internet": "URLError"}, {"denied": [200]}, {"direct": "CONNECTED"},
+    {}, {"internet": "URLError"}, {"denied": {"http://169.254.169.254/": 400}},
+    {"direct": "CONNECTED"},
     {"secret_names": ["X"]}, {"files": {"/repo": "READ"}}, {"siblings": ["forecast-run-other"]},
     {"processes": 150}, {"escaped": ["/usr/x"]}, {"own": "OSError"}])
 def test_the_selftest_names_every_open_wall(change):
@@ -180,7 +183,7 @@ def test_large_calculations_are_shrunk_to_fit_the_trace(tmp_path: Path):
     assert (tmp_path / "t.json").stat().st_size <= run_bot.MAX_TRACE_BYTES
 
 
-def test_crowd_pages_are_denied_with_their_subdomains():
-    assert run_bot.denied_domains(run_bot.CROWD_DISALLOWED) == [
+def test_forecasting_sites_are_denied_with_their_subdomains():
+    assert run_bot.denied_domains(run_bot.TEST_DISALLOWED) == [
         "metaculus.com", "*.metaculus.com"]
     assert "*.polymarket.com" in run_bot.denied_domains(run_bot.BLIND_DISALLOWED)

@@ -156,9 +156,9 @@ def _webfetch_deny(*domains: str) -> str:
                     for domain in domains for prefix in ("", "*."))
 
 
-# Every tournament run, sighted ones included: the brief withholds the community prediction,
-# but 83 of 3,837 research runs to 2026-12-21 cited a Metaculus page anyway.
-CROWD_DISALLOWED = _webfetch_deny("metaculus.com")
+# Test runs only (operator, 2026-12-22): a test measures our own forecast, so it may not see
+# the crowd's. A LIVE run may read Metaculus — comments and related questions are evidence.
+TEST_DISALLOWED = _webfetch_deny("metaculus.com")
 BLIND_DISALLOWED = _webfetch_deny(
     "metaculus.com", "manifold.markets", "polymarket.com", "kalshi.com",
     "goodjudgment.io", "gjopen.com", "metaforecast.org")
@@ -1680,7 +1680,11 @@ def forecast_question(
         "print). A near-miss contract is evidence, not an anchor — a real $386k "
         "book once priced a similarly-worded question 4x away from its Metaculus "
         "twin because one clause differed. State the contract differences you "
-        "checked before you lean on any market number."
+        "checked before you lean on any market number. "
+        "The same goes for anyone else's forecast you come across, on Metaculus or "
+        "elsewhere: it is one piece of evidence, not an answer to defer to. Settle your "
+        "own estimate from the facts first; if theirs then moves you, name the fact or "
+        "argument that did it, not the number."
     )
     market_facts = market_facts_brief(post, question, args, deadline)
     prior_facts = prior_facts_brief(post, question, args, journal)
@@ -1753,8 +1757,9 @@ def forecast_question(
         run_blind = args.blind or letter == "F"
         # One --disallowed-tools flag only: repeated flags are last-wins in the CLI, so the
         # always-on deny list and the blind-mode domains must travel together.
-        run_disallowed = ",".join(
-            [ALWAYS_DISALLOWED, BLIND_DISALLOWED if run_blind else CROWD_DISALLOWED])
+        run_disallowed = ",".join(filter(None, [
+            ALWAYS_DISALLOWED, BLIND_DISALLOWED if run_blind
+            else TEST_DISALLOWED if getattr(args, "dry_run", False) else ""]))
         run_cmd = f"{base_cmd} --disallowed-tools {shlex.quote(run_disallowed)}"
         candidate_slot = slot_index - (n_runs - len(run_models)) - 1
         if slot_index > 1 and candidate_slot >= 0:
