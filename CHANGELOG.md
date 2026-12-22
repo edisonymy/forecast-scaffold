@@ -16,6 +16,16 @@ and mirror `.claude-plugin/plugin.json`.
   Traces keep the code and its output (`calculations`).
 - Runs are told that someone else's forecast, wherever they find it, is evidence and not an
   answer to defer to.
+- **A run can submit the whole curve it means** (`fsj.py curve`). Five percentiles joined by code
+  bend at every one of the five: 44 of 73 numeric curves in December had two peaks that no run
+  had asked for. A run with a shell now settles its five numbers as before, draws the shape it
+  means as simulated outcomes, looks at it, and answers with 47 percentiles read off it. Nothing
+  is smoothed. The first five are kept in the trace (`first_estimate`) so that resolutions can
+  show whether drawing the curve helps. Against a run's own
+  distribution, five points lose 1 to 17 points of expected score and these lose under 1.
+  Redrawing the same five points was tested on 427 resolved questions and rejected: the smoothest
+  curve scored 4.7 worse a question, a two-hump logistic mix no different (+0.2). Five
+  percentiles are still accepted, and runs that all give five are averaged exactly as before.
 
 ### Fixed
 
