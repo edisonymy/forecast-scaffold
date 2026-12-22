@@ -12,6 +12,11 @@ from bot import run_bot
 code_tools = run_bot.code_tools  # the module object the bot itself uses
 
 
+@pytest.fixture(autouse=True)
+def _network(monkeypatch):
+    monkeypatch.setattr(code_tools, "own_addresses", lambda: ["10.1.0.4"])
+
+
 def launch(tmp_path: Path) -> tuple[list[str], dict]:
     config = tmp_path / "settings.json"
     cmd = code_tools.with_code_tools(
@@ -26,7 +31,8 @@ def test_the_settings_open_the_internet_and_close_everything_else(tmp_path: Path
     assert sandbox["allowUnsandboxedCommands"] is False
     assert "WebFetch(domain:*)" in settings["permissions"]["allow"]
     denied = set(sandbox["network"]["deniedDomains"])
-    assert {"*.metaculus.com", "metaculus.com", "127.0.0.1", "169.254.169.254"} <= denied
+    assert {"*.metaculus.com", "metaculus.com", "127.0.0.1", "169.254.169.254",
+            "10.1.0.4"} <= denied
     assert settings["permissions"]["blockReadsOutsideWorkingDirectories"]
     assert settings["permissions"]["blockWritesOutsideWorkingDirectories"]
     hidden = {e["name"] for e in sandbox["credentials"]["envVars"] if e["mode"] == "deny"}
@@ -42,7 +48,9 @@ def test_the_command_gains_the_tools_and_loses_them_cleanly(tmp_path: Path):
     assert tokens[tokens.index("--output-format") + 1] == "stream-json"
     assert "--verbose" in tokens  # the CLI refuses stream-json with -p otherwise
     assert code_tools.enabled(shlex.join(tokens))
-    assert code_tools.without_code_tools(shlex.join(tokens)) == run_bot.agent_command()
+    # It may restart in a directory the agent has written to, so that flag stays.
+    assert code_tools.without_code_tools(shlex.join(tokens)) == (
+        run_bot.agent_command() + " --setting-sources user")
 
 
 ANSWER = 'Done.\n```json\n{"probability": 0.4}\n```'
@@ -118,6 +126,31 @@ def test_run_agent_in_its_own_directory(monkeypatch, tmp_path: Path):
     assert (text, cost, seen["cwd"]) == (ANSWER, 0.5, tmp_path)
     assert Path(seen["env"]["TMPDIR"]).parent == tmp_path  # not the temp folder runs share
     assert [c["tool"] for c in run_bot.last_call_tools()] == ["Bash", "Bash", "WebFetch", "Write"]
+
+
+def test_an_answer_written_before_the_time_limit_is_kept(monkeypatch, tmp_path: Path):
+    cmd = shlex.join(launch(tmp_path)[0])
+    written = [stream(*EVENTS).encode()]  # bytes on Linux, whatever text= says
+
+    def hang(argv, **kwargs):
+        assert kwargs["env"]["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] == "1"
+        raise subprocess.TimeoutExpired(argv, 10, output=written[0])
+
+    monkeypatch.setattr(run_bot.subprocess, "run", hang)
+    assert run_bot.run_agent(cmd, "q", None, 10, workdir=tmp_path)[:2] == (ANSWER, 0.5)
+    written[0] = stream(*EVENTS[:2]).encode()  # no answer yet: still a timeout
+    with pytest.raises(subprocess.TimeoutExpired):
+        run_bot.run_agent(cmd, "q", None, 10, workdir=tmp_path)
+
+
+def test_a_budget_stop_is_recognised_in_a_full_size_envelope(monkeypatch, tmp_path: Path):
+    envelope = json.dumps({"type": "result", "usage": {"pad": "x" * 1500},
+                           "subtype": "error_max_budget_usd", "is_error": True})
+    monkeypatch.setattr(run_bot.subprocess, "run", lambda argv, **_: (
+        subprocess.CompletedProcess(argv, 1, stdout=envelope, stderr="")))
+    with pytest.raises(RuntimeError) as stop:
+        run_bot.run_agent(shlex.join(launch(tmp_path)[0]), "q", None, 10, workdir=tmp_path)
+    assert run_bot.is_call_budget_stop(stop.value)
 
 
 def test_a_sandbox_that_will_not_start_costs_the_shell_not_the_forecast(

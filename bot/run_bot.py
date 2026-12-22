@@ -971,13 +971,20 @@ def run_agent(
     _CALL_USAGE.tools = []
     agent_env = agent_environment(provider)
     if workdir is not None:
-        agent_env.update(code_tools.private_tmp(workdir))
+        agent_env.update(code_tools.run_environment(workdir))
     try:
         result = subprocess.run(
             cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=timeout, cwd=workdir or agent_workdir(),
             env=agent_env,
         )
+    except subprocess.TimeoutExpired as exc:
+        # A run that already wrote its answer keeps it, whatever held the CLI open.
+        out = exc.stdout or ""
+        out = out.decode("utf-8", "replace") if isinstance(out, bytes) else out
+        if not code_tools.enabled(agent_cmd) or code_tools.read_stream(out)[0] == out:
+            raise  # no result envelope in it
+        result = subprocess.CompletedProcess(cmd, 0, out, "")
     except OSError as exc:
         # The CLI could not even start (2026-11-17: a 6-minute npm install left a
         # non-executable `claude`, ENOEXEC). That is infra, not the question: report it
@@ -993,6 +1000,9 @@ def run_agent(
                              provider, strict_metering, workdir)
         # Everything below reads one result envelope, whichever format produced it.
         result.stdout, _CALL_USAGE.tools = code_tools.read_stream(result.stdout)
+        if code_tools.lost_midway(_CALL_USAGE.tools):
+            shell_alert("a research run lost its shell midway: the CLI reported that its "
+                        "sandbox was no longer available")
     if result.returncode != 0:
         # `--output-format json` reports errors (e.g. auth 401s) in the stdout envelope
         # with an empty stderr — include both so failures are diagnosable from logs.
@@ -1003,6 +1013,10 @@ def run_agent(
             envelope = json.loads(result.stdout)
             if isinstance(envelope, dict) and envelope.get("result"):
                 detail = f"{str(envelope['result'])[:300]} | {detail}"
+            # Far past the first 500 characters in a real envelope, and is_call_budget_stop
+            # needs it.
+            if isinstance(envelope, dict) and envelope.get("subtype", "success") != "success":
+                detail = f'"subtype":"{envelope["subtype"]}" | {detail}'
         raise RuntimeError(f"agent failed ({result.returncode}): {detail}")
     try:
         envelope = json.loads(result.stdout)

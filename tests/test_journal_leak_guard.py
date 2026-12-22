@@ -260,6 +260,18 @@ def test_code_a_run_wrote_is_redactable_in_its_trace() -> None:
     assert step["code"] == "print(1)"
 
 
+def test_text_after_an_exotic_line_break_is_still_scanned() -> None:
+    private_marker = "private" + "-marker-739"
+    for character in ("\x85", "\u2028", "\u2029"):
+        doc = trace()
+        doc["calls"][0]["dossier"] = f"a page said{character}{private_marker}"
+        text = json.dumps(doc, ensure_ascii=False, indent=1)
+        patch = new_file_patch("bot/journal/traces/2026-12-22-abcd1234.json", text)
+        findings, additions, _ = guard.scan_patch(private_marker, patch)
+        assert findings and additions == text.count("\n") + 1
+        assert guard._lines(text) == text.split("\n")
+
+
 def test_model_output_redaction_refuses_protected_fields(
     tmp_path: Path, monkeypatch, capsys
 ) -> None:
