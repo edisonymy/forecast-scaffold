@@ -58,7 +58,7 @@ run its validators rather than eyeballing.
   worst payable value, on runs whose own reasoning had named the escape.
 - **With a shell, give the whole curve instead of five points.** Five percentiles get joined up by
   code, which bends the curve at each of them and guesses your tails. Write your forecast as
-  simulated outcomes, about 100,000, one per line, out-of-range ones included (past changes
+  simulated outcomes, about a million, one per line, out-of-range ones included (past changes
   resampled, a fitted distribution, scenarios mixed by how likely each is), then:
 
   ```

@@ -580,7 +580,7 @@ def curve_section(question: dict[str, Any]) -> str:
 
 Five percentiles get joined up by the code, which puts bends in the curve that you never chose and
 guesses your tails. To submit the shape you mean, write your forecast as simulated outcomes in
-question units, about 100,000, one per line, out-of-range ones included: past changes resampled, a
+question units, about a million, one per line, out-of-range ones included: past changes resampled, a
 fitted distribution, or scenarios mixed in proportion to how likely you think each is. Then run
 
 {command}
@@ -2344,7 +2344,7 @@ def skip_question(state: QuestionRun, journal: Journal, errors: list[str]) -> No
 
 
 def pool_runs_percentiles(
-    runs: list[dict[str, float]], escapes: list[list[float | None]], question: dict[str, Any],
+    runs: list[dict[str, float]], question: dict[str, Any],
 ) -> dict[str, float]:
     """The runs' average curve. Runs that all gave five percentiles are averaged at those five;
     once one gave its whole curve, every run is read at all of the curve's points."""
@@ -2353,12 +2353,9 @@ def pool_runs_percentiles(
     if all(len(run) <= len(POOL_PERCENTILE_KEYS) for run in runs):
         return pool_percentiles(runs, zero_point=zero_point)
     full = [
-        full_percentiles(
-            run, float(scaling["range_min"]), float(scaling["range_max"]),
-            lower_open=bool(question.get("open_lower_bound")),
-            upper_open=bool(question.get("open_upper_bound")),
-            zero_point=zero_point, p_below_lower=below, p_above_upper=above)
-        for run, (below, above) in zip(runs, escapes, strict=True)
+        full_percentiles(run, float(scaling["range_min"]), float(scaling["range_max"]),
+                         zero_point=zero_point)
+        for run in runs
     ]
     return pool_percentiles(full, zero_point=zero_point, keys=tuple(full[0]))
 
@@ -2417,7 +2414,7 @@ def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
     # run's own answer as the single-run counterfactual resolution scores this change against.
     if len(run_percentiles) > 1:
         state.percentiles_run1 = dict(run_percentiles[0])
-        pooled_pcts = pool_runs_percentiles(run_percentiles, run_escapes, question)
+        pooled_pcts = pool_runs_percentiles(run_percentiles, question)
         run_medians = [float(run["50"]) for run in run_percentiles]
         state.pool_phase1 = dict(pooled_pcts)
         state.spread_phase1 = max(run_medians) - min(run_medians)

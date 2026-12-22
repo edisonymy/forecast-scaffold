@@ -1648,25 +1648,28 @@ def full_percentiles(
     range_min: float,
     range_max: float,
     *,
-    lower_open: bool = False,
-    upper_open: bool = False,
     zero_point: float | None = None,
-    p_below_lower: float | None = None,
-    p_above_upper: float | None = None,
 ) -> dict[str, float]:
-    """``percentiles`` at every one of ``CURVE_LEVELS``, read off the curve they stand for, so a
-    run that gave five can be averaged with one that gave them all."""
-    if all(f"{level:g}" in percentiles for level in CURVE_LEVELS):
-        return {f"{level:g}": percentiles[f"{level:g}"] for level in CURVE_LEVELS}
-    curve = percentiles_to_cdf(
-        percentiles, range_min, range_max, lower_open=lower_open, upper_open=upper_open,
-        zero_point=zero_point, cdf_size=2001, interpolation="pchip",
-        # Zero, not None: the percentiles are read as stated. (Undeclared, the CDF builder
-        # moves part of each outer tail and p10 would come back as another percentile.)
-        p_below_lower=(p_below_lower or 0.0) if lower_open else None,
-        p_above_upper=(p_above_upper or 0.0) if upper_open else None)
-    return {**_percentiles_of(curve, range_min, range_max, zero_point),
-            **{key: percentiles[key] for key in POOL_PERCENTILE_KEYS}}
+    """``percentiles`` at every one of ``CURVE_LEVELS``, read off the curve they stand for, so
+    runs that gave different ones can be averaged.
+
+    Read off the exact interpolant, not the submitted CDF: the platform's minimum step moves
+    every percentile a little, and stated values among moved ones put a spike at each."""
+    stated = sorted((float(key), value) for key, value in percentiles.items())
+    places = [0.0, *(_scale_location(v, range_min, range_max, zero_point) for _, v in stated), 1.0]
+    shares = [0.0, *(level / 100 for level, _ in stated), 1.0]
+    low, high = [0.0] * len(CURVE_LEVELS), [1.0] * len(CURVE_LEVELS)
+    for _ in range(60):  # bisect all levels at once
+        middle = [(a + b) / 2 for a, b in zip(low, high, strict=True)]
+        reached = _pchip_eval(places, shares, middle)
+        for k, level in enumerate(CURVE_LEVELS):
+            if reached[k] < level / 100:
+                low[k] = middle[k]
+            else:
+                high[k] = middle[k]
+    read = {f"{level:g}": _unscale_location(place, range_min, range_max, zero_point)
+            for level, place in zip(CURVE_LEVELS, high, strict=True)}
+    return {**read, **{f"{level:g}": value for level, value in stated if f"{level:g}" in read}}
 
 
 def draw_curve(cdf: list[float], range_min: float, range_max: float,
@@ -2077,8 +2080,8 @@ def _cmd_curve(args: argparse.Namespace) -> int:
     if impossible:
         print(f"note: {impossible / len(samples):.1%} of the values are past a closed bound, "
               "which cannot happen; they were left out")
-    if len(samples) < 5000:
-        print(f"note: {len(samples)} values make a lumpy curve; draw 100,000 or so")
+    if len(samples) < 50_000:
+        print(f"note: {len(samples)} values make a lumpy curve; draw a million or so")
     print("\nFor your answer, as printed:")
     print(json.dumps(answer))
     return 0
