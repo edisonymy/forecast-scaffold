@@ -56,6 +56,19 @@ run its validators rather than eyeballing.
 
   This is what the 2026-07-27 miss cost: two outcomes landed outside their range, each scoring the
   worst payable value, on runs whose own reasoning had named the escape.
+- **With a shell, give the whole curve instead of five points.** Five percentiles get joined up by
+  code, which bends the curve at each of them and guesses your tails. Write your forecast as
+  simulated outcomes, about 100,000, one per line, out-of-range ones included (past changes
+  resampled, a fitted distribution, scenarios mixed by how likely each is), then:
+
+  ```
+  python fsj.py curve --samples values.txt --min 0 --max 100 [--open-lower] [--open-upper] [--zero-point Z]
+  ```
+
+  It draws the curve and prints the percentiles (many more than five) and the out-of-range
+  fractions to use. Nothing is smoothed. If the drawing shows a peak, a gap or a thin tail that
+  comes from the method and not from the question, change the simulation: it is where your judgment
+  is written down, not a substitute for it.
 - Record with `fsj.py record --type numeric --percentiles "10:5,25:8,50:12,75:20,90:35" …`
   (add `--p-above-upper 0.08` when you declared one, so the journal preregisters it).
 
