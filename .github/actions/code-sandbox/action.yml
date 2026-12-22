@@ -24,4 +24,5 @@ runs:
         fi
         bwrap --unshare-all --ro-bind / / true
     - shell: bash
-      run: pip install --quiet --only-binary :all: -r "$GITHUB_ACTION_PATH/../../../bot/code-requirements.txt"
+      run: |
+        pip install --quiet --only-binary=:all: -r "$GITHUB_ACTION_PATH/../../../bot/code-requirements.txt"
