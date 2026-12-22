@@ -1105,13 +1105,15 @@ def validate_percentiles(percentiles: dict[str, float]) -> list[str]:
     return errors
 
 
-#: The most probability a forecast can put outside the range, both sides together. This is
-#: arithmetic, not advice: the platform wants at least 0.01 spread evenly INSIDE the range
-#: (``CDF_UNIFORM_MIX``), and nothing else limits it. It used to be 0.5 a side and 0.6 in all,
-#: on the reasoning that a likely escape means "the wrong range" — but the platform picks the
-#: range, not the forecaster. That cap held runs at exactly 0.50 on every refresh of questions
-#: that then resolved outside (q46181, q46410, q46570).
-MAX_TOTAL_ESCAPE_MASS = 0.98
+#: The most probability a submitted curve can carry outside the range, both sides together.
+#: This is the platform's arithmetic, not advice: it refuses a curve with under 0.01 spread
+#: evenly INSIDE the range (``CDF_UNIFORM_MIX``) or under 0.001 past an open bound, which
+#: leaves 0.989; the last 0.001 is room for rounding. A forecast that declares more is trimmed
+#: when the curve is built, never refused. Declarations used to be limited to 0.5 a side and
+#: 0.6 in all, on the reasoning that a likely escape means "the wrong range" — but the platform
+#: picks the range, not the forecaster, and the cap held runs at exactly 0.50 on questions that
+#: then resolved outside (q46181, q46410, q46570).
+MAX_TOTAL_ESCAPE_MASS = 0.988
 
 
 def validate_escape_mass(
@@ -1144,16 +1146,13 @@ def validate_escape_mass(
                 f"{name} is only valid when the {bound} bound is OPEN — this question's "
                 f"{bound} bound is closed, so no outcome can land past it"
             )
-        if not 0.0 <= float(value) <= MAX_TOTAL_ESCAPE_MASS:
-            errors.append(f"{name}={value} must be a fraction in [0, {MAX_TOTAL_ESCAPE_MASS}]")
+        if not 0.0 <= float(value) <= 1.0:
+            errors.append(f"{name}={value} must be a fraction in [0, 1]")
     if errors:
         return errors
     total = float(p_below_lower or 0.0) + float(p_above_upper or 0.0)
-    if total > MAX_TOTAL_ESCAPE_MASS:
-        errors.append(
-            f"p_below_lower + p_above_upper = {total:.3f} exceeds {MAX_TOTAL_ESCAPE_MASS} — "
-            "the platform needs some probability left inside the range"
-        )
+    if total > 1.0 + 1e-9:
+        errors.append(f"p_below_lower + p_above_upper = {total:.3f} is more than 1")
     return errors
 
 
@@ -1430,6 +1429,9 @@ def percentiles_to_cdf(
     escape_declared = p_below_lower is not None or p_above_upper is not None
     p_below = float(p_below_lower or 0.0)
     p_above = float(p_above_upper or 0.0)
+    if (outside := p_below + p_above) > MAX_TOTAL_ESCAPE_MASS:
+        p_below *= MAX_TOTAL_ESCAPE_MASS / outside
+        p_above *= MAX_TOTAL_ESCAPE_MASS / outside
 
     # (location in [0,1], cumulative fraction) anchors, incl. the bound anchors.
     locs = [clamp(_scale_location(v, range_min, range_max, zero_point), 0.0, 1.0)
@@ -1477,7 +1479,7 @@ def percentiles_to_cdf(
         start = max(p_below, MIN_OPEN_TAIL) if lower_open else 0.0
         end = 1.0 - (max(p_above, MIN_OPEN_TAIL) if upper_open else 0.0)
         interior = end - start
-        if interior <= CDF_UNIFORM_MIX:  # pragma: no cover - MAX_TOTAL_ESCAPE_MASS forbids it
+        if interior <= CDF_UNIFORM_MIX:  # pragma: no cover - trimmed above
             raise ValueError(
                 f"declared escape mass leaves only {interior:.4f} of probability inside the "
                 f"range — less than the {CDF_UNIFORM_MIX} the minimum-step term needs"

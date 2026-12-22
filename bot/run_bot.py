@@ -53,7 +53,6 @@ import priors  # same-template prior outcomes from the resolutions overlay (reco
 from metaculus import IncompletePostList, MetaculusClient, MetaculusError
 
 from forecast_scaffold.core import (
-    MAX_TOTAL_ESCAPE_MASS,
     ForecastRecord,
     Journal,
     _utc_now,
@@ -1135,7 +1134,7 @@ def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[
                     f"({rmin}, {rmax}); violating: {', '.join(bad)}"
                 )
         # Declared escape mass (v0.4.23), same earliest-point rule: a field on a closed
-        # bound or outside [0, 1) is repairable feedback, not a crash at CDF build.
+        # bound or outside [0, 1] is repairable feedback, not a crash at CDF build.
         escape: dict[str, float | None] = {}
         for name in ("p_below_lower", "p_above_upper"):
             if payload.get(name) is None:
@@ -2360,13 +2359,11 @@ def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
         state.spread_phase1 = max(run_medians) - min(run_medians)
         below = pool_escape_mass([pair[0] for pair in run_escapes])
         above = pool_escape_mass([pair[1] for pair in run_escapes])
-        # A silent run counts as 0.01, so one-sided declarations can pool a hair past what the
-        # platform allows outside the range. Scale both down rather than lose the question.
+        # A silent side counts as 0.01, so the two means can add to a hair over 1.
         total_escape = (below or 0.0) + (above or 0.0)
-        if total_escape > MAX_TOTAL_ESCAPE_MASS:
-            factor = MAX_TOTAL_ESCAPE_MASS / total_escape
-            below = None if below is None else below * factor
-            above = None if above is None else above * factor
+        if total_escape > 1.0:
+            below = None if below is None else below / total_escape
+            above = None if above is None else above / total_escape
         medians = "/".join(f"{run['50']:.4g}" for run in run_percentiles)
         print(f"  pooled {len(run_percentiles)} {pool_source}: medians {medians} -> "
               f"{pooled_pcts['50']:.4g}")

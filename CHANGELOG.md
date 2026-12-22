@@ -23,7 +23,7 @@ and mirror `.claude-plugin/plugin.json`.
 
   | limit | what it did | now |
   |---|---|---|
-  | at most 50% past one end of the range, 60% past both | held 50 runs on 11 questions at the cap; 3 of the 6 that resolved landed outside | up to 98% together (the curve needs the rest), with a prompt to check units and source first |
+  | at most 50% past one end of the range, 60% past both | held 50 runs on 11 questions at the cap; 3 of the 6 that resolved landed outside | any probability, with a prompt to check units and source first (Metaculus refuses a curve with under about 1% inside, so the submitted curve is trimmed to 98.8%) |
   | binary answers clamped to 1%-99% | 17 submissions sat on it; none has resolved, so untested | Metaculus's own 0.1%-99.9%; the prompt gives the arithmetic for going past 1% |
   | fewer than 3 sources, twice: answer discarded | cost 46188 its only three forecasts when a provider's search was down | asked once to research again, then the answer is used |
   | no reference class or stated spread: rejected | never happened in 4,694 runs | advice |
