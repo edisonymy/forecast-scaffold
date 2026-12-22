@@ -1629,10 +1629,13 @@ def curve_from_samples(
     curve = [0.0]
     for count in counts if inside else [1] * bins:  # nothing inside: spread what is left evenly
         curve.append(curve[-1] + count)
-    # Each percentile keeps 1e-6 of the range: far finer than a bin, and short to write out.
-    digits = max(0, 6 - math.floor(math.log10(range_max - range_min)))
+    # Each percentile keeps 1e-6 of the range (of its distance from the zero point on a log
+    # scale): far finer than a bin, and short to write out.
     exact = _percentiles_of(curve, range_min, range_max, zero_point)
-    rounded = {key: round(value, digits) for key, value in exact.items()}
+    rounded = {
+        key: round(value, max(0, 6 - math.floor(math.log10(
+            range_max - range_min if zero_point is None else abs(value - zero_point)))))
+        for key, value in exact.items()}
     ordered = [range_min, *rounded.values(), range_max]
     tidy = all(a < b for a, b in zip(ordered, ordered[1:], strict=False))
     answer: dict[str, Any] = {"percentiles": rounded if tidy else exact}

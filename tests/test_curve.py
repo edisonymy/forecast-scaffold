@@ -117,6 +117,10 @@ def test_log_scale_and_large_numbers() -> None:
                                 1.0, 5000.0, upper_open=True, zero_point=0.0)
     assert answer["percentiles"]["50"] == pytest.approx(math.exp(5), rel=0.05)
     built(answer, 1.0, 5000.0, lower_open=False, zero_point=0.0)
+    wide = curve_from_samples([math.exp(rng.gauss(0, 1.5)) for _ in range(20_000)],
+                              0.001, 1e6, upper_open=True, zero_point=0.0)
+    assert wide["percentiles"]["50"] == pytest.approx(1.0, rel=0.06)
+    assert wide["percentiles"]["25"] == pytest.approx(math.exp(-0.6745 * 1.5), rel=0.06)
     day = 86_400.0
     dates = curve_from_samples([1.79e9 + rng.random() * 30 * day for _ in range(5000)],
                                1.79e9, 1.79e9 + 60 * day, upper_open=True)
