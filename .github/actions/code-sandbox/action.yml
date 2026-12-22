@@ -1,0 +1,27 @@
+name: Code sandbox
+description: >-
+  What bot/code_tools.py needs on an Ubuntu runner: bubblewrap and socat, permission for
+  bubblewrap (only) to create user namespaces, and the Python packages. Callers set
+  continue-on-error: without it the bot forecasts with its read-only tools.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq --no-install-recommends bubblewrap socat
+        if ! bwrap --unshare-all --ro-bind / / true 2>/dev/null; then
+          # Claude Code's documented profile, instead of lifting the limit for every program.
+          sudo tee /etc/apparmor.d/bwrap > /dev/null <<'PROFILE'
+        abi <abi/4.0>,
+        include <tunables/global>
+        profile bwrap /usr/bin/bwrap flags=(unconfined) {
+          userns,
+          include if exists <local/bwrap>
+        }
+        PROFILE
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+        fi
+        bwrap --unshare-all --ro-bind / / true
+    - shell: bash
+      run: pip install --quiet --only-binary :all: -r "$GITHUB_ACTION_PATH/../../../bot/code-requirements.txt"

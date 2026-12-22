@@ -21,7 +21,8 @@ invalid patterns, zero-width matches, and every other match remain fail-closed. 
 optional ``--redact-model-output`` recovery mode may replace an entire newly-added
 ``reasoning``, ``reference_class`` or ``what_would_change_my_mind`` item — or, in a trace,
 one model-authored string under ``calls.[i].{reasoning,dossier,reconciliation,
-disagreements,named_scenarios,reference_class,dispersion_basis}`` — with a neutral marker.
+disagreements,named_scenarios,reference_class,dispersion_basis,calculations}`` — with a
+neutral marker.
 It refuses to alter public questions/contracts, sources, metadata, keys, or raw JSON.
 Callers must re-stage and run the strict default scan before publication.
 
@@ -57,7 +58,7 @@ MODEL_OUTPUT_REDACTION = "[redacted by publication privacy guard]"
 RECORD_MODEL_FIELDS = frozenset({"reasoning", "reference_class"})
 TRACE_MODEL_FIELDS = frozenset(
     {"reasoning", "dossier", "reconciliation", "disagreements", "named_scenarios",
-     "reference_class", "dispersion_basis"}
+     "reference_class", "dispersion_basis", "calculations"}
 )
 _HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 _CHANGE_MIND_ITEM = re.compile(r"^what_would_change_my_mind\.\[(\d+)\]$")

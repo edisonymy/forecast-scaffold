@@ -40,6 +40,10 @@ on:
       parallel_runs:
         description: "Research runs per question to run concurrently (1 = sequential)"
         default: "1"
+      code_tools:
+        description: "Give the research runs the sandboxed shell (bot/code_tools.py)"
+        type: boolean
+        default: true
       provider:
         description: "LLM billing path"
         type: choice
@@ -67,6 +71,19 @@ jobs:
         run: |
           pip install -e .
           npm install -g @anthropic-ai/claude-code@2.1.354
+
+      - name: Code sandbox
+        continue-on-error: true
+        uses: ./.github/actions/code-sandbox
+
+      - name: Code sandbox self-test
+        # One small model call that tries every wall from the inside. Unlike the bot, which
+        # falls back to its read-only tools, a test run must stop when a wall is open.
+        if: ${{ inputs.code_tools && inputs.provider == 'subscription' }}
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+        run: python bot/code_tools.py --selftest
 
       - name: Research tools smoke test
         # Live calls to third-party sites: red is a signal, never a gate on the run below.
@@ -111,6 +128,7 @@ jobs:
             --model-effort "${INPUT_MODEL_EFFORT:-high}" \
             --budget 12 \
             --parallel-runs "${INPUT_PARALLEL_RUNS:-1}" \
+            ${{ inputs.code_tools && '--code-tools' || '' }} \
             ${{ inputs.dry_run && '--dry-run' || '' }} \
             ${{ inputs.blind && '--blind' || '' }} \
             ${{ inputs.include_forecasted && '--include-forecasted' || '' }}

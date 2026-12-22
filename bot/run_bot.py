@@ -46,6 +46,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "bot"))  # so sibling bot modules import when run direct
 
 # ruff: noqa: E402  (imports follow the sys.path bootstrap above)
+import code_tools  # Bash, Python and files for the research runs, sandboxed
 import markets  # harness-side Polymarket/Manifold candidate lookup (record-only, sighted only)
 import or_proxy  # loopback shim restoring WebSearch on the OpenRouter path
 import priors  # same-template prior outcomes from the resolutions overlay (record-only)
@@ -148,12 +149,26 @@ PROVIDERS = ("subscription", "openrouter")
 UNKNOWN_METERED_COST = -1.0
 # Blind mode: enforce no-crowd-peeking at the tool level too (the prompt instruction alone
 # is not verifiable). Search snippets can still leak in principle; this closes direct fetches.
-BLIND_DISALLOWED = (
-    "WebFetch(domain:metaculus.com),WebFetch(domain:manifold.markets),"
-    "WebFetch(domain:polymarket.com),WebFetch(domain:kalshi.com),"
-    "WebFetch(domain:goodjudgment.io),WebFetch(domain:gjopen.com),"
-    "WebFetch(domain:metaforecast.org)"
-)
+def _webfetch_deny(*domains: str) -> str:
+    """Deny rules for each domain AND its subdomains: a bare domain matches that host only,
+    so ``metaculus.com`` alone left ``www.metaculus.com`` readable (found 2026-12-22)."""
+    return ",".join(f"WebFetch(domain:{prefix}{domain})"
+                    for domain in domains for prefix in ("", "*."))
+
+
+# Every tournament run, sighted ones included: the brief withholds the community prediction,
+# but 83 of 3,837 research runs to 2026-12-21 cited a Metaculus page anyway.
+CROWD_DISALLOWED = _webfetch_deny("metaculus.com")
+BLIND_DISALLOWED = _webfetch_deny(
+    "metaculus.com", "manifold.markets", "polymarket.com", "kalshi.com",
+    "goodjudgment.io", "gjopen.com", "metaforecast.org")
+
+
+def denied_domains(disallowed: str) -> list[str]:
+    """The domains (wildcards included) a --disallowed-tools value keeps WebFetch from."""
+    return re.findall(r"domain:([^)]+)", disallowed)
+
+
 # Defense-in-depth against prompt injection (every run, not just blind ones): the agent
 # needs Read for the skill's own references and scripts, never for process environments
 # or the CLI's credential/config store — which is exactly where the auth the subprocess
@@ -383,6 +398,8 @@ def _shrink_trace(doc: dict[str, Any], cap: int) -> dict[str, Any]:
         for key in ("reasoning", "dispersion_basis"):
             if isinstance(call.get(key), str):
                 call[key] = call[key][:cap]
+        for step in call.get("calculations") or []:
+            step["code"], step["output"] = step["code"][:cap // 4], step["output"][:cap // 4]
     return doc
 
 
@@ -844,6 +861,11 @@ def last_call_usage() -> dict[str, Any]:
     return getattr(_CALL_USAGE, "usage", None) or {}
 
 
+def last_call_tools() -> list[dict[str, Any]]:
+    """Every tool call of this thread's most recent agent call (code-tools runs only)."""
+    return getattr(_CALL_USAGE, "tools", None) or []
+
+
 def _set_call_usage(usage: dict[str, Any] | None) -> None:
     _CALL_USAGE.usage = dict(usage or {})
 
@@ -910,6 +932,14 @@ def agent_workdir() -> Path:
         return _WORKDIR
 
 
+def run_workdir() -> Path:
+    """One run's OWN working directory, for a run that can write files: sharing one would
+    let a run read its siblings' notes, and their independence is what the pool is worth."""
+    workdir = Path(tempfile.mkdtemp(prefix="forecast-run-"))
+    shutil.copytree(SKILL, workdir / "skills" / "forecast")
+    return workdir
+
+
 def agent_skill_dir() -> Path:
     """Where the agent finds the skill: the copy inside agent_workdir()."""
     return agent_workdir() / "skills" / "forecast"
@@ -918,8 +948,11 @@ def agent_skill_dir() -> Path:
 def run_agent(
     agent_cmd: str, prompt: str, system: str | None, timeout: int,
     provider: str = "subscription", strict_metering: bool = False,
+    workdir: Path | None = None,
 ) -> tuple[str, float, str]:
     """Run the headless agent; returns (text, cost_usd, model).
+
+    ``workdir``: the run's own directory (default: the shared read-only one).
 
     When the agent is ``claude -p --output-format json`` the stdout is a result envelope
     carrying ``total_cost_usd`` and ``modelUsage`` — unwrap it so the journal can record
@@ -935,17 +968,31 @@ def run_agent(
     # secrets it does not need out of its environment. Submission is pure Python and happens
     # after the agent returns — the agent never needs METACULUS_TOKEN or the leak-guard list.
     _set_call_usage(None)  # a failed call must not inherit the previous call's usage
+    _CALL_USAGE.tools = []
     agent_env = agent_environment(provider)
+    if workdir is not None:  # the CLI's own temp files too: /tmp/claude-<uid> is shared
+        agent_env["CLAUDE_CODE_TMPDIR"] = str(workdir)
     try:
         result = subprocess.run(
             cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout, cwd=agent_workdir(), env=agent_env,
+            errors="replace", timeout=timeout, cwd=workdir or agent_workdir(),
+            env=agent_env,
         )
     except OSError as exc:
         # The CLI could not even start (2026-11-17: a 6-minute npm install left a
         # non-executable `claude`, ENOEXEC). That is infra, not the question: report it
         # as a provider failure so the caller falls back instead of ledgering a bench.
         raise RuntimeError(f"agent failed (launch): {exc}") from exc
+    if code_tools.enabled(agent_cmd):
+        if result.returncode != 0 and code_tools.refused_to_start(
+                result.stderr + result.stdout[:2000]):
+            code_tools.mark_unavailable("the CLI refused to start its sandbox")
+            shell_alert("research runs have no shell this tick: the CLI's sandbox would not "
+                        f"start ({(result.stderr or result.stdout).strip()[:200]})")
+            return run_agent(code_tools.without_code_tools(agent_cmd), prompt, system, timeout,
+                             provider, strict_metering, workdir)
+        # Everything below reads one result envelope, whichever format produced it.
+        result.stdout, _CALL_USAGE.tools = code_tools.read_stream(result.stdout)
     if result.returncode != 0:
         # `--output-format json` reports errors (e.g. auth 401s) in the stdout envelope
         # with an empty stderr — include both so failures are diagnosable from logs.
@@ -1163,7 +1210,7 @@ MULTI_RUN_ANSWER = {"binary": "probability", "multiple_choice": "set of option p
 
 def build_system(
     tier: str, blind: bool, config: dict[str, Any] | None = None, *, multi_run: bool = False,
-    qtype: str = "binary",
+    qtype: str = "binary", skill_dir: Path | None = None,
 ) -> str:
     """The agent's system prompt: the skill text, the tier (with its parameters inlined —
     headless agents demonstrably don't go read config files), the output contract,
@@ -1193,9 +1240,10 @@ def build_system(
             f"many in-context draws under genuinely varied framings and include every one "
             f"of them in raw_draws."
         )
+    skill_dir = skill_dir or agent_skill_dir()
     system = (
-        f"You have this skill (references in {agent_skill_dir() / 'references'}, scripts in "
-        f"{agent_skill_dir() / 'scripts'}):\n\n{skill_text}\n\n{tier_line}\n{CONTRACT}"
+        f"You have this skill (references in {skill_dir / 'references'}, scripts in "
+        f"{skill_dir / 'scripts'}):\n\n{skill_text}\n\n{tier_line}\n{CONTRACT}"
         + SECURITY_SECTION
     )
     if blind:
@@ -1463,6 +1511,25 @@ def check_search_parity(provider: str, usage: dict[str, Any]) -> None:
               "this provider (compare usage.web_search in bot/journal/traces)")
 
 
+def check_shell(ran: dict[str, int]) -> None:
+    """Alert when every command of a run failed: the sandbox starts but refuses its work,
+    which costs research quality and nothing else would show it."""
+    if ran.get("bash_failed", 0) >= 3 and not ran["bash"]:
+        shell_alert("a research run's shell commands ALL failed — see `calculations` in its "
+                    "trace")
+
+
+def shell_alert(message: str) -> None:
+    """One ops alert per process about the shell: parallel runs lose it together."""
+    with _SHELL_ALERT_LOCK:
+        if _SHELL_ALERTED:
+            return
+        _SHELL_ALERTED.append(message)
+    ops_alert(message)
+
+
+_SHELL_ALERT_LOCK = threading.Lock()
+_SHELL_ALERTED: list[str] = []
 _SEARCH_ALERTED: set[str] = set()
 # Share of WebSearch calls that may come back without searching before we alert.
 SEARCH_MISS_ALERT_SHARE = 0.25
@@ -1674,6 +1741,10 @@ def forecast_question(
     # the record's spokesperson (its sources/reference_class survive); the pool overwrites
     # probability + raw_draws.
     min_sources = max(0, int(tier_params.get("min_sources", 0) or 0))
+    with_code = bool(getattr(args, "code_tools", False))
+    if with_code and (reason := code_tools.unavailable()):
+        with_code = False
+        shell_alert(f"research runs have no shell this tick: {reason}")
     specs: list[dict[str, Any]] = []
     for slot_index, letter in enumerate(run_angles, start=1):
         # Angle F is market-blind BY DESIGN even in sighted mode — the blind denylist on
@@ -1682,7 +1753,8 @@ def forecast_question(
         run_blind = args.blind or letter == "F"
         # One --disallowed-tools flag only: repeated flags are last-wins in the CLI, so the
         # always-on deny list and the blind-mode domains must travel together.
-        run_disallowed = ALWAYS_DISALLOWED + ("," + BLIND_DISALLOWED if run_blind else "")
+        run_disallowed = ",".join(
+            [ALWAYS_DISALLOWED, BLIND_DISALLOWED if run_blind else CROWD_DISALLOWED])
         run_cmd = f"{base_cmd} --disallowed-tools {shlex.quote(run_disallowed)}"
         candidate_slot = slot_index - (n_runs - len(run_models)) - 1
         if slot_index > 1 and candidate_slot >= 0:
@@ -1691,15 +1763,22 @@ def forecast_question(
                 run_cmd = openrouter_model_cmd(run_cmd)
         # The same sites a blind run may not WebFetch, it may not fetch raw either.
         tools_log = Path(tempfile.mkdtemp(prefix="research-tools-")) / "calls.jsonl"
+        denied = denied_domains(run_disallowed)
         run_cmd = with_research_tools(
-            run_cmd, ",".join(re.findall(r"domain:([^)]+)", run_disallowed)), tools_log)
+            run_cmd, ",".join(d for d in denied if "*" not in d), tools_log)
+        workdir = None
+        if with_code:
+            workdir = run_workdir()
+            run_cmd = code_tools.with_code_tools(
+                run_cmd, denied, _SECRETS_TO_HIDE, tools_log.with_name("settings.json"))
         # The sighted brief carries the market-scan mandate AND the harness's own market
         # candidates. Angle F is market-blind, so it gets neither; in --blind mode
         # market_facts is "" for every angle.
         run_brief = (base_brief if run_blind
                      else base_brief + crowd_signals + market_facts)
         run_system = (
-            build_system(tier, run_blind, config, multi_run=n_runs > 1, qtype=qtype)
+            build_system(tier, run_blind, config, multi_run=n_runs > 1, qtype=qtype,
+                         skill_dir=workdir / "skills" / "forecast" if workdir else None)
             + (SOURCE_FLOOR_SECTION.format(floor=min_sources) if min_sources else "")
             # An angle run IS a research run, so the MC/continuous reference-class and
             # dispersion floors gate it — announced here so attempt 0 already knows the
@@ -1707,19 +1786,22 @@ def forecast_question(
             + (REFERENCE_CLASS_SECTION
                if min_sources and qtype in ("multiple_choice", *CONTINUOUS) else "")
             + RESEARCH_CHECKLIST_SECTION
+            + (code_tools.PROMPT_SECTION if with_code else "")
             + (FAST_PROXY_SECTION if slow_question else "")
             + angle_brief_section(letter, angle_sections[letter])
         )
         specs.append({
             "slot_index": slot_index, "letter": letter, "run_blind": run_blind,
             "cmd": run_cmd, "prompt": run_brief + prior_facts,
-            "system": run_system, "tools_log": tools_log,
+            "system": run_system, "tools_log": tools_log, "workdir": workdir,
         })
 
     specs, results, errors = launch_runs(state, specs, min_sources)
     payload, model_used, errors = collect_runs(state, specs, results, errors)
     for spec in specs:  # the per-run tool config and call log: counted, no longer needed
         shutil.rmtree(spec["tools_log"].parent, ignore_errors=True)
+        if spec["workdir"]:
+            shutil.rmtree(spec["workdir"], ignore_errors=True)
     settle_question_spend(state)
     if payload is None:
         skip_question(state, journal, errors)
@@ -1908,7 +1990,7 @@ def prior_facts_brief(
 def research_run(
     state: QuestionRun, cmd: str, run_prompt: str, run_system: str, timeout: int,
     min_sources: int = 0, trace_meta: dict[str, Any] | None = None,
-    tools_log: Path | None = None,
+    tools_log: Path | None = None, workdir: Path | None = None,
 ) -> tuple[dict[str, Any] | None, str, list[str]]:
     """One agent call (plus at most one repair retry) against this question's contract.
 
@@ -1924,6 +2006,7 @@ def research_run(
     # would book the sibling runs' calls to this one.
     own_cost = [0.0]
     attempts: list[dict[str, Any]] = []
+    tool_calls: list[dict[str, Any]] = []  # across attempts; code-tools runs only
     # Attempt 0's rejection reasons, kept for the trace: "this run needed a repair and
     # here is what was wrong with its first answer" is a review signal the journal has
     # nowhere to put, and it is how a systematically sloppy contract surfaces.
@@ -1953,6 +2036,11 @@ def research_run(
                 usage.update(take_tool_calls(tools_log))
             except (OSError, UnicodeError) as exc:
                 print(f"  warning: unavailable research tool counts ({type(exc).__name__})")
+            if code_tools.enabled(cmd):
+                ran = code_tools.counts(tool_calls)
+                usage.update(ran)
+                entry["calculations"] = code_tools.calculations(tool_calls, _SECRETS_TO_HIDE)
+                check_shell(ran)
             if usage:
                 entry["usage"] = usage
             if (ok and "research" in str(trace_meta.get("stage", ""))
@@ -2029,15 +2117,17 @@ def research_run(
                 break
             attempts.append({})
             _set_call_usage(None)
+            options: dict[str, Any] = {}
             if state.hard_cap_openrouter:
+                options["strict_metering"] = True
+            if workdir is not None:
+                options["workdir"] = workdir
+            try:
                 output, attempt_cost, model = run_agent(
-                    call_cmd, prompt, run_system, effective_timeout, args.provider,
-                    strict_metering=True,
-                )
-            else:
-                output, attempt_cost, model = run_agent(
-                    call_cmd, prompt, run_system, effective_timeout, args.provider
-                )
+                    call_cmd, prompt, run_system, effective_timeout, args.provider, **options)
+            finally:
+                if workdir is not None:
+                    tool_calls += last_call_tools()
             attempts[-1] = last_call_usage()
             if attempt_cost == UNKNOWN_METERED_COST:
                 fail_closed_metered(state)
@@ -2174,7 +2264,7 @@ def launch_runs(
             trace_meta={"phase": 1, "stage": "angle_research", "mode": "research",
                         "run_index": spec["slot_index"], "angle": spec["letter"],
                         "blind": spec["run_blind"]},
-            tools_log=spec["tools_log"],
+            tools_log=spec["tools_log"], workdir=spec["workdir"],
         )
 
     results: list[tuple[dict[str, Any] | None, str, list[str]]] = []
@@ -2752,6 +2842,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model-effort", default=AGENT_EFFORT,
                         choices=["low", "medium", "high", "xhigh", "max"],
                         help="the model's effort level; always passed explicitly")
+    parser.add_argument("--code-tools", action="store_true",
+                        help="give each research run a sandboxed shell with internet access "
+                             "(bot/code_tools.py; Linux with bubblewrap and socat)")
     parser.add_argument("--agent-cmd", default=None,
                         help="whole headless agent command, replacing the one built from "
                              "--model and --model-effort (see agent_command)")

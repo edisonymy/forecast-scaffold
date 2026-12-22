@@ -247,6 +247,19 @@ def test_reference_class_is_redactable_in_records_and_traces() -> None:
     assert json.loads(redacted)["calls"][0]["reference_class"] == guard.MODEL_OUTPUT_REDACTION
 
 
+def test_code_a_run_wrote_is_redactable_in_its_trace() -> None:
+    private_marker = "private" + "-marker-739"
+    doc = trace()
+    doc["calls"][0]["calculations"] = [
+        {"ok": True, "code": "print(1)", "output": f"row {private_marker}"}]
+    text = json.dumps(doc, ensure_ascii=False, indent=1)
+    document = guard.TraceDocument("bot/journal/traces/t.json", 1, len(text.splitlines()), text)
+    redacted, count = guard._redact_trace_document(private_marker, document)
+    step = json.loads(redacted)["calls"][0]["calculations"][0]
+    assert count == 1 and step["output"] == guard.MODEL_OUTPUT_REDACTION
+    assert step["code"] == "print(1)"
+
+
 def test_model_output_redaction_refuses_protected_fields(
     tmp_path: Path, monkeypatch, capsys
 ) -> None:
