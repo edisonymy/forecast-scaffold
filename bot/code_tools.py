@@ -81,8 +81,10 @@ def _check() -> str:
             return f"{program} is not installed"
     try:
         done = subprocess.run(
+            # Nested, as Claude Code does it: Ubuntu can allow the outer namespace alone.
             ["bwrap", "--unshare-all", "--ro-bind", "/", "/", "--proc", "/proc", "--dev",
-             "/dev", "true"], capture_output=True, text=True, timeout=20, check=False)
+             "/dev", "unshare", "--user", "--map-root-user", "--mount", "true"],
+            capture_output=True, text=True, timeout=20, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return f"bwrap did not run ({type(exc).__name__})"
     return "" if done.returncode == 0 else f"bwrap failed: {done.stderr.strip()[:200]}"
