@@ -2085,6 +2085,8 @@ def _cmd_curve(args: argparse.Namespace) -> int:
               "which cannot happen; they were left out")
     if len(samples) < 50_000:
         print(f"note: {len(samples)} values make a lumpy curve; draw a million or so")
+    print("10/25/50/75/90 inside the range: "
+          + " ".join(f"{answer['percentiles'][key]:g}" for key in POOL_PERCENTILE_KEYS))
     print("\nFor your answer, as printed:")
     print(json.dumps(answer))
     return 0

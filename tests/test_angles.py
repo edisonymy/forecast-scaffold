@@ -484,6 +484,22 @@ class TestTraces:
         assert path.exists(), f"no trace at {record['trace_path']}"
         return json.loads(path.read_text(encoding="utf-8"))
 
+    def test_numbers_settled_before_the_curve_are_kept_but_not_submitted(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    ) -> None:
+        before = {"percentiles": {"10": 11, "25": 21, "50": 31, "75": 41, "90": 51},
+                  "p_above_upper": 0.2}
+        outputs = [fenced(numeric_angle(1, 10, 20, 30, 40, 50, first_answer=before)),
+                   fenced(numeric_angle(2, 10, 20, 30, 40, 50, first_answer="about 30")),
+                   fenced(numeric_angle(3, 10, 20, 30, 40, 50))]
+        _, record, ok = run(monkeypatch, tmp_path, outputs, config_parallel(),
+                            question=NUMERIC_Q)
+        assert ok and record is not None
+        first, *others = self.trace_of(tmp_path, record)["calls"]
+        assert first["first_estimate"] == before
+        assert all("first_estimate" not in call for call in others)
+        assert record["percentiles"]["50"] == 30
+
     def test_per_run_width_and_final_buckets_are_separate(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
     ) -> None:

@@ -578,20 +578,25 @@ def curve_section(question: dict[str, Any]) -> str:
     return f"""
 ## Your curve
 
-Five percentiles get joined up by the code, which puts bends in the curve that you never chose and
-guesses your tails. To submit the shape you mean, write your forecast as simulated outcomes in
-question units, about a million, one per line, out-of-range ones included: past changes resampled, a
-fitted distribution, or scenarios mixed in proportion to how likely you think each is. Then run
+First settle your forecast as you would without a tool: the five percentiles and any out-of-range
+probabilities. Put them in your answer as "first_answer":
+{{"percentiles": {{"10": ..., "25": ..., "50": ..., "75": ..., "90": ...}}, "p_above_upper": ...}}.
+
+Those five points alone get joined up by code, which bends the curve at each of them and guesses
+your tails. So then draw the shape you mean between and beyond them. Write it as simulated outcomes
+in question units, about a million, one per line, out-of-range ones included: a distribution, or
+scenarios mixed by how likely you think each is, that agrees with the numbers you settled. Run
 
 {command}
 
 It draws the curve and prints "percentiles" (many more than five) and the out-of-range fields. Copy
-those into your answer as printed; they replace the five.
+those into your answer as printed; they are what is submitted.
 
-The simulation is where you write your judgment down, not a substitute for it. Look at the drawing.
-If a peak, a gap or a thin tail comes from the method or from having few past cases, and not from
-how the question can turn out, change the simulation and run it again. Allow for the model itself
-being wrong: a changed trend, revised data, an odd resolution. Five percentiles are still accepted.
+The tool is for the shape; your judgment decides where the curve sits. If the two disagree, find
+out which is wrong and say so in "reasoning": a simulation landing elsewhere is not in itself a
+reason to move. If the drawing shows a peak, a gap or a thin tail that comes from the method and
+not from how the question can turn out, change the simulation and run it again. Allow for a changed
+trend, revised data or an odd resolution. If you cannot run it, answer with the five percentiles.
 """
 
 
@@ -2074,6 +2079,10 @@ def research_run(
                 # The pooled record only retains the spokesperson's explanation.
                 entry["dispersion_90_10"] = _as_float(cand.get("dispersion_90_10"))
                 entry["dispersion_basis"] = str(cand.get("dispersion_basis") or "")[:600]
+                # The numbers settled before the curve was drawn (curve_section): scored next to
+                # the submitted ones, they show whether drawing it helps or hurts.
+                if isinstance(first := cand.get("first_answer"), dict):
+                    entry["first_estimate"] = payload_estimate(first, qtype)
             entry["reasoning"] = str(cand.get("reasoning") or "")[:MAX_TRACE_TEXT]
             entry["sources"] = [str(s)[:300] for s in cand.get("sources") or []
                                 if str(s).strip()]
