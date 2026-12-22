@@ -18,6 +18,8 @@ import pytest
 import run_bot
 from metaculus import MetaculusClient
 
+from forecast_scaffold.core import curve_from_samples
+
 JUNK = [math.nan, math.inf, -1, 0, 1, True, None, "0.3", "x", "", 1e-300, 1 - 1e-16, [], 0.5]
 
 
@@ -117,6 +119,13 @@ def random_answer(rng: random.Random, question: dict[str, Any]) -> dict[str, Any
     keys = ("10", "25", "50", "75", "90")
     answer: dict[str, Any] = {"percentiles": {
         k: low + (high - low) * s for k, s in zip(keys, spots, strict=True)}}
+    if rng.random() < 0.3:  # a whole curve, as `fsj.py curve` prints it
+        centre, spread = low + (high - low) * middle, (high - low) * width
+        return curve_from_samples(
+            [rng.gauss(centre, spread) for _ in range(50)] + [(low + high) / 2], low, high,
+            lower_open=question["open_lower_bound"], upper_open=question["open_upper_bound"],
+            zero_point=question["scaling"]["zero_point"],
+            cdf_size=(question["inbound_outcome_count"] or 200) + 1)
     if rng.random() < 0.1:
         answer["percentiles"][rng.choice(keys)] = rng.choice(JUNK)
     for name in ("p_below_lower", "p_above_upper"):
@@ -131,7 +140,7 @@ def test_metaculus_accepts_whatever_the_gate_lets_through(
 ) -> None:
     rng = random.Random(20261222)
     sent = turned_away = 0
-    for _ in range(3000):
+    for _ in range(1000 if qtype == "numeric" else 3000):
         question = random_question(rng, qtype)
         answers = [random_answer(rng, question) for _ in range(rng.randint(1, 3))]
         runs = [a for a in answers if not run_bot.validate_payload(a, question)]

@@ -53,11 +53,13 @@ import priors  # same-template prior outcomes from the resolutions overlay (reco
 from metaculus import IncompletePostList, MetaculusClient, MetaculusError
 
 from forecast_scaffold.core import (
+    POOL_PERCENTILE_KEYS,
     ForecastRecord,
     Journal,
     _utc_now,
     apply_recalibration,
     clamp,
+    full_percentiles,
     geo_mean_odds,
     load_config,
     load_recalibration,
@@ -558,6 +560,41 @@ def numeric_axis(question: dict[str, Any]) -> str:
     return text
 
 
+def curve_section(question: dict[str, Any]) -> str:
+    """How a run with a shell hands over the whole curve it means, not five points of it."""
+    scaling = question.get("scaling") or {}
+    if scaling.get("range_min") is None or scaling.get("range_max") is None:
+        return ""
+    count = question.get("inbound_outcome_count")
+    command = " ".join([
+        "python3 skills/forecast/scripts/fsj.py curve --samples values.txt",
+        f"--min={scaling['range_min']} --max={scaling['range_max']}",
+        *(["--open-lower"] if question.get("open_lower_bound") else []),
+        *(["--open-upper"] if question.get("open_upper_bound") else []),
+        *([f"--zero-point={scaling['zero_point']}"]
+          if scaling.get("zero_point") is not None else []),
+        *([f"--size={int(count) + 1}"] if count else []),
+    ])
+    return f"""
+## Your curve
+
+Five percentiles get joined up by the code, which puts bends in the curve that you never chose and
+guesses your tails. To submit the shape you mean, write your forecast as simulated outcomes in
+question units, about 100,000, one per line, out-of-range ones included: past changes resampled, a
+fitted distribution, or scenarios mixed in proportion to how likely you think each is. Then run
+
+{command}
+
+It draws the curve and prints "percentiles" (many more than five) and the out-of-range fields. Copy
+those into your answer as printed; they replace the five.
+
+The simulation is where you write your judgment down, not a substitute for it. Look at the drawing.
+If a peak, a gap or a thin tail comes from the method or from having few past cases, and not from
+how the question can turn out, change the simulation and run it again. Allow for the model itself
+being wrong: a changed trend, revised data, an odd resolution. Five percentiles are still accepted.
+"""
+
+
 def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | None) -> str:
     # The 2026-07-06 Lovable miss (q44378, 8% vs crowd 31%): the brief's only timestamp
     # was "Closes: <ts>" — the forecast-lock time — and the agent read it as the event
@@ -605,7 +642,7 @@ def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | N
             "altogether — collapse, shutdown, delisting or ruin on the low side; a regime "
             "break, compounding or a redefinition on the high side — and price it. If there "
             "is a concrete mechanism, declare that probability as \"p_below_lower\" and/or "
-            "\"p_above_upper\" (fractions, e.g. 0.08); your five "
+            "\"p_above_upper\" (fractions, e.g. 0.08); your "
             "percentiles then describe the distribution CONDITIONAL on landing inside the "
             "range. The range was set when the question was written, so the likeliest outcome "
             "can sit outside it: if the latest value or the best estimate is already past a "
@@ -1765,6 +1802,7 @@ def forecast_question(
                if min_sources and qtype in ("multiple_choice", *CONTINUOUS) else "")
             + RESEARCH_CHECKLIST_SECTION
             + (code_tools.PROMPT_SECTION if with_code else "")
+            + (curve_section(question) if with_code and qtype in CONTINUOUS else "")
             + (FAST_PROXY_SECTION if slow_question else "")
             + angle_brief_section(letter, angle_sections[letter])
         )
@@ -2305,6 +2343,26 @@ def skip_question(state: QuestionRun, journal: Journal, errors: list[str]) -> No
         )
 
 
+def pool_runs_percentiles(
+    runs: list[dict[str, float]], escapes: list[list[float | None]], question: dict[str, Any],
+) -> dict[str, float]:
+    """The runs' average curve. Runs that all gave five percentiles are averaged at those five;
+    once one gave its whole curve, every run is read at all of the curve's points."""
+    scaling = question.get("scaling") or {}
+    zero_point = scaling.get("zero_point")
+    if all(len(run) <= len(POOL_PERCENTILE_KEYS) for run in runs):
+        return pool_percentiles(runs, zero_point=zero_point)
+    full = [
+        full_percentiles(
+            run, float(scaling["range_min"]), float(scaling["range_max"]),
+            lower_open=bool(question.get("open_lower_bound")),
+            upper_open=bool(question.get("open_upper_bound")),
+            zero_point=zero_point, p_below_lower=below, p_above_upper=above)
+        for run, (below, above) in zip(runs, escapes, strict=True)
+    ]
+    return pool_percentiles(full, zero_point=zero_point, keys=tuple(full[0]))
+
+
 def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
     """Pool the runs into ``payload`` (the spokesperson's) and record what was pooled on
     ``state``: the aggregation tag, the pool with its spread, the single-run
@@ -2359,9 +2417,7 @@ def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
     # run's own answer as the single-run counterfactual resolution scores this change against.
     if len(run_percentiles) > 1:
         state.percentiles_run1 = dict(run_percentiles[0])
-        pooled_pcts = pool_percentiles(
-            run_percentiles, zero_point=(question.get("scaling") or {}).get("zero_point")
-        )
+        pooled_pcts = pool_runs_percentiles(run_percentiles, run_escapes, question)
         run_medians = [float(run["50"]) for run in run_percentiles]
         state.pool_phase1 = dict(pooled_pcts)
         state.spread_phase1 = max(run_medians) - min(run_medians)

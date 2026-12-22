@@ -934,7 +934,8 @@ POOL_PERCENTILE_KEYS = ("10", "25", "50", "75", "90")
 
 
 def pool_percentiles(
-    runs: list[dict[str, float]], *, zero_point: float | None = None
+    runs: list[dict[str, float]], *, zero_point: float | None = None,
+    keys: tuple[str, ...] = POOL_PERCENTILE_KEYS,
 ) -> dict[str, float]:
     """Quantile-average ("Vincentize") several independent runs' percentiles into one set.
 
@@ -965,7 +966,7 @@ def pool_percentiles(
         raise ValueError("runs must be non-empty")
     values: dict[str, list[float]] = {}
     for i, run in enumerate(runs):
-        for key in POOL_PERCENTILE_KEYS:
+        for key in keys:
             if key not in run:
                 raise ValueError(f"run {i} is missing percentile key {key!r}")
             values.setdefault(key, []).append(float(run[key]))
@@ -987,13 +988,13 @@ def pool_percentiles(
         logs = [math.log(abs(d)) for d in shifted]
         return zero_point + sign * math.exp(sum(logs) / len(logs))
 
-    pooled = [mean_of(key) for key in POOL_PERCENTILE_KEYS]
+    pooled = [mean_of(key) for key in keys]
     if any(a >= b for a, b in zip(pooled, pooled[1:], strict=False)):
         pooled.sort()
         for i in range(1, len(pooled)):
             if pooled[i] <= pooled[i - 1]:
                 pooled[i] = math.nextafter(pooled[i - 1], math.inf)
-    return dict(zip(POOL_PERCENTILE_KEYS, pooled, strict=True))
+    return dict(zip(keys, pooled, strict=True))
 
 
 #: What a run that declares no escape mass is taken to mean when another run did declare some.
@@ -1554,6 +1555,142 @@ def validate_cdf(
     return errors
 
 
+# ---------------------------------------------------------------------- whole curves
+
+#: The percentiles ``fsj.py curve`` hands back. Five numbers cannot carry a curve: joined up,
+#: they bend at every declared point, dip at the median, and lose 1 to 17 points of expected
+#: score against the distribution the forecaster had in mind. These lose under 1 (two peaks,
+#: fat tails, a spike and a small count included). Dense in the tails, where the score is won.
+CURVE_LEVELS = (0.5, 1, 1.5, 2, 3, 5, 7.5, *(10 + 2.5 * i for i in range(33)),
+                92.5, 95, 97, 98, 98.5, 99, 99.5)
+
+
+def _unscale_location(
+    location: float, range_min: float, range_max: float, zero_point: float | None
+) -> float:
+    """The nominal value at a [0, 1] location: the inverse of ``_scale_location``."""
+    if zero_point is None:
+        return range_min + (range_max - range_min) * location
+    ratio = (range_max - zero_point) / (range_min - zero_point)
+    return range_min + (range_max - range_min) * (math.pow(ratio, location) - 1) / (ratio - 1)
+
+
+def _percentiles_of(
+    curve: list[float], range_min: float, range_max: float, zero_point: float | None
+) -> dict[str, float]:
+    """``CURVE_LEVELS`` percentiles, conditional on landing inside the range, of a CDF given
+    at equally spaced locations and straight between them."""
+    bins = len(curve) - 1
+    out: dict[str, float] = {}
+    k = 0
+    for level in CURVE_LEVELS:
+        target = curve[0] + level / 100 * (curve[-1] - curve[0])
+        while k < bins - 1 and curve[k + 1] < target:
+            k += 1
+        step = curve[k + 1] - curve[k]
+        location = (k + ((target - curve[k]) / step if step > 0 else 0.5)) / bins
+        out[f"{level:g}"] = _unscale_location(location, range_min, range_max, zero_point)
+    return out
+
+
+def curve_from_samples(
+    samples: list[float],
+    range_min: float,
+    range_max: float,
+    *,
+    lower_open: bool = False,
+    upper_open: bool = False,
+    zero_point: float | None = None,
+    cdf_size: int = DEFAULT_CDF_SIZE,
+) -> dict[str, Any]:
+    """A forecaster's simulated outcomes as the answer fields that carry their whole shape.
+
+    ``{"percentiles", "p_below_lower", "p_above_upper"}``, the escape fields only where the
+    bound is open. The samples are counted in the platform's own bins (a discrete question's
+    outcomes each fill theirs) and nothing is smoothed: a lumpy simulation gives a lumpy curve.
+    Samples past a CLOSED bound are impossible outcomes and are left out."""
+    bins = cdf_size - 1
+    counts = [0] * bins
+    below = above = 0
+    for value in samples:
+        if not math.isfinite(value):
+            raise ValueError(f"samples must be finite numbers, got {value}")
+        if value < range_min:
+            below += 1
+        elif value > range_max:
+            above += 1
+        else:
+            location = _scale_location(value, range_min, range_max, zero_point)
+            counts[min(max(math.ceil(location * bins - 1e-9) - 1, 0), bins - 1)] += 1
+    inside = sum(counts)
+    if not samples or (not inside and not (below and lower_open) and not (above and upper_open)):
+        raise ValueError("no sample is a possible outcome of this question")
+    total = inside + (below if lower_open else 0) + (above if upper_open else 0)
+    curve = [0.0]
+    for count in counts if inside else [1] * bins:  # nothing inside: spread what is left evenly
+        curve.append(curve[-1] + count)
+    # Each percentile keeps 1e-6 of the range: far finer than a bin, and short to write out.
+    digits = max(0, 6 - math.floor(math.log10(range_max - range_min)))
+    exact = _percentiles_of(curve, range_min, range_max, zero_point)
+    rounded = {key: round(value, digits) for key, value in exact.items()}
+    ordered = [range_min, *rounded.values(), range_max]
+    tidy = all(a < b for a, b in zip(ordered, ordered[1:], strict=False))
+    answer: dict[str, Any] = {"percentiles": rounded if tidy else exact}
+    if lower_open:
+        answer["p_below_lower"] = round(below / total, 5)
+    if upper_open:
+        answer["p_above_upper"] = round(above / total, 5)
+    return answer
+
+
+def full_percentiles(
+    percentiles: dict[str, float],
+    range_min: float,
+    range_max: float,
+    *,
+    lower_open: bool = False,
+    upper_open: bool = False,
+    zero_point: float | None = None,
+    p_below_lower: float | None = None,
+    p_above_upper: float | None = None,
+) -> dict[str, float]:
+    """``percentiles`` at every one of ``CURVE_LEVELS``, read off the curve they stand for, so a
+    run that gave five can be averaged with one that gave them all."""
+    if all(f"{level:g}" in percentiles for level in CURVE_LEVELS):
+        return {f"{level:g}": percentiles[f"{level:g}"] for level in CURVE_LEVELS}
+    curve = percentiles_to_cdf(
+        percentiles, range_min, range_max, lower_open=lower_open, upper_open=upper_open,
+        zero_point=zero_point, cdf_size=2001, interpolation="pchip",
+        # Zero, not None: the percentiles are read as stated. (Undeclared, the CDF builder
+        # moves part of each outer tail and p10 would come back as another percentile.)
+        p_below_lower=(p_below_lower or 0.0) if lower_open else None,
+        p_above_upper=(p_above_upper or 0.0) if upper_open else None)
+    return {**_percentiles_of(curve, range_min, range_max, zero_point),
+            **{key: percentiles[key] for key in POOL_PERCENTILE_KEYS}}
+
+
+def draw_curve(cdf: list[float], range_min: float, range_max: float,
+               zero_point: float | None = None, rows: int = 24) -> str:
+    """The submitted curve as text: how much probability each slice of the range gets."""
+    bins = len(cdf) - 1
+    lo, hi = cdf[0], cdf[-1]
+    first = next(i for i in range(bins) if cdf[i + 1] >= lo + 0.004 * (hi - lo))
+    last = next(i for i in range(bins, 0, -1) if cdf[i - 1] <= hi - 0.004 * (hi - lo))
+    width = max(1, math.ceil((last - first) / rows))
+    edges = [*range(first, last, width), last]
+    shares = [cdf[b] - cdf[a] for a, b in zip(edges, edges[1:], strict=False)]
+    heights = [s / (b - a) for s, a, b in zip(shares, edges, edges[1:], strict=False)]
+
+    def at(edge: int) -> str:
+        return f"{_unscale_location(edge / bins, range_min, range_max, zero_point):.6g}"
+
+    lines = [f"below {range_min:g}: {lo:.1%}"]
+    lines += [f"{at(a):>12} to {at(b):<12} {share:6.1%} {'#' * round(50 * h / max(heights))}"
+              for a, b, share, h in zip(edges, edges[1:], shares, heights, strict=False)]
+    lines.append(f"above {range_max:g}: {1 - hi:.1%}")
+    return "\n".join(lines)
+
+
 # --------------------------------------------------------------------------- interop
 
 
@@ -1919,6 +2056,34 @@ def _cmd_cdf(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_curve(args: argparse.Namespace) -> int:
+    shape = {"lower_open": args.open_lower, "upper_open": args.open_upper,
+             "zero_point": args.zero_point}
+    try:
+        text = Path(args.samples).read_text(encoding="utf-8-sig")
+        samples = [float(word) for word in text.replace(",", " ").split()]
+        answer = curve_from_samples(
+            samples, args.range_min, args.range_max, cdf_size=args.size, **shape)
+        cdf = percentiles_to_cdf(
+            answer["percentiles"], args.range_min, args.range_max, cdf_size=args.size,
+            p_below_lower=answer.get("p_below_lower"), p_above_upper=answer.get("p_above_upper"),
+            interpolation="pchip", **shape)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(draw_curve(cdf, args.range_min, args.range_max, args.zero_point))
+    impossible = sum((not args.open_lower and v < args.range_min)
+                     or (not args.open_upper and v > args.range_max) for v in samples)
+    if impossible:
+        print(f"note: {impossible / len(samples):.1%} of the values are past a closed bound, "
+              "which cannot happen; they were left out")
+    if len(samples) < 5000:
+        print(f"note: {len(samples)} values make a lumpy curve; draw 100,000 or so")
+    print("\nFor your answer, as printed:")
+    print(json.dumps(answer))
+    return 0
+
+
 def _cmd_export(args: argparse.Namespace) -> int:
     config = _config_or_none(args)
     if config is None:
@@ -2060,6 +2225,18 @@ def _build_parser() -> argparse.ArgumentParser:
              "numerics); linear reproduces the pre-v0.4.25 staircase construction exactly",
     )
     p.set_defaults(func=_cmd_cdf)
+
+    p = sub.add_parser(
+        "curve", help="turn your own simulated outcomes into percentiles that keep their shape")
+    p.add_argument("--samples", required=True,
+                   help="file of simulated outcomes in question units, out-of-range ones included")
+    p.add_argument("--min", dest="range_min", type=float, required=True)
+    p.add_argument("--max", dest="range_max", type=float, required=True)
+    p.add_argument("--open-lower", dest="open_lower", action="store_true")
+    p.add_argument("--open-upper", dest="open_upper", action="store_true")
+    p.add_argument("--zero-point", dest="zero_point", type=float)
+    p.add_argument("--size", type=int, default=DEFAULT_CDF_SIZE)
+    p.set_defaults(func=_cmd_curve)
 
     p = sub.add_parser("export", help="export the journal in an interop format")
     p.add_argument("--format", default="decision-record", choices=["decision-record"])
