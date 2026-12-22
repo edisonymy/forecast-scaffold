@@ -21,7 +21,8 @@ invalid patterns, zero-width matches, and every other match remain fail-closed. 
 optional ``--redact-model-output`` recovery mode may replace an entire newly-added
 ``reasoning``, ``reference_class`` or ``what_would_change_my_mind`` item — or, in a trace,
 one model-authored string under ``calls.[i].{reasoning,dossier,reconciliation,
-disagreements,named_scenarios,reference_class,dispersion_basis}`` — with a neutral marker.
+disagreements,named_scenarios,reference_class,dispersion_basis,calculations}`` — with a
+neutral marker.
 It refuses to alter public questions/contracts, sources, metadata, keys, or raw JSON.
 Callers must re-stage and run the strict default scan before publication.
 
@@ -57,7 +58,7 @@ MODEL_OUTPUT_REDACTION = "[redacted by publication privacy guard]"
 RECORD_MODEL_FIELDS = frozenset({"reasoning", "reference_class"})
 TRACE_MODEL_FIELDS = frozenset(
     {"reasoning", "dossier", "reconciliation", "disagreements", "named_scenarios",
-     "reference_class", "dispersion_basis"}
+     "reference_class", "dispersion_basis", "calculations"}
 )
 _HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 _CHANGE_MIND_ITEM = re.compile(r"^what_would_change_my_mind\.\[(\d+)\]$")
@@ -232,13 +233,20 @@ def staged_diff(paths: Sequence[str], *, root: Path) -> str:
     return result.stdout
 
 
+def _lines(text: str) -> list[str]:
+    """Lines as git counts them. ``str.splitlines`` also breaks at U+0085, U+2028 and
+    others, which traces hold raw: the text after one was never scanned."""
+    lines = [line.removesuffix("\r") for line in text.split("\n")]
+    return lines[:-1] if lines[-1] == "" else lines
+
+
 def _iter_patch_additions(patch: str) -> Iterable[AddedLine]:
     """Yield staged additions with both safe display ordinals and working-tree line numbers."""
     current_path = "<unknown>"
     current_new_file = False
     next_line_number: int | None = None
     ordinal = 0
-    for line in patch.splitlines():
+    for line in _lines(patch):
         if line.startswith("diff --git "):
             next_line_number = None
             current_new_file = False
@@ -437,7 +445,7 @@ def _redact_trace_document(
 def _rewrite_lines(original: str, replacements: dict[int, tuple[str, str]]) -> str:
     newline = "\r\n" if "\r\n" in original else "\n"
     trailing_newline = original.endswith(("\r", "\n"))
-    lines = original.splitlines()
+    lines = _lines(original)
     for line_number, (expected, replacement) in replacements.items():
         index = line_number - 1
         if index < 0 or index >= len(lines) or lines[index] != expected:
@@ -449,7 +457,7 @@ def _rewrite_lines(original: str, replacements: dict[int, tuple[str, str]]) -> s
 def _rewrite_document(original: str, expected: str, replacement: str) -> str:
     newline = "\r\n" if "\r\n" in original else "\n"
     trailing_newline = original.endswith(("\r", "\n"))
-    if original.splitlines() != expected.split("\n"):
+    if _lines(original) != expected.split("\n"):
         raise GuardError("the working trace no longer matches the staged diff")
     return newline.join(replacement.split("\n")) + (newline if trailing_newline else "")
 
@@ -553,7 +561,7 @@ def quarantine_staged_additions(
         original = target.read_text(encoding="utf-8", errors="surrogateescape")
         newline = "\r\n" if "\r\n" in original else "\n"
         trailing_newline = original.endswith(("\r", "\n"))
-        lines = original.splitlines()
+        lines = _lines(original)
         for line_number, expected in line_removals[relative].items():
             index = line_number - 1
             if index < 0 or index >= len(lines) or lines[index] != expected:

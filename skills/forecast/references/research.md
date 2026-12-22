@@ -29,8 +29,9 @@ outside view *before* the current pass can anchor you on today's headlines.
 - **Never invent a base rate.** Search for published rates; if none exist, count instances yourself
   ("of the 14 similar cases since 2015, 3 resolved yes") and label it hand-built.
 - **Numbers you'll compute with** (base rates, trends, denominators): prefer sources you can quote
-  exactly; where the host provides code execution, use it for the arithmetic instead of estimating
-  in prose.
+  exactly; where the host provides code execution, download the full series or file behind the
+  figure and compute from it (base rate, spread of past changes over the remaining horizon)
+  instead of estimating in prose.
 
 ## Record these facts
 

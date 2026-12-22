@@ -1,0 +1,41 @@
+name: Code sandbox
+description: >-
+  What bot/code_tools.py needs on an Ubuntu runner: bubblewrap and socat, permission for
+  bubblewrap to create user namespaces, and the Python packages. Callers set
+  continue-on-error: without it the bot forecasts with its read-only tools.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq --no-install-recommends bubblewrap socat > /dev/null
+        # Claude Code nests a second namespace inside bubblewrap's. Ubuntu's stock profile
+        # lets bubblewrap start but strips that inner one, so test the nesting itself.
+        nested() {
+          bwrap --unshare-all --ro-bind / / --proc /proc --dev /dev \
+            unshare --user --map-root-user --mount true
+        }
+        if ! nested; then
+          # Claude Code's documented profile, in place of the stock one.
+          stock=/etc/apparmor.d/bwrap-userns-restrict
+          if [ -e "$stock" ]; then sudo apparmor_parser -R "$stock" && sudo rm "$stock"; fi
+          sudo tee /etc/apparmor.d/bwrap > /dev/null <<'PROFILE'
+        abi <abi/4.0>,
+        include <tunables/global>
+        profile bwrap /usr/bin/bwrap flags=(unconfined) {
+          userns,
+          include if exists <local/bwrap>
+        }
+        PROFILE
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+        fi
+        if ! nested; then
+          # The documented second step. This VM runs one job and is then destroyed.
+          echo "the profile was not enough; lifting the restriction on this runner"
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+        fi
+        nested
+    - shell: bash
+      run: |
+        pip install --quiet --only-binary=:all: -r "$GITHUB_ACTION_PATH/../../../bot/code-requirements.txt"

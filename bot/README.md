@@ -83,6 +83,27 @@ The server refuses anything that is not a public http(s) address, re-checks ever
 and takes its domain deny-list as a launch argument: the sites a blind run may not WebFetch
 it may not fetch raw either. Each call is counted in the trace (`usage.fetch_raw`).
 
+### The shell (`--code-tools`)
+
+With `--code-tools` a run also gets Bash, Write and Edit, with Python, the usual data packages
+(`bot/code-requirements.txt`) and the open internet: the harness the skill has in Claude Code,
+so a run can download a whole series and compute on it. Commands run inside Claude Code's own
+sandbox (`bot/code_tools.py` writes its settings), because a run reads pages written by
+strangers and a page can try to steer the code it writes. From inside, a command cannot see:
+
+- any credential: the job's environment, the checkout (and its git token), the CLI's login;
+- the bot's journal, or the files of the question's other runs (each has its own directory);
+- this machine's own services and its cloud host's;
+- `metaculus.com` in a test (dry) run, or the whole blind list in a blind one. A live run may
+  read Metaculus; its brief says another forecast is evidence, not an answer to defer to.
+
+It needs Linux with bubblewrap and socat; `.github/actions/code-sandbox` sets up a runner.
+Without them, or if the CLI cannot start its sandbox, the run keeps its read-only tools and
+an ops alert says so: there is no unsandboxed fallback, and no forecast is lost. The trace
+counts commands (`usage.bash`, `bash_failed`) and keeps the code and its output, clipped
+(`calculations`). `python bot/code_tools.py --selftest` tries every wall from the inside with
+one small model call; `bot-test.yml` runs it before each subscription test.
+
 ## Tiers and pooling
 
 A tier says how many independent runs a question gets: `low` one, `medium` three (production),
@@ -111,7 +132,8 @@ directory — holding one object per agent call:
 
 ```
 stage / run_index / angle / model / cost_usd / seconds / ok
-usage (turns, tokens, web_search, fetch_raw)
+usage (turns, tokens, web_search, fetch_raw, bash)
+calculations (code the run wrote and what it printed; only with --code-tools)
 estimate (the run's OWN number, type-shaped) / reasoning / sources
 validation_errors_first_attempt (only when a repair retry happened)
 ```

@@ -99,6 +99,13 @@ jobs:
           fi
           echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
+      - name: Code sandbox
+        # The research runs' shell. Without it they keep their read-only tools and the bot
+        # raises an ops alert, so an apt or PyPI outage never costs a forecast.
+        continue-on-error: true
+        timeout-minutes: 4
+        uses: ./.github/actions/code-sandbox
+
       - name: OpenRouter key credit
         # [ADDED 2026-09-21] The fallback is only as good as the credit behind it. Reads THIS
         # key's own limit/usage (GET /api/v1/key — not the account balance), prints numbers
@@ -149,7 +156,7 @@ jobs:
         run: |
           set +e -o pipefail
           python bot/run_bot.py --tournament "$TOURNAMENT_ID,$EXTRA_TOURNAMENTS" \
-            --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --refresh-hours 48 --deadline-minutes 85 --timeout 900 --provider subscription --comment \
+            --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --code-tools --refresh-hours 48 --deadline-minutes 85 --timeout 900 --provider subscription --comment \
             | tee "$RUNNER_TEMP/bot-primary.log"
           status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
@@ -183,7 +190,7 @@ jobs:
           fi
           deadline=$(( remaining - 10 )); [ "$deadline" -gt 85 ] && deadline=85
           python bot/run_bot.py --tournament "$TOURNAMENT_ID,$EXTRA_TOURNAMENTS" \
-            --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --refresh-hours 48 --deadline-minutes "$deadline" --timeout 900 --provider openrouter --comment \
+            --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --code-tools --refresh-hours 48 --deadline-minutes "$deadline" --timeout 900 --provider openrouter --comment \
             | tee "$RUNNER_TEMP/bot-fallback.log"
 
       - name: Bot run summary

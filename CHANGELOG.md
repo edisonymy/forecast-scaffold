@@ -6,6 +6,22 @@ and mirror `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Added
+- **The research runs have a shell** (`--code-tools`, on in the tournament workflow): Bash,
+  Python with the usual data packages, files and the open internet, inside Claude Code's own
+  sandbox (`bot/code_tools.py`). A run can now download a full series and compute on it, as
+  the skill's hosts always could. Commands cannot see credentials, the checkout, the journal,
+  the question's other runs or the machine's own services; `--selftest` proves it from the
+  inside. No sandbox, no shell: the run keeps its read-only tools and an ops alert says so.
+  Traces keep the code and its output (`calculations`).
+- Runs are told that someone else's forecast, wherever they find it, is evidence and not an
+  answer to defer to.
+
+### Fixed
+- The domain deny-list matched bare hosts only, so a blind run could still open
+  `www.metaculus.com`. Subdomains are now included, and test (dry) runs are kept off
+  Metaculus altogether; live runs may read it.
+
 ### Changed
 - **The forecasting model is Claude Opus 5.6** (`AGENT_MODEL`), still at `high`, with the CLI
   pinned at 2.1.354 (5.6 needs it) in every workflow except Manifold's. Tested on ten open
