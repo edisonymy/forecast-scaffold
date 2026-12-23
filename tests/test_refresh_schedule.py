@@ -1,5 +1,6 @@
 """Update intervals per tournament (--refresh-hours-for) and questions left standing."""
 
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -50,3 +51,15 @@ def test_schedule(monkeypatch, tmp_path, age, extra, expected):
 def test_a_malformed_interval_is_refused(bad):
     with pytest.raises(SystemExit):
         run_bot.main(["--tournament", "t", "--dry-run", "--refresh-hours-for", bad])
+
+
+@pytest.mark.parametrize("latest,standing", [
+    (None, False),
+    ({"start_time": 1.0, "end_time": None}, True),
+    ({"start_time": 1.0}, True),
+    ({"start_time": 1.0, "end_time": 2.0}, False),  # withdrawn: must be forecast again
+    ({"start_time": 1.0, "end_time": time.time() + 9e6}, True),
+])
+def test_a_withdrawn_forecast_is_not_a_standing_one(latest, standing):
+    question = {"my_forecasts": {"latest": latest}}
+    assert run_bot.MetaculusClient.already_forecasted(question) is standing

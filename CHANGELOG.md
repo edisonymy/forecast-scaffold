@@ -35,6 +35,8 @@ and mirror `.claude-plugin/plugin.json`.
 
 ### Fixed
 
+- A withdrawn or expired forecast still counted as standing, so its question was never forecast
+  again. It now counts as unforecast.
 - Two malformed answers got past the bot's own check and would have cost the question after its
   runs were paid for: an option probability of NaN, and percentiles that differ only in the last
   digit. Both now go back to the agent for a corrected answer. `tests/test_platform_rules.py`
