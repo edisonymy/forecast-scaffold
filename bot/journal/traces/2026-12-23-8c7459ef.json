@@ -1,0 +1,202 @@
+{
+ "record_id": "2026-12-23-8c7459ef",
+ "question": "Will Anthropic make a successor to Claude Opus 5.5 or Claude Fable 5.2 generally available before January 7, 2027?",
+ "question_id": 47305,
+ "url": "https://www.metaculus.com/questions/47054/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-23T00:03:13+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 3.7819,
+ "pools": {
+  "pooled_runs": 0.14155927691600825,
+  "phase1": 0.14155927691600825,
+  "spread_phase1": 0.05
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-23T00:03:14+00:00",
+  "values_sha256": "3d3ad85043671217ab8b69b5e86acde88f08c2f93fe29fadf285913bfd10122c",
+  "spot_scoring_time": "2026-12-23T03:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "probability": 0.14155927691600825
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.2681,
+   "seconds": 83.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat > a.py <<'E'\nimport requests,json\nseen=set()\nfor q in ['claude','anthropic','fable','opus','anthropic release']:\n    try:\n        d=requests.get('https://gamma-api.polymarket.com/public-search',params={'q':q,'limit_per_type':50},timeout=40).json()\n        for e in d.get('events') or []:\n            if e['id'] in seen or e.get('closed'): continue\n            seen.add(e['id'])\n            t=e['title']\n            if any(k in t.lower() for k in ['claude','fable','opus','release','model','mythos']):\n                print('##',t,e.get('volume'),e.get('endDate'))\n                for m in e['markets']:\n                    if not m.get('closed'): print('   ',m['question'],m.get('outcomePrices'),m.get('volume'),m.get('updatedAt'))\n    except Exception as x: print(q,x)\nfor q in ['claude','anthropic','fable']:\n    try:\n        d=requests.get('https://api.manifold.markets/v0/search-markets',params={'term':q,'limit':40,'filter':'open','sort':'newest'},timeout=40).json()\n        for m in d: print('MF',m['question'],m.get('probability'),m.get('volume'))\n    except Exception as x: print(q,x)\nE\npython3 a.py",
+     "output": "## Next Claude Opus Model (5.6+): Text Arena Debut? 80114.643331 2027-07-01T03:59:00Z\n    Will the next Claude Opus model (5.6+) debut at a score of at least 1510 by June 30, 2027? [\"0.735\", \"0.265\"] 12145.938001 2026-12-23T00:01:33.495819Z\n    Will the next Claude Opus model (5.6+) debut at a score of at least 1520 by June 30, 2027? [\"0.595\", \"0.405\"] 13844.158245 2026-12-23T00:01:33.495819Z\n    Will the next Claude Opus model (5.6+) debut at a score of at least 1530 by June 30, 2027? [\"0.465\", \"0.535\"] 11558.338137 2026-12-23T00:01:33.495819Z\n    Will the next Claude Opus model (5.6+) debut at a score of at least 1540 by June 30, 2027? [\"0.19\", \"0.81\"] 12468.852627 2026-12-23T00:01:33.495819Z\n    Will the next Claude Opus model (5.6+) debut at a score of at least 1550 by June 30, 20 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > b.py <<'E'\nimport requests,datetime\nfor t in ['Claude Fable 5.3+ (Anthropic) release date','Claude Fable 5.6+ (Anthropic) release date','December 2026 AI model releases','anthropic model release prop bets','Claude 6 (Anthropic) release date']:\n    d=requests.get('https://api.manifold.markets/v0/search-markets',params={'term':t,'limit':5},timeout=40).json()\n    for m in d:\n        if m['question']==t:\n            f=requests.get('https://api.manifold.markets/v0/market/'+m['id'],timeout=40).json()\n            print('##',t,f.get('volume'),f.get('url'))\n            for a in f.get('answers',[]): print('  ',a['text'],round(a.get('probability') or -1,3),a.get('resolution'))\nE\npython3 b.py",
+     "output": "## Claude Fable 5.3+ (Anthropic) release date 1575.2215945114729 https://manifold.markets/Bayesian/claude-fable-53-anthropic-release-d\n   Before 2027-01-01 0.105 None\n   Before 2027-01-16 0.347 None\n   Before 2027-02-01 0.599 None\n   Before 2027-02-16 0.646 None\n   Before 2027-03-01 0.75 None\n   Before 2027-03-16 0.862 None\n   Before 2027-04-01 0.951 None\n## Claude Fable 5.6+ (Anthropic) release date 7234.9077710846495 https://manifold.markets/Bayesian/claude-fable-56-anthropic-release-d\n   Before December 2026 -1 NO\n   Before January 2027 0.071 None\n   Before February 2027 0.535 None\n   Before March 2027 0.8 None\n   Before April 2027 0.874 None\n   Before May 2027 0.899 None\n## December 2026 AI model releases 34841.006135536125 https://manifold.markets/prismatic/december-2026-ai-model [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 25,
+    "input": 14,
+    "cache_read": 307817,
+    "cache_write": 123481,
+    "cache_write_1h": 123481,
+    "output": 6767,
+    "thinking": 1884,
+    "web_search": 7,
+    "cost_usd_envelope": 1.2681445,
+    "duration_api_ms": 93380,
+    "fetch_raw": 14,
+    "fetch_raw_text": 13,
+    "fetch_raw_no_match": 1,
+    "bash": 2
+   },
+   "estimate": 0.16,
+   "reasoning": "Question was created Dec 11 but its open_time is 2026-12-23T00:00Z (Metaculus API). Claude Opus 5.6 went GA on Dec 21, before opening, so under the explicit 'after this question opens' clause it does not count. A strict Yes needs another Opus/Fable successor between Dec 23 and Jan 6 PT. For: 'Fable Next' tester/routing reports since Dec 15 and the release pause evidently easing. Against: holiday window, no announcement found, Opus 5.6 just shipped, recent Opus gaps of 58-90 days. Markets (near-miss contracts, evidence only): Polymarket Fable 5.3+ about 3% by Dec 31 (~$23k volume) and about 50% by Jan 31 (~$18k); Claude 6 by Dec 31 about 1.4%; Manifold Fable 5.3+ about 35% before Jan 16 (thin). Kalshi and bookmakers not checked. Interpolation gives roughly 9-10% by Jan 6. I add about 7-8% for a lenient resolver counting Opus 5.6 despite the pre-open date; no policy or precedent found on that.",
+   "sources": [
+    "https://www.metaculus.com/api/posts/?search=Claude%20Opus%205.5&limit=20&order_by=-published_at",
+    "https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6",
+    "https://www.anthropic.com/news",
+    "https://platform.claude.com/docs/en/release-notes/overview",
+    "https://platform.claude.com/docs/en/about-claude/models/overview",
+    "https://9to5mac.com/2026/12/21/claude-opus-5-6-sonnet-5-6/",
+    "https://artificialwatch.com/next/claude",
+    "https://llmcountdown.com/models/claude-frontier",
+    "https://aitoolsreview.co.uk/insights/next-claude-model",
+    "https://www.orcarouter.ai/blog/claude-fable-next-routing-leak",
+    "https://gamma-api.polymarket.com/public-search",
+    "https://manifold.markets/Bayesian/claude-fable-53-anthropic-release-d"
+   ],
+   "reference_class": "15-day windows containing a new Claude Opus or Fable GA launch, about 6 launch dates from late May to Dec 21, 2026, before adjusting for the holidays and a launch two days earlier"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1463,
+   "seconds": 83.1,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-bc_ncp22; for q in \"Claude Fable\" \"Next Claude\" \"Anthropic release\"; do curl -s \"https://gamma-api.polymarket.com/public-search?q=$(echo $q|sed 's/ /%20/g')&events_status=active&limit_per_type=20\" -o s.json; python3 -I -c \"\nimport json\nd=json.load(open('s.json'))\nfor e in d.get('events',[]) or []:\n  print('##',e['title'],e.get('endDate'),e.get('volume'))\n  for m in e.get('markets',[]): print('   ',m.get('groupItemTitle') or m['question'],m.get('outcomePrices'),m.get('volume'),m.get('closed'))\n\"; done; curl -sI https://www.anthropic.com/news/claude-opus-5-6-and-sonnet-5-6 | head -3; curl -s https://www.anthropic.com/news | grep -o 'href=\"/news/[^\"]*\"' | head -20",
+     "output": "## What will Claude Fable's output token price hit in 2026? 2027-01-01T04:59:00Z 43423.254118000004\n    ↑ $70 [\"0.0135\", \"0.9865\"] 1228.209418 False\n    ↑ $60 [\"0.02\", \"0.98\"] 5098.258233 False\n    ↑ $55 [\"0.0275\", \"0.9725\"] 6099.432644 False\n    ↓ $45 [\"1\", \"0\"] 12094.382316000001 True\n    ↓ $40 [\"1\", \"0\"] 6556.113396000001 True\n    ↓ $30 [\"0.065\", \"0.935\"] 12346.858111 False\n## Next Fable Model (5.3+) released by...? 2027-03-01T04:59:00Z 42471.927872\n    December 31 [\"0.032\", \"0.968\"] 23275.484919 False\n    January 31 [\"0.505\", \"0.495\"] 17807.964784 False\n    February 28 [\"0.845\", \"0.155\"] 1388.478169 False\n## Next Claude Opus Model (5.6+): Text Arena Debut? 2027-07-01T03:59:00Z 80114.643331\n    1510+ [\"0.735\", \"0.265\"] 12145.938001 False\n    1520+ [\"0.595\", \"0.405\"] 13844.158245 Fa [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-bc_ncp22; for q in \"When will the next Fable model be released\" \"Fable\" \"next Claude model family\" \"Mythos\"; do curl -s \"https://gamma-api.polymarket.com/public-search?q=$(echo $q|sed 's/ /%20/g')&events_status=active&limit_per_type=20\" -o s.json; python3 -I -c \"\nimport json\nd=json.load(open('s.json'))\nfor e in d.get('events',[]) or []:\n  if not any(k in e['title'] for k in ('Fable','Mythos','family')): continue\n  print('##',e['title'],e['slug'],e.get('endDate'),e.get('volume'))\n  for m in e.get('markets',[]): print('   ',m.get('groupItemTitle') or m['question'],m.get('outcomePrices'),m.get('volume'),m.get('oneDayPriceChange'),m.get('oneWeekPriceChange'),m.get('closed'))\n\"; done",
+     "output": "## Next Fable Model (5.3+) released by...? next-fable-model-5pt3-released-byptptpt 2027-03-01T04:59:00Z 42471.927872\n    December 31 [\"0.032\", \"0.968\"] 23275.484919 -0.033 -0.078 False\n    January 31 [\"0.505\", \"0.495\"] 17807.964784 -0.05 -0.155 False\n    February 28 [\"0.845\", \"0.155\"] 1388.478169 0.11 -0.05 False\n## \"Fable\" Metacritic Score? fable-metacritic-score 2027-04-01T03:59:00Z 474.352646\n    70+ [\"0.5\", \"0.5\"] 60 -0.04 -0.22 False\n    75+ [\"0.5\", \"0.5\"] 40 0.045 -0.15 False\n    80+ [\"0.47\", \"0.53\"] 334.352646 -0.025 -0.195 False\n    85+ [\"0.445\", \"0.555\"] 40 -0.02 -0.015 False\n    90+ [\"0.245\", \"0.755\"] None -0.005 0.02 False\n## What will Claude Fable's output token price hit in 2026? what-will-claude-fable-output-token-price-hit-in-2026 2027-01-01T04:59:00Z 43423.254118000004 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 26,
+    "input": 16,
+    "cache_read": 363615,
+    "cache_write": 107410,
+    "cache_write_1h": 107410,
+    "output": 6541,
+    "thinking": 1686,
+    "web_search": 7,
+    "cost_usd_envelope": 1.1462976999999999,
+    "duration_api_ms": 92903,
+    "fetch_raw": 12,
+    "fetch_raw_text": 11,
+    "fetch_raw_failed": 3,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_http_404": 1,
+    "fetch_raw_no_match": 1,
+    "bash": 2
+   },
+   "estimate": 0.11,
+   "reasoning": "Claude Opus 5.6 (the obvious successor to Opus 5.5) went GA on Dec 21, 2026, per Anthropic's changelog, release notes and newsroom. The Metaculus API shows this question was created Dec 11 but opened Dec 23 00:00 UTC, and the criteria require GA 'after this question opens', so that launch should not count. A strict YES needs another new model (Fable 5.3+ or Opus 5.7+) between Dec 23 and Jan 6, a holiday window right after a launch. Polymarket prices Fable 5.3+ at about 3% by Dec 31 and 50% by Jan 31, both falling (Fable only, different deadlines, about $20k volume each), which interpolates to roughly 7-8% by Jan 6. I found no sign of an imminent Fable in the parts of the Opus 5.6 announcement I read; 'Fable Next' testing reports are unconfirmed. I add about 4 points for a lenient resolution that credits the Dec 21 launch. Main counterargument: Anthropic's cadence is fast and the resolver may overlook the opening-date clause.",
+   "sources": [
+    "https://www.metaculus.com/api/posts/?search=successor%20to%20Claude%20Opus%205.5&limit=10",
+    "https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6",
+    "https://platform.claude.com/docs/en/release-notes/overview",
+    "https://platform.claude.com/docs/en/about-claude/models/overview",
+    "https://www.anthropic.com/news",
+    "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "https://www.anthropic.com/claude/opus",
+    "https://www.anthropic.com/news/piloting-a-speed-limit",
+    "https://9to5mac.com/2026/12/21/claude-opus-5-6-sonnet-5-6/",
+    "https://artificialwatch.com/next/claude",
+    "https://gamma-api.polymarket.com/public-search (Next Fable Model (5.3+) released by...?)"
+   ],
+   "reference_class": "15-day windows containing a new GA Opus- or Fable-class Claude model, May-Dec 2026 (about 7 launch dates in about 30 weeks), before adjusting for the holidays and a launch two days earlier"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.3675,
+   "seconds": 76.9,
+   "calculations": [],
+   "usage": {
+    "num_turns": 23,
+    "input": 14,
+    "cache_read": 313055,
+    "cache_write": 135981,
+    "cache_write_1h": 135981,
+    "output": 5529,
+    "thinking": 1857,
+    "web_search": 9,
+    "cost_usd_envelope": 1.3675006,
+    "duration_api_ms": 93032,
+    "fetch_raw": 12,
+    "fetch_raw_text": 12,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_404": 1,
+    "bash": 0
+   },
+   "estimate": 0.16,
+   "reasoning": "Opus 5.6 (a clear successor to Opus 5.5) became generally available on Dec 21, 2026, per Anthropic's newsroom and API release notes. The Metaculus API shows this question was created Dec 11 but opened Dec 23 00:00 UTC, and the criteria require GA 'after this question opens', so strictly Opus 5.6 does not count and a further release (Fable 5.3+, Opus 5.7+) is needed by Jan 6 PT.\nMarkets: Kalshi Fable 5.3+ is about 4-6% before Jan 1 (volume about 7.4k), 14-21% before Jan 15 (very thin), 53-54% before Feb 1, implying about 9-10% by Jan 7. Contract differs: Fable only, different deadlines. Polymarket mirrors show about 3-14% by Dec 31 and 47-66% by Jan 31. No market matches this question exactly.\nRecent Opus gaps were 58, 60 and 90 days; Fable 5.2 is 44 days old; the window spans the holidays. Upside: unconfirmed tester reports of 'Fable Next' routing in Claude Code.\nI estimate about 8% for a genuine new release, plus about 10% that a resolver credits the Dec 21 release despite the opening-time clause. No precedent for such a resolution was found.",
+   "sources": [
+    "https://www.anthropic.com/news",
+    "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "https://platform.claude.com/docs/en/release-notes/overview",
+    "https://platform.claude.com/docs/en/models/overview",
+    "https://www.metaculus.com/api/posts/47054/",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXCLAUDE&status=open&limit=100",
+    "https://artificialwatch.com/next/claude",
+    "https://gamma-api.polymarket.com/public-search?q=claude%20fable&limit_per_type=20&events_status=active"
+   ],
+   "reference_class": "15-day windows containing a new generally available Anthropic Opus or Fable release, conditional on an Opus release just before the window and on holiday timing"
+  }
+ ]
+}
