@@ -7,6 +7,9 @@ and mirror `.claude-plugin/plugin.json`.
 ## [Unreleased]
 
 ### Added
+- **The bot enters the next Metaculus Cup when it opens** (`--cup-from DATE`), whatever slug it
+  gets: one edition only, updated weekly (`--cup-refresh-hours`), never on paid OpenRouter,
+  because bots get no rank or prize there.
 - **The research runs have a shell** (`--code-tools`, on in the tournament workflow): Bash,
   Python with the usual data packages, files and the open internet, inside Claude Code's own
   sandbox (`bot/code_tools.py`). A run can now download a full series and compute on it, as
