@@ -1,0 +1,222 @@
+{
+ "record_id": "2026-12-23-df481815",
+ "question": "Will any Democrat file with the Kentucky Secretary of State to run for Attorney General before the January 8, 2027 filing deadline?",
+ "question_id": 47489,
+ "url": "https://www.metaculus.com/questions/47243/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-23T12:04:41+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 3.0559,
+ "pools": {
+  "pooled_runs": 0.95,
+  "phase1": 0.95,
+  "spread_phase1": 0.0
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-23T12:04:42+00:00",
+  "values_sha256": "22fa3ce4995af8d96fcd771f0e1f5d74d8a98f36c3eec8e95bdf7524926b0141",
+  "spot_scoring_time": "2026-12-23T15:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "probability": 0.95
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0804,
+   "seconds": 96.5,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "for i in 3 4 5 6 7 8 9 10 11; do echo \"== $i\"; curl -s -m 30 \"https://web.sos.ky.gov/CandidateFilings/Default.aspx?id=$i\" | python3 -I -c \"\nimport sys;from bs4 import BeautifulSoup as B\nt=B(sys.stdin.read(),'lxml')\ns=t.get_text(' ',strip=True);i=s.find('Date filed');print(s[i:i+1500])\"; sleep 1; done",
+     "output": "== 3\nDate filed (0) Name / Running Mate POBox Address / Email Office District/Division Party Date Filed Kentucky Unbridled Spirit Privacy Security Disclaimer Accessibility © Commonwealth of Kentucky. All rights reserved.\n== 4\nDate filed (0) Name / Running Mate POBox Address / Email Office District/Division Party Date Filed Kentucky Unbridled Spirit Privacy Security Disclaimer Accessibility © Commonwealth of Kentucky. All rights reserved.\n== 5\nDate filed (0) Name / Running Mate POBox Address / Email Office District/Division Party Date Filed Kentucky Unbridled Spirit Privacy Security Disclaimer Accessibility © Commonwealth of Kentucky. All rights reserved.\n== 6\nDate filed Secretary of State (3) Name / Running Mate POBox Address / Email Office District/Division Party Date Filed Jack Whit [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -s -m 30 https://kentuckylantern.com/category/politics/ | grep -oE 'https://kentuckylantern.com/2026/12/[0-9]+/[^\"]+' | sort -u; echo; for p in 2 3; do curl -s -m 30 \"https://secure.kentucky.gov/kref/publicsearch/CandidateSearch?ElectionDate=05/18/2027&PollingPlace=statewide&page=$p&pageIndex=$p\" | python3 -I -c \"\nimport sys;from bs4 import BeautifulSoup as B\nt=B(sys.stdin.read(),'lxml')\nfor r in t.find_all('tr'): print(r.get_text('|',strip=True))\nfor a in t.find_all('a',href=True):\n  if 'age' in a['href']: print(a['href'])\"; done",
+     "output": "Office|Active|Location|Date|Election|Receipts|Expenses|Signature Date|Approval Date\nCathy Prewitt|Circuit Judge|Active|34th Circuit-1st Division|5/18/2027|Unexpired - Primary|$0.00|$0.00|12/10/2026|12/11/2026\nJ. Hines|Court Of Appeals Judge|Active|2nd District-1st Division|5/18/2027|Unexpired - Primary|$0.00|$0.00|12/13/2026|12/14/2026\nBrandy  Bowman|Property Valuation Administrator|Active|Rockcastle|5/18/2027|Unexpired - Primary|$0.00|$0.00|12/16/2026|12/16/2026\nMark Hargis|Constable|Active|Henderson-District 4|5/18/2027|Unexpired - Primary|$0.00|$0.00|12/16/2026|12/17/2026\n/kref/publicsearch/CandidateSearch?ElectionDate=5%2F18%2F2027%2012%3A00%3A00%20AM&ExemptionStatus=All&pageIndex=0&pageSize=10&totalRecord=24\n/kref/publicsearch/CandidateSearch?ElectionDate=5%2F18%2F2027%2012%3A00% [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -s -m 30 https://kentuckylantern.com/category/politics/ -o p.html; python3 -I -c \"\nimport re;t=open('p.html').read()\nprint('\\n'.join(sorted(set(re.findall(r'https?://kentuckylantern.com/20[0-9/]+[^\\\"\\s]*',t)))))\"",
+     "output": "(Bash completed with no output)"
+    }
+   ],
+   "usage": {
+    "num_turns": 31,
+    "input": 18,
+    "cache_read": 411039,
+    "cache_write": 92825,
+    "cache_write_1h": 92825,
+    "output": 6262,
+    "thinking": 785,
+    "web_search": 11,
+    "cost_usd_envelope": 1.0803523000000004,
+    "duration_api_ms": 104716,
+    "fetch_raw": 14,
+    "fetch_raw_text": 12,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_empty": 2,
+    "bash": 3
+   },
+   "estimate": 0.95,
+   "reasoning": "Base rate: Democrats fielded an AG candidate in every recent Kentucky cycle (2015, 2019, 2023) and filed for all constitutional offices in 2023. In other red states Democrats occasionally leave AG races empty, giving roughly 90-95%.\nStatus on Dec 23, 2026: the SOS page shows only Coleman (R, filed 11/30/2026). No Democrat appears on the SOS, AG, Auditor, Treasurer or Agriculture filings pages, including declared candidates Moore and Petrey, so the absence of an AG filing is weak evidence. KREF lists no Democrat for AG.\nLate filing is normal: in 2019 Stumbo was the first Democrat to file for AG, four days before the deadline.\nFor YES: $500 fee and two signatures, active governor's primary, party incentive to fill the ticket, any filer counts even if they later withdraw. For NO: no named candidate 16 days out (Stevenson had announced by late Nov 2022), well-funded incumbent, attorney-only office.\nMarkets: only a thin party-winner contract found (Kalshi/Public, Democrats about 13-14%), which is a different event and was not used as an anchor. No filing market found.",
+   "sources": [
+    "https://web.sos.ky.gov/CandidateFilings/Default.aspx?id=7",
+    "https://secure.kentucky.gov/kref/publicsearch/CandidateSearch?ElectionDate=05/18/2027&PollingPlace=statewide",
+    "https://politics1.com/ky.htm",
+    "https://kentuckylantern.com/2026/12/07/capitol-notes-the-stars-and-candidates-start-aligning-for-2027/",
+    "https://kentuckylantern.com/2026/12/14/capitol-notes-alec-gives-ky-lawmaker-award-candidates-make-campaign-moves-and-more/",
+    "https://nkytribune.com/2019/01/filings-briefs-stumbo-is-first-democrat-to-file-for-attorney-general-heather-henry-files-for-secretary-of-state/",
+    "https://www.klc.org/News/11851/32-candidates-file-for-kentuckys-constitutional-offices",
+    "https://en.wikipedia.org/wiki/2027_Kentucky_Attorney_General_election",
+    "https://en.wikipedia.org/wiki/2027_Kentucky_elections"
+   ],
+   "reference_class": "Kentucky down-ballot statewide races in recent cycles, plus red-state attorney general races, by whether a Democrat filed"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.9354,
+   "seconds": 204.4,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "for i in 3 4 5 6 7 8 9 10 11; do curl -s -m 30 \"https://web.sos.ky.gov/CandidateFilings/Default.aspx?id=$i\" -o p$i.html; python3 -I -c \"\nimport sys,re\nfrom bs4 import BeautifulSoup\nt=BeautifulSoup(open('p$i.html',errors='ignore').read(),'lxml').get_text(' ',strip=True)\ni=t.find('Candidates for');print($i,t[i:i+60]);j=t.find('Date Filed');print(t[j:j+900])\"; sleep 1; done",
+     "output": "3 Candidates for Please enter at least one search criteria, or\nDate Filed Kentucky Unbridled Spirit Privacy Security Disclaimer Accessibility © Commonwealth of Kentucky. All rights reserved.\n4 Candidates for Please enter at least one search criteria, or\nDate Filed Kentucky Unbridled Spirit Privacy Security Disclaimer Accessibility © Commonwealth of Kentucky. All rights reserved.\n5 Candidates for Please enter at least one search criteria, or\nDate Filed Kentucky Unbridled Spirit Privacy Security Disclaimer Accessibility © Commonwealth of Kentucky. All rights reserved.\n6 Candidates for Secretary of State Please enter at least one \nDate Filed Jack Whitfield jackcwhitfield@gmail.com Secretary of State Republican Party 11/30/2026 Nick Wilson nickwilson4kentucky@gmail.com Secretary of State  [..]"
+    },
+    {
+     "ok": true,
+     "code": "for i in 6 8 9 10; do curl -sL -m 60 \"https://web.archive.org/web/20230120000000id_/https://web.sos.ky.gov/CandidateFilings/default.aspx?id=$i\" -o a$i.html; python3 -I -c \"\nfrom bs4 import BeautifulSoup\nt=BeautifulSoup(open('a$i.html',errors='ignore').read(),'lxml').get_text(' ',strip=True)\nj=t.find('Date Filed');print($i,t[j:j+900])\"; sleep 5; done",
+     "output": "6 Date Filed Charles \"Buddy\" Wheatley Covington, KY 41011 Secretary of State Democratic Party 12/28/2022 Michael Adams Thornhill, KY 40222 Secretary of State Republican Party 12/27/2022 Stephen L. Knipper Independence, KY 41051 Secretary of State Republican Party 1/6/2023 Allen Maricle Lebanon Junction, KY 40150 Secretary of State Republican Party 12/29/2022 To view county candidate filings, please click here: Contact Site Map Privacy Security Disclaimer Accessibility © \n   \n   Commonwealth of Kentucky All rights reserved. Kentucky Unbridled Spirit\nTraceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: 'a8.html'\n9 Date Filed Michael Bowman Louisville, KY 40272 State Treasurer Democratic Party 1/5/2023 Andrew Co [..]"
+    },
+    {
+     "ok": false,
+     "code": "curl -sL -m 25 \"https://web.archive.org/web/20230120000000id_/https://web.sos.ky.gov/CandidateFilings/default.aspx?id=8\" -o a8.html; python3 -I -c \"\nimport os\nfrom bs4 import BeautifulSoup\nif os.path.exists('a8.html'):\n    t=BeautifulSoup(open('a8.html',errors='ignore').read(),'lxml').get_text(' ',strip=True)\n    print(t[t.find('Date Filed'):][:700])\nelse: print('no file')\"",
+     "output": "This Bash command contains multiple operations. The following parts require approval: curl -sL -m 25 \"https://web.archive.org/web/20230120000000id_/https://web.sos.ky.gov/CandidateFilings/default.aspx?id=8\" -o a8.html, python3 -I -c '\nimport os\nfrom bs4 import BeautifulSoup\nif os.path.exists('\\''a8.html'\\''):\n    t=BeautifulSoup(open('\\''a8.html'\\'',errors='\\''ignore'\\'').read(),'\\''lxml'\\'').get_text('\\'' '\\'',strip=True)\n    print(t[t.find('\\''Date Filed'\\''):][:700])\nelse: print('\\''no file'\\'')'"
+    }
+   ],
+   "usage": {
+    "num_turns": 28,
+    "input": 16,
+    "cache_read": 301595,
+    "cache_write": 78881,
+    "cache_write_1h": 78881,
+    "output": 5684,
+    "thinking": 681,
+    "web_search": 11,
+    "cost_usd_envelope": 0.9354016999999999,
+    "duration_api_ms": 102582,
+    "fetch_raw": 10,
+    "fetch_raw_text": 10,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_http_404": 1,
+    "bash": 2,
+    "bash_failed": 1
+   },
+   "estimate": 0.95,
+   "reasoning": "Base rate: Kentucky Democrats have fielded an AG candidate in every recent cycle and essentially always contest statewide constitutional offices. As of Dec 23, 2026 the SOS page shows only Coleman (R, filed 11/30/2026), but no Democrat appears on the SOS pages checked for Secretary of State, Auditor, Treasurer or Agriculture either, including announced candidates Moore and Petrey. Late filing is normal: in 2023 (deadline Jan 6) Stevenson filed for AG on 1/3, Bowman on 1/5 and Wheatley on 12/28. Main counterargument: no Democrat has announced or been named as a prospect, whereas Stevenson had announced by late November 2022; the office also needs an experienced lawyer and Coleman is a strong incumbent. Low filing cost, a contested gubernatorial primary and a favourable environment support YES. No matching market found; a Kalshi general-election party market (Democrats about 13%) is a different contract and was not used as an anchor.",
+   "sources": [
+    "https://web.sos.ky.gov/CandidateFilings/Default.aspx?id=7",
+    "https://web.archive.org/web/20230106213159/https://web.sos.ky.gov/CandidateFilings/default.aspx?id=7",
+    "https://web.archive.org/web/20230120000000id_/https://web.sos.ky.gov/CandidateFilings/default.aspx?id=6",
+    "https://web.archive.org/web/20230120000000id_/https://web.sos.ky.gov/CandidateFilings/default.aspx?id=9",
+    "https://kentuckylantern.com/2026/12/07/capitol-notes-the-stars-and-candidates-start-aligning-for-2027/",
+    "https://kentuckylantern.com/2026/12/14/capitol-notes-alec-gives-ky-lawmaker-award-candidates-make-campaign-moves-and-more/",
+    "https://politics1.com/ky.htm",
+    "https://en.wikipedia.org/wiki/2027_Kentucky_Attorney_General_election"
+   ],
+   "reference_class": "Recent Kentucky statewide constitutional-office races: whether at least one Democrat filed by the deadline"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0402,
+   "seconds": 85.6,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-vo7idskd; mkdir -p dl; for i in 7 1 2 3 4 5 6 8 9 10; do curl -sL -m 30 -A \"Mozilla/5.0\" \"https://web.sos.ky.gov/CandidateFilings/Default.aspx?id=$i\" -o dl/c$i.html; done; ls -la dl; python3 -I -c \"\nfrom bs4 import BeautifulSoup\nimport re\nfor i in range(1,11):\n    s=BeautifulSoup(open(f'dl/c{i}.html',errors='ignore').read(),'lxml')\n    print(i,re.sub(r'\\s+',' ',s.get_text(' '))[:1800]);print()\n\"",
+     "output": "total 188\ndrwxr-xr-x 2 runner runner  4096 Dec 23 12:01 .\ndrwx------ 6 runner runner  4096 Dec 23 12:01 ..\n-rw-r--r-- 1 runner runner 15603 Dec 23 12:01 c1.html\n-rw-r--r-- 1 runner runner 17413 Dec 23 12:01 c10.html\n-rw-r--r-- 1 runner runner 15603 Dec 23 12:01 c2.html\n-rw-r--r-- 1 runner runner 15603 Dec 23 12:01 c3.html\n-rw-r--r-- 1 runner runner 15603 Dec 23 12:01 c4.html\n-rw-r--r-- 1 runner runner 15603 Dec 23 12:01 c5.html\n-rw-r--r-- 1 runner runner 20126 Dec 23 12:01 c6.html\n-rw-r--r-- 1 runner runner 17379 Dec 23 12:01 c7.html\n-rw-r--r-- 1 runner runner 17461 Dec 23 12:01 c8.html\n-rw-r--r-- 1 runner runner 17376 Dec 23 12:01 c9.html\n1  Election: 2027 Primary Election Kentucky.gov Agencies Services Kentucky Secretary of State Michael G. Adams Working… Please wait. Candidate Fili [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-vo7idskd; for p in 0 1 2 3; do curl -sL -m 30 -A \"Mozilla/5.0\" \"https://secure.kentucky.gov/kref/publicsearch/CandidateSearch?FirstName=&LastName=&ElectionDate=5%2F18%2F2027&PollLocationId=00000000-0000-0000-0000-000000000000&IsActiveFlag=&page=$p&pageIndex=$p\" -o dl/k$p.html; sleep 1; done; python3 -I -c \"\nfrom bs4 import BeautifulSoup\nimport re\nfor p in range(4):\n    s=BeautifulSoup(open(f'dl/k{p}.html',errors='ignore').read(),'lxml')\n    print('PAGE',p)\n    for r in s.find_all('tr'): print(re.sub(r'\\s+',' ',r.get_text(' '))[:170])\n    print([a.get('href') for a in s.find_all('a') if a.get_text(strip=True) in('1','2','3','Export')])\n\"",
+     "output": "PAGE 0\n Office Active Location Date Election Receipts Expenses Signature Date Approval Date \n Jonathan Shell Commissioner Of Agriculture Active Statewide 5/18/2027 Primary $54,292.40 $32,827.76 11/8/2023 11/9/2023 \n Russell Coleman Attorney General Active Statewide 5/18/2027 Primary $1,042,555.63 $278,061.65 5/22/2024 5/23/2024 \n Allison Ball Auditor Of Public Accounts Active Statewide 5/18/2027 Primary $5,672.16 $7.50 12/6/2023 12/13/2023 \n Geary Cooney Governor Active Statewide 5/18/2027 Primary $0.00 $0.00 1/6/2026 1/6/2026 \n Rick Hardin Governor Active Statewide 5/18/2027 Primary $8,656.02 $3,787.28 1/6/2026 1/7/2026 \n Jacqueline Coleman Governor Active Statewide 5/18/2027 Primary $540,101.23 $145,061.03 5/12/2026 5/13/2026 \n Charles (Bruiser) Martin Governor Active Statewide 5/18 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 28,
+    "input": 16,
+    "cache_read": 327404,
+    "cache_write": 87429,
+    "cache_write_1h": 87429,
+    "output": 6093,
+    "thinking": 742,
+    "web_search": 13,
+    "cost_usd_envelope": 1.0401938,
+    "duration_api_ms": 113715,
+    "fetch_raw": 11,
+    "fetch_raw_text": 10,
+    "fetch_raw_no_match": 1,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 2
+   },
+   "estimate": 0.95,
+   "reasoning": "Base rate: Kentucky Democrats fielded an AG nominee in 2015, 2019 and 2023, and had a filer for every constitutional office in 2023; adjusted for thin-bench risk this implies about 95-96%.\nCurrent state (Dec 23, 2026): the SOS page lists only Russell Coleman (R, 11/30/2026). The full KREF list for the 2027 primary has no Democrat for AG, and no named prospect was found in news coverage.\nThe absence is only weakly informative: as of about Dec 10 no Democrat had filed for any constitutional office, including announced gubernatorial candidates, and in 2019 Stumbo was the first Democrat to file for AG, in late January near that year's deadline.\nFor YES: any single filer counts, with a $500 fee and two signatures, and there is an active gubernatorial primary plus new down-ballot Democrats (Moore, Petrey).\nFor NO: the lawyer requirement narrows the pool, Coleman has raised about $1.04M, the state party has been criticised for weak candidate support, and only 16 days including holidays remain.\nMarkets: no market on this event found. Kalshi/Public general-election AG winner markets price Democrats at about 13-14%; that is a different contract, not used as an anchor, and volume was not captured.",
+   "sources": [
+    "https://web.sos.ky.gov/CandidateFilings/Default.aspx?id=7",
+    "https://secure.kentucky.gov/kref/publicsearch/CandidateSearch (2027 primary, all 24 entries)",
+    "https://kentuckylantern.com/2026/12/07/capitol-notes-the-stars-and-candidates-start-aligning-for-2027/",
+    "https://kentuckylantern.com/2026/12/14/capitol-notes-alec-gives-ky-lawmaker-award-candidates-make-campaign-moves-and-more/",
+    "https://www.klc.org/News/11851/32-candidates-file-for-kentuckys-constitutional-offices",
+    "https://en.wikipedia.org/wiki/2027_Kentucky_Attorney_General_election",
+    "https://politics1.com/ky.htm",
+    "https://mountain-topmedia.com/whats-next-a-look-ahead-to-2027-election-in-kentucky/ (search excerpt only)",
+    "https://nkytribune.com/?p=182368 (search excerpt only)",
+    "https://public.com/prediction-markets/kentucky-attorney-general-winner-2027-4emear9 (search excerpt only)"
+   ],
+   "reference_class": "Kentucky statewide constitutional-office races in recent cycles (2015-2023): whether at least one Democrat filed by the deadline"
+  }
+ ]
+}
