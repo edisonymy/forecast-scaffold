@@ -7,6 +7,9 @@ and mirror `.claude-plugin/plugin.json`.
 ## [Unreleased]
 
 ### Added
+- **Update intervals per tournament** (`--refresh-hours-for SLUG=HOURS`) and a list of questions to
+  forecast once and leave standing (`--no-refresh`). Animal Futures goes from every two days to
+  weekly, and its three unscored long questions are no longer updated.
 - **The bot enters the next Metaculus Cup when it opens** (`--cup-from DATE`), whatever slug it
   gets: one edition only, updated weekly (`--cup-refresh-hours`), never on paid OpenRouter,
   because bots get no rank or prize there.

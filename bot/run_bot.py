@@ -1660,6 +1660,17 @@ def discover_cup_slugs(projects: list[dict[str, Any]], now: datetime,
     return _active_slugs(wanted, now)
 
 
+def refresh_overrides(text: str) -> dict[str, float]:
+    """``"33016=168,some-slug=24"`` -> hours by tournament (--refresh-hours-for)."""
+    hours: dict[str, float] = {}
+    for item in filter(None, (part.strip() for part in text.split(","))):
+        slug, _, value = item.partition("=")
+        hours[slug.strip()] = float(value)  # argparse reports a ValueError as a usage error
+        if not slug.strip() or not hours[slug.strip()] > 0:
+            raise ValueError(item)
+    return hours
+
+
 def merged_tournament_slugs(configured: str, discovered: list[str]) -> str:
     """Union configured and discovered tournament slugs: configured first, deduped.
 
@@ -2886,6 +2897,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cup-refresh-hours", type=float, default=168.0,
                         help="--refresh-hours for questions found only in that Cup "
                              "(default: weekly); unused while --refresh-hours is 0")
+    parser.add_argument("--refresh-hours-for", type=refresh_overrides, default={},
+                        metavar="SLUG=HOURS,...",
+                        help="--refresh-hours for single tournaments, by the slug or id given to "
+                             "--tournament. A question in several takes the shortest interval")
+    parser.add_argument("--no-refresh", default="",
+                        help="comma-separated post OR question ids to forecast once and then "
+                             "leave standing (never withdrawn), e.g. unscored questions that "
+                             "a prize rule still requires")
     parser.add_argument("--refresh-budget", type=float, default=0.0,
                         help="spend after which this invocation stops starting REFRESHES of "
                              "standing forecasts (0 = use --budget). Never-forecast questions "
@@ -2998,6 +3017,8 @@ def main(argv: list[str] | None = None) -> int:
     new_failure_counts = recent_failure_counts(ledger, NEW_QUESTION_FAILURE_WINDOW_HOURS)
     pending = []
     refresh = []  # standing forecasts old enough to re-forecast (see --refresh-hours)
+    refresh_every = {**dict.fromkeys(cup_slugs, args.cup_refresh_hours), **args.refresh_hours_for}
+    held = {t.strip() for t in args.no_refresh.split(",") if t.strip()}
     for post in posts:
         for question in client.questions_of(post):
             title = question.get("title", post.get("title", "untitled"))
@@ -3039,9 +3060,12 @@ def main(argv: list[str] | None = None) -> int:
                 # inside an hour, and the cron fires every 10 minutes, so without a
                 # minimum-age condition every tick would re-spend on the same question.
                 age = client.my_forecast_age_hours(question)
-                # A question cross-listed in a prize tournament keeps the normal schedule.
-                cup_only = bool(cup_slugs) and origins.get(post.get("id"), set()) <= cup_slugs
-                due = args.cup_refresh_hours if cup_only else args.refresh_hours
+                if held & {str(post.get("id")), str(question.get("id"))}:
+                    continue
+                # Listed in several tournaments: the most frequent schedule wins.
+                due = min((refresh_every.get(slug, args.refresh_hours)
+                           for slug in origins.get(post.get("id"), ())),
+                          default=args.refresh_hours)
                 if age is not None and age >= due:
                     refresh.append((post, question))
     # Soonest-closing first: those forecasts lock in scoring coverage a batch cannot
