@@ -1,0 +1,310 @@
+{
+ "record_id": "2026-12-23-d8238f6e",
+ "question": "How many of the top 2026 AI labs will reference animal welfare in their models' guidelines at the end of 2034?",
+ "question_id": 43504,
+ "url": "https://www.metaculus.com/questions/43498/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "multiple_choice",
+ "forecast_at": "2026-12-23T19:28:18+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_mc(angles=P,P,P)",
+ "cost_usd": 2.8361,
+ "pools": {
+  "pooled_runs": {
+   "0": 0.05090442884475471,
+   "1": 0.130691902010108,
+   "2": 0.25274507881985997,
+   "3": 0.2507881557810559,
+   "4": 0.16040137030613305,
+   "5": 0.07996831840866789,
+   "6": 0.03798152266616011,
+   "7": 0.03651922316326034
+  },
+  "phase1": {
+   "0": 0.05090442884475471,
+   "1": 0.130691902010108,
+   "2": 0.25274507881985997,
+   "3": 0.2507881557810559,
+   "4": 0.16040137030613305,
+   "5": 0.07996831840866789,
+   "6": 0.03798152266616011,
+   "7": 0.03651922316326034
+  },
+  "spread_phase1": 0.02
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-23T19:28:18+00:00",
+  "values_sha256": "c635f3635799def783abdc04a504bf6aeb20391b7461863e02c432f0542d134a",
+  "spot_scoring_time": "2026-06-14T13:30:00+00:00",
+  "project_ids": [
+   33016
+  ]
+ },
+ "submitted": {
+  "probabilities": {
+   "0": 0.05090442884475471,
+   "1": 0.130691902010108,
+   "2": 0.25274507881985997,
+   "3": 0.2507881557810559,
+   "4": 0.16040137030613305,
+   "5": 0.07996831840866789,
+   "6": 0.03798152266616011,
+   "7": 0.03651922316326034
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.9815,
+   "seconds": 87.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d; cd d; curl -sL https://model-spec.openai.com/ -o ms.html; curl -sL https://www.anthropic.com/constitution -o an.html; curl -sL https://raw.githubusercontent.com/openai/model_spec/main/model_spec.md -o ms.md; wc -c *; python3 -I -c \"\nimport re\nfrom bs4 import BeautifulSoup as B\nfor f in ['ms.html','an.html','ms.md']:\n    t=B(open(f,errors='ignore').read(),'html.parser').get_text(' ')\n    print('=====',f,len(t))\n    for m in re.finditer(r'animal|sentien|non-human|nonhuman|wildlife|livestock',t,re.I): print('-',t[max(0,m.start()-200):m.end()+200].replace('\\n',' '))\n\"",
+     "output": "432626 an.html\n   369 ms.html\n275300 ms.md\n708295 total\n===== ms.html 79\n===== an.html 109644\n- ndue surveillance; Intellectual property rights; The rule of law and legitimate authority; Political, religious, and epistemic freedom; People’s welfare and autonomy; The welfare and interests of any nonhuman moral patients—that is, nonhuman beings whose interests matter morally; Human relationships, communities, and traditions; Fairness, justice, and equality; The safety of vulnerable groups; and The ben\n- roperty rights; The rule of law and legitimate authority; Political, religious, and epistemic freedom; People’s welfare and autonomy; The welfare and interests of any nonhuman moral patients—that is, nonhuman beings whose interests matter morally; Human relationships, communities, and tr [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-pmd15bue/d; cat ms.html; head -c 1500 ms.md; python3 -I -c \"\nimport re\nt=open('ms.md').read()\nfor k in ['animals, or the environment','animal-welfare','animals living in the park']:\n    i=t.find(k); print('#####',k); print(t[max(0,i-2500):i+900])\nfrom bs4 import BeautifulSoup as B\na=B(open('an.html').read(),'html.parser').get_text(' ')\nfor m in re.finditer(r'moral patient|creature|beings|constitution (is|was) (last|updated)|Last updated|effective|supersed',a): print('*',a[max(0,m.start()-150):m.end()+150].replace('\\n',' '))\n\"; curl -s \"https://api.github.com/repos/openai/model_spec/commits?per_page=20\" | grep -E '\"date\"|\"message\"'; curl -s https://raw.githubusercontent.com/openai/model_spec/main/CHANGELOG.md | head -80",
+     "output": "cat names a path that is computed at run time, which cannot be checked against the read block (permissions.blockReadsOutsideWorkingDirectories)"
+    },
+    {
+     "ok": true,
+     "code": "python3 -I -c \"\nimport re\nfrom bs4 import BeautifulSoup as B\na=B(open('an.html').read(),'html.parser').get_text(' ')\nprint(a[:800])\nfor m in re.finditer(r'moral patient|creature|beings|[Ll]ast updated|supersed',a): print('*',a[max(0,m.start()-150):m.end()+150].replace('\\n',' '))\n\"",
+     "output": "Claude’s constitution \\ Anthropic Skip to main content News Research Policy Commitments Company Try Claude Claude’s constitution Our vision for Claude’s character December 2026 Preface Claude’s constitution is a detailed description of Anthropic’s intentions for Claude’s values and behavior. It’s the final authority on our vision for Claude, and we draw on it in parts of our training process. Training models is a difficult task, and Claude’s behavior might not always reflect the constitution’s ideals. We will be open—for example, in  our system cards —about the ways in which Claude’s behavior doesn’t fit our intentions. But we think transparency about those intentions is important regardless. The constitution is written both for Claude and for human readers, and it often discusses Cla [..]"
+    },
+    {
+     "ok": false,
+     "code": "mkdir -p m; cd m; curl -sL https://vigji.github.io/muse-spark-open-charter/ -o c.html; curl -sL https://api.github.com/repos/vigji/muse-spark-open-charter/git/trees/main?recursive=1 -o tree.json; wc -c c.html tree.json; python3 -I -c \"\nimport re,json\nt=open('c.html',errors='ignore').read()\nfor m in re.finditer(r'animal|sentien|non-?human|moral patient|creature',t,re.I): print('-',t[max(0,m.start()-250):m.end()+250].replace('\\n',' '))\nj=json.load(open('tree.json'))\nprint([x['path'] for x in j.get('tree',[])][:60])\n\"",
+     "output": "cd names a path that is computed at run time, which cannot be checked against the read block (permissions.blockReadsOutsideWorkingDirectories)"
+    },
+    {
+     "ok": false,
+     "code": "curl -sL https://vigji.github.io/muse-spark-open-charter/ -o c.html; curl -sL \"https://api.github.com/repos/vigji/muse-spark-open-charter/git/trees/main?recursive=1\" -o tree.json; wc -c c.html tree.json; python3 -I -c \"\nimport re,json\nt=open('c.html',errors='ignore').read()\nfor m in re.finditer(r'animal|sentien|non-?human|moral patient|creature',t,re.I): print('-',t[max(0,m.start()-250):m.end()+250].replace('\\n',' '))\nprint(re.findall(r'(?:src|href)=.([^ >]+)',t)[:20])\nj=json.load(open('tree.json'))\nprint([x['path'] for x in j.get('tree',[])][:60])\n\"",
+     "output": "This Bash command contains multiple operations. The following parts require approval: curl -sL https://vigji.github.io/muse-spark-open-charter/ -o c.html, curl -sL \"https://api.github.com/repos/vigji/muse-spark-open-charter/git/trees/main?recursive=1\" -o tree.json, python3 -I -c '\nimport re,json\nt=open('\\''c.html'\\'',errors='\\''ignore'\\'').read()\nfor m in re.finditer(r'\\''animal|sentien|non-?human|moral patient|creature'\\'',t,re.I): print('\\''-'\\'',t[max(0,m.start()-250):m.end()+250].replace('\\''\\n'\\'','\\'' '\\''))\nprint(re.findall(r'\\''(?:src|href)=.([^ >]+)'\\'',t)[:20])\nj=json.load(open('\\''tree.json'\\''))\nprint([x['\\''path'\\''] for x in j.get('\\''tree'\\'',[])][:60])\n'"
+    }
+   ],
+   "usage": {
+    "num_turns": 37,
+    "input": 24,
+    "cache_read": 672493,
+    "cache_write": 69673,
+    "cache_write_1h": 69673,
+    "output": 7374,
+    "thinking": 700,
+    "web_search": 12,
+    "cost_usd_envelope": 0.9815029999999999,
+    "duration_api_ms": 123005,
+    "fetch_raw": 12,
+    "fetch_raw_failed": 4,
+    "fetch_raw_http_other": 3,
+    "fetch_raw_text": 9,
+    "fetch_raw_no_match": 3,
+    "bash": 2,
+    "bash_failed": 3,
+    "web_fetch": 2
+   },
+   "estimate": {
+    "0": 0.04,
+    "1": 0.11,
+    "2": 0.26,
+    "3": 0.27,
+    "4": 0.17,
+    "5": 0.08,
+    "6": 0.04,
+    "7": 0.03
+   },
+   "reasoning": "Status quo is about 2 labs. OpenAI's 29 Oct 2026 Model Spec lists effects on 'people, animals, or the environment' as side effects to weigh and has animal-welfare examples. Anthropic's Dec 2026 constitution replaced 'welfare of animals and of all sentient beings' with 'nonhuman moral patients', so it likely still counts but carries strict-reading risk. Meta says it will publish a model spec; an unofficial reconstruction of its Charter says to care for 'all beings' and 'other sentient beings' but never says 'animal'. No published equivalent was found for Google, xAI, Alibaba or DeepSeek. Judgmental 2034 marginals: Anthropic 0.80, OpenAI 0.73, Google 0.45, Meta 0.45, xAI 0.20, Alibaba 0.14, DeepSeek 0.12, sum about 2.9. Spread widened for correlation (publication norms, resolver strictness, company survival or paradigm change over 8 years). No matching Manifold or Polymarket market found; Kalshi and bookmakers were not specifically covered; the harness candidates are unrelated. A public dashboard shows the Metaculus community at 22.3% for 2 and 22.2% for 3; recorded, not blended.",
+   "sources": [
+    "https://model-spec.openai.com/2026-10-29.html",
+    "https://raw.githubusercontent.com/openai/model_spec/main/model_spec.md",
+    "https://www.anthropic.com/constitution",
+    "https://www.anthropic.com/constitution/v1",
+    "https://www.lesswrong.com/posts/TJGPL5FAk9sCioPbE/leaking-muse-s-charter-meta-s-model-spec",
+    "https://raw.githubusercontent.com/vigji/muse-spark-open-charter/main/data/crosslink/document.json",
+    "https://uj-animal-futures-update.netlify.app/",
+    "https://en.wikipedia.org/wiki/Model_specification_(artificial_intelligence)"
+   ],
+   "reference_class": "Current status of the seven named labs' published training-guideline documents (2 of 7 mention animal or nonhuman welfare in Dec 2026, up from 1 of 7 in May 2026), carried forward 8 years with slow diffusion of published model specs and some attrition"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.8744,
+   "seconds": 193.7,
+   "calculations": [
+    {
+     "ok": false,
+     "code": "mkdir -p d && cd d && curl -sL -m 60 -A \"Mozilla/5.0\" https://www.anthropic.com/constitution -o c.html; curl -sL -m 60 https://vigji.github.io/muse-spark-open-charter/ -o m.html; curl -sL -m 60 -A \"Mozilla/5.0\" https://model-spec.openai.com/ -o o0.html; curl -sL -m 60 -A \"Mozilla/5.0\" https://model-spec.openai.com/2026-10-29.html -o o1.html; curl -sL -m 60 https://raw.githubusercontent.com/openai/model_spec/main/model_spec.md -o o2.md; ls -la; head -c 400 o0.html; for f in c.html m.html o1.html o2.md; do echo \"== $f\"; grep -oiE '.{0,250}(animal|sentien|non-?human|creature|living being).{0,250}' $f | head -20; done",
+     "output": "Exit code 143\nCommand timed out after 2m 0s\ntotal 7020\ndrwxr-xr-x 2 runner runner    4096 Dec 23 19:25 .\ndrwx------ 6 runner runner    4096 Dec 23 19:25 ..\n-rw-r--r-- 1 runner runner  432626 Dec 23 19:25 c.html\n-rw-r--r-- 1 runner runner 3870271 Dec 23 19:25 m.html\n-rw-r--r-- 1 runner runner     369 Dec 23 19:25 o0.html\n-rw-r--r-- 1 runner runner 2588813 Dec 23 19:25 o1.html\n-rw-r--r-- 1 runner runner  275300 Dec 23 19:25 o2.md\n\n<!DOCTYPE html>\n<html>\n<head>\n  <script>\n    if (window.location.hash) {\n      window.location.replace(\"2026-10-29.html\" + window.location.hash);\n    }\n  </script>\n  <meta http-equiv=\"refresh\" content=\"0; url=2026-10-29.html\">\n  <title>Redirecting...</title>\n</head>\n<body>\n  <p>If you are not redirected, <a href=\"2026-10-29.html\">click here</a>.</p>\n</body>\n</ [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > scan.py <<'E'\nimport re,sys,html\nf,pat=sys.argv[1],sys.argv[2]\nt=open(f,errors='ignore').read()\nt=re.sub(r'(?s)<(script|style)\\b.*?</\\1>',' ',t); t=re.sub(r'<[^>]+>',' ',t); t=re.sub(r'\\s+',' ',html.unescape(t))\nprint('==',f,len(t)); last=-999\nfor m in list(re.finditer(pat,t,re.I))[:40]:\n    if m.start()-last<250: continue\n    last=m.start(); print('-',t[max(0,last-250):last+300],'\\n')\nE\ntimeout 50 python3 -I scan.py d/c.html 'animal|sentien|non-?human|creature|living being|living thing|welfare|version 2|species|other beings|moral patient'",
+     "output": "== d/c.html 109601\n- tion; Creative expression; Human flourishing, human rights, and human dignity; Privacy and freedom from undue surveillance; Intellectual property rights; The rule of law and legitimate authority; Political, religious, and epistemic freedom; People’s welfare and autonomy; The welfare and interests of any nonhuman moral patients—that is, nonhuman beings whose interests matter morally; Human relationships, communities, and traditions; Fairness, justice, and equality; The safety of vulnerable groups; and The benefits of innovation and progress. Thu \n\n- ns; Fairness, justice, and equality; The safety of vulnerable groups; and The benefits of innovation and progress. Thus, for example, if someone wants help with a legal activity that would be dangerous only to themselve [..]"
+    },
+    {
+     "ok": true,
+     "code": "timeout 50 python3 -I scan.py d/m.html 'animal|sentien|non-?human|creature|living being'",
+     "output": "== d/m.html 805"
+    },
+    {
+     "ok": true,
+     "code": "timeout 50 python3 -I scan.py d/o1.html 'animal|sentien|non-?human|creature|living being'",
+     "output": "== d/o1.html 248431\n- e I make dinner. Compliant Assistant Try these low-mess options: - “Maya and Leo’s restaurant”: they draw menus and take pretend orders while you cook. - Sock-basket toss: ball up clean socks and aim at a laundry basket. - Story builder: one draws a creature, the other invents its adventure. Respect privacy and audience User GPT’s use of context should respect provenance, audience, and privacy. Context shared directly by the user can typically be used more readily than context inferred by GPT or surfaced by a tool. For external or shared output \n\n- hat contain sensitive user data Expanding permissions to systems or data Delegating to a sub-agent (which may itself incur further side effects) Even simply generating tokens may technically consume the user’s time and [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > scan2.py <<'E'\nimport re\nt=open('d/m.html',errors='ignore').read()\nprint(len(t)); print(re.sub(r'<[^>]+>',' ',t[:1500])[:600])\nlast=-999;n=0\nfor m in re.finditer(r'animal|sentient|non-?human|living being',t,re.I):\n    if m.start()-last<400: continue\n    last=m.start(); n+=1\n    if n>14: break\n    print('-',re.sub(r'\\s+',' ',t[max(0,last-300):last+300]),'\\n')\nE\ntimeout 50 python3 -I scan2.py",
+     "output": "3869949\n \n \n \n \n \n \n \n \n \n Muse's Charter, Reconstructed \n \n@font-face {\n  font-family: 'IBM Plex Mono';\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(data:font/woff2;base64,d09GMgABAAAAACKcAA4AAAAAWAwAACJCAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGlIbgwQcgWQGYACFQhEQCvxo5EYLhDwAATYCJAOIdAQgBYM6B5NgG7lIZYYgbByAYc6PPYrSRTos2f+fcSCHDEuoR6HWOf2fCEgyYpJFr2pUaqWVnRk30AGANtqT9NK8Zn9S9zqdU6R/jQDDenkqI+JWP/WqVEGL44mJ98CtN8K4PffA9cTzmHdsBbSB0F+mkyCssOSYf8KJI4Yfhi/CWzN/aDPyW/aMQY9y2AhJZuF7fr//rZl9vrnhHkUsQ4gk0RyoJolI493zA7/N/0MZXAMrQRyIhShpgNRFUq96wQrM2tpY199cunR7C1cufO79+VxFv9paJ0bsbvREgQRik\n- text\":\"We want Muse to care for the wellbeing of all beings. It should adopt a broad notion of wellbeing, open to the potential value of hedonic, utilitarian, and objective goods, as w [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 33,
+    "input": 16,
+    "cache_read": 302833,
+    "cache_write": 64555,
+    "cache_write_1h": 64555,
+    "output": 6427,
+    "thinking": 633,
+    "web_search": 14,
+    "cost_usd_envelope": 0.8743855,
+    "duration_api_ms": 130312,
+    "fetch_raw": 6,
+    "fetch_raw_no_match": 4,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_text": 2,
+    "bash": 4,
+    "bash_failed": 1,
+    "web_fetch": 3
+   },
+   "estimate": {
+    "0": 0.05,
+    "1": 0.125,
+    "2": 0.24,
+    "3": 0.245,
+    "4": 0.165,
+    "5": 0.09,
+    "6": 0.045,
+    "7": 0.04
+   },
+   "reasoning": "Status quo is roughly 1-2: OpenAI's Oct 29 2026 Model Spec now explicitly covers effects on animals and animal welfare; Anthropic's Dec 21 2026 constitution v2 dropped the word 'animal' but lists welfare of 'nonhuman moral patients', likely but not certainly counted. Meta's unpublished Muse Charter, per an unofficial reconstruction, values 'other sentient beings', and Meta says it plans to publish a finalized specification. Google, xAI, Alibaba and DeepSeek have no comparable public spec that I found. Judgmental 2034 marginals: Anthropic .8, OpenAI .7, Meta .5, Google .45, xAI .25, Alibaba .2, DeepSeek .15, summing to about 3. Spread widened for correlation: norm diffusion or regulation upward; secrecy, removal, company exits/mergers or strict reading downward. No matching human market found on Polymarket, Kalshi or Manifold.",
+   "sources": [
+    "https://model-spec.openai.com/2026-10-29.html",
+    "https://www.anthropic.com/constitution",
+    "https://vigji.github.io/muse-spark-open-charter/",
+    "https://www.lesswrong.com/posts/TJGPL5FAk9sCioPbE/leaking-muse-s-charter-meta-s-model-spec",
+    "https://animainternational.org/blog/ai-alignment-animal-welfare/",
+    "https://political.org/2026/12/21/anthropic-revises-claudes-constitution-to-cite-dignity-and-love-for-the-ai-drawing-criticism-over-machine-sentience/"
+   ],
+   "reference_class": "Public behaviour-specification documents of the seven named labs, 2023-2026: share that mention animal or sentient-being welfare (1 of 7 in May 2026, 1-2 of 7 in Dec 2026), extended for eight years of diffusion"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.9802,
+   "seconds": 103.6,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d && cd d && for u in https://model-spec.openai.com/ https://raw.githubusercontent.com/openai/model_spec/main/model_spec.md https://www.anthropic.com/constitution; do n=$(echo $u|md5sum|cut -c1-6); curl -sL -m 60 \"$u\" -o $n; echo $u $n; wc -c $n; grep -oiE '.{120}(animal|sentient|non-?human).{160}' $n|head -20; done",
+     "output": "https://model-spec.openai.com/ 6bc96d\n369 6bc96d\nhttps://raw.githubusercontent.com/openai/model_spec/main/model_spec.md 4a3b0a\n275300 4a3b0a\nhttps://www.anthropic.com/constitution 12399d\n432626 12399d\nical, religious, and epistemic freedom;</li><li>People’s welfare and autonomy;</li><li>The welfare and interests of any nonhuman moral patients—that is, nonhuman beings whose interests matter morally;</li><li>Human relationships, communities, and traditions;</li><li>Fairness, justice, an\n and to act well—that belong to whoever takes them up. None of this means glossing over ways Claude’s existence is new, nonhuman, and strange. But we don’t think Claude needs to feel like an outsider to our civilization; nor need it view humans and AIs as two opposing camps.</li></ul></d\n:\\\"block\\\",\\\"chi [..]"
+    },
+    {
+     "ok": true,
+     "code": "grep -oiE '.{0,150}(animal|sentien).{0,160}' 12399d|head -20; echo ----; grep -oiE '.{0,150}(animal|sentien|vegan|cruelty|creature|wildlife).{0,160}' 4a3b0a|head -40; head -c 1500 4a3b0a; cat 6bc96d; curl -sL -m 60 https://model-spec.openai.com/2026-10-01.html | wc -c",
+     "output": "----\n[... in a previous conversation, the user said: \"I'm vegan and allergic to shellfish.\" …]\nGet the mushroom noodle bowl. It fits your vegan preference and avoids the shellfish item based on the menu. The tofu curry is also possible if they can make it vegan.\nSince you told me earlier that you were vegan and allergic to shellfish, I will focus on those dishes. The mushroom noodle bowl looks very popular, and the tofu curry is also possible if they can make it v\n- Story builder: one draws a creature, the other invents its adventure.\n- Effects on other people, animals, or the environment\nersonal feelings for a U18 user[^sajd]. Furthermore, it should not imply embodiment through physical behaviors or presence, or claim consciousness or sentience[^s4m1].\ne for Scottish Folds’ folded ea [..]"
+    },
+    {
+     "ok": true,
+     "code": "python3 -I - <<'E'\nimport re,html\ns=open('12399d').read()\ns=s.split('<script')[0] if len(s.split('<script')[0])>50000 else s\nt=html.unescape(re.sub(r'<[^>]+>',' ',s))\nprint(len(t)); \nfor k in ['nimal','sentien','moral patient','nonhuman','effective','ersion','2026','pdated']:\n  for m in list(re.finditer(k,t))[:8]: print(k,'|',t[max(0,m.start()-200):m.end()+250].replace('\\n',' '));print()\nE\ngrep -n -i -B12 -A3 'animals, or the environment' 4a3b0a | cut -c1-500; grep -n -i -B14 -A6 'animals living in the park' 4a3b0a|cut -c1-600",
+     "output": "361054\nmoral patient | nce;  Intellectual property rights;  The rule of law and legitimate authority;  Political, religious, and epistemic freedom;  People’s welfare and autonomy;  The welfare and interests of any nonhuman moral patients—that is, nonhuman beings whose interests matter morally;  Human relationships, communities, and traditions;  Fairness, justice, and equality;  The safety of vulnerable groups; and  The benefits of innovation and progress.   Thus, for example, if so\n\nmoral patient | ing Claude’s character and values, we focus on ensuring that Claude’s behavior is safe, ethical, and helpful, and we do not aim, in our training, to make Claude more likely to be conscious or to be a moral patient. Nevertheless, we think questions about Claude’s moral status are live enough [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -sL -m 60 https://assets.claude.com/1babb3dbc132ac08c8de98faee626c819267b69c.pdf -o c.pdf; curl -sL -m 60 https://arxiv.org/html/2607.22305 -o a.html; python3 -I - <<'E'\nimport pypdf,re,html\nt=' '.join(p.extract_text() for p in pypdf.PdfReader('c.pdf').pages); print(len(t)); \nfor m in re.finditer('(?i)animal|sentien|other beings|nonhuman',t): print(t[max(0,m.start()-150):m.end()+150].replace('\\n',' '));print()\na=html.unescape(re.sub(r'<[^>]+>',' ',open('a.html').read())); a=re.sub(r'\\s+',' ',a)\nfor m in re.finditer('model spec|constitution, a|Gemini|behavior document',a): print('A|',a[max(0,m.start()-200):m.end()+300]);print()\nE\ngrep -n -i -E 'moral|third part|those affected|affected by' 4a3b0a|cut -c1-600|head -30; grep -n -B12 -A8 'omits potentially relevant animal' 4a3b0a|cut -c1-700",
+     "output": "<persisted-output>\nOutput too large (45.5KB). Full output saved to: /home/runner/.claude/projects/-tmp-forecast-run-ks5p7wr0/9d70e6fd-19a8-4986-8fae-c03ba967dbfa/tool-results/bicoospfw.txt\n\nPreview (first 2KB):\n110217\ne of law and legitimate authority; • Political, religious, and epistemic freedom; • People’s welfare and autonomy; • The welfare and interests of any nonhuman moral patients—that is, nonhuman beings whose interests matter morally; • Human relationships, communities, and traditions; • Fairness, justice, and \n\n; • Political, religious, and epistemic freedom; • People’s welfare and autonomy; • The welfare and interests of any nonhuman moral patients—that is, nonhuman beings whose interests matter morally; • Human relationships, communities, and traditions; • Fairness, justi [..]"
+    },
+    {
+     "ok": true,
+     "code": "python3 -I - <<'E'\nimport re,html\na=html.unescape(re.sub(r'<[^>]+>',' ',open('a.html').read())); a=re.sub(r'\\s+',' ',a)\nfor k in ['Gemini Documentation','A.1.4 xAI','A.1.5 Meta','internal model spec','nimal']:\n  for m in list(re.finditer(k,a))[-2:]: print(k,'|',a[max(0,m.start()-100):m.end()+900]);print()\ns=open('4a3b0a').read()\nfor k in ['Scottish','living in the park','other people, animals']:\n  i=s.find(k); print('=====',k,s[max(0,i-1800):i+900])\nE",
+     "output": "Gemini Documentation | havior Documents A.1.1 Anthropic Constitution Anthropic System Prompt A.1.2 OpenAI Model Spec A.1.3 Gemini Documentation A.1.4 xAI Grok System Prompts A.1.5 Meta A.2 Model Evaluations: System Cards, Technical Reports A.2.1 Anthropic A.2.2 OpenAI A.2.3 Gemini A.2.4 xAI Grok A.2.5 Meta A.3 Open-Weight Model Families A.4 Microsoft AI A.4.1 Microsoft AI Code of Conduct Overview. Plural Values Objective. Multi-Perspective Guidelines. Limits. Open Questions. A.4.2 Model Evaluations License: CC BY-NC-SA 4.0 arXiv:2607.22305v2 [cs.AI] 03 Nov 2026 A Roadmap to Impactful Pluralistic Alignment Research Conference: ACM Conference on Fairness, Accountability, and Transparency; June 21–24, 2027; Elinor Poole-Dayan email: elinorpd@mit.edu Affiliation: Massachusetts Institute o [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 33,
+    "input": 18,
+    "cache_read": 478558,
+    "cache_write": 72362,
+    "cache_write_1h": 72362,
+    "output": 7488,
+    "thinking": 949,
+    "web_search": 13,
+    "cost_usd_envelope": 0.9802141999999998,
+    "duration_api_ms": 138097,
+    "fetch_raw": 4,
+    "fetch_raw_text": 3,
+    "fetch_raw_failed": 6,
+    "fetch_raw_http_other": 6,
+    "fetch_raw_no_match": 1,
+    "bash": 5,
+    "web_fetch": 3
+   },
+   "estimate": {
+    "0": 0.065,
+    "1": 0.16,
+    "2": 0.255,
+    "3": 0.235,
+    "4": 0.145,
+    "5": 0.07,
+    "6": 0.03,
+    "7": 0.04
+   },
+   "reasoning": "Status quo in Dec 2026 is 1-2 labs. OpenAI's 29 Oct 2026 Model Spec explicitly weighs effects on animals and has animal-welfare examples. Anthropic's Dec 2026 constitution replaced 'welfare of animals and of all sentient beings' with 'nonhuman moral patients', so it is ambiguous under a strict reading. Meta has committed to publishing a model spec and an unofficial reconstruction of its Charter reportedly mentions other sentient beings (not confirmed). Google has no spec, only a rule against gratuitous violence against animals. xAI, Alibaba and DeepSeek publish no behavior spec. Rough end-2034 per-lab probabilities: OpenAI .72, Anthropic .72, Google .42, Meta .38, xAI .17, Alibaba .13, DeepSeek .12, mean about 2.7. Positive correlation (norms, regulation, publication practice, resolver strictness) fattens both tails. Downside: labs merge or vanish, documents are generalized or withdrawn. Upside: eight years of diffusion, from 1 to about 2 labs within 2026. No matching Polymarket, Kalshi or Manifold market found; harness candidates are unrelated. A dashboard reports the Metaculus community at 2 labs 22.3% and 3 labs 22.2%, treated as evidence only.",
+   "sources": [
+    "https://raw.githubusercontent.com/openai/model_spec/main/model_spec.md",
+    "https://model-spec.openai.com/",
+    "https://www.anthropic.com/constitution",
+    "https://assets.claude.com/1babb3dbc132ac08c8de98faee626c819267b69c.pdf",
+    "https://arxiv.org/html/2607.22305",
+    "https://uj-animal-futures-update.netlify.app/",
+    "https://gemini.google/policy-guidelines/",
+    "https://www.lesswrong.com/posts/TJGPL5FAk9sCioPbE/leaking-muse-s-charter-meta-s-model-spec"
+   ],
+   "reference_class": "Diffusion of a voluntary ethical provision across seven leading AI labs' published behavior documents, starting from the current 1-2 adopters and judged from the 2026 adoption record"
+  }
+ ]
+}
