@@ -41,6 +41,12 @@ env:
   # as well): $3,400, humans and bots on one leaderboard, bots eligible for prizes (one entry
   # per person, bot or human). Entered 2026-12-13, mid-tournament; it closes 2027-07-01.
   EXTRA_TOURNAMENTS: market-pulse-26q4,market-pulse-27q1,33016
+  # Animal Futures is updated weekly (operator, 2026-12-23): its forecasts barely move in two
+  # days and a round costs about $37 of allowance. Its three long questions (2030, 2034, 2039)
+  # are not on the leaderboard, so they are not updated at all. Their forecasts MUST stay up:
+  # prizes require two of the three to be active for most of the tournament.
+  REFRESH_HOURS_FOR: "33016=168"
+  NO_REFRESH: "43178,43504,43185"
   # The next Metaculus Cup (operator, 2026-12-23: enter it from day one to compare with good
   # human forecasters; bots get no rank or prize). Expected early January under a slug that
   # does not exist yet, so --cup-from finds it by name and start date (which can fall days
@@ -163,7 +169,7 @@ jobs:
         run: |
           set +e -o pipefail
           python bot/run_bot.py --tournament "$TOURNAMENT_ID,$EXTRA_TOURNAMENTS" \
-            --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --code-tools --refresh-hours 48 --cup-from "$CUP_FROM" --deadline-minutes 85 --timeout 900 --provider subscription --comment \
+            --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --code-tools --refresh-hours 48 --refresh-hours-for "$REFRESH_HOURS_FOR" --no-refresh "$NO_REFRESH" --cup-from "$CUP_FROM" --deadline-minutes 85 --timeout 900 --provider subscription --comment \
             | tee "$RUNNER_TEMP/bot-primary.log"
           status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
@@ -197,7 +203,7 @@ jobs:
           fi
           deadline=$(( remaining - 10 )); [ "$deadline" -gt 85 ] && deadline=85
           python bot/run_bot.py --tournament "$TOURNAMENT_ID,$EXTRA_TOURNAMENTS" \
-            --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --code-tools --refresh-hours 48 --deadline-minutes "$deadline" --timeout 900 --provider openrouter --comment \
+            --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --code-tools --refresh-hours 48 --refresh-hours-for "$REFRESH_HOURS_FOR" --no-refresh "$NO_REFRESH" --deadline-minutes "$deadline" --timeout 900 --provider openrouter --comment \
             | tee "$RUNNER_TEMP/bot-fallback.log"
 
       - name: Bot run summary
