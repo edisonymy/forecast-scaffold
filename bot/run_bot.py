@@ -1393,9 +1393,11 @@ def newly_opened_close_keys(
 
 def collect_open_posts(
     client: MetaculusClient, tournament: str, limit: int,
-    errors: list[str] | None = None,
+    errors: list[str] | None = None, origins: dict[Any, set[str]] | None = None,
 ) -> list[dict[str, Any]]:
     """Open posts across one or more comma-separated tournament slugs, deduped by post id.
+
+    ``origins``, when given, is filled with the slugs each post id was found under.
 
     The bot climbs a ladder of tournaments (bot-testing-area -> MiniBench -> the seasonal
     FutureEval) and can run several at once — the biweekly MiniBench alongside the season.
@@ -1429,6 +1431,9 @@ def collect_open_posts(
             # forecasts (audit, 2026-09-22): report it so main() exits nonzero and alerts.
             if isinstance(exc, IncompletePostList) and exc.posts:
                 partial.setdefault(slug, {}).update((p["id"], p) for p in exc.posts)
+                if origins is not None:
+                    for post in exc.posts:
+                        origins.setdefault(post["id"], set()).add(slug)
             benign = slug not in partial and bool(re.search(r"-> HTTP (400|404):", str(exc)))
             # A 4xx other than 429 (dead token, bad slug) will not heal in ten seconds.
             permanent = bool(re.search(r"-> HTTP 4(?!29)\d\d:", str(exc)))
@@ -1446,6 +1451,8 @@ def collect_open_posts(
         before = len(complete)
         for post in fetched:
             complete.setdefault(post["id"], post)
+            if origins is not None:
+                origins.setdefault(post["id"], set()).add(slug)
         print(f"{len(fetched)} open post(s) in {slug} ({len(complete) - before} new)")
     # Prefer complete listings for cross-listed posts. Salvage known work only
     # after the normal slug retry is exhausted. main still reports fetch_errors.
@@ -1468,6 +1475,10 @@ SEASONAL_TOURNAMENT_RE = re.compile(
 # A warmup/practice/testing round can carry the same naming ahead of the real season —
 # never auto-add one of those (this bot has nothing to gain from forecasting on it).
 SEASONAL_EXCLUDE_RE = re.compile(r"(?i)(warmup|practice|testing)")
+# [ADDED 2026-12-23] The Metaculus Cup, the main human tournament. Bots are listed there with
+# no rank and no prize, so it is entered one edition at a time (--cup-from), never by default.
+CUP_TOURNAMENT_RE = re.compile(r"(?i)\bmetaculus cup\b")
+CUP_ENTRY_WINDOW = timedelta(days=90)  # three editions a year, four months apart
 
 
 def is_call_budget_stop(error: BaseException) -> bool:
@@ -1610,13 +1621,17 @@ def discover_seasonal_slugs(projects: list[dict[str, Any]], now: datetime) -> li
     one. A project with neither end field is excluded outright (an undated tournament
     could be an all-time evergreen project, not a season). Sorted by start_date descending
     so the newest season leads when more than one project ever qualifies at once."""
+    return _active_slugs(
+        [p for p in projects if SEASONAL_TOURNAMENT_RE.search(str(p.get("name") or ""))], now)
+
+
+def _active_slugs(projects: list[dict[str, Any]], now: datetime) -> list[str]:
+    """Slugs of the projects accepting forecasts at `now`, newest first (the "active" rule
+    in discover_seasonal_slugs), warmup and practice rounds dropped."""
     active: list[tuple[datetime, str]] = []
     for project in projects:
-        name = str(project.get("name") or "")
         slug = project.get("slug")
-        if not slug or not SEASONAL_TOURNAMENT_RE.search(name):
-            continue
-        if SEASONAL_EXCLUDE_RE.search(name):
+        if not slug or SEASONAL_EXCLUDE_RE.search(str(project.get("name") or "")):
             continue
         start = _parse_iso_z(project.get("start_date"))
         if start is not None and start > now:
@@ -1628,6 +1643,21 @@ def discover_seasonal_slugs(projects: list[dict[str, Any]], now: datetime) -> li
         active.append((start or datetime.min.replace(tzinfo=UTC), str(slug)))
     active.sort(key=lambda pair: pair[0], reverse=True)
     return [slug for _, slug in active]
+
+
+def discover_cup_slugs(projects: list[dict[str, Any]], now: datetime,
+                       cup_from: datetime) -> list[str]:
+    """Slug of the one Metaculus Cup that starts within CUP_ENTRY_WINDOW of `cup_from`.
+
+    The start date is what separates the edition the operator asked for from the one before
+    it (still open until Jan 1) and the ones after it, so a Cup without one never matches."""
+    wanted = [
+        project for project in projects
+        if CUP_TOURNAMENT_RE.search(str(project.get("name") or ""))
+        and (start := _parse_iso_z(project.get("start_date"))) is not None
+        and cup_from <= start < cup_from + CUP_ENTRY_WINDOW
+    ]
+    return _active_slugs(wanted, now)
 
 
 def merged_tournament_slugs(configured: str, discovered: list[str]) -> str:
@@ -2849,6 +2879,13 @@ def main(argv: list[str] | None = None) -> int:
                              "spend from the same --budget; each refresh appends a new "
                              "journal record at its own forecast_at, matching how the "
                              "platform scores forecasts over time")
+    parser.add_argument("--cup-from", type=date.fromisoformat, default=None, metavar="YYYY-MM-DD",
+                        help="also enter the one Metaculus Cup that starts on or within 90 days "
+                             "after this date, whatever its slug (default: none). It pays bots "
+                             "nothing, so it is skipped on --provider openrouter")
+    parser.add_argument("--cup-refresh-hours", type=float, default=168.0,
+                        help="--refresh-hours for questions found only in that Cup "
+                             "(default: weekly); unused while --refresh-hours is 0")
     parser.add_argument("--refresh-budget", type=float, default=0.0,
                         help="spend after which this invocation stops starting REFRESHES of "
                              "standing forecasts (0 = use --budget). Never-forecast questions "
@@ -2922,6 +2959,8 @@ def main(argv: list[str] | None = None) -> int:
     # question whose answer costs more than it teaches.
     banned = {t.strip() for t in str(args.skip_posts or "").split(",") if t.strip()}
     single = args.post is not None
+    cup_slugs: set[str] = set()
+    origins: dict[Any, set[str]] = {}  # post id -> the tournament slugs it was found under
     if single:
         posts = [client.post_detail(args.post)]
         print(f"backtest: post {args.post} (dry-run, filters bypassed)")
@@ -2937,13 +2976,18 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"tournament discovery unavailable ({exc}) — using configured list only")
                 projects = []
             discovered = discover_seasonal_slugs(projects, datetime.now(UTC))
+            if args.cup_from and args.provider != "openrouter":
+                cup_slugs = set(discover_cup_slugs(
+                    projects, datetime.now(UTC),
+                    datetime.combine(args.cup_from, datetime.min.time(), UTC)))
+                discovered += sorted(cup_slugs)
             args.tournament = merged_tournament_slugs(args.tournament or "", discovered)
             if discovered:
                 print(f"discovered seasonal tournament(s): {', '.join(discovered)}")
             else:
                 print(f"no active seasonal tournament discovered (configured: "
                       f"{args.tournament})")
-        posts = collect_open_posts(client, args.tournament, args.limit, fetch_errors)
+        posts = collect_open_posts(client, args.tournament, args.limit, fetch_errors, origins)
         if banned:
             kept = [p for p in posts if str(p.get("id")) not in banned]
             if dropped := len(posts) - len(kept):
@@ -2995,7 +3039,10 @@ def main(argv: list[str] | None = None) -> int:
                 # inside an hour, and the cron fires every 10 minutes, so without a
                 # minimum-age condition every tick would re-spend on the same question.
                 age = client.my_forecast_age_hours(question)
-                if age is not None and age >= args.refresh_hours:
+                # A question cross-listed in a prize tournament keeps the normal schedule.
+                cup_only = bool(cup_slugs) and origins.get(post.get("id"), set()) <= cup_slugs
+                due = args.cup_refresh_hours if cup_only else args.refresh_hours
+                if age is not None and age >= due:
                     refresh.append((post, question))
     # Soonest-closing first: those forecasts lock in scoring coverage a batch cannot
     # recover later, while far-out questions can wait for the next budget window.

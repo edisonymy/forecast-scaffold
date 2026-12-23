@@ -41,6 +41,13 @@ env:
   # as well): $3,400, humans and bots on one leaderboard, bots eligible for prizes (one entry
   # per person, bot or human). Entered 2026-12-13, mid-tournament; it closes 2027-07-01.
   EXTRA_TOURNAMENTS: market-pulse-26q4,market-pulse-27q1,33016
+  # The next Metaculus Cup (operator, 2026-12-23: enter it from day one to compare with good
+  # human forecasters; bots get no rank or prize). Expected early January under a slug that
+  # does not exist yet, so --cup-from finds it by name and start date (which can fall days
+  # before its first question) and the entry arms itself. This one edition only: change the
+  # date to enter another, drop the flag to leave.
+  # Forecasts are updated weekly, and the paid OpenRouter step below never works on it.
+  CUP_FROM: "2026-12-23"
   # run_bot.ops_alert() appends here (budget ceiling waived/reached, one question over the
   # per-question cost threshold); the "Ops alerts" step turns it into an issue comment.
   OPS_ALERTS_FILE: ${{ github.workspace }}/../ops-alerts.txt
@@ -156,7 +163,7 @@ jobs:
         run: |
           set +e -o pipefail
           python bot/run_bot.py --tournament "$TOURNAMENT_ID,$EXTRA_TOURNAMENTS" \
-            --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --code-tools --refresh-hours 48 --deadline-minutes 85 --timeout 900 --provider subscription --comment \
+            --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --code-tools --refresh-hours 48 --cup-from "$CUP_FROM" --deadline-minutes 85 --timeout 900 --provider subscription --comment \
             | tee "$RUNNER_TEMP/bot-primary.log"
           status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
