@@ -366,7 +366,7 @@ def test_nothing_is_published_or_uploaded_before_the_credential_scan() -> None:
     """The scan step runs no bot, so any secret in its env exists only to be searched for. One
     exposed there but not scanned has cost and no benefit; one the bot holds but the scan does
     not know could be published. An artifact of a public repository is public too."""
-    for name, publishes in (("bot.yml", 3), ("bot-test.yml", 3)):
+    for name, publishes in (("bot.yml", 3), ("bot-test.yml", 4)):
         text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
         before, after = text.split("- name: Scan for credentials")
         step, *later = after.split("- name:")

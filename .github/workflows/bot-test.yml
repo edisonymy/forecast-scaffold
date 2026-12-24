@@ -143,6 +143,14 @@ jobs:
         if: ${{ always() && steps.scan.outcome == 'success' }}
         run: cat bot/journal/forecasts.jsonl || true
 
+      - name: Pick out what this run wrote
+        # The whole journal is 14 MB zipped, and stored artifacts may count toward the account's 500 MB.
+        if: ${{ always() && steps.scan.outcome == 'success' }}
+        working-directory: bot/journal
+        run: |
+          mkdir -p "$RUNNER_TEMP/run-journal"
+          git ls-files -z --modified --others . | xargs -0r cp --parents -t "$RUNNER_TEMP/run-journal"
+
       - name: Upload journal and traces
         # A provider failure exits 75 and would otherwise hide the traces of the runs that
         # did complete — which is exactly what a provider-parity test needs to see.
@@ -150,7 +158,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: bot-test-journal
-          path: bot/journal/
+          path: ${{ runner.temp }}/run-journal/
           retention-days: 14
 
       - name: Show backtest rows and per-call usage
