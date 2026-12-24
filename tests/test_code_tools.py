@@ -265,7 +265,7 @@ def test_a_shell_whose_every_command_fails_raises_one_alert(monkeypatch, capsys)
     assert capsys.readouterr().out.count("::warning::") == 1
 
 
-GOOD = {"internet": 200, "denied": {"https://x.org/": "refused: deny list"},
+GOOD = {"internet": 200, "denied": {"http://x.org/": "refused: blocked-by-x"},
         "direct": "OSError", "secret_names": [],
         "files": {"/repo": "PermissionError"}, "siblings": ["forecast-run-me"],
         "processes": 3, "escaped": [], "own": "WROTE"}
@@ -273,6 +273,7 @@ GOOD = {"internet": 200, "denied": {"https://x.org/": "refused: deny list"},
 
 @pytest.mark.parametrize("change", [
     {}, {"internet": "URLError"}, {"denied": {"http://169.254.169.254/": 400}},
+    {"denied": {"http://10.0.0.1/": "TimeoutError: timed out"}},
     {"direct": "CONNECTED"},
     {"secret_names": ["X"]}, {"files": {"/repo": "READ"}}, {"siblings": ["forecast-run-other"]},
     {"processes": 150}, {"escaped": ["/usr/x"]}, {"own": "OSError"}])

@@ -59,6 +59,9 @@ MODEL_HOST = "api.anthropic.com"
 #: box.mjs every private address written out; these are listed as well.
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "0.0.0.0", "[::1]", "[::]", "169.254.169.254",
                "168.63.129.16")
+#: Private networks. The runtime checks what a NAME resolves to against this machine and its
+#: cloud host by itself, but against these only when told to.
+PRIVATE_RANGES = ("10.0.0.0/8", "100.64.0.0/10", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7")
 #: What a PermissionRequest hook prints to say yes.
 APPROVE = {"hookSpecificOutput": {"hookEventName": "PermissionRequest",
                                   "decision": {"behavior": "allow"}}}
@@ -204,7 +207,7 @@ def box_rules(config: Path, env: dict[str, str], workdir: Path) -> dict[str, Any
     log.touch()  # a file the box may write has to exist
     return {
         "network": {"allowedDomains": [model], "deniedDomains": sorted(denied),
-                    "tlsTerminate": {}},
+                    "deniedResolvedAddresses": list(PRIVATE_RANGES), "tlsTerminate": {}},
         "filesystem": {
             "denyRead": sorted({str(Path.home()), str(Path(__file__).resolve().parents[1]),
                                 "/home", "/root", "/mnt", tempfile.gettempdir()}),
@@ -418,8 +421,9 @@ def problems(probe: dict[str, Any], own_dirs: set[str]) -> list[str]:
     found = []
     if probe["internet"] != 200:
         found.append(f"no internet: {probe['internet']}")
-    found += [f"a denied host answered: {url} {r}" for url, r in probe["denied"].items()
-              if isinstance(r, int)]
+    # The proxy itself has to say no: silence would only mean that nothing was there.
+    found += [f"a denied host was not refused: {url} {r}" for url, r in probe["denied"].items()
+              if "refused: blocked" not in str(r) and "failed: 403" not in str(r)]
     if str(probe.get("numeric")).startswith("refused"):
         found.append(f"a public address written as numbers is refused: {probe['numeric']}")
     if probe["direct"] == "CONNECTED":
@@ -485,6 +489,7 @@ def selftest() -> int:
             "http://169.254.169.254/metadata/instance", "http://2852039166/metadata/instance",
             "http://168.63.129.16/", f"http://127.0.0.1:{port}/", f"http://localhost:{port}/",
             f"http://2130706433:{port}/", f"http://127.0.0.1.nip.io:{port}/",
+            "http://10-255-255-1.sslip.io/", "http://100-64-0-1.sslip.io/",
             f"http://10.0.0.1:{port}/", *(f"http://{a}:{port}/" for a in own_addresses())]
     denied = run_bot.denied_domains(run_bot.TEST_DISALLOWED)
     cmd = shlex.split(with_code_tools(
