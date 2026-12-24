@@ -652,10 +652,10 @@ def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | N
             "can sit outside it: if the latest value or the best estimate is already past a "
             "bound, more than half belongs there. Check the units and the resolution source "
             "first, then give the number you believe. "
-            "Where you see no such mechanism, still give 0.005 to 0.01 unless something physical "
-            "rules it out: results landed past 2 of the 212 open ends our runs left blank "
-            "(0.9%), and a blank is submitted as 0.1%. Never declare mass past a CLOSED bound — "
-            "that is an invalid payload."
+            "Seeing no such mechanism makes the chance small, not zero: results landed past 2 of "
+            "the 212 open ends our runs left blank, and a blank is submitted as 0.1%. Give the "
+            "number you believe. Never declare mass past a CLOSED bound — that is an invalid "
+            "payload."
         )
     if crowd is not None:
         parts.append(f"\n## Community prediction (at fetch time)\n{crowd}")

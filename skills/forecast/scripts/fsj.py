@@ -2093,9 +2093,8 @@ def _cmd_curve(args: argparse.Namespace) -> int:
         if answer.get(name, 1.0) < 0.005:
             print(f"note: {answer[name]:.2%} of the values land {side} {bound:g}. That is the "
                   "risk you simulated, not the risk that the simulation is wrong: outcomes landed "
-                  "past 2 of 212 open bounds that forecasts had left blank (0.9%). Unless "
-                  f'something physical rules it out, answer with 0.005 to 0.01 as "{name}"; '
-                  "the percentiles stay as printed.")
+                  "past 2 of 212 open bounds that forecasts had left blank. If you believe more "
+                  f'than that, put your number in "{name}"; the percentiles stay as printed.')
     print("10/25/50/75/90 inside the range: "
           + " ".join(f"{answer['percentiles'][key]:g}" for key in POOL_PERCENTILE_KEYS))
     print("\nFor your answer, as printed:")
