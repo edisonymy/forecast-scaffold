@@ -1,0 +1,205 @@
+{
+ "record_id": "2026-12-24-81273b58",
+ "question": "Will Arbor Realty Trust declare dividends on all of its Series D, E and F preferred stock between December 20, 2026 and January 7, 2027?",
+ "question_id": 47496,
+ "url": "https://www.metaculus.com/questions/47250/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-24T09:03:07+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 3.5421,
+ "pools": {
+  "pooled_runs": 0.6767906578308016,
+  "phase1": 0.6767906578308016,
+  "spread_phase1": 0.03
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-24T09:03:07+00:00",
+  "values_sha256": "52443f01fce26202edfc398ec11c0b9615b587f9171f792bce9eaa2f54830fe2",
+  "spot_scoring_time": "2026-12-24T12:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "probability": 0.6767906578308016
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1993,
+   "seconds": 119.7,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat /tmp/forecast-run-c725eyjx/skills/forecast/references/research.md | head -150",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance. Use whatever search and fetch tools the host agent\nhas — native web search beats bespoke retrieval pipelines. This file is about *how* to hunt, not\nwhich tool.\n\n## Hunt for the RIGHT information\n\nBefore searching, write down: **what evidence would most change my estimate?** Search for that\nfirst — not for general background. Typical decisive evidence: the current official status of the\nthing (the already-resolved check), the base rate data for the reference class, the one leading\nindicator that moves first.\n\nQuery discipline: expand the question into 2–4 searches — at least one aimed  [..]"
+    },
+    {
+     "ok": true,
+     "code": "for t in ABR ABR-PD ABR-PE ABR-PF; do curl -s -m 20 -A \"Mozilla/5.0\" \"https://query1.finance.yahoo.com/v8/finance/chart/$t?range=3mo&interval=1d\" -o $t.json; python3 -c \"\nimport json,datetime\nd=json.load(open('$t.json'))['chart']['result'][0]\nq=d['indicators']['quote'][0]\nprint('$t',[(datetime.date.fromtimestamp(a).strftime('%m%d'),round(c,2) if c else c,v) for a,c,v in zip(d['timestamp'],q['close'],q['volume'])][-42:])\" || head -c 200 $t.json; done",
+     "output": "ABR [('1026', 2.89, 9495600), ('1027', 2.88, 32838800), ('1028', 2.95, 6318000), ('1029', 3.02, 8439300), ('1030', 2.14, 23690200), ('1102', 1.9, 19854300), ('1103', 1.75, 10824200), ('1104', 1.79, 9284500), ('1105', 1.66, 11504200), ('1106', 1.61, 7829700), ('1109', 1.6, 7059700), ('1110', 1.47, 6160800), ('1111', 1.39, 5180000), ('1112', 1.3, 7626700), ('1113', 1.28, 4730500), ('1116', 1.17, 10590500), ('1117', 1.14, 7499300), ('1118', 1.16, 8586400), ('1119', 1.11, 5545100), ('1120', 1.03, 8327000), ('1123', 1.13, 8698300), ('1124', 1.1, 4920100), ('1125', 1.26, 6778700), ('1127', 1.23, 3555100), ('1130', 1.11, 10220100), ('1201', 1.05, 5247700), ('1202', 0.95, 22647000), ('1203', 0.96, 27686800), ('1204', 0.92, 24323400), ('1207', 0.87, 22157600), ('1208', 0.8, 10923900), ('1209', [..]"
+    },
+    {
+     "ok": true,
+     "code": "for t in GPMT GPMT-PA GPMTP RC RC-PE; do curl -s -m 20 -A \"Mozilla/5.0\" \"https://query1.finance.yahoo.com/v8/finance/chart/$t?range=3mo&interval=1d\" -o $t.json; python3 -c \"\nimport json,datetime\nd=json.load(open('$t.json'))['chart']['result'][0]\nq=d['indicators']['quote'][0]\nprint('$t',[(datetime.date.fromtimestamp(a).strftime('%m%d'),round(c,2) if c else c) for a,c in zip(d['timestamp'],q['close'])][-40:])\" 2>/dev/null || head -c 200 $t.json; done",
+     "output": "GPMT [('1028', 4.49), ('1029', 4.4), ('1030', 4.27), ('1102', 4.4), ('1103', 4.44), ('1104', 4.61), ('1105', 3.73), ('1106', 3.34), ('1109', 3.0), ('1110', 2.85), ('1111', 2.76), ('1112', 2.66), ('1113', 2.44), ('1116', 2.33), ('1117', 2.25), ('1118', 2.2), ('1119', 2.26), ('1120', 2.1), ('1123', 2.06), ('1124', 1.92), ('1125', 1.84), ('1127', 1.82), ('1130', 1.82), ('1201', 1.98), ('1202', 1.9), ('1203', 1.75), ('1204', 1.42), ('1207', 1.09), ('1208', 0.96), ('1209', 0.9), ('1210', 0.92), ('1211', 1.21), ('1214', 1.12), ('1215', 1.0), ('1216', 0.96), ('1217', 0.96), ('1218', 0.84), ('1221', 0.8), ('1222', 0.7), ('1223', 0.62)]\nGPMT-PA [('1028', 12.6), ('1029', 12.53), ('1030', 12.47), ('1102', 12.45), ('1103', 11.5), ('1104', 11.34), ('1105', 8.49), ('1106', 8.36), ('1109', 7.26), (' [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 33,
+    "input": 18,
+    "cache_read": 380735,
+    "cache_write": 97321,
+    "cache_write_1h": 97321,
+    "output": 8281,
+    "thinking": 2607,
+    "web_search": 15,
+    "cost_usd_envelope": 1.1992590000000003,
+    "duration_api_ms": 156734,
+    "fetch_raw": 10,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_text": 9,
+    "fetch_raw_empty": 1,
+    "bash": 3,
+    "web_fetch": 1
+   },
+   "estimate": 0.68,
+   "reasoning": "Status: no declaration or suspension for the Oct 30-Jan 29 period found as of Dec 24, 2026. Timing: all 16 preferred declarations listed from Jan 2023 to Oct 2026 fell between about the 27th of the quarter's final month and the 5th of the next, and the NYSE ten-day notice rule with a Jan 15 record date implies a declaration by about Jan 5, so P(in window | declared) is about 96%.\nFor YES: never missed; cost is only about $10-11M per quarter versus $400-440M cash; management guided to about $700M liquidity by end of Q1 2027, enough to repay the $275M March notes; RAIT and Wheeler paid preferreds at least once more after suspending common; Ready Capital declared its preferreds on Dec 15, 2026.\nFor NO: the CEO called preferred suspension 'always a tool that's out there' for the next couple of quarters; since then Fitch cut to B+/RWN, common fell to about $0.73, Series D/E trade near $4.75-4.96 (30%+ yield), and Granite Point suspended its preferred on Dec 17, 2026.\nI put suspension/deferral risk this quarter at about 30%, plus a small timing risk. No prediction market found on Polymarket, Kalshi, Manifold or bookmakers.",
+   "sources": [
+    "https://www.quantisnow.com/dividends/ABR",
+    "https://www.fool.com/earnings/call-transcripts/2026/10/30/arbor-realty-trust-abr-q3-2026-earnings-call-transcript/",
+    "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001253986&type=8-K",
+    "https://www.sec.gov/Archives/edgar/data/1253986/000125398626000069/abr-20261204.htm",
+    "https://www.sec.gov/Archives/edgar/data/0001253986/000125398626000063/abr-20260930.htm",
+    "https://finviz.com/quote.ashx?t=ABR",
+    "Yahoo Finance chart API daily prices (ABR, ABR-PD, ABR-PE, ABR-PF, GPMT, GPMT-PA, RC, RC-PE)",
+    "https://seekingalpha.com/article/4975531-arbor-realty-trust-needs-to-be-clear-on-saving-its-preferreds"
+   ],
+   "reference_class": "Severely stressed REITs/mortgage REITs with cumulative preferreds that suspended the common dividend but not the preferred: chance the next scheduled preferred dividend is declared on time (hand-built from RAIT 2017, Wheeler 2018, and 2026 peers Granite Point and Ready Capital)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.2004,
+   "seconds": 80.8,
+   "calculations": [],
+   "usage": {
+    "num_turns": 35,
+    "input": 16,
+    "cache_read": 339138,
+    "cache_write": 105244,
+    "cache_write_1h": 105244,
+    "output": 6788,
+    "thinking": 1466,
+    "web_search": 13,
+    "cost_usd_envelope": 1.2004392,
+    "duration_api_ms": 123025,
+    "fetch_raw": 15,
+    "fetch_raw_failed": 3,
+    "fetch_raw_http_other": 3,
+    "fetch_raw_text": 14,
+    "fetch_raw_empty": 1,
+    "bash": 0,
+    "web_fetch": 1
+   },
+   "estimate": 0.69,
+   "reasoning": "No declaration or suspension announced as of Dec 24 (EDGAR, Finviz and StockTitan checked; Arbor IR page blocked). Base rate: Arbor has declared every scheduled preferred dividend, and January-payment releases came on Dec 29-30 in 2023, 2024 and 2025. For distressed mREITs that have just suspended the common dividend, I judge that roughly 70-75% declare the preferred the next quarter (hand-built: Lument kept paying and Ready Capital declared Dec 15, while Granite Point suspended both Dec 17 with only $33M cash). For: $10.3M cost vs about $440M cash, and the signalling cost to repo lenders and bondholders ahead of the March 2027 maturity. Against: the CEO called preferred suspension 'always a tool' for the next couple of quarters, 9fin's single source says repo lenders required the common suspension, Fitch cut to B+, and Series D trades at $4.96 (about 32% yield). Timing risk is about 4-5%: the last declaration was dated Sep 28 but released Oct 5, and a similar lag still lands inside the window. No prediction market found.",
+   "sources": [
+    "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001253986&type=8-K",
+    "https://www.sec.gov/Archives/edgar/data/0001253986/000125398626000063/abr-20260930.htm",
+    "https://www.sec.gov/Archives/edgar/data/1253986/000125398626000069/abr-20261204.htm",
+    "https://www.fool.com/earnings/call-transcripts/2026/10/30/arbor-realty-trust-abr-q3-2026-earnings-call-transcript/",
+    "https://finviz.com/quote.ashx?t=ABR",
+    "https://www.stocktitan.net/news/ABR/",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ABR-PD?range=3mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/ABR-PF?range=1mo&interval=1d",
+    "https://www.fa-mag.com/news/real-estate-clo-pioneer-sinks-into-crisis-after-90--stock-crash-89489.html",
+    "https://www.9fin.com/insights/reit-arbor-poster-child-cre-unraveling",
+    "https://www.gpmtreit.com/news-media/press-releases/detail/185/granite-point-mortgage-trust-inc-pauses-common-and",
+    "https://seekingalpha.com/article/4975531-arbor-realty-trust-needs-to-be-clear-on-saving-its-preferreds"
+   ],
+   "reference_class": "Distressed mortgage REITs' first regular preferred dividend decision after suspending the common dividend, combined with Arbor's own declaration timing history"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1424,
+   "seconds": 118.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "for s in ABR ABR-PD ABR-PE ABR-PF; do curl -s -A \"Mozilla/5.0\" \"https://query1.finance.yahoo.com/v8/finance/chart/$s?range=3mo&interval=1d\" -o $s.json; python3 -I -c \"\nimport json,datetime,sys\nd=json.load(open('$s.json'))['chart']['result'][0]\nq=d['indicators']['quote'][0]\nprint('$s',[(datetime.date.fromtimestamp(t).isoformat()[5:],round(c,2),v) for t,c,v in zip(d['timestamp'],q['close'],q['volume']) if c][-40:])\"; done",
+     "output": "ABR [('10-28', 2.95, 6318000), ('10-29', 3.02, 8439300), ('10-30', 2.14, 23690200), ('11-02', 1.9, 19854300), ('11-03', 1.75, 10824200), ('11-04', 1.79, 9284500), ('11-05', 1.66, 11504200), ('11-06', 1.61, 7829700), ('11-09', 1.6, 7059700), ('11-10', 1.47, 6160800), ('11-11', 1.39, 5180000), ('11-12', 1.3, 7626700), ('11-13', 1.28, 4730500), ('11-16', 1.17, 10590500), ('11-17', 1.14, 7499300), ('11-18', 1.16, 8586400), ('11-19', 1.11, 5545100), ('11-20', 1.03, 8327000), ('11-23', 1.13, 8698300), ('11-24', 1.1, 4920100), ('11-25', 1.26, 6778700), ('11-27', 1.23, 3555100), ('11-30', 1.11, 10220100), ('12-01', 1.05, 5247700), ('12-02', 0.95, 22647000), ('12-03', 0.96, 27686800), ('12-04', 0.92, 24323400), ('12-07', 0.87, 22157600), ('12-08', 0.8, 10923900), ('12-09', 0.77, 13241200), ('1 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 36,
+    "input": 20,
+    "cache_read": 459756,
+    "cache_write": 90804,
+    "cache_write_1h": 90804,
+    "output": 7617,
+    "thinking": 1742,
+    "web_search": 14,
+    "cost_usd_envelope": 1.142423,
+    "duration_api_ms": 155668,
+    "fetch_raw": 13,
+    "fetch_raw_failed": 3,
+    "fetch_raw_http_other": 3,
+    "fetch_raw_text": 9,
+    "fetch_raw_empty": 1,
+    "fetch_raw_no_match": 3,
+    "bash": 1,
+    "web_fetch": 3
+   },
+   "estimate": 0.66,
+   "reasoning": "No declaration or suspension found as of Dec 23-24, 2026 (latest 8-K is Dec 4, a director resignation). Reference class: REITs that suspended the common dividend while preferreds were current; most pay at least the next preferred dividend (judgmental ~70-75%, not a counted dataset; RAIT paid for about 7 months after its common suspension). Timing: January-payment declarations came on Jan 3 2022, Dec 29 2023, Dec 30 2024 and Dec 29 2025, all inside the equivalent window. Even the late Oct 5 2026 declaration was 10 days before the record date, which maps to about Jan 5, so late-declaration risk is only ~4-5%. Negatives: the CEO said on Oct 30 that the preferred dividend is 'a tool that's out there' to evaluate over the next couple of quarters; Fitch cut to B+ with Rating Watch Negative; $275M of notes mature in March 2027; Series D/E closed at $4.96/$4.75 on Dec 23. Positives: ~$10-11M cost versus ~$440M quarter-end cash, a stated plan to repay the March notes, and the signalling cost of skipping. No prediction market found.",
+   "sources": [
+    "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001253986&type=8-K",
+    "https://www.sec.gov/Archives/edgar/data/1253986/000125398626000069/abr-20261204.htm",
+    "https://www.fool.com/earnings/call-transcripts/2026/10/30/arbor-realty-trust-abr-q3-2026-earnings-call-transcript/",
+    "https://www.tradingkey.com/news/transcripts/262261469-",
+    "https://www.stocktitan.net/news/ABR/",
+    "https://www.fa-mag.com/news/real-estate-clo-pioneer-sinks-into-crisis-after-90--stock-crash-89489.html",
+    "https://seekingalpha.com/article/4975531-arbor-realty-trust-needs-to-be-clear-on-saving-its-preferreds",
+    "Yahoo Finance chart API daily prices for ABR, ABR-PD, ABR-PE, ABR-PF"
+   ],
+   "reference_class": "REITs and mortgage REITs that suspended the common dividend while cumulative preferreds were current: whether the next scheduled preferred dividend was declared on time"
+  }
+ ]
+}
