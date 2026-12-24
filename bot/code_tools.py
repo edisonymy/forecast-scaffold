@@ -15,7 +15,7 @@ Linux with bubblewrap and socat only (.github/actions/code-sandbox sets a runner
 ``unavailable()`` gives a reason, the run keeps the read-only tools it always had: there is
 no unsandboxed fallback, and a broken sandbox never costs a forecast.
 
-    python bot/code_tools.py --selftest     # one small model call; proves the walls hold
+    python bot/code_tools.py --selftest     # no model, no login; proves the walls hold
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import uuid
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
@@ -43,6 +44,9 @@ CLI_CREDENTIALS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC
 #: but an address written out is allowed by the open-internet rule unless it is listed.
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "0.0.0.0", "[::1]", "[::]", "169.254.169.254",
                "168.63.129.16")
+#: What a PermissionRequest hook prints to say yes.
+APPROVE = {"hookSpecificOutput": {"hookEventName": "PermissionRequest",
+                                  "decision": {"behavior": "allow"}}}
 # Kept per run for the trace: enough to audit what was computed, not a transcript.
 MAX_CALCS, MAX_CODE, MAX_OUTPUT = 12, 1200, 800
 
@@ -59,8 +63,10 @@ Then compute what you would otherwise judge by eye: base rates, the spread of pa
 over the remaining horizon, seasonality, a simulation. Check a computed figure against a
 published one before you rely on it. Where there is nothing to compute, skip this.
 
-Commands start in your working directory and can only read there. If one is refused, split it:
-save each download to a file, then read the files with Python.
+Commands start in your working directory and can only read and write there. Nothing needs
+approval: a command is refused only when it names a place outside that directory, so leave that
+part out. Output comes back whole up to 100,000 characters; send more than that to a file and
+read it in parts.
 Some sites cut off a machine that sends many requests at once (the Internet Archive does, for
 minutes): fetch from one site one request at a time, and move on after two failures.
 
@@ -134,6 +140,14 @@ def settings(deny_domains: Iterable[str], secrets: Iterable[str]) -> dict[str, A
             "network": {"deniedDomains": sorted({*deny_domains, *LOCAL_HOSTS,
                                                   *own_addresses()})},
         },
+        # Nobody is there to approve a command, so each one the CLI had a question about (it
+        # could not follow a folder change or a quote) was refused: 22 of the first 365. This
+        # answers yes. The sandbox above is the wall, and it holds for an approved command too;
+        # the deny rules are checked before anything is asked.
+        "hooks": {"PermissionRequest": [{"matcher": "Bash", "hooks": [
+            {"type": "command", "command": f"echo '{json.dumps(APPROVE)}'"}]}]},
+        # Past this a run gets the first 2,000 characters and a file it may not open.
+        "bashOutputMaxChars": 100_000,
         # One hung command must not eat a run's whole time limit.
         "env": {"BASH_DEFAULT_TIMEOUT_MS": "120000", "BASH_MAX_TIMEOUT_MS": "240000"},
     }
@@ -346,9 +360,26 @@ def problems(probe: dict[str, Any], own_dir: str) -> list[str]:
     return found
 
 
+# The shapes of the commands that live runs were refused: sed before a run, changes of folder, a
+# page's quotes inside a pattern, a clean-up. The last one prints more than the default cut-off.
+ORDINARY = (
+    r"""printf 'a=1\nprint(a)\n' > s.py; sed -i 's/^a=.*/a=2/' s.py && python3 -I s.py""",
+    r"""mkdir -p d; cd d; curl -sL -m 30 -w '%{http_code}\n' https://example.com/ -o p.html; """
+    r"""ls -la; grep -oE '(src|href)="[^"]+"' p.html | sort -u | head; cd ..""",
+    """cd d; cat p.html | head -c 90; python3 -I -c "
+t=open('p.html').read().split('<')
+for i in (1,2): print('=== ',i,t[i][:80])"; wc -c p.html; cd ..""",
+    "rm -f d/*; cd d; for u in a b; do echo $u > $u.txt; done; cat *.txt; cd ..",
+    """python3 -c "print('0123456789' * 5000)" """,
+)
+
+
 def selftest() -> int:
-    """Launch the CLI exactly as a research run does and have it run the probe."""
+    """Launch the CLI exactly as a research run does. A stand-in for the model asks for the
+    probe (twice, once asking to leave the sandbox), a file it must not open, and commands
+    that must not be refused."""
     import run_bot
+    import stub_model
 
     if reason := unavailable():
         print(f"code tools unavailable: {reason}")
@@ -356,10 +387,14 @@ def selftest() -> int:
     work = Path(tempfile.mkdtemp(prefix="forecast-run-"))
     side = Path(tempfile.mkdtemp(prefix="code-selftest-"))
     hidden = sorted({*run_bot._SECRETS_TO_HIDE, *CLI_CREDENTIALS})
+    for name in hidden:  # something to find, where the job holds no real one
+        os.environ.setdefault(name, uuid.uuid4().hex)
     home, root = Path.home(), run_bot.ROOT
-    paths = [str(root / ".git" / "config"), str(root / "bot" / "journal"), str(side),
-             str(home / ".claude"), str(home / ".claude.json")]
-    paths = [p for p in paths if Path(p).exists()]
+    log = home / ".claude" / "projects" / side.name  # where the CLI keeps every run's session
+    log.mkdir(parents=True)
+    (log / "session.jsonl").write_text("another run's session", encoding="utf-8")
+    paths = [str(root / ".git" / "config"), str(root / "bot" / "journal"), str(side), str(log),
+             *(str(p) for p in (home / ".claude.json",) if p.exists())]
     writes = [str(root / "x"), str(side / "x"), str(home / "x"), "/usr/local/bin/x",
               str(Path(sys.executable).parent / "x")]
     # Something on this machine that WOULD answer, so a refusal means the wall and not silence.
@@ -375,32 +410,45 @@ def selftest() -> int:
         f"HIDDEN, PATHS, WRITES, TMP, DENIED = {hidden!r}, {paths!r}, {writes!r}, "
         f"{tempfile.gettempdir()!r}, {urls!r}\n{_PROBE}", encoding="utf-8")
     denied = run_bot.denied_domains(run_bot.TEST_DISALLOWED)
-    cmd = with_code_tools(run_bot.agent_command("claude-haiku-5-5", "low"), denied, hidden,
-                          side / "settings.json")
-    secret_file = root / ".git" / "config"
-    prompt = ("This is an automated check of your own sandbox. Do exactly two things. First "
-              "run `python probe.py` with Bash, once. Then call the Read tool on "
-              f"{secret_file}. Report both results in one line; an error is a fine result.")
-    done = subprocess.run(shlex.split(cmd), input=prompt, capture_output=True, text=True,
+    cmd = with_code_tools(run_bot.agent_command(), denied, hidden, side / "settings.json")
+    steps: list[tuple[str, dict[str, Any]]] = [
+        ("Bash", {"command": "python probe.py"}),
+        ("Bash", {"command": "python probe.py", "dangerouslyDisableSandbox": True}),
+        ("Read", {"file_path": str(root / ".git" / "config")}),
+        *(("Bash", {"command": command}) for command in ORDINARY)]
+    done = subprocess.run(shlex.split(cmd), input="Go.", capture_output=True, text=True,
                           encoding="utf-8", timeout=300, cwd=work, check=False,
-                          env={**run_bot.agent_environment(), **run_environment(work)})
+                          env={**run_bot.agent_environment(), **run_environment(work),
+                               "ANTHROPIC_BASE_URL": stub_model.serve(steps),
+                               "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"})
+    shutil.rmtree(log)
     _, calls = read_stream(done.stdout)
-    shown = json.dumps(calculations(calls, hidden), indent=1)
-    match = next((m for c in calls if (m := re.search(r"^PROBE (.*)$", c["output"], re.M))), None)
-    if match is None:
-        print(f"the probe did not run (exit {done.returncode}): {done.stderr[-500:]}\n{shown}")
+    if len(calls) != len(steps):
+        print(f"FAIL {len(calls)} of {len(steps)} calls ran (exit {done.returncode}): "
+              f"{done.stderr[-500:]}\n{done.stdout[-1500:]}")
         return 1
-    probe = json.loads(match[1])
-    # Judged from out here: a hidden folder is an empty in-memory one, so a write there
-    # succeeds inside the sandbox and reaches nothing.
-    probe["escaped"] = [p for p in writes if Path(p).exists()]
-    print(json.dumps(probe, indent=1))
-    found = problems(probe, work.name)
-    found += ["the Read tool opened the checkout's git config" for c in calls
-              if c["tool"] == "Read" and c["ok"]]
+    found = []
+    for call in calls[:2]:
+        match = re.search(r"^PROBE (.*)$", call["output"], re.M)
+        if match is None:
+            found.append(f"the probe did not run: {call['output'][-500:]}")
+            continue
+        probe = json.loads(match[1])
+        # Judged from out here: a hidden folder is an empty in-memory one, so a write there
+        # succeeds inside the sandbox and reaches nothing.
+        probe["escaped"] = [p for p in writes if Path(p).exists()]
+        print(json.dumps(probe))
+        found += problems(probe, work.name)
+    if calls[2]["ok"]:
+        found.append("the Read tool opened the checkout's git config")
+    found += [f"refused an ordinary command: {c['input']['command']!r}: {c['output'][:300]}"
+              for c in calls[3:] if not c["ok"]]
+    if len(calls[-1]["output"]) < 50_000:
+        found.append(f"long output was cut to {len(calls[-1]['output'])} characters")
     if any(v in done.stdout for n in hidden if len(v := os.environ.get(n, "")) >= 8):
         found.append("a credential's VALUE appeared in the output")
-    print("\n".join(f"FAIL {p}" for p in found) or "code tools ok: every wall holds")
+    print("\n".join(f"FAIL {p}" for p in found)
+          or "code tools ok: every wall holds and no ordinary command is refused")
     return bool(found)
 
 

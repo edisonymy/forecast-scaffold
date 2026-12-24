@@ -101,8 +101,10 @@ It needs Linux with bubblewrap and socat; `.github/actions/code-sandbox` sets up
 Without them, or if the CLI cannot start its sandbox, the run keeps its read-only tools and
 an ops alert says so: there is no unsandboxed fallback, and no forecast is lost. The trace
 counts commands (`usage.bash`, `bash_failed`) and keeps the code and its output, clipped
-(`calculations`). `python bot/code_tools.py --selftest` tries every wall from the inside with
-one small model call; `bot-test.yml` runs it before each subscription test.
+(`calculations`). A command the CLI would ask about is approved automatically: nobody is there
+to answer, and the sandbox, not the question, is the wall. `python bot/code_tools.py --selftest`
+tries every wall from the inside and checks that ordinary commands are not refused. A stand-in
+plays the model (`bot/stub_model.py`), so it needs no login; CI and `bot-test.yml` run it.
 
 ## Tiers and pooling
 

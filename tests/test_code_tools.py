@@ -41,6 +41,16 @@ def test_the_settings_open_the_internet_and_close_everything_else(tmp_path: Path
     assert tokens[tokens.index("--setting-sources") + 1] == "user"
 
 
+def test_a_command_the_cli_has_a_question_about_is_approved(tmp_path: Path):
+    """Nobody is there to answer, so an unanswered question is a refusal."""
+    _, settings = launch(tmp_path)
+    [rule] = settings["hooks"]["PermissionRequest"]
+    assert rule["matcher"] == "Bash"  # the file tools have no sandbox: their rules stay theirs
+    echo, said = shlex.split(rule["hooks"][0]["command"])
+    assert echo == "echo" and json.loads(said) == code_tools.APPROVE
+    assert settings["bashOutputMaxChars"] == 100_000
+
+
 def test_the_command_gains_the_tools_and_loses_them_cleanly(tmp_path: Path):
     tokens, _ = launch(tmp_path)
     allowed = tokens[tokens.index("--allowed-tools") + 1].split(",")

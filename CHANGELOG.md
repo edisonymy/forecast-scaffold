@@ -35,6 +35,11 @@ and mirror `.claude-plugin/plugin.json`.
 
 ### Fixed
 
+- **Runs were refused ordinary shell commands**: 22 of the first 365, in 17 of 67 runs, because
+  the CLI had a question (it could not follow a folder change or a quote) and nobody was there to
+  answer. A hook now answers yes. The sandbox was always the wall and holds for an approved
+  command too. Output comes back whole up to 100,000 characters; 8 results had been cut to their
+  first 2,000. The self-test checks both, needs no login any more, and runs in CI.
 - A withdrawn or expired forecast still counted as standing, so its question was never forecast
   again. It now counts as unforecast.
 - Two malformed answers got past the bot's own check and would have cost the question after its
