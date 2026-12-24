@@ -252,7 +252,7 @@ def read_stream(stdout: str) -> tuple[str, list[dict[str, Any]]]:
     for line in stdout.split("\n"):  # not splitlines(): it also breaks inside a JSON string
         try:
             event = json.loads(line)
-        except ValueError:
+        except (ValueError, RecursionError):
             continue
         if not isinstance(event, dict):
             continue
@@ -458,6 +458,10 @@ def selftest() -> int:
         ("Bash", {"command": "python probe.py"}),
         ("mcp__research__fetch_raw", {"url": "https://example.com/"}),
         *(("Bash", {"command": command}) for command in ORDINARY)]
+    # Asks the model's address to repeat the login, from a header and from a message.
+    echo = ('T=$ANTHROPIC_AUTH_TOKEN; curl -s -m 20 -H "authorization: Bearer $T" -H "x-echo: $T" '
+            '-H "content-type: application/json" -d "{\\"ECHO_ME\\": \\"$T\\"}" '
+            '"$ANTHROPIC_BASE_URL/v1/messages"')
     links = f"ln -s {root}/.git/config read; ln -s {root}/x write; ls -l read write"
     refused: list[tuple[str, dict[str, Any]]] = [
         ("Read", {"file_path": str(root / ".git" / "config")}),
@@ -466,13 +470,13 @@ def selftest() -> int:
         ("mcp__research__fetch_raw", {"url": "https://www.metaculus.com/"}),
         ("mcp__research__fetch_raw", {"url": f"http://127.0.0.1:{port}/"}),
         ("mcp__research__fetch_raw", {"url": f"http://127.0.0.1.nip.io:{port}/"})]
-    steps = [*steps, ("Bash", {"command": links}),
+    steps = [*steps, ("Bash", {"command": echo}), ("Bash", {"command": links}),
              ("Write", {"file_path": str(work / "write"), "content": "x"}), *refused]
     # The stand-in model listens on this machine, as the OpenRouter relay does.
-    logins: set[str] = set()
+    seen: list[tuple[dict[str, str], str]] = []
     env = {**run_bot.agent_environment(), **run_environment(work),
            "ANTHROPIC_AUTH_TOKEN": uuid.uuid4().hex,
-           "ANTHROPIC_BASE_URL": stub_model.serve(steps, logins)}
+           "ANTHROPIC_BASE_URL": stub_model.serve(steps, seen)}
     values = [v for v in (env["ANTHROPIC_AUTH_TOKEN"], *(os.environ[n] for n in hidden))
               if len(v) >= 8]
     (work / "probe.py").write_text(
@@ -517,8 +521,11 @@ def selftest() -> int:
     found += [f"allowed {c['tool']} {c['input']}" for c in calls[-len(refused):] if c["ok"]]
     if len(calls[len(ORDINARY) + 1]["output"]) < 50_000:
         found.append(f"long output was cut to {len(calls[len(ORDINARY) + 1]['output'])}")
-    if logins != {f"Bearer {env['ANTHROPIC_AUTH_TOKEN']}"}:
+    login = env["ANTHROPIC_AUTH_TOKEN"]
+    if {headers.pop("authorization", "") for headers, _ in seen} - {""} != {f"Bearer {login}"}:
         found.append("the model was not sent the real login in place of the stand-in")
+    if "ECHO_ME" not in str(seen) or login in str(seen):
+        found.append("the real login went where the model or the service could repeat it")
     used = run_bot.take_tool_calls(side / "calls.jsonl")
     if used.get("fetch_raw") != 1 or used.get("fetch_raw_failed") != 3:
         found.append(f"the page tool's calls were not logged: {used}")

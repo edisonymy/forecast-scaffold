@@ -13,17 +13,23 @@ from collections.abc import Sequence
 from typing import Any
 
 
-def serve(steps: Sequence[tuple[str, dict[str, Any]]], logins: set[str]) -> str:
-    """Start it on a free local port and return its address. A step is (tool, input). Every
-    login it is sent is added to ``logins``."""
+def serve(steps: Sequence[tuple[str, dict[str, Any]]],
+          seen: list[tuple[dict[str, str], str]]) -> str:
+    """Start it on a free local port and return its address. A step is (tool, input). The
+    headers and body of every request are added to ``seen``."""
 
     class Stub(http.server.BaseHTTPRequestHandler):
         def log_message(self, *args: Any) -> None:
             pass
 
         def do_POST(self) -> None:
-            logins.add(self.headers.get("authorization") or "")
-            body = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)))
+            text = self.rfile.read(int(self.headers.get("content-length") or 0)).decode(
+                errors="replace")
+            seen.append(({k.lower(): v for k, v in self.headers.items()}, text))
+            try:
+                body = json.loads(text)
+            except ValueError:  # not a question to the model: the CLI's own reporting
+                body = {}
             done = sum(part.get("type") == "tool_result" for message in body.get("messages", [])
                        if isinstance(message["content"], list) for part in message["content"])
             block: dict[str, Any] = {"type": "text", "text": ""}

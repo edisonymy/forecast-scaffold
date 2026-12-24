@@ -23,6 +23,21 @@ function split(range) {
 let SandboxManager, wrapped
 try {
   ;({ SandboxManager } = await import('@anthropic-ai/sandbox-runtime'))
+  // The runtime swaps the login in wherever its stand-in turns up in a request. In a message
+  // the model would read the real one and could repeat it, and services quote other headers
+  // back in their errors. So it is swapped only where it is the login: --selftest checks this.
+  const { SentinelRegistry: { prototype: registry } } = await import(
+    './node_modules/@anthropic-ai/sandbox-runtime/dist/sandbox/credential-sentinel.js')
+  const swap = registry.substituteInHeaders
+  registry.sentinelsForHost = () => [] // what it would replace in a body
+  registry.substituteInHeaders = function (headers, ...where) {
+    for (const [name, value] of Object.entries(headers)) {
+      if (!/^(authorization|x-api-key)$/i.test(name) || !/^(Bearer )?[\w-]+$/.test(value)) continue
+      const login = { [name]: value }
+      swap.call(this, login, ...where)
+      headers[name] = login[name]
+    }
+  }
   const rules = JSON.parse(readFileSync(rulesPath, 'utf8'))
   // Asked about each host no rule names. Anything public is allowed, and its traffic passes
   // through unopened: only the model's own address is opened, to swap the login in.
