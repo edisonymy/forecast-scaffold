@@ -730,8 +730,10 @@ def with_research_tools(agent_cmd: str, deny_domains: str, log: Path) -> str:
 
     The deny-list and the call log are LAUNCH arguments of the server, written into a
     one-off config file: the agent can call the tools but cannot loosen either."""
+    # A copy beside the config: a boxed run cannot see the checkout.
+    tool = Path(shutil.copy(ROOT / "bot" / "research_tools.py", log.parent))
     server = {"command": sys.executable,
-              "args": [str(ROOT / "bot" / "research_tools.py"),
+              "args": [str(tool),
                        "--deny-domains", deny_domains, "--log", str(log)]}
     config = log.with_suffix(".mcp.json")
     config.write_text(json.dumps({"mcpServers": {"research": server}}), encoding="utf-8")
@@ -951,6 +953,8 @@ def _usage_summary(envelope: dict[str, Any]) -> dict[str, Any]:
         "web_search": searches or tools.get("web_search_requests", searches),
         "cost_usd_envelope": envelope.get("total_cost_usd"),
         "duration_api_ms": envelope.get("duration_api_ms"),
+        # Tool calls the CLI refused to run: should stay near none.
+        "refused": len(envelope.get("permission_denials") or []),
     }
 
 
@@ -1009,14 +1013,18 @@ def run_agent(
     _set_call_usage(None)  # a failed call must not inherit the previous call's usage
     _CALL_USAGE.tools = []
     agent_env = agent_environment(provider)
-    if workdir is not None:
+    if workdir is not None and code_tools.enabled(agent_cmd):
         agent_env.update(code_tools.run_environment(workdir))
+        cmd = code_tools.boxed(cmd, agent_env, workdir, timeout)
     try:
         result = subprocess.run(
             cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout, cwd=workdir or agent_workdir(),
-            env=agent_env,
+            # The box ends the run at the limit itself, and everything the run started with it.
+            errors="replace", timeout=timeout + (30 if cmd[0] == "node" else 0),
+            cwd=workdir or agent_workdir(), env=agent_env,
         )
+        if cmd[0] == "node" and result.returncode == code_tools.OUT_OF_TIME:
+            raise subprocess.TimeoutExpired(cmd, timeout, output=result.stdout)
     except subprocess.TimeoutExpired as exc:
         # A run that already wrote its answer keeps it, whatever held the CLI open.
         out = exc.stdout or ""
@@ -1030,18 +1038,18 @@ def run_agent(
         # as a provider failure so the caller falls back instead of ledgering a bench.
         raise RuntimeError(f"agent failed (launch): {exc}") from exc
     if code_tools.enabled(agent_cmd):
-        if result.returncode != 0 and code_tools.refused_to_start(
-                result.stderr + result.stdout[:2000]):
-            code_tools.mark_unavailable("the CLI refused to start its sandbox")
-            shell_alert("research runs have no shell this tick: the CLI's sandbox would not "
-                        f"start ({(result.stderr or result.stdout).strip()[:200]})")
+        if code_tools.refused_to_start(result.returncode, result.stdout):
+            lost = result.returncode in code_tools.NEVER_STARTS
+            if lost:
+                code_tools.mark_unavailable("the box did not start")
+            shell_alert(f"{'research runs have' if lost else 'a research run had'} no shell this "
+                        f"tick: {result.stderr.strip()[-300:] or 'it did not start'}")
             return run_agent(code_tools.without_code_tools(agent_cmd), prompt, system, timeout,
                              provider, strict_metering, workdir)
         # Everything below reads one result envelope, whichever format produced it.
         result.stdout, _CALL_USAGE.tools = code_tools.read_stream(result.stdout)
-        if code_tools.lost_midway(_CALL_USAGE.tools):
-            shell_alert("a research run lost its shell midway: the CLI reported that its "
-                        "sandbox was no longer available")
+        if code_tools.answered(result.stdout):
+            result.returncode = 0
     if result.returncode != 0:
         # `--output-format json` reports errors (e.g. auth 401s) in the stdout envelope
         # with an empty stderr — include both so failures are diagnosable from logs.

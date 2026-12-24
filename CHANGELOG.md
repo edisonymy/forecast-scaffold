@@ -6,6 +6,15 @@ and mirror `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Security
+- **The whole research session runs in a box, with a stand-in for its login** (`bot/box/`,
+  Anthropic's sandbox runtime). Only its shell commands were boxed before: the session's own
+  process stood outside, holding the model login, beside the checkout. The real login is now
+  swapped in outside the box, only on requests to the model's own address and only as the login
+  header: the runtime by itself also swaps it into message text, where a reply could repeat it.
+  Commands run in Claude Code's auto mode, and refusals are counted. The box's packages
+  and the runs' Python packages are locked by hash, and the bot's Python never loads the latter.
+
 ### Added
 - **Update intervals per tournament** (`--refresh-hours-for SLUG=HOURS`) and a list of questions to
   forecast once and leave standing (`--no-refresh`). Animal Futures goes from every two days to
@@ -35,6 +44,10 @@ and mirror `.claude-plugin/plugin.json`.
 
 ### Fixed
 
+- **Runs were refused ordinary shell commands**: 22 of the first 365, in 17 of 67 runs, because
+  the CLI had a question (it could not follow a folder change or a quote) and nobody was there to
+  answer. Nothing asks any more. Output comes back whole up to 100,000 characters; 8 results had
+  been cut to their first 2,000. The self-test checks both, needs no login, and runs in CI.
 - A withdrawn or expired forecast still counted as standing, so its question was never forecast
   again. It now counts as unforecast.
 - Two malformed answers got past the bot's own check and would have cost the question after its
