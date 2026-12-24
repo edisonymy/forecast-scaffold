@@ -263,6 +263,13 @@ def test_escape_mass_on_a_closed_bound_is_rejected() -> None:
         percentiles_to_cdf(WIDE, 0.0, 100.0, lower_open=True, p_above_upper=0.1)
 
 
+def test_zero_past_a_closed_bound_is_the_same_as_leaving_it_out() -> None:
+    assert percentiles_to_cdf(WIDE, 0.0, 100.0, p_below_lower=0, p_above_upper=0.0) == \
+        percentiles_to_cdf(WIDE, 0.0, 100.0)
+    assert percentiles_to_cdf(WIDE, 0.0, 100.0, upper_open=True, p_below_lower=0.0) == \
+        percentiles_to_cdf(WIDE, 0.0, 100.0, upper_open=True)
+
+
 def test_escape_mass_range_and_sum_are_validated() -> None:
     with pytest.raises(ValueError, match="p_below_lower=60 must be a fraction"):
         percentiles_to_cdf(WIDE, 0.0, 100.0, lower_open=True, p_below_lower=60)

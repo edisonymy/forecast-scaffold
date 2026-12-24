@@ -47,7 +47,8 @@ run its validators rather than eyeballing.
   estimate is already past a bound, more than half belongs there — check the units and the
   source first. The five percentiles then describe the distribution *conditional* on landing
   inside the range, and the built CDF carries the declared mass at the endpoint instead of the
-  platform's 0.001 floor. Omit them when you see no such mechanism — the CDF is then unchanged.
+  platform's 0.001 floor. Seeing no such mechanism makes the chance small, not zero: outcomes
+  landed past 2 of 212 open bounds that runs had left blank. Give the number you believe.
 
   ```
   python fsj.py cdf --percentiles "10:5,25:8,50:12,75:20,90:35" --min 0 --max 100 \

@@ -731,6 +731,22 @@ class TestNonBinaryPooling:
             interpolation="pchip",
         )
 
+    def test_a_zero_past_the_closed_end_is_not_averaged_with_silent_runs(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        # Trial of 2026-12-24 (46848): a run said 0 past a closed end. True, but it was
+        # refused, and averaged with two silent runs it would have become 0.0067.
+        agent, record, ok = run(monkeypatch, tmp_path, [
+            fenced(self.numeric(10, 20, 30, 40, 50, p_below_lower=0, p_above_upper=0.1)),
+            fenced(self.numeric(20, 30, 40, 50, 60)),
+            fenced(self.numeric(30, 40, 50, 60, 70)),
+        ], question=self.NUMERIC_Q)
+        assert ok and record is not None
+        assert len(agent.calls) == 3  # nothing was sent back for repair
+        assert record["run_escapes"] == [[None, 0.1], [None, None], [None, None]]
+        assert record.get("p_below_lower") is None
+        assert record["submitted_cdf"][0] == 0.0
+
     def test_log_scaled_question_pools_in_log_space(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
@@ -1377,6 +1393,10 @@ class TestPayloadValidation:
         errors = run_bot.validate_payload({**self.PCTS, "p_above_upper": 0.13},
                                           self.NUMERIC_Q)
         assert errors and "only valid when the upper bound is OPEN" in errors[0]
+
+    def test_zero_past_a_closed_bound_is_accepted(self) -> None:
+        assert run_bot.validate_payload({**self.PCTS, "p_above_upper": 0.0},
+                                        self.NUMERIC_Q) == []
 
     def test_out_of_range_escape_mass_is_rejected(self) -> None:
         errors = run_bot.validate_payload({**self.PCTS, "p_below_lower": 13},

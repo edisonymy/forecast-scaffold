@@ -1128,9 +1128,10 @@ def validate_escape_mass(
 
     The two fields are unconditional probabilities that the outcome escapes the question's
     range entirely (regime break, collapse, redenomination). They are meaningful ONLY where
-    the platform left that bound open: past a CLOSED bound the outcome cannot land, so a
-    declaration there is a misread of the question, not a bold tail — an error, never a
-    silent zero. See ``percentiles_to_cdf`` for how the mass reaches the submitted CDF.
+    the platform left that bound open: past a CLOSED bound the outcome cannot land, so any
+    mass declared there is a misread of the question, not a bold tail — an error, never a
+    silent zero. A plain 0 there is right, and the same as leaving the field out. See
+    ``percentiles_to_cdf`` for how the mass reaches the submitted CDF.
     """
     errors: list[str] = []
     for name, value, is_open, bound in (
@@ -1142,7 +1143,7 @@ def validate_escape_mass(
         if not isinstance(value, int | float) or isinstance(value, bool):
             errors.append(f"{name} must be a number, got {value!r}")
             continue
-        if not is_open:
+        if not is_open and value != 0:
             errors.append(
                 f"{name} is only valid when the {bound} bound is OPEN — this question's "
                 f"{bound} bound is closed, so no outcome can land past it"
@@ -1427,6 +1428,8 @@ def percentiles_to_cdf(
             "declared percentile values must lie strictly inside (range_min, range_max)"
         )
 
+    p_below_lower = p_below_lower if lower_open else None
+    p_above_upper = p_above_upper if upper_open else None
     escape_declared = p_below_lower is not None or p_above_upper is not None
     p_below = float(p_below_lower or 0.0)
     p_above = float(p_above_upper or 0.0)
@@ -2085,6 +2088,13 @@ def _cmd_curve(args: argparse.Namespace) -> int:
               "which cannot happen; they were left out")
     if len(samples) < 50_000:
         print(f"note: {len(samples)} values make a lumpy curve; draw a million or so")
+    for name, side, bound in (("p_below_lower", "below", args.range_min),
+                              ("p_above_upper", "above", args.range_max)):
+        if answer.get(name, 1.0) < 0.005:
+            print(f"note: {answer[name]:.2%} of the values land {side} {bound:g}. That is the "
+                  "risk you simulated, not the risk that the simulation is wrong: outcomes landed "
+                  "past 2 of 212 open bounds that forecasts had left blank. If you believe more "
+                  f'than that, put your number in "{name}"; the percentiles stay as printed.')
     print("10/25/50/75/90 inside the range: "
           + " ".join(f"{answer['percentiles'][key]:g}" for key in POOL_PERCENTILE_KEYS))
     print("\nFor your answer, as printed:")

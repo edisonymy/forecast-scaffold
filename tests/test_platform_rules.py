@@ -73,8 +73,7 @@ def send(question: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]
         if qtype == "multiple_choice" else [],
         run_percentiles=[{k: float(v) for k, v in r["percentiles"].items()} for r in runs]
         if qtype == "numeric" else [],
-        run_escapes=[[run_bot._as_float(r.get("p_below_lower")),
-                      run_bot._as_float(r.get("p_above_upper"))] for r in runs],
+        run_escapes=[run_bot.declared_escapes(r, question) for r in runs],
     )
     payload = dict(runs[0])
     run_bot.pool_runs(state, payload, 3)
@@ -130,7 +129,7 @@ def random_answer(rng: random.Random, question: dict[str, Any]) -> dict[str, Any
         answer["percentiles"][rng.choice(keys)] = rng.choice(JUNK)
     for name in ("p_below_lower", "p_above_upper"):
         if rng.random() < 0.5:
-            answer[name] = rng.choice([*JUNK, rng.random(), rng.random(), 0.98, 0.997])
+            answer[name] = rng.choice([*JUNK, 0, rng.random(), rng.random(), 0.98, 0.997])
     return answer
 
 

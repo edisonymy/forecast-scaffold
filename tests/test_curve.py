@@ -168,6 +168,25 @@ def test_a_very_narrow_run_is_read_exactly() -> None:
     assert narrow["25"] < full["37.5"] < narrow["50"]
 
 
+def test_a_nearly_empty_open_end_gets_a_reminder(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    path = tmp_path / "values.txt"
+
+    def shown(mean: float, *flags: str) -> str:
+        samples = quantile_samples(NormalDist(mean, 5).inv_cdf)
+        path.write_text("\n".join(f"{v:.3f}" for v in samples), encoding="utf-8")
+        assert main(["curve", "--samples", str(path), "--min=0", "--max=100", *flags]) == 0
+        return capsys.readouterr().out
+
+    reminder = "not the risk that the simulation is wrong"
+    both = shown(50, "--open-lower", "--open-upper")
+    assert both.count(reminder) == 2
+    assert json.loads(both.strip().split("\n")[-1])["p_above_upper"] == 0.0  # advice, not a floor
+    assert shown(50, "--open-upper").count(reminder) == 1  # a closed end is not mentioned
+    assert reminder not in shown(90, "--open-upper")  # 2.3% is already past this one
+
+
 QUESTION: dict[str, Any] = {
     "id": 1, "type": "numeric", "open_lower_bound": True, "open_upper_bound": True,
     "scaling": {"range_min": 0.0, "range_max": 100.0, "zero_point": None}}
