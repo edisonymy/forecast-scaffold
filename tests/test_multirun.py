@@ -784,6 +784,18 @@ class TestNonBinaryPooling:
         assert record["reasoning"].startswith(
             "[pooled 3 independent research runs (angles P,P,P): 'A' ")
 
+    def test_one_mc_run_cannot_outvote_two_with_a_near_zero(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        runs = [{"A": 0.8, "B": 0.1, "C": 0.1}, {"A": 0.8, "B": 0.1, "C": 0.1},
+                {"A": 0.0000001, "B": 0.9999998, "C": 0.0000001}]
+        _, record, ok = run(monkeypatch, tmp_path, [
+            fenced({"probabilities": r, "reasoning": "x", "sources": []}) for r in runs
+        ], question=self.MC_Q)
+        assert ok and record is not None
+        assert record["probabilities"][0] > 0.2  # was 0.03
+        assert record["run_probabilities"] == runs
+
     def test_a_run_that_fails_validation_is_dropped_from_the_pool(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:

@@ -6,7 +6,18 @@ and mirror `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Fixed
+- **What a run writes can no longer cost a forecast or its record.** Half an emoji in an answer
+  lost a finished forecast; a very long reply could stall the tick; a cost of `nan` switched the
+  budget off; one run's near-zero on a multiple-choice option could outvote the other two.
+- **Trouble that raised no alert now does:** GitHub failing for a moment, the 110-minute limit,
+  a withheld journal row, and research packages that did not install.
+- One journal row the leak guard cannot reword is withheld alone, not with the whole run's rows.
+- Stored files hold only what a run wrote (14 MB before), so they stay far under GitHub's limits.
+
 ### Security
+- GitHub no longer obeys commands hidden in what the bot prints, and nothing can cancel a journal
+  alarm that is already looking.
 - **The whole research session runs in a box, with a stand-in for its login** (`bot/box/`,
   Anthropic's sandbox runtime). Only its shell commands were boxed before: the session's own
   process stood outside, holding the model login, beside the checkout. The real login is now

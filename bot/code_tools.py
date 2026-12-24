@@ -24,6 +24,7 @@ is no unboxed fallback with a shell, and a broken box never costs a forecast.
 from __future__ import annotations
 
 import argparse
+import functools
 import http.server
 import json
 import os
@@ -134,6 +135,22 @@ def _check() -> str:
     return "" if done.returncode == 0 else f"bwrap failed: {done.stderr.strip()[:200]}"
 
 
+def research_python() -> Path:
+    """The Python with the research packages, where the runner has one (code-sandbox)."""
+    return Path(os.environ.get("RUNNER_TOOL_CACHE", "/opt"), "forecast-research", "bin")
+
+
+@functools.cache
+def lacks_packages() -> bool:
+    """The runs' shell works, but the Python in it cannot import what the brief promises."""
+    try:
+        done = subprocess.run([str(research_python() / "python"), "-c", "import pandas"],
+                              capture_output=True, timeout=60, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return True
+    return done.returncode != 0
+
+
 def own_addresses() -> list[str]:
     """This machine's addresses on its networks (Linux), as a URL writes them."""
     try:
@@ -240,8 +257,7 @@ def run_environment(workdir: Path) -> dict[str, str]:
     home, tmp, conf = (workdir / name for name in (".home", ".tmp", ".claude-config"))
     for folder in (home, tmp, conf):
         folder.mkdir(exist_ok=True)
-    # The Python that has the research packages, where the runner has one (code-sandbox).
-    research = Path(os.environ.get("RUNNER_TOOL_CACHE", "/opt"), "forecast-research", "bin")
+    research = research_python()
     path = os.pathsep.join(filter(None, [str(research) if research.is_dir() else "",
                                          os.environ.get("PATH", "")]))
     return {"PATH": path, "HOME": str(home), "TMPDIR": str(tmp), "CLAUDE_CODE_TMPDIR": str(tmp),

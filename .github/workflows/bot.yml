@@ -104,7 +104,7 @@ jobs:
         run: |
           # Verify the CLI actually runs: on 2026-11-17 a slow (6 min) npm install left a
           # `claude` that failed with ENOEXEC and the whole tick was lost. Retry once.
-          npm install -g @anthropic-ai/claude-code@2.1.354
+          npm install -g @anthropic-ai/claude-code@2.1.354 || true
           if ! claude --version; then
             echo "::warning::claude CLI not runnable after install; reinstalling"
             npm install -g --force @anthropic-ai/claude-code@2.1.354
@@ -168,6 +168,8 @@ jobs:
         # The bot's own status is now captured explicitly; 75 = provider failure.
         run: |
           set +e -o pipefail
+          # What the bot prints quotes strangers: GitHub must not obey a command in it.
+          quiet=$(openssl rand -hex 16); echo "::stop-commands::$quiet"; trap 'echo "::$quiet::"' EXIT
           python bot/run_bot.py --tournament "$TOURNAMENT_ID,$EXTRA_TOURNAMENTS" \
             --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --code-tools --refresh-hours 48 --refresh-hours-for "$REFRESH_HOURS_FOR" --no-refresh "$NO_REFRESH" --cup-from "$CUP_FROM" --deadline-minutes 85 --timeout 900 --provider subscription --comment \
             | tee "$RUNNER_TEMP/bot-primary.log"
@@ -202,6 +204,8 @@ jobs:
             exit 0
           fi
           deadline=$(( remaining - 10 )); [ "$deadline" -gt 85 ] && deadline=85
+          # What the bot prints quotes strangers: GitHub must not obey a command in it.
+          quiet=$(openssl rand -hex 16); echo "::stop-commands::$quiet"; trap 'echo "::$quiet::"' EXIT
           python bot/run_bot.py --tournament "$TOURNAMENT_ID,$EXTRA_TOURNAMENTS" \
             --limit 50 --budget 150 --refresh-budget 24 --effort medium --parallel-runs 3 --code-tools --refresh-hours 48 --refresh-hours-for "$REFRESH_HOURS_FOR" --no-refresh "$NO_REFRESH" --deadline-minutes "$deadline" --timeout 900 --provider openrouter --comment \
             | tee "$RUNNER_TEMP/bot-fallback.log"
@@ -237,6 +241,25 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python scripts/scan_for_secrets.py bot/journal -- METACULUS_TOKEN CLAUDE_CODE_OAUTH_TOKEN OPENROUTER_API_KEY
 
+      - name: Numbers of what cannot be published
+        # The scan withholds the whole record of this tick. Its numbers are safe to print, and
+        # they are the only proof left of what was forecast and when.
+        if: ${{ always() && steps.scan.outcome == 'failure' }}
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          new = subprocess.run(["git", "diff", "--unified=0", "--", "bot/journal/forecasts.jsonl"],
+                               capture_output=True, encoding="utf-8").stdout
+          for line in new.splitlines():
+              if line.startswith("+{"):
+                  row = json.loads(line[1:])
+                  numbers = [row.get("probability"), row.get("probabilities"),
+                             (row.get("percentiles") or {}).values()]
+                  print("forecast", int(row["source"]["question_id"]), row["forecast_at"][:19],
+                        [round(float(x), 4) for n in numbers if n is not None
+                         for x in (n if hasattr(n, "__iter__") else [n])])
+          PY
+
       - name: Commit journal (pre-registration)
         id: commit
         # always(): submitted forecasts must be committed even when a later question errored
@@ -262,10 +285,11 @@ jobs:
           # questions, contracts, sources, metadata, raw JSON, or keys still block
           # publication. Re-stage and strictly re-scan so the recovery path fails closed.
           # Snapshot first: whatever the guard withholds below survives in the run artifact.
-          mkdir -p "$RUNNER_TEMP/journal-snapshot" && cp -R bot/journal/. "$RUNNER_TEMP/journal-snapshot/"
+          bash scripts/own_journal_files.sh "$RUNNER_TEMP/journal-snapshot"
           git add bot/journal/
+          # 1: it matched something it may not reword. The next pass withholds just that row.
           set +e; python scripts/journal_leak_guard.py --redact-model-output bot/journal/; status=$?; set -e
-          if [ "$status" -ne 0 ]; then git reset -q; exit "$status"; fi
+          if [ "$status" -gt 1 ]; then git reset -q; exit "$status"; fi
           # [ADDED 2026-09-09] A deny-list hit in a protected field withholds THAT row / trace
           # from the public journal (kept in the artifact) and never fails the run: the
           # forecast was submitted long before this step, and the operator's rule is that
@@ -305,6 +329,10 @@ jobs:
           path: ${{ runner.temp }}/journal-snapshot/
           retention-days: 90
 
+      - name: Pick out what this run wrote
+        if: ${{ (failure() || cancelled()) && steps.scan.outcome == 'success' }}
+        run: bash scripts/own_journal_files.sh "$RUNNER_TEMP/unpublished-journal"
+
       - name: Preserve journal on publish failure
         # A leak-guard match, push failure, or the 110-minute kill must block PUBLICATION,
         # not destroy the evidence: a submitted forecast with no journal line anywhere
@@ -315,16 +343,19 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: unpublished-journal-${{ github.run_id }}
-          path: bot/journal/
+          path: ${{ runner.temp }}/unpublished-journal/
           retention-days: 30
 
       - name: Ops alerts (budget waived/reached, expensive question)
-        # Never fails the job. One standing issue; every alert batch is a comment on it.
+        # One standing issue; every alert batch is a comment on it. Red if it could not be sent.
         if: ${{ always() }}
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          QUARANTINED: ${{ steps.commit.outputs.quarantined }}
         run: |
+          if [ "$QUARANTINED" = true ]; then
+            echo "The leak guard withheld a journal row: it is in this run's withheld-journal artifact for 90 days." >> "$OPS_ALERTS_FILE"
+          fi
           [ -s "$OPS_ALERTS_FILE" ] || { echo "no ops alerts"; exit 0; }
           title="Tournament bot ops alert"
           # A rejected credential gets its own issue: buried in a long-open thread, a revoked
@@ -337,15 +368,21 @@ jobs:
         # An unattended cron fails silently otherwise — and "the subscription step failed
         # so the metered fallback quietly took the whole workload" is invisible in a green
         # job. While the alert issue stays open, new trouble is a comment on it, at most hourly.
-        if: ${{ always() && (failure() || steps.primary.outcome == 'failure') }}
+        if: ${{ always() && (failure() || cancelled() || steps.primary.outcome == 'failure') }}
         env:
           GH_TOKEN: ${{ github.token }}
+          SCAN: ${{ steps.scan.outcome }}
+          JOB: ${{ job.status }}
           PRIMARY_OUTCOME: ${{ steps.primary.outcome }}
         run: |
           {
             echo "Automated alert from the hourly tournament workflow."
             echo
-            if [ "$PRIMARY_OUTCOME" = "failure" ]; then
+            if [ "$SCAN" = "failure" ]; then
+              echo "The credential scan stopped this run's journal from being published. Forecasts were submitted; their numbers are in the log. Check which key the scan names, and replace it."
+            elif [ "$JOB" = "cancelled" ]; then
+              echo "The run was stopped: its 110 minutes ran out, or somebody cancelled it."
+            elif [ "$PRIMARY_OUTCOME" = "failure" ]; then
               echo "The subscription step failed — the OpenRouter fallback may have covered the batch (check openrouter.ai/activity). Common causes: expired CLAUDE_CODE_OAUTH_TOKEN, subscription session limit, a per-question failure that exits nonzero."
             else
               echo "The workflow failed — check the run logs (Metaculus API change? leak-guard block? journal push conflict?)."
