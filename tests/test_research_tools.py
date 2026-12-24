@@ -12,8 +12,8 @@ import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import quote, urlunsplit
 from typing import Any
+from urllib.parse import quote, urlunsplit
 
 import pytest
 
