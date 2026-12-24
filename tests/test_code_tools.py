@@ -58,7 +58,7 @@ def test_the_fallback_reaches_its_relay_and_nothing_else_here(tmp_path: Path):
     assert "127.0.0.1" not in box["network"]["deniedDomains"]  # box.mjs refuses its other ports
     assert "localhost" in box["network"]["deniedDomains"]
     [login] = [e for e in box["credentials"]["envVars"] if e["mode"] == "mask"]
-    assert login["injectHosts"] == ["127.0.0.1:4100"]
+    assert login["injectHosts"] == ["127.0.0.1"]  # compared without a port
 
 
 def test_nothing_waits_for_an_approval(tmp_path: Path):

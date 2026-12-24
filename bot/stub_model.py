@@ -13,14 +13,16 @@ from collections.abc import Sequence
 from typing import Any
 
 
-def serve(steps: Sequence[tuple[str, dict[str, Any]]]) -> str:
-    """Start it on a free local port and return its address. A step is (tool, input)."""
+def serve(steps: Sequence[tuple[str, dict[str, Any]]], logins: set[str]) -> str:
+    """Start it on a free local port and return its address. A step is (tool, input). Every
+    login it is sent is added to ``logins``."""
 
     class Stub(http.server.BaseHTTPRequestHandler):
         def log_message(self, *args: Any) -> None:
             pass
 
         def do_POST(self) -> None:
+            logins.add(self.headers.get("authorization") or "")
             body = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)))
             done = sum(part.get("type") == "tool_result" for message in body.get("messages", [])
                        if isinstance(message["content"], list) for part in message["content"])

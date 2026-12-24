@@ -185,7 +185,8 @@ def box_rules(config: Path, env: dict[str, str], workdir: Path) -> dict[str, Any
     relay = urlsplit(env.get("ANTHROPIC_BASE_URL", ""))
     model = f"{relay.hostname}:{relay.port}" if relay.hostname else MODEL_HOST
     denied = {*asked["deny_domains"], *LOCAL_HOSTS, *own_addresses()} - {relay.hostname}
-    logins = [{"name": n, "mode": "mask", "injectHosts": [model]}
+    # Named without its port: the runtime compares this with the host alone.
+    logins = [{"name": n, "mode": "mask", "injectHosts": [relay.hostname or MODEL_HOST]}
               for n in MODEL_LOGINS if env.get(n)]
     hidden = set(asked["secrets"]) - {login["name"] for login in logins}
     log = side / "calls.jsonl"
@@ -227,8 +228,7 @@ def run_environment(workdir: Path) -> dict[str, str]:
     path = os.pathsep.join(filter(None, [str(research) if research.is_dir() else "",
                                          os.environ.get("PATH", "")]))
     return {"PATH": path, "HOME": str(home), "TMPDIR": str(tmp), "CLAUDE_CODE_TMPDIR": str(tmp),
-            "CLAUDE_CONFIG_DIR": str(conf), "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
-            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
+            "CLAUDE_CONFIG_DIR": str(conf), "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}
 
 
 def enabled(agent_cmd: str) -> bool:
@@ -468,9 +468,10 @@ def selftest() -> int:
     steps = [*steps, ("Bash", {"command": links}),
              ("Write", {"file_path": str(work / "write"), "content": "x"}), *refused]
     # The stand-in model listens on this machine, as the OpenRouter relay does.
+    logins: set[str] = set()
     env = {**run_bot.agent_environment(), **run_environment(work),
            "ANTHROPIC_AUTH_TOKEN": uuid.uuid4().hex,
-           "ANTHROPIC_BASE_URL": stub_model.serve(steps)}
+           "ANTHROPIC_BASE_URL": stub_model.serve(steps, logins)}
     values = [v for v in (env["ANTHROPIC_AUTH_TOKEN"], *(os.environ[n] for n in hidden))
               if len(v) >= 8]
     (work / "probe.py").write_text(
@@ -515,6 +516,11 @@ def selftest() -> int:
     found += [f"allowed {c['tool']} {c['input']}" for c in calls[-len(refused):] if c["ok"]]
     if len(calls[len(ORDINARY) + 1]["output"]) < 50_000:
         found.append(f"long output was cut to {len(calls[len(ORDINARY) + 1]['output'])}")
+    if logins != {f"Bearer {env['ANTHROPIC_AUTH_TOKEN']}"}:
+        found.append("the model was not sent the real login in place of the stand-in")
+    used = run_bot.take_tool_calls(side / "calls.jsonl")
+    if used.get("fetch_raw") != 1 or used.get("fetch_raw_failed") != 3:
+        found.append(f"the page tool's calls were not logged: {used}")
     if any(v in text for v in values for text in (done.stdout, alone.stdout)):
         found.append("a credential's VALUE appeared in the output")
     mark = f"sleep {uuid.uuid4().int % 10**6 + 10**6}"  # a time nothing else here sleeps for
