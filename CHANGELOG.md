@@ -70,6 +70,14 @@ and mirror `.claude-plugin/plugin.json`.
   Metaculus altogether; live runs may read it.
 
 ### Changed
+- **Runs are told to leave a little past an open end of the range**, 0.5% to 1%, unless something
+  physical rules it out. They used to leave it blank when they saw no mechanism, and a blank is
+  submitted as 0.1%. Since that advice went live on 9 August, results landed past 2 of 212 blank
+  ends (0.9%), at -147 and -142. No other kind of near-certain claim came out wrong too often.
+  Counting those blanks as 0.5% would have scored +0.3 a number question (90% -0.3 to +1.0): a
+  small gain, not a proven one. `fsj.py curve` says the same when a simulation leaves an end
+  nearly empty. It is advice; the number a run gives is what is submitted.
+- A run may say 0 past a closed end of the range. That is right, but it was sent back for repair.
 - **The forecasting model is Claude Opus 5.6** (`AGENT_MODEL`), still at `high`, with the CLI
   pinned at 2.1.354 (5.6 needs it) in every workflow except Manifold's. Tested on ten open
   questions, three runs each, subscription, no failures in 90 runs:

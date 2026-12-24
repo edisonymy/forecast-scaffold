@@ -246,10 +246,9 @@ For multiple_choice (probabilities over the EXACT option labels given, summing t
 ```
 For numeric/discrete/date (strictly increasing, strictly inside the stated bounds; for date
 questions the values are unix timestamps in seconds, matching the bounds given). Optionally
-include "expected_value" (your mean/EV point estimate, same units), and — only where the
-Bounds section says that bound is OPEN, and only when you can name the mechanism — the
-escape masses "p_below_lower" and/or "p_above_upper" (omit the one you are not declaring;
-the example shows an upper escape priced at 8%, see the Bounds section for how to price it).
+include "expected_value" (your mean/EV point estimate, same units). Where the Bounds section
+says a bound is OPEN, give its escape mass, "p_below_lower" or "p_above_upper" (the example
+shows an upper escape priced at 8%, see the Bounds section for how to price it).
 On a research run, state "dispersion_90_10" BEFORE you tune percentiles: the 10-90 width,
 in question units, that your OWN dispersion analysis implies (reference-class SD x 2.56,
 realized vol scaled to the horizon, the historical spread of the quantity) — and name that
@@ -653,8 +652,10 @@ def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | N
             "can sit outside it: if the latest value or the best estimate is already past a "
             "bound, more than half belongs there. Check the units and the resolution source "
             "first, then give the number you believe. "
-            "Omit a field where you see no such mechanism, and never declare mass "
-            "past a CLOSED bound — that is an invalid payload."
+            "Where you see no such mechanism, still give 0.005 to 0.01 unless something physical "
+            "rules it out: results landed past 2 of the 212 open ends our runs left blank "
+            "(0.9%), and a blank is submitted as 0.1%. Never declare mass past a CLOSED bound — "
+            "that is an invalid payload."
         )
     if crowd is not None:
         parts.append(f"\n## Community prediction (at fetch time)\n{crowd}")
@@ -1215,6 +1216,15 @@ def _as_float(value: Any) -> float | None:
         return result if math.isfinite(result) else None
     except (TypeError, ValueError, OverflowError):
         return None
+
+
+def declared_escapes(payload: dict[str, Any], question: dict[str, Any]) -> list[float | None]:
+    """An accepted run's out-of-range chances, [below, above]. Past a closed bound it can only
+    have said 0, which counts as saying nothing: averaged with silent runs, which count as
+    0.01, a 0 there would put mass where the outcome cannot land."""
+    return [_as_float(payload.get(name)) if question.get(bound) else None
+            for name, bound in (("p_below_lower", "open_lower_bound"),
+                                ("p_above_upper", "open_upper_bound"))]
 
 
 #: What "one answer" means per question type, for the multi-run tier line below. Binary is
@@ -2351,10 +2361,7 @@ def collect_runs(
                 state.run_percentiles.append(
                     {str(k): float(v) for k, v in candidate["percentiles"].items()}
                 )
-                state.run_escapes.append([
-                    _as_float(candidate.get("p_below_lower")),
-                    _as_float(candidate.get("p_above_upper")),
-                ])
+                state.run_escapes.append(declared_escapes(candidate, question))
             shown = (f"median {state.run_percentiles[-1]['50']:.4g}" if qtype in CONTINUOUS
                      else f"top {max(state.run_probabilities[-1].values()):.2f}")
             print(f"  angle {letter}: {shown}{blind_tag}")
