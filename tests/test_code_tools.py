@@ -36,7 +36,10 @@ def test_the_box_opens_the_internet_and_hides_everything_else(tmp_path: Path):
             "10.1.0.4"} <= set(box["network"]["deniedDomains"])
     files = box["filesystem"]
     assert {str(Path.home()), str(run_bot.ROOT), tempfile.gettempdir()} <= set(files["denyRead"])
-    assert files["allowRead"][:2] == [str(tmp_path / "work"), str(tmp_path)]
+    # Its folder or the log itself in this list would make the log read-only.
+    assert files["allowRead"][0] == str(tmp_path / "work")
+    assert str(tmp_path / "settings.json") in files["allowRead"]
+    assert not {str(tmp_path), str(tmp_path / "calls.jsonl")} & set(files["allowRead"])
     assert str(run_bot.ROOT) not in files["allowRead"]
     # The rules, the settings and the lookup tool of its next attempt are not a run's to change.
     assert files["allowWrite"] == [str(tmp_path / "work"), str(tmp_path / "calls.jsonl")]
