@@ -92,7 +92,8 @@ and a page can try to steer the code it writes, so the whole session runs in a b
 sandbox runtime, started by `bot/box/box.mjs` under rules from `bot/code_tools.py`. Not in the box:
 
 - the model login. The session holds a stand-in; the real one is swapped in outside, only on
-  requests to `api.anthropic.com` (or, on OpenRouter, to the relay on this machine);
+  requests to `api.anthropic.com` (or, on OpenRouter, to the relay on this machine), and there
+  only as the whole login header: anywhere else a reply could repeat it to the run;
 - every other credential, the checkout, the bot's journal, the files of the question's other runs;
 - this machine's own services and its cloud host's;
 - `metaculus.com` in a test (dry) run, or the whole blind list in a blind one. A live run may
@@ -107,10 +108,18 @@ It needs Linux with bubblewrap, socat, ripgrep and node; `.github/actions/code-s
 runner. Without them, or if the box does not start, the run keeps its read-only tools and
 an ops alert says so: there is no unsandboxed fallback, and no forecast is lost. The trace
 counts commands (`usage.bash`, `bash_failed`) and keeps the code and its output, clipped
-(`calculations`). A command the CLI would ask about is approved automatically: nobody is there
-to answer, and the sandbox, not the question, is the wall. `python bot/code_tools.py --selftest`
-tries every wall from the inside and checks that ordinary commands are not refused. A stand-in
-plays the model (`bot/stub_model.py`), so it needs no login; CI and `bot-test.yml` run it.
+(`calculations`).
+
+Inside the box a run is in Claude Code's auto mode: a second model stops a command that looks
+harmful, and nobody is asked. Of 103 commands from live runs, 23 of which the previous setup had
+refused, it refused one: a deletion, which `CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT` then let it
+judge and pass. A question the CLI still raises, as it does when auto mode has refused several
+times in a row, is answered yes by a hook. Each run's refusals are counted (`usage.refused`): if
+they stop being rare, `UNASKED` in `bot/code_tools.py` runs everything. The box holds either way.
+
+`python bot/code_tools.py --selftest` tries every wall from the inside and checks that ordinary
+commands are not refused. A stand-in plays the model (`bot/stub_model.py`), so it needs no login;
+CI and `bot-test.yml` run it.
 
 ## Tiers and pooling
 

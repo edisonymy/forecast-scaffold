@@ -953,6 +953,8 @@ def _usage_summary(envelope: dict[str, Any]) -> dict[str, Any]:
         "web_search": searches or tools.get("web_search_requests", searches),
         "cost_usd_envelope": envelope.get("total_cost_usd"),
         "duration_api_ms": envelope.get("duration_api_ms"),
+        # Tool calls the CLI refused to run: should stay near none.
+        "refused": len(envelope.get("permission_denials") or []),
     }
 
 

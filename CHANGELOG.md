@@ -10,7 +10,9 @@ and mirror `.claude-plugin/plugin.json`.
 - **The whole research session runs in a box, with a stand-in for its login** (`bot/box/`,
   Anthropic's sandbox runtime). Only its shell commands were boxed before: the session's own
   process stood outside, holding the model login, beside the checkout. The real login is now
-  swapped in outside the box, only on requests to the model's own address. The box's packages
+  swapped in outside the box, only on requests to the model's own address and only as the login
+  header: the runtime by itself also swaps it into message text, where a reply could repeat it.
+  Commands run in Claude Code's auto mode, and refusals are counted. The box's packages
   and the runs' Python packages are locked by hash, and the bot's Python never loads the latter.
 
 ### Added

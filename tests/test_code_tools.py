@@ -66,7 +66,8 @@ def test_the_fallback_reaches_its_relay_and_nothing_else_here(tmp_path: Path):
 
 def test_nothing_waits_for_an_approval(tmp_path: Path):
     tokens, settings = launch(tmp_path)
-    assert code_tools.UNASKED in tokens
+    assert tokens[tokens.index("--permission-mode") + 1] == "auto"
+    assert not set(code_tools.UNASKED) & set(tokens)
     [rule] = settings["hooks"]["PermissionRequest"]
     echo, said = shlex.split(rule["hooks"][0]["command"])
     assert echo == "echo" and json.loads(said) == code_tools.APPROVE
@@ -224,7 +225,7 @@ def test_a_box_that_will_not_start_costs_the_shell_not_the_forecast(
     text, _, _ = run_bot.run_agent(
         shlex.join(launch(tmp_path)[0]), "q", None, 10, workdir=tmp_path)
     assert text == ANSWER and len(launched) == 2
-    assert launched[1][0] == "claude" and code_tools.UNASKED not in launched[1]
+    assert launched[1][0] == "claude" and "--permission-mode" not in launched[1]
     assert "Bash" not in launched[1][launched[1].index("--allowed-tools") + 1]
     assert code_tools.unavailable()  # later runs in this process do not try again
     assert "ops alert" in capsys.readouterr().out

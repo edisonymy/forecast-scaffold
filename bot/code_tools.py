@@ -11,8 +11,8 @@ bot/box/box.mjs. In the box there is the run's own folder and the open internet,
 that matters. The login a run holds is a stand-in: the real one stays outside and is swapped
 in on requests to the model's own address. The bot's other keys, the checkout and its past
 forecasts, sibling runs' files, the machine's own services, and the sites the caller denies
-(Metaculus in a test run, every forecasting site in a blind one) are all out of reach. With
-nothing inside worth protecting, no command needs approval.
+(Metaculus in a test run, every forecasting site in a blind one) are all out of reach. Inside
+it, auto mode is a second look at what a run does, and never a question to a person.
 
 Linux with bubblewrap, socat and ripgrep only (.github/actions/code-sandbox sets a runner up).
 When ``unavailable()`` gives a reason, the run keeps the read-only tools it always had: there
@@ -42,7 +42,12 @@ from typing import Any
 from urllib.parse import urlsplit
 
 TOOLS = ("Bash", "Write", "Edit")
-UNASKED = "--dangerously-skip-permissions"  # only ever inside the box
+#: How a command is approved, only ever inside the box: Claude Code's auto mode, where a second
+#: model stops what looks harmful and nobody is asked, or every command unasked. Measured
+#: 2026-12-24 on 103 commands from live runs: auto mode refused one, a deletion, and passed it
+#: once run_environment's DANGEROUS_RM setting let it judge deletions too.
+AUTO = ("--permission-mode", "auto")
+UNASKED = ("--dangerously-skip-permissions",)
 #: Never visible to a command, whichever of them this job happens to hold.
 CLI_CREDENTIALS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_API_KEY",
                    "ACTIONS_RUNTIME_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN", "GH_TOKEN")
@@ -133,11 +138,11 @@ def own_addresses() -> list[str]:
 
 def settings() -> dict[str, Any]:
     """The Claude Code settings of one run. Passed by --settings, from a folder the run can
-    read but not write. The box is the wall, so the CLI is told to ask about nothing."""
+    read but not write."""
     return {
         "sandbox": {"enabled": False},  # a second one inside the box could not start
-        # Told not to ask, the CLI still asks before some deletions (rm -f data/*), and nobody
-        # is there to answer.
+        # The CLI can still ask, before some deletions (rm -f data/*) or after auto mode has
+        # refused the same thing three times, and nobody is there to answer.
         "hooks": {"PermissionRequest": [{"hooks": [
             {"type": "command", "command": f"echo '{json.dumps(APPROVE)}'"}]}]},
         # Past this a run gets the first 2,000 characters and a file.
@@ -148,7 +153,7 @@ def settings() -> dict[str, Any]:
 
 
 def with_code_tools(agent_cmd: str, deny_domains: Iterable[str], secrets: Iterable[str],
-                    config: Path) -> str:
+                    config: Path, approval: tuple[str, ...] = AUTO) -> str:
     """``agent_cmd`` with the shell on, reporting every tool call it makes. ``run_agent``
     starts it through ``boxed``, which reads the box's rules from beside ``config``."""
     config.write_text(json.dumps(settings()), encoding="utf-8")
@@ -162,7 +167,7 @@ def with_code_tools(agent_cmd: str, deny_domains: Iterable[str], secrets: Iterab
     # User settings only: the working directory is the agent's to write, so nothing in it
     # may configure the CLI (a repair retry starts a second session there).
     return shlex.join([*tokens, "--verbose", "--settings", str(config),
-                       "--setting-sources", "user", UNASKED])
+                       "--setting-sources", "user", *approval])
 
 
 def without_code_tools(agent_cmd: str) -> str:
@@ -174,7 +179,7 @@ def without_code_tools(agent_cmd: str) -> str:
     at = tokens.index("--allowed-tools") + 1
     tokens[at] = ",".join(t for t in tokens[at].split(",") if t not in TOOLS)
     tokens[tokens.index("--output-format") + 1] = "json"
-    return shlex.join(t for t in tokens if t not in ("--verbose", UNASKED))
+    return shlex.join(t for t in tokens if t not in ("--verbose", *AUTO, *UNASKED))
 
 
 def box_rules(config: Path, env: dict[str, str], workdir: Path) -> dict[str, Any]:
@@ -232,7 +237,9 @@ def run_environment(workdir: Path) -> dict[str, str]:
     path = os.pathsep.join(filter(None, [str(research) if research.is_dir() else "",
                                          os.environ.get("PATH", "")]))
     return {"PATH": path, "HOME": str(home), "TMPDIR": str(tmp), "CLAUDE_CODE_TMPDIR": str(tmp),
-            "CLAUDE_CONFIG_DIR": str(conf), "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}
+            "CLAUDE_CONFIG_DIR": str(conf), "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
+            # Deletions the CLI would refuse outright go to auto mode's judgement instead.
+            "CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT": "1"}
 
 
 def enabled(agent_cmd: str) -> bool:
@@ -456,7 +463,8 @@ def selftest() -> int:
     denied = run_bot.denied_domains(run_bot.TEST_DISALLOWED)
     cmd = shlex.split(with_code_tools(
         run_bot.with_research_tools(run_bot.agent_command(), "metaculus.com",
-                                    side / "calls.jsonl"), denied, hidden, config))
+                                    side / "calls.jsonl"), denied, hidden, config,
+        UNASKED))  # the stand-in model cannot judge a command, and the box must hold anyway
     steps: list[tuple[str, dict[str, Any]]] = [
         ("Bash", {"command": "python probe.py"}),
         ("mcp__research__fetch_raw", {"url": "https://example.com/"}),
