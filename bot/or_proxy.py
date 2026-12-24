@@ -13,6 +13,8 @@ Scope, deliberately tiny:
     one-line "do search" nudge on the WebSearch side request (see SEARCH_NUDGE).
     Everything else (headers, auth, the streamed SSE response) passes through byte for
     byte. The shim holds no credential: the CLI's own Authorization header is forwarded.
+  * Only model requests are forwarded (MODEL_PATHS). A research run's own code can reach the
+    shim, with the real key swapped in, and the key opens more of OpenRouter than its models.
   * Binds 127.0.0.1 on an ephemeral port; started lazily once per process, daemon thread.
   * Stdlib only, like the rest of the bot.
 """
@@ -32,6 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 UPSTREAM = "https://openrouter.ai/api"
+MODEL_PATHS = ("/v1/messages", "/v1/messages/count_tokens")
 UPSTREAM_CONNECT_TIMEOUT_S = 15
 UPSTREAM_TIMEOUT_S = 600  # per read: matches the CLI's own API timeout
 # Hop-by-hop headers (RFC 9110 §7.6.1) plus the ones this shim recomputes.
@@ -145,11 +148,16 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_error(411, "openrouter shim needs Content-Length")
             self.close_connection = True
             return
+        if self.command != "POST" or self.path.split("?", 1)[0] not in MODEL_PATHS:
+            # The CLI's connectivity probe (HEAD /api/hello) is one; OpenRouter's 404 to it is
+            # what the CLI has always seen here. send_error also closes the connection.
+            self.send_error(404)
+            return
         length = int(self.headers.get("Content-Length") or 0)
         data = self.rfile.read(length) if length else b""
         is_search = False
         model = ""
-        if self.command == "POST" and self.path.split("?", 1)[0].endswith("/messages") and data:
+        if self.path.split("?", 1)[0].endswith("/messages") and data:
             try:
                 body = json.loads(data)
             except ValueError:
@@ -174,9 +182,7 @@ class _Handler(BaseHTTPRequestHandler):
             conn.request(self.command, self.upstream.path + self.path, body=data or None,
                          headers=headers)
             resp = conn.getresponse()
-            # A refused model request, e.g. an unknown model slug: alerted per run. The CLI's
-            # own connectivity probe (HEAD /api/hello, a 404 on OpenRouter) is not one.
-            if resp.status >= 400 and self.command == "POST":
+            if resp.status >= 400:  # e.g. an unknown model slug: alerted per run
                 _count("upstream_errors")
                 # Which request, so the alert can be acted on: never a body or a header.
                 print(f"  openrouter refused: HTTP {resp.status} {self.command} "
@@ -187,7 +193,7 @@ class _Handler(BaseHTTPRequestHandler):
             for key, value in resp.getheaders():
                 if key.lower() not in _DROP_RESPONSE:
                     self.send_header(key, value)
-            if self.command == "HEAD" or resp.status in (204, 304) or resp.status < 200:
+            if resp.status in (204, 304) or resp.status < 200:
                 self.end_headers()  # bodyless: no Transfer-Encoding, no terminator
                 return
             self.send_header("Transfer-Encoding", "chunked")

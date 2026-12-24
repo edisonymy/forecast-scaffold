@@ -161,6 +161,12 @@ def test_only_a_refused_model_request_counts_as_an_upstream_error(
         with pytest.raises(urllib.error.HTTPError):
             urllib.request.urlopen(probe, timeout=10)
         assert or_proxy.stats()["upstream_errors"] == before
+        # A run's own code can call the shim too: the key must open nothing but the model.
+        for path in ("/v1/key", "/v1/messages/../key", "/v1/chat/completions"):
+            other = urllib.request.Request(or_proxy.base_url() + path, data=b"{}")
+            with pytest.raises(urllib.error.HTTPError) as refused:
+                urllib.request.urlopen(other, timeout=10)
+            assert refused.value.code == 404 and or_proxy.stats()["upstream_errors"] == before
         body = json.dumps({"model": "anthropic/no-such-model", "messages": []}).encode()
         call = urllib.request.Request(or_proxy.base_url() + "/v1/messages", data=body)
         with pytest.raises(urllib.error.HTTPError):
