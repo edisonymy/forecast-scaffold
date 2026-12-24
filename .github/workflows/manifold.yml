@@ -60,7 +60,7 @@ jobs:
         # Same pinned CLI as bot.yml: an unattended cron must not pick up a broken or
         # compromised release mid-flight. Bump deliberately, then watch one run.
         run: |
-          pip install -e .
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/src" >> "$GITHUB_ENV"
           npm install -g @anthropic-ai/claude-code@2.1.280
 
       - name: Run Manifold bot

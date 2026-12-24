@@ -391,7 +391,7 @@ def test_no_job_that_holds_a_key_builds_a_package() -> None:
         text = path.read_text(encoding="utf-8")
         jobs = re.split(r"^  (?=[\w-]+:$)", text.split("\njobs:\n")[1], flags=re.M)
         for job in jobs:
-            if "secrets." in job and path.name != "manifold.yml":  # shut down
+            if "secrets." in job:
                 assert "pip install -e" not in job, path.name
 
 
