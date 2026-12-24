@@ -95,7 +95,7 @@ sandbox runtime, started by `bot/box/box.mjs` under rules from `bot/code_tools.p
   requests to `api.anthropic.com` (or, on OpenRouter, to the relay on this machine), and there
   only as the whole login header: anywhere else a reply could repeat it to the run;
 - every other credential, the checkout, the bot's journal, the files of the question's other runs;
-- this machine's own services and its cloud host's;
+- this machine's own services, its cloud host's, and private networks;
 - `metaculus.com` in a test (dry) run, or the whole blind list in a blind one. A live run may
   read Metaculus; its brief says another forecast is evidence, not an answer to defer to.
 
