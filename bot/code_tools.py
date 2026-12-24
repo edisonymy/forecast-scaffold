@@ -199,7 +199,7 @@ def read_stream(stdout: str) -> tuple[str, list[dict[str, Any]]]:
     result; the answer is the last one that carries a fenced block, the totals the last."""
     results: list[dict[str, Any]] = []
     calls: dict[str, dict[str, Any]] = {}
-    for line in stdout.splitlines():
+    for line in stdout.split("\n"):  # not splitlines(): it also breaks inside a JSON string
         try:
             event = json.loads(line)
         except ValueError:

@@ -42,6 +42,9 @@ and mirror `.claude-plugin/plugin.json`.
   digit. Both now go back to the agent for a corrected answer. `tests/test_platform_rules.py`
   sends random and malformed answers down the bot's real path and holds the result to Metaculus's
   own rules.
+- A page's unusual line break (U+2028, U+2029 or U+0085), copied into a command's output or an
+  answer, cut that event of the CLI's stream in two: the call dropped out of the trace, or the
+  whole run was lost. The stream is now split at newlines only.
 
 ### Removed
 - **Hard limits on what a forecast may say.** Runs now get advice instead, and the harness
