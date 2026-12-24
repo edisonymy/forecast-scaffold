@@ -1,23 +1,23 @@
 name: Code sandbox
 description: >-
-  What bot/code_tools.py needs on an Ubuntu runner: bubblewrap and socat, permission for
-  bubblewrap to create user namespaces, and the Python packages. Callers set
-  continue-on-error: without it the bot forecasts with its read-only tools.
+  What bot/code_tools.py needs on an Ubuntu runner: Anthropic's sandbox runtime with
+  bubblewrap, socat and ripgrep, permission for bubblewrap to create user namespaces, and
+  the runs' Python packages. Callers set continue-on-error: without it the bot forecasts with its read-only tools.
 runs:
   using: composite
   steps:
     - shell: bash
       run: |
         sudo apt-get update -qq
-        sudo apt-get install -y -qq --no-install-recommends bubblewrap socat > /dev/null
-        # Claude Code nests a second namespace inside bubblewrap's. Ubuntu's stock profile
+        sudo apt-get install -y -qq --no-install-recommends bubblewrap socat ripgrep > /dev/null
+        # The runtime nests a second namespace inside bubblewrap's. Ubuntu's stock profile
         # lets bubblewrap start but strips that inner one, so test the nesting itself.
         nested() {
           bwrap --unshare-all --ro-bind / / --proc /proc --dev /dev \
             unshare --user --map-root-user --mount true
         }
         if ! nested; then
-          # Claude Code's documented profile, in place of the stock one.
+          # The documented profile, in place of the stock one.
           stock=/etc/apparmor.d/bwrap-userns-restrict
           if [ -e "$stock" ]; then sudo apparmor_parser -R "$stock" && sudo rm "$stock"; fi
           sudo tee /etc/apparmor.d/bwrap > /dev/null <<'PROFILE'
@@ -37,5 +37,11 @@ runs:
         fi
         nested
     - shell: bash
+      # Both by hash, and neither runs an install script. The box's packages hold the real login.
+      # The research packages do not belong anywhere near it, so they get a Python of their own:
+      # the bot's never loads them, and the runs' only ever starts inside the box.
       run: |
-        pip install --quiet --only-binary=:all: -r "$GITHUB_ACTION_PATH/../../../bot/code-requirements.txt"
+        npm ci --prefix "$GITHUB_ACTION_PATH/../../../bot/box" --ignore-scripts --omit=peer --no-fund --no-audit
+        python -m venv "$RUNNER_TOOL_CACHE/forecast-research"
+        "$RUNNER_TOOL_CACHE/forecast-research/bin/pip" install --quiet --only-binary=:all: \
+          --require-hashes -r "$GITHUB_ACTION_PATH/../../../bot/code-requirements.txt"

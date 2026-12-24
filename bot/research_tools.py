@@ -16,10 +16,12 @@ result.isError=true, never a protocol error.
 from __future__ import annotations
 
 import argparse
+import base64
 import contextlib
 import http.client
 import ipaddress
 import json
+import os
 import re
 import socket
 import ssl
@@ -29,7 +31,7 @@ from collections.abc import Callable
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, NamedTuple
-from urllib.parse import quote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 DEFAULT_UA = "Mozilla/5.0 (compatible; research-fetch/1.0)"
 TIMEOUT, MAX_BYTES, MAX_REDIRECTS, HARD_CAP = 15.0, 3 * 1024 * 1024, 5, 60_000
@@ -72,6 +74,11 @@ def _send(scheme: str, ip: str, port: int, host: str, target: str,
           headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
     conn = (_PinnedHTTPS(ip, port, host) if scheme == "https"
             else http.client.HTTPConnection(ip, port, timeout=TIMEOUT))
+    return _exchange(conn, target, headers)
+
+
+def _exchange(conn: http.client.HTTPConnection, target: str,
+              headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
     deadline = time.monotonic() + TOTAL_TIMEOUT
     try:
         conn.request("GET", target, headers=headers)
@@ -86,10 +93,30 @@ def _send(scheme: str, ip: str, port: int, host: str, target: str,
         conn.close()
 
 
+def _send_by_proxy(scheme: str, ip: str, port: int, host: str, target: str,
+                   headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
+    """_send from inside the box (bot/box/box.mjs), which has no network or DNS of its own: the
+    box's proxy looks the name up, and refuses this machine's and private addresses."""
+    proxy = urlsplit(os.environ["HTTPS_PROXY"])
+    login = base64.b64encode(
+        f"{unquote(proxy.username or '')}:{unquote(proxy.password or '')}".encode()).decode()
+    at, name = (proxy.hostname or "", proxy.port), f"[{host}]" if ":" in host else host
+    conn: http.client.HTTPConnection
+    if scheme == "https":
+        conn = http.client.HTTPSConnection(*at, timeout=TIMEOUT,
+                                           context=ssl.create_default_context())
+        conn.set_tunnel(host, port, {"Proxy-Authorization": f"Basic {login}"})
+    else:
+        conn = http.client.HTTPConnection(*at, timeout=TIMEOUT)
+        target = f"http://{name}:{port}{target}"
+        headers = {**headers, "Proxy-Authorization": f"Basic {login}"}
+    return _exchange(conn, target, headers)
+
+
 class Net(NamedTuple):
     """Everything that touches the outside world, injectable for tests."""
 
-    resolve: Resolver = _resolve
+    resolve: Resolver | None = _resolve  # None: whoever sends also resolves and checks
     send: Sender = _send
     user_agent: str = DEFAULT_UA
 
@@ -155,12 +182,12 @@ def safe_get(url: str, deny: tuple[str, ...], net: Net) -> Response:
     for _ in range(MAX_REDIRECTS + 1):
         scheme, host, port, target = check_url(url, deny)
         try:
-            addrs = net.resolve(host, port)
+            addrs = net.resolve(host, port) if net.resolve else [""]
         except OSError as exc:
             raise ToolError(f"DNS lookup failed for {host}") from exc
         if not addrs:
             raise ToolError(f"DNS lookup returned nothing for {host}")
-        for addr in addrs:
+        for addr in addrs if net.resolve else []:
             check_address(addr)
         bracketed = f"[{host}]" if ":" in host else host
         headers = {"Host": bracketed if port in (80, 443) else f"{bracketed}:{port}",
@@ -437,7 +464,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     deny = tuple(d.strip().lower().removeprefix("*.").strip(".")
                  for d in args.deny_domains.split(",") if d.strip())
-    server = Server(deny, Path(args.log) if args.log else None, Net(user_agent=args.user_agent))
+    # SANDBOX_RUNTIME is the box's own mark on everything it runs.
+    net = (Net(None, _send_by_proxy, args.user_agent) if os.environ.get("SANDBOX_RUNTIME")
+           else Net(user_agent=args.user_agent))
+    server = Server(deny, Path(args.log) if args.log else None, net)
     if args.selftest:
         return selftest(server)
     if hasattr(sys.stdin, "reconfigure"):
