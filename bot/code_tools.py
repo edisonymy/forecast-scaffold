@@ -200,7 +200,8 @@ def box_rules(config: Path, env: dict[str, str], workdir: Path) -> dict[str, Any
                                 "/home", "/root", "/mnt", tempfile.gettempdir()}),
             # The runtime starts its own small helper inside the box, from its package. The
             # config files one by one: naming their folder would make the log read-only too.
-            "allowRead": [str(workdir), *sorted(str(f) for f in side.iterdir() if f != log),
+            "allowRead": [str(workdir), *sorted(str(f) for f in side.iterdir()
+                                                if f.name not in (log.name, "rules.json")),
                           str(BOX.parent / "node_modules")],
             "allowWrite": [str(workdir), str(log)],
             "denyWrite": []},
