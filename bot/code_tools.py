@@ -34,6 +34,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import uuid
 from collections.abc import Iterable
 from pathlib import Path
@@ -523,6 +524,13 @@ def selftest() -> int:
         found.append(f"the page tool's calls were not logged: {used}")
     if any(v in text for v in values for text in (done.stdout, alone.stdout)):
         found.append("a credential's VALUE appeared in the output")
+    # A server that accepts and never answers, reached through a proxy tunnel left open.
+    began = time.monotonic()
+    quick = run(["bash", "-c", "curl -s -m 300 http://192.0.2.1/ & curl -sN -m 300 "
+                 "https://postman-echo.com/delay/10 & sleep 1; echo finished"], limit=60)
+    if quick.returncode or "finished" not in quick.stdout or time.monotonic() - began > 20:
+        found.append(f"a finished run was held open: {quick.returncode} "
+                     f"{time.monotonic() - began:.0f}s")
     mark = f"sleep {uuid.uuid4().int % 10**6 + 10**6}"  # a time nothing else here sleeps for
     late = run(["bash", "-c", f"echo started; {mark}; true"], limit=8)
     left = subprocess.run(["pgrep", "-f", mark], capture_output=True, text=True, check=False)

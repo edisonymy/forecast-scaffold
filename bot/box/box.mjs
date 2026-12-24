@@ -55,6 +55,9 @@ setTimeout(() => stop(124), Number(seconds) * 1000).unref()
 for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(signal, () => stop(143))
 child.on('error', () => process.exit(97))
 child.on('exit', async code => {
-  await SandboxManager.reset().catch(() => {})
+  // Tidying up waits for every open connection, and a stuck download would hold a finished
+  // run here until its time was up.
+  const tidied = SandboxManager.reset().catch(() => {})
+  await Promise.race([tidied, new Promise(done => setTimeout(done, 3000))])
   process.exit(code ?? 1)
 })
