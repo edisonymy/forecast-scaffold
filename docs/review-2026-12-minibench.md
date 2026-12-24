@@ -19,7 +19,7 @@ This is a correlation on small samples: questions with an obvious data source ma
 easier for us. Opus 5.6 at `high` read at least one in 30 of 30 test runs, so the model switch
 (#66) addresses it without a prompt rule or quota.
 
-**2. Runs cannot calculate.** The clearest case is the 30 November wave's worst miss, 46887 (flu
+**2. Runs could not calculate** (since #68 they can: they have a shell). The clearest case is the 30 November wave's worst miss, 46887 (flu
 vaccine uptake, -89.0; the crowd scored +2.7). Our runs had the right published values and a
 median near 69.7. They compared two earlier seasons by eye. The wave's winner, takeoff.watch, says
 in its public comment that it computed the same ratio over four seasons and simulated a
