@@ -6,6 +6,14 @@
 # stranger's comment on ours, must not be able to keep an alert quiet.
 set -euo pipefail
 title=$1 body=$2 minutes=${3:-0}
+gh() {  # an alert must outlast a moment's trouble at GitHub
+  local try
+  for try in 1 2 3; do
+    command gh "$@" && return 0
+    [ "$try" -eq 3 ] || sleep "${ALERT_RETRY_SECONDS:-15}"
+  done
+  return 1
+}
 number=$(gh issue list --state open --search "in:title \"$title\" author:app/github-actions" \
   --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
 if [ -z "$number" ]; then

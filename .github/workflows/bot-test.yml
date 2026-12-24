@@ -117,6 +117,8 @@ jobs:
           else
             target=(--tournament "$INPUT_TOURNAMENT" --limit "$INPUT_LIMIT")
           fi
+          # What the bot prints quotes strangers: GitHub must not obey a command in it.
+          quiet=$(openssl rand -hex 16); echo "::stop-commands::$quiet"; trap 'echo "::$quiet::"' EXIT
           python bot/run_bot.py "${target[@]}" \
             --provider "${INPUT_PROVIDER:-subscription}" \
             --effort "${INPUT_EFFORT:-medium}" \
@@ -141,15 +143,13 @@ jobs:
 
       - name: Show journal
         if: ${{ always() && steps.scan.outcome == 'success' }}
-        run: cat bot/journal/forecasts.jsonl || true
+        run: |
+          quiet=$(openssl rand -hex 16); echo "::stop-commands::$quiet"; trap 'echo "::$quiet::"' EXIT
+          git diff --unified=0 -- bot/journal/forecasts.jsonl | grep '^+{' || true
 
       - name: Pick out what this run wrote
-        # The whole journal is 14 MB zipped, and stored artifacts may count toward the account's 500 MB.
         if: ${{ always() && steps.scan.outcome == 'success' }}
-        working-directory: bot/journal
-        run: |
-          mkdir -p "$RUNNER_TEMP/run-journal"
-          git ls-files -z --modified --others . | xargs -0r cp --parents -t "$RUNNER_TEMP/run-journal"
+        run: bash scripts/own_journal_files.sh "$RUNNER_TEMP/run-journal" HEAD
 
       - name: Upload journal and traces
         # A provider failure exits 75 and would otherwise hide the traces of the runs that
@@ -166,6 +166,7 @@ jobs:
         # --post backtests write to the gitignored backtests journal; print what they cost
         # and why (traces carry per-call token usage).
         run: |
+          quiet=$(openssl rand -hex 16); echo "::stop-commands::$quiet"; trap 'echo "::$quiet::"' EXIT
           tail -n 3 bot/journal/backtests.jsonl 2>/dev/null || true
           python - <<'PY'
           import glob, json, os

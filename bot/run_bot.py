@@ -87,7 +87,9 @@ PRIOR_FACTS_DEFAULT = False
 # --post backtests default here (gitignored) so a debugging run can never write records
 # into the public preregistration journal unless --journal names it explicitly (v0.4.8).
 BACKTEST_JOURNAL = ROOT / "bot" / "journal" / "backtests.jsonl"
-FENCED_JSON = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
+FENCED_JSON = re.compile(r"\s*(\{.*?\})\s*```", re.DOTALL)  # what follows an opening ```json
+# An answer is committed for good: the longest so far is 13,000 characters.
+MAX_ANSWER_CHARS = 200_000
 # Continuous question types: elicited as percentiles, submitted as a CDF. Metaculus `date`
 # questions are timestamp-scaled continuous questions and flow through the same path.
 CONTINUOUS = ("numeric", "discrete", "date")
@@ -402,10 +404,10 @@ def write_trace(path: Path, doc: dict[str, Any]) -> None:
     The cap is not cosmetic: these files are committed on every hourly run, so an
     runaway reasoning block would bloat the repo forever."""
     cap = MAX_TRACE_TEXT
-    blob = json.dumps(doc, ensure_ascii=False, indent=1)
+    blob = writable(json.dumps(doc, ensure_ascii=False, indent=1))
     while len(blob.encode("utf-8")) > MAX_TRACE_BYTES and cap > 400:
         cap //= 2
-        blob = json.dumps(_shrink_trace(doc, cap), ensure_ascii=False, indent=1)
+        blob = writable(json.dumps(_shrink_trace(doc, cap), ensure_ascii=False, indent=1))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(blob, encoding="utf-8")
 
@@ -1074,6 +1076,8 @@ def run_agent(
             _set_call_usage(_usage_summary(envelope))
             model = _primary_model(envelope.get("modelUsage"), agent_cmd)
             cost = float(envelope.get("total_cost_usd") or 0.0)
+            if not 0.0 <= cost < math.inf:
+                cost = 0.0  # a nan would switch the budget off
             if provider == "openrouter" and cost <= 0.0:
                 # Tournament production opts into strict metering and reserves the whole
                 # remainder before another paid subprocess. Shared benchmark/probe callers
@@ -1091,15 +1095,26 @@ def run_agent(
 
 
 def extract_json(text: str) -> dict[str, Any]:
-    matches = FENCED_JSON.findall(text)
-    if not matches:
+    # The last block. Each opening fence is tried once, so a long reply cannot stall the tick.
+    blocks = (FENCED_JSON.match(part) for part in reversed(text.split("```json")[1:]))
+    block = next(filter(None, blocks), None)
+    if block is None:
         raise ValueError("no fenced json block in agent output")
-    parsed = json.loads(matches[-1])
+    if len(block[1]) > MAX_ANSWER_CHARS:
+        raise ValueError(f"the fenced json block is over {MAX_ANSWER_CHARS:,} characters long")
+    parsed = json.loads(block[1])
     if not isinstance(parsed, dict):
         raise ValueError(
             f"fenced json payload must be an object, got {type(parsed).__name__}"
         )
-    return parsed
+    clean: dict[str, Any] = json.loads(writable(json.dumps(parsed, ensure_ascii=False)))
+    return clean
+
+
+def writable(text: str) -> str:
+    """Half an emoji (a lone surrogate) is valid JSON but cannot be written to a file: a
+    finished forecast must not be lost to one."""
+    return text.encode("utf-8", "replace").decode("utf-8")
 
 
 def mc_within_api_bounds(probs: dict[str, float]) -> dict[str, float]:
@@ -1823,6 +1838,9 @@ def forecast_question(
     if with_code and (reason := code_tools.unavailable()):
         with_code = False
         shell_alert(f"research runs have no shell this tick: {reason}")
+    elif with_code and code_tools.lacks_packages():
+        shell_alert("the research runs' Python has no pandas this tick: its packages did not "
+                    "install, though the runs are told they have them")
     specs: list[dict[str, Any]] = []
     for slot_index, letter in enumerate(run_angles, start=1):
         # Angle F is market-blind BY DESIGN even in sighted mode — the blind denylist on
@@ -2504,7 +2522,8 @@ def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
         )
     elif len(run_probabilities) > 1:
         state.probabilities_run1 = dict(run_probabilities[0])
-        pooled_probs = pool_mc(run_probabilities)
+        # Metaculus takes no option under 0.001, so no run may pull one down from below that.
+        pooled_probs = pool_mc([mc_within_api_bounds(run) for run in run_probabilities])
         # Name the leading option in the note: an MC pool has no single number to disclose,
         # and the option the pool actually leans on is the one a reader needs to check.
         lead = max(pooled_probs, key=lambda option: pooled_probs[option])
