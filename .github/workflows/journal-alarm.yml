@@ -70,19 +70,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          title="Bot alarm: journal silence"
-          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number,updatedAt --jq '.[0] // empty')
-          if [ -n "$existing" ]; then
-            # An open issue must not swallow later alarms: comment, at most once an hour.
-            number=$(echo "$existing" | python -c "import json,sys; print(json.load(sys.stdin)['number'])")
-            age_min=$(echo "$existing" | python -c "import json,sys,datetime as d; u=d.datetime.fromisoformat(json.load(sys.stdin)['updatedAt'].replace('Z','+00:00')); print(int((d.datetime.now(d.timezone.utc)-u).total_seconds()//60))")
-            if [ "$age_min" -ge 60 ]; then
-              gh issue comment "$number" --body "Still alarming: $(cat "$RUNNER_TEMP/alarm-reason.txt") — $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            else
-              echo "alarm issue #$number updated ${age_min}m ago — not commenting again yet"
-            fi
-            exit 0
-          fi
           {
             echo "Automated alert from the journal-alarm workflow."
             echo
@@ -94,4 +81,4 @@ jobs:
             echo
             echo "Close this issue once resolved — the next problem will open a fresh one."
           } > "$RUNNER_TEMP/alert-body.md"
-          gh issue create --title "$title" --body-file "$RUNNER_TEMP/alert-body.md"
+          bash scripts/raise_alert.sh "Bot alarm: journal silence" "$RUNNER_TEMP/alert-body.md" 60

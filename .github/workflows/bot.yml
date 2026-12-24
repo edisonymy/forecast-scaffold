@@ -99,9 +99,9 @@ jobs:
         # The CLI is pinned: an unattended hourly cron must not pick up a broken (or
         # compromised) release mid-season — the OpenRouter fallback runs the SAME binary,
         # so a bad release would take out both provider paths at once. Bump deliberately,
-        # then watch one run.
+        # then watch one run. The bot itself has no dependencies and finds its own source, so
+        # nothing is pip-installed here: a build would run the newest setuptools beside the keys.
         run: |
-          pip install -e .
           # Verify the CLI actually runs: on 2026-11-17 a slow (6 min) npm install left a
           # `claude` that failed with ENOEXEC and the whole tick was lost. Retry once.
           npm install -g @anthropic-ai/claude-code@2.1.354
@@ -224,19 +224,27 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Scan for credentials
+        # The leak guard's pattern list cannot know credential VALUES, but a steered run's
+        # visible output (sources, reasoning) lands in exactly the files published below. The
+        # uploads wait for this too: anyone signed in to GitHub can download an artifact of a
+        # public repository. This step runs no bot: the secrets are here only to be looked for.
+        id: scan
+        if: always()
+        env:
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python scripts/scan_for_secrets.py bot/journal -- METACULUS_TOKEN CLAUDE_CODE_OAUTH_TOKEN OPENROUTER_API_KEY
+
       - name: Commit journal (pre-registration)
         id: commit
         # always(): submitted forecasts must be committed even when a later question errored
         # or the run timed out — the journal commits even when forecasts look bad.
-        if: always()
+        if: ${{ always() && steps.scan.outcome == 'success' }}
         env:
           LEAK_PATTERNS: ${{ secrets.LEAK_PATTERNS }}
-          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           PUSH_TOKEN: ${{ github.token }}
-          # This step runs no bot: every secret here exists ONLY so the value scan below can
-          # look for it in the journal about to be published.
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           # Leak-guard the machine-generated journal BEFORE publishing it. The bot ingests
           # untrusted question text; a personal-data match must block the push, not just fail
@@ -268,14 +276,6 @@ jobs:
           git add -A bot/journal/
           set +e; python scripts/journal_leak_guard.py bot/journal/; status=$?; set -e
           if [ "$status" -ne 0 ]; then git reset -q; exit "$status"; fi
-          # The pattern list cannot know credential VALUES — but a prompt-injected agent's
-          # visible output (sources, reasoning) lands in exactly the files this step is
-          # about to publish. Check for the values themselves, fail-closed.
-          for secret in "$METACULUS_TOKEN" "$CLAUDE_CODE_OAUTH_TOKEN" "$OPENROUTER_API_KEY"; do
-            if [ -n "$secret" ] && grep -rqF -- "$secret" bot/journal/; then
-              echo "::error::a credential value appears in the journal — not publishing"; exit 3
-            fi
-          done
           git config user.name "forecast-scaffold-bot"
           git config user.email "bot@users.noreply.github.com"
           # Checkout ran with persist-credentials: false — authenticate only now, after the
@@ -298,7 +298,7 @@ jobs:
         # [ADDED 2026-09-09] the quarantine path above is green by design; the withheld
         # rows/traces live only here (pre-guard snapshot). Backfill by hand after narrowing
         # the deny-list: scripts/leak_patterns_tool.py, docs/HANDOVER.md.
-        if: ${{ always() && steps.commit.outputs.quarantined == 'true' }}
+        if: ${{ always() && steps.scan.outcome == 'success' && steps.commit.outputs.quarantined == 'true' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: withheld-journal-${{ github.run_id }}
@@ -311,7 +311,7 @@ jobs:
         # would be a hole in the public preregistration trail. cancelled() matters — a
         # job-timeout kill is a cancellation, not a failure, and it is the one path where
         # submitted-but-uncommitted journal lines can otherwise die with the runner.
-        if: ${{ failure() || cancelled() }}
+        if: ${{ (failure() || cancelled()) && steps.scan.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: unpublished-journal-${{ github.run_id }}
@@ -330,35 +330,18 @@ jobs:
           # A rejected credential gets its own issue: buried in a long-open thread, a revoked
           # subscription token ran every forecast on the fallback for 40h (2026-10-15).
           if grep -q "credential REJECTED" "$OPS_ALERTS_FILE"; then title="Tournament bot credential rejected"; fi
-          body="$(cat "$OPS_ALERTS_FILE")
-          Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then gh issue comment "$existing" --body "$body"
-          else gh issue create --title "$title" --body "$body"; fi
+          { cat "$OPS_ALERTS_FILE"; echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > "$RUNNER_TEMP/ops-body.md"
+          bash scripts/raise_alert.sh "$title" "$RUNNER_TEMP/ops-body.md"
 
       - name: Alert on trouble (one open issue, never hourly spam)
         # An unattended cron fails silently otherwise — and "the subscription step failed
         # so the metered fallback quietly took the whole workload" is invisible in a green
-        # job. While the alert issue stays open, nothing new is filed.
+        # job. While the alert issue stays open, new trouble is a comment on it, at most hourly.
         if: ${{ always() && (failure() || steps.primary.outcome == 'failure') }}
         env:
           GH_TOKEN: ${{ github.token }}
           PRIMARY_OUTCOME: ${{ steps.primary.outcome }}
         run: |
-          title="Tournament bot needs attention"
-          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number,updatedAt --jq '.[0] // empty')
-          if [ -n "$existing" ]; then
-            # [CHANGED 2026-09-22] An open issue used to swallow every later alert. Now each
-            # new trouble comments on it, at most once an hour so an outage is not spam.
-            number=$(echo "$existing" | python -c "import json,sys; print(json.load(sys.stdin)['number'])")
-            age_min=$(echo "$existing" | python -c "import json,sys,datetime as d; u=d.datetime.fromisoformat(json.load(sys.stdin)['updatedAt'].replace('Z','+00:00')); print(int((d.datetime.now(d.timezone.utc)-u).total_seconds()//60))")
-            if [ "$age_min" -ge 60 ]; then
-              gh issue comment "$number" --body "Still failing (primary outcome: $PRIMARY_OUTCOME): $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            else
-              echo "alert issue #$number updated ${age_min}m ago — not commenting again yet"
-            fi
-            exit 0
-          fi
           {
             echo "Automated alert from the hourly tournament workflow."
             echo
@@ -372,4 +355,4 @@ jobs:
             echo
             echo "Close this issue once resolved — the next problem will open a fresh one."
           } > "$RUNNER_TEMP/alert-body.md"
-          gh issue create --title "$title" --body-file "$RUNNER_TEMP/alert-body.md"
+          bash scripts/raise_alert.sh "Tournament bot needs attention" "$RUNNER_TEMP/alert-body.md" 60
