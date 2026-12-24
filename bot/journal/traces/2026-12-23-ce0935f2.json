@@ -1,0 +1,236 @@
+{
+ "record_id": "2026-12-23-ce0935f2",
+ "question": "Will the Ninth Circuit issue its decision in xAI's appeal challenging California's AB 2013 (generative-AI training-data transparency law) before January 8, 2027?",
+ "question_id": 47307,
+ "url": "https://www.metaculus.com/questions/47056/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-23T06:04:31+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 2.7452,
+ "pools": {
+  "pooled_runs": 0.050214579407141746,
+  "phase1": 0.050214579407141746,
+  "spread_phase1": 0.03
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-23T06:04:31+00:00",
+  "values_sha256": "397f46b66afe2d4580e5c25bcf226cff03dbf2478c98a00a0c3cb4de6326b3ef",
+  "spot_scoring_time": "2026-12-23T09:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "probability": 0.050214579407141746
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0989,
+   "seconds": 208.7,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "curl -sL -A \"Mozilla/5.0\" \"https://www.courtlistener.com/?q=X.AI+Bonta&type=r\" -o s.html; grep -oE '/docket/[0-9]+/[^\"?]*' s.html | sort -u | head -30; wc -c s.html",
+     "output": "919 s.html"
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p dl; for k in opinions memoranda; do curl -sL -A \"Mozilla/5.0\" \"https://www.ca9.uscourts.gov/decisions/$k/\" -o dl/$k.html; wc -c dl/$k.html; done\npython3 -I - <<'E'\nimport re\nfrom lxml import html\nfor k in (\"opinions\",\"memoranda\"):\n    d=html.parse(f\"dl/{k}.html\").getroot()\n    for f in d.iter(\"form\"):\n        print(k,f.get(\"action\"),f.get(\"method\"))\n        for i in f.iter(\"input\",\"select\",\"button\"): print(\"  \",i.tag,i.get(\"name\"),i.get(\"type\"),i.get(\"value\"))\n    for a in d.iter(\"a\"):\n        t=(a.text_content() or \"\").strip()\n        if t in(\"Next\",\"Previous\") or \"26-\" in t or \".pdf\" in (a.get(\"href\") or \"\"): print(t[:60],a.get(\"href\"),a.get(\"onclick\"))\nE",
+     "output": "41801 dl/opinions.html\n42543 dl/memoranda.html\nopinions /search get\n   input q search None\n   button None submit None\nIXTA, ET AL. V. ARNETT, ET AL. https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/22/24-4549.pdf None\nSINGH V. BLANCHE https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/22/25-5867.pdf None\nNATIONAL TPS ALLIANCE, ET AL. V. MULLIN, ET AL. https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/21/26-187.pdf None\nNABATMAMA V. ROSS MORGAN AND COMPANY, INC., ET AL. https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/21/25-2755.pdf None\nNATIONAL TPS ALLIANCE, ET AL. V. MULLIN, ET AL. https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/21/25-5724_order.pdf None\nERWINE V. WESTBROOK, ET AL. https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/21/25-3136.pd [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > probe.py <<'E'\nimport requests,datetime as D\ns=requests.Session(); s.headers['User-Agent']='Mozilla/5.0'\nd=D.date(2026,11,18)\nfrom collections import Counter\nc=Counter()\nwhile d<=D.date(2026,12,23):\n    if d.weekday()<5:\n        for k in(\"opinions\",\"memoranda\"):\n            r=s.head(f\"https://cdn.ca9.uscourts.gov/datastore/{k}/{d:%Y/%m/%d}/26-1591.pdf\",timeout=20)\n            c[r.status_code]+=1\n            if r.status_code==200: print(\"HIT\",k,d)\n    d+=D.timedelta(1)\nprint(c, s.head(\"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/22/24-4549.pdf\").status_code)\nE\npython3 probe.py\ngrep -oE '<script[^>]*src=\"[^\"]*\"' dl/opinions.html; grep -nE \"ajax|fetch\\(|\\.php|api/\" dl/opinions.html | head -20",
+     "output": "Counter({404: 52}) 200\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-MRL20QM23G\"\n36:                `,t.appendChild(s)})}function r(){x.scrollIntoView({behavior:\"smooth\",block:\"start\"})}function e(e){b.style.display=s.length===0?\"none\":\"\",g.style.display=e?\"\":\"none\"}function v(e){const n=\"https://f5jwsmd7tb.execute-api.us-west-2.amazonaws.com/dev/opinions\",s=e?`${n}?cursor=${encodeURIComponent(e)}&t=${Date.now()}`:`${n}?t=${Date.now()}`;return t.innerHTML='<tr><td colspan=\"3\">Loading...</td></tr>',fetch(s).then(e=>{if(!e.ok)throw new Error(\"Network response was not ok\");return e.json()})}function h(e,n){const s=`https://rf9ecr1p0i.execute-api.us-west-2.amazonaws.com/prod/opinions/search`,o=s+`?q=${encodeURIComponent(e.q)}`+(e.judge?`&judge=${encodeURIComponent(e.jud [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > lst.py <<'E'\nimport requests,json,time\ns=requests.Session(); s.headers['User-Agent']='Mozilla/5.0'\nB=\"https://rf9ecr1p0i.execute-api.us-west-2.amazonaws.com/prod/%s/search\"\nfor k in(\"opinions\",\"memoranda\"):\n    r=s.get(B%k,params={\"q\":\"26-1591\"},timeout=60); print(k,r.status_code,r.text[:500])\nfor k,js in((\"opinions\",[\"Smith\",\"Rawlinson\"]),(\"memoranda\",[\"Rawlinson\"])):\n  for j in js:\n    out=[];cur=None\n    for p in range(14):\n        q={\"q\":\"\",\"judge\":j}\n        if cur:q[\"cursor\"]=cur\n        r=s.get(B%k,params=q,timeout=60)\n        if r.status_code!=200: print(r.status_code,r.text[:200]);break\n        o=r.json();out+=o.get(\"items\",[]);cur=o[\"pagination\"].get(\"next_cursor\")\n        if not cur:break\n        time.sleep(.3)\n    json.dump(out,open(f\"dl/{k}_{j}.json\",\"w\"));print(k,j,len(out),out[:1],out[-1:])\nE\npython3 lst.py",
+     "output": "opinions 200 {\"items\":[],\"pagination\":{\"page_size\":25,\"total_count\":0,\"next_cursor\":null,\"has_next\":false},\"metadata\":{\"search_parameters\":{\"q\":\"26-1591\",\"judge\":\"\",\"case_origin\":\"\",\"case_type\":\"\"},\"truncated\":false,\"timestamp\":\"2026-12-23T06:02:18.679Z\"}}\nmemoranda 403 {\"message\":\"Missing Authentication Token\"}\nopinions Smith 350 [{'case_name': 'ROLOVICH V. WASHINGTON STATE UNIVERSITY, ET AL.', 'case_num': '25-761', 'case_origin': 'Spokane, Eastern Washington', 'case_type': 'Civil', 'file_name': 'https://cdn.ca9.uscourts.gov/datastore/opinions/2026/11/24/25-761.pdf', 'judge': 'M. SMITH', 'short_date': '11/24/2026'}] [{'case_name': 'CHARLES HEDLUND V. CHARLES RYAN', 'case_num': '09-99019', 'case_origin': 'Phoenix District Court', 'case_type': 'Prisoner Death Penalty', 'file_name': 'ht [..]"
+    },
+    {
+     "ok": true,
+     "code": "grep -oE 'https://[a-z0-9]+\\.execute-api[^\"`$]*' dl/memoranda.html\ncat > lag.py <<'E'\nimport json,requests,io,re,datetime as D,time,statistics as st\nfrom pypdf import PdfReader\ns=requests.Session(); s.headers['User-Agent']='Mozilla/5.0'\nM=\"January February March April May June July August September October November December\".split()\ndef get(u):\n    r=s.get(u,timeout=60); t=\"\"\n    P=PdfReader(io.BytesIO(r.content))\n    for p in P.pages[:3]: t+=p.extract_text() or \"\"\n    return re.sub(r\"\\s+\",\" \",t)\nfor j in(\"Smith\",\"Rawlinson\"):\n    rows=[x for x in json.load(open(f\"dl/opinions_{j}.json\")) if (j!=\"Smith\" or \"M\" in x[\"judge\"].replace(\"SMITH\",\"\").upper())]\n    L=[]\n    for x in rows[:75]:\n        try:t=get(x[\"file_name\"])\n        except Exception as e: continue\n        m=re.search(r\"Argued and Submitted (\"+\"|\".join(M)+r\")\\s+(\\d+), ?(\\d{4})\",t)\n        f=D.datetime.strptime(x[\"short_date\"],\"%m/%d/%Y\").date()\n        if not m: continue\n        a=D.date(int(m[3]),M.index(m[1])+1,int(m[2])); L.append(((f-a).days,x[\"case_name\"][:50],str(a),str(f),\"injunction\" in t.lower()))\n        time.sleep(.1)\n    d=[l[0] for l in L]; print(j,len(d),\"median\",st.median(d),\"<=35\",sum(z<=35 for z in d) [..]",
+     "output": "https://e2nz69peu7.execute-api.us-west-2.amazonaws.com/dev/memoranda\nhttps://xcglumg9bj.execute-api.us-west-2.amazonaws.com/prod/memoranda/search\nSmith 66 median 82.0 <=35 8 36-50 8 [17, 21, 23, 24, 30, 30, 32, 35, 42, 42, 45, 46, 47, 48, 49, 49, 51, 54, 55, 57, 61, 64, 66, 69, 71]\n  PI (54, 'AMAZON.COM SERVICES, LLC V. PERPLEXITY AI, INC.', '2026-06-11', '2026-08-04', True)\n  PI (76, \"VIP PRODUCTS, LLC V. JACK DANIEL'S PROPERTIES, INC\", '2026-05-20', '2026-08-04', True)\n  PI (57, 'NETCHOICE, LLC V. BONTA', '2026-01-14', '2026-03-12', True)\n  PI (101, 'NORTHWEST ASSOCIATION OF INDEPENDENT SCHOOLS, ET A', '2025-11-03', '2026-02-12', True)\n  PI (87, 'NORTHWEST ASSOCIATION OF INDEPENDENT SCHOOLS, ET A', '2025-11-03', '2026-01-29', True)\n  PI (51, 'EPIC GAMES, INC. V. APPLE INC.', '2025-1 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > mem.py <<'E'\nimport requests,io,re,datetime as D,sys,json\nfrom concurrent.futures import ThreadPoolExecutor\nfrom pypdf import PdfReader\nj=sys.argv[1];n=int(sys.argv[2])\nH={'User-Agent':'Mozilla/5.0'}\nB=\"https://xcglumg9bj.execute-api.us-west-2.amazonaws.com/prod/memoranda/search\"\nif j.startswith(\"26-\"):\n    print(requests.get(B,params={\"q\":j},headers=H,timeout=30).text[:400]);sys.exit()\nout=[];cur=None\nfor p in range(n):\n    q={\"q\":\"\",\"judge\":j}\n    if cur:q[\"cursor\"]=cur\n    r=requests.get(B,params=q,headers=H,timeout=30)\n    if r.status_code!=200: print(r.status_code,r.text[:200]);break\n    o=r.json();out+=o.get(\"items\",[]);cur=o[\"pagination\"].get(\"next_cursor\")\n    if not cur:break\nprint(j,len(out),out[:1],out[-1:])\nM=\"January February March April May June July August September October November December\".split()\ndef f(x):\n    try:\n        t=\"\"\n        for p in PdfReader(io.BytesIO(requests.get(x[\"file_name\"],headers=H,timeout=30).content)).pages[:2]: t+=p.extract_text() or \"\"\n        t=re.sub(r\"\\s+\",\" \",t)\n        m=re.search(r\"Argued and Submitted (\"+\"|\".join(M)+r\")\\s+(\\d+), ?(\\d{4})\",t)\n        if not m:return\n        a=D.date(int(m[3]),M.index(m[1])+1,int(m[2])); d [..]",
+     "output": "{\"items\":[],\"pagination\":{\"page_size\":25,\"total_count\":0,\"next_cursor\":null,\"has_next\":false},\"metadata\":{\"search_parameters\":{\"q\":\"26-1591\"},\"truncated\":false,\"timestamp\":\"2026-12-23T06:03:48.211Z\"}}\nRawlinson 200 [{'case_name': 'WANG V. BLANCHE', 'case_num': '21-874', 'case_origin': 'Board of Immigration Appeals', 'case_type': 'Agency', 'file_name': 'https://cdn.ca9.uscourts.gov/datastore/memoranda/2026/12/21/21-874.pdf', 'case_panel': 'McKeown, M. Margaret, Rawlinson, Johnnie B., Nguyen, Jacqueline H.', 'short_date': '12/21/2026'}] [{'case_name': 'YOUNG V. RENEWAL BY ANDERSEN, LLC, ET AL.', 'case_num': '24-6095', 'case_origin': 'Sacramento, Eastern California', 'case_type': 'Civil', 'file_name': 'https://cdn.ca9.uscourts.gov/datastore/memoranda/2026/01/08/24-6095.pdf', 'case_panel' [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 30,
+    "input": 24,
+    "cache_read": 606646,
+    "cache_write": 89892,
+    "cache_write_1h": 89892,
+    "output": 9324,
+    "thinking": 1383,
+    "web_search": 6,
+    "cost_usd_envelope": 1.0988896999999997,
+    "duration_api_ms": 108184,
+    "fetch_raw": 10,
+    "fetch_raw_failed": 6,
+    "fetch_raw_http_other": 5,
+    "fetch_raw_text": 9,
+    "fetch_raw_empty": 1,
+    "fetch_raw_http_404": 1,
+    "bash": 6
+   },
+   "estimate": 0.07,
+   "reasoning": "Argued Nov 18, 2026; the Ninth Circuit's own opinion and memorandum searches show no disposition through Dec 22 (day 34). Only about 10 working days remain, over the holidays. Lags computed from court PDFs: M. Smith opinions (n=66) median 82 days, with 8 of 58 still pending after day 35 decided on days 36-50; Rawlinson opinions (n=68) median about 262 days, 0 of 67 in that window; argued memoranda about 25% in that window if still pending. A published opinion is much more likely than a memorandum in a first-impression First Amendment case. Mixing over disposition type and author gives about 10%, cut for holidays. Upside: Smith's fast California tech rulings (X Corp. v. Bonta 49 days, NetChoice v. Bonta 30 and 57 days) and a panel skeptical of xAI. Reports conflict on the third panel judge. No prediction market found.",
+   "sources": [
+    "https://www.courtlistener.com/?q=X.AI+Bonta&type=r",
+    "https://www.ca9.uscourts.gov/decisions/opinions/",
+    "https://www.ca9.uscourts.gov/decisions/memoranda/",
+    "Ninth Circuit opinion and memorandum PDFs (cdn.ca9.uscourts.gov), argument-to-decision lags computed this run",
+    "https://benchlight.org/courts/ninth-circuit/cases/26-1591-xai-llc-v-bonta",
+    "https://knightcolumbia.org/litigation/xai-v-bonta",
+    "https://reclaimthenet.org/ninth-circuit-weighs-xai-challenge-to-california-ai-disclosure-law",
+    "https://www.archynewsy.com/ninth-circuit-judges-skeptical-of-xai-challenge-to-california-ai-transparency-law/",
+    "https://www.tokenpost.com/news/regulation/61154"
+   ],
+   "reference_class": "Argued Ninth Circuit appeals still undecided about 35 days after argument, decided within the next 15 days, weighted by likely author (M. Smith, Rawlinson, other) and disposition type"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.8538,
+   "seconds": 132.5,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd $TMPDIR; for p in opinions memoranda; do curl -sL -A \"Mozilla/5.0\" \"https://www.ca9.uscourts.gov/$p/\" -o $p.html -w \"%{http_code} %{size_download}\\n\"; grep -oiE \"(src|href|ajax[^ ]*)=?.{0,120}(datatable|json|ajax|index.php)[^\\\"' ]*\" $p.html | head -20; done; curl -s -A \"Mozilla/5.0\" \"https://www.courtlistener.com/feed/search/?type=o&court=ca9&q=%22Submitted+November%22&filed_after=12/24/2025&filed_before=01/08/2026&stat_Published=on&stat_Unpublished=on\" -w \"%{http_code}\\n\" | head -c 1500",
+     "output": "200 41801\n200 42543\n<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xml:lang=\"en-us\" xmlns=\"http://www.w3.org/2005/Atom\"><title>CourtListener.com Custom Search Feed</title><link href=\"https://www.courtlistener.com/\" rel=\"alternate\"/><link href=\"https://www.courtlistener.com/feed/search/\" rel=\"self\"/><id>https://www.courtlistener.com/</id><updated>2026-01-08T00:00:00-08:00</updated><author><name>Free Law Project</name><email>feeds@courtlistener.com</email></author><rights>Created for the public domain by Free Law Project</rights><entry><title>Plaintiffs' Consumer Class v. Hyundai Motor Company</title><link href=\"https://www.courtlistener.com/opinion/10771125/plaintiffs-consumer-class-v-hyundai-motor-company/\" rel=\"alternate\"/><published>2026-01-08T00:00:00-08:00</published><author><name>C [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd $TMPDIR; grep -oiE \"<(form|input|select)[^>]*>\" memoranda.html | head -20; grep -oiE \"href=\\\"[^\\\"]*(page|rss)[^\\\"]*\\\"\" memoranda.html | head\ncat > p.py <<'E'\nimport re,sys,html\nfrom collections import Counter\nt=open(sys.argv[1]).read()\nfor e in t.split('<entry>')[1:]:\n    ti=re.search('<title>(.*?)</title>',e).group(1); d=re.search('<published>(.{10})',e).group(1)\n    s=re.search(r'Submitted.{0,60}',html.unescape(re.sub('<[^>]+>','',e)))\n    print(d,ti[:60],'|',s.group(0) if s else '')\nE\ni=0\nfor day in 17 18 19 20 21; do curl -s -A \"Mozilla/5.0\" \"https://www.courtlistener.com/feed/search/?type=o&court=ca9&q=%22Argued+and+Submitted+November+$day%2C+2025%22&filed_after=11/17/2025&stat_Published=on&stat_Unpublished=on\" -o f$day.xml -w \"$day %{http_code}\\n\"; python3 -I p.py f$day.xml; sleep 3; done",
+     "output": "<form class=\"usa-search usa-search--small\" role=search action=/search method=get>\n<input class=\"ca9-search-field usa-input border-2px border-accent-warm-dark\" id=search-field type=search name=q>\n<input class=usa-input id=search-case-number name=search-case-number>\n<input class=usa-input id=search-panel-judge name=search-panel-judge>\n<input class=usa-input id=search-case-origin name=search-case-origin>\n<select class=usa-select id=search-case-type name=search-case-type>\n17 200\n2026-01-26 Avila-Morales v. Bondi | Submitted November 17, 2025 Seattle</p><br>\n2026-01-12 Ameriprise Financial Services, LLC v. Lpl Financial, LLC | Submitted November 17, 2025 Pasadena</p><br>\n2025-12-19 Romero Romero v. Bondi | Submitted November 17, 2025 San</p><br>\n2025-12-19 Media Matters for America v. X Co [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd $TMPDIR\n(for y in \"2024 18\" \"2024 19\" \"2024 20\" \"2024 21\" \"2023 14\" \"2023 15\" \"2023 16\" \"2023 17\"; do set -- $y; curl -s -m 15 -A \"Mozilla/5.0\" \"https://www.courtlistener.com/feed/search/?type=o&court=ca9&q=%22Argued+and+Submitted+November+$2%2C+$1%22&filed_after=11/14/$1&stat_Published=on&stat_Unpublished=on\" -o g$1$2.xml; sleep 1; done\nfor f in g2*.xml; do echo \"== $f\"; python3 -I p.py $f | awk -F'|' '{print substr($1,1,60)}'; done) > cl.txt &\n(for p in opinions memoranda; do curl -sL -m 20 -A \"Mozilla/5.0\" \"https://www.ca9.uscourts.gov/decisions/$p/?search-case-number=26-1591\" -o s_$p.html -w \"%{http_code}\\n\"; grep -oE \"2[0-9]-[0-9]{2,5}\" s_$p.html | head -5; grep -c \"26-1591\" s_$p.html; done; grep -oiE \"<(script|button)[^>]*>\" memoranda.html | head -20) > ca9.txt &\nwait; cat ca9.txt cl.txt",
+     "output": "200\n25-11\n24-4549\n24-4549\n22-2026\n25-5867\n0\n200\n25-11\n25-1005\n25-1005\n22-2026\n25-4042\n0\n<button type=button class=\"usa-accordion__button usa-banner__button\" aria-expanded=false aria-controls=gov-banner-default>\n<button type=button class=usa-menu-btn>\n<button type=button class=usa-nav__close>\n<button class=usa-button type=submit>\n<button class=\"usa-button text-uppercase bg-accent-cool\" id=search-button>\n<button class=\"usa-button usa-button--outline ca9-button--outline text-uppercase margin-top-1\" id=clear-button>\n<script>\n<script>\n<script src=/uswds/js/uswds.min.js>\n<script type=text/javascript>\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-MRL20QM23G\">\n<script>\n== g202314.xml\n2025-01-13 Jane Doe v. Uber Technologies, Inc. \n2024-09-30 Chad Lee v. Ryan Thornell \n2024- [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd $TMPDIR; curl -s -m 20 -A \"Mozilla/5.0\" \"https://www.courtlistener.com/feed/search/?type=o&court=ca9&q=%22November+18%2C+2026%22&filed_after=11/18/2026&stat_Published=on&stat_Unpublished=on\" -o n.xml; python3 -I p.py n.xml",
+     "output": "2026-12-18 United States v. Javier Vasquez-Velasco | Submitted November 18, 2026 Pasadena, California</p><br>\n2026-12-15 Patel v. City of Stanton | Submitted November 18, 2026** Pasadena,</p><br>\n2026-12-11 United States v. Hamalowa | Submitted November 18, 2026 Phoenix, Arizona</p><br>\n2026-12-10 Kwitkin v. Foley | Submitted November 18, 2026 Phoenix, Arizona</p><br>\n2026-12-02 Vicas v. Blanche | Submitted November 18, 2026 Phoenix, Arizona</p><br>\n2026-12-02 Avarca-Romero v. Blanche | Submitted November 18, 2026 San Francisco</p><br>\n2026-12-01 Roman Urquiza v. Blanche | Submitted November 18, 2026** Pasadena</p><br>\n2026-11-30 Ramirez Batres De Navichoque v. Blanche | Submitted November 18, 2026** Pasadena</p><br>\n2026-11-30 Exantus v. Blanche | Submitted November 18, 2026** Pasade [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 26,
+    "input": 18,
+    "cache_read": 354426,
+    "cache_write": 73708,
+    "cache_write_1h": 73708,
+    "output": 6682,
+    "thinking": 1096,
+    "web_search": 5,
+    "cost_usd_envelope": 0.8537587000000001,
+    "duration_api_ms": 80781,
+    "fetch_raw": 9,
+    "fetch_raw_text": 7,
+    "fetch_raw_failed": 6,
+    "fetch_raw_http_other": 5,
+    "fetch_raw_empty": 2,
+    "fetch_raw_http_404": 1,
+    "bash": 4
+   },
+   "estimate": 0.04,
+   "reasoning": "Appeal from a preliminary injunction denial, argued Nov 18, 2026; Benchlight lists it as awaiting decision, and no ruling appears in CourtListener results or on the first page of the Ninth Circuit's opinion and memoranda lists through Dec 22 (PACER/Justia docket not accessible).\nBase rate: of roughly 70 Ninth Circuit cases argued in mid-to-late November 2023-2025 and still undecided on Dec 23, about 8 (11%) were decided by Jan 7; slightly overstated because never-decided cases are not in the feed.\nDown: novel, high-profile First Amendment issue with many amici likely means a published opinion taking months; judges reportedly pressed both sides; holiday period.\nUp: PI appeals get priority, and a panel reported as skeptical of xAI could issue a short memorandum affirming. A dismissal would count, but no sign of one was found.\nNo human prediction market found on Polymarket, Kalshi, Manifold or bookmakers.",
+   "sources": [
+    "https://benchlight.org/courts/ninth-circuit/cases/26-1591-xai-llc-v-bonta",
+    "https://www.ca9.uscourts.gov/decisions/opinions/",
+    "https://www.ca9.uscourts.gov/decisions/memoranda/",
+    "https://knightcolumbia.org/litigation/xai-v-bonta",
+    "https://www.neoteo.com/en/ninth-circuit-heard-xais-challenge-to-california-ai-disclosure-law",
+    "https://www.archynewsy.com/ninth-circuit-judges-skeptical-of-xai-challenge-to-california-ai-transparency-law/",
+    "CourtListener opinion search feeds for Ninth Circuit cases submitted in November 2023, 2024, 2025 and on November 18, 2026 (https://www.courtlistener.com/feed/search/)"
+   ],
+   "reference_class": "Ninth Circuit cases argued in mid-to-late November (2023-2025) still undecided on Dec 23: share decided by Jan 7"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.7926,
+   "seconds": 86.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p dl && cd dl && for u in \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/21/25-3136.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/11/25-2520.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/11/25-437.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/11/24-5566.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/09/25-1922.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/09/24-6376.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/21/25-2755.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/22/24-4549.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/18/24-1011.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/12/11/25-273.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/opinions/2026/11/30/25-3767.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/memoranda/2026/12/22/25-1005.pdf\" \"https://cdn.ca9.uscourts.gov/datastore/memoranda/2026/12/22/25-4042.pdf\"; do f=$(basename $u); curl -sS -m 40 -o $f \"$u\"; sleep 1; done; ls -la; cat > ../p.py <<'E'\nimport glob,re,pypdf\nfor f in sorted(glob.glob('dl/*.pdf')):\n    try:\n        t=' '.join((p.extract_text() or '') for p i [..]",
+     "output": "total 3912\ndrwxr-xr-x 2 runner runner   4096 Dec 23 06:02 .\ndrwx------ 6 runner runner   4096 Dec 23 06:01 ..\n-rw-r--r-- 1 runner runner 273606 Dec 23 06:02 24-1011.pdf\n-rw-r--r-- 1 runner runner 329320 Dec 23 06:02 24-4549.pdf\n-rw-r--r-- 1 runner runner 255994 Dec 23 06:02 24-5566.pdf\n-rw-r--r-- 1 runner runner 316381 Dec 23 06:02 24-6376.pdf\n-rw-r--r-- 1 runner runner 195602 Dec 23 06:02 25-1005.pdf\n-rw-r--r-- 1 runner runner 606916 Dec 23 06:02 25-1922.pdf\n-rw-r--r-- 1 runner runner 321972 Dec 23 06:01 25-2520.pdf\n-rw-r--r-- 1 runner runner 262127 Dec 23 06:02 25-273.pdf\n-rw-r--r-- 1 runner runner 293579 Dec 23 06:02 25-2755.pdf\n-rw-r--r-- 1 runner runner 306280 Dec 23 06:01 25-3136.pdf\n-rw-r--r-- 1 runner runner 332043 Dec 23 06:02 25-3767.pdf\n-rw-r--r-- 1 runner runner 224477 Dec [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 28,
+    "input": 16,
+    "cache_read": 269639,
+    "cache_write": 69869,
+    "cache_write_1h": 69869,
+    "output": 5995,
+    "thinking": 703,
+    "web_search": 5,
+    "cost_usd_envelope": 0.7925521999999999,
+    "duration_api_ms": 74987,
+    "fetch_raw": 15,
+    "fetch_raw_failed": 5,
+    "fetch_raw_http_other": 5,
+    "fetch_raw_text": 11,
+    "fetch_raw_empty": 4,
+    "bash": 1
+   },
+   "estimate": 0.045,
+   "reasoning": "Argued Nov 18, 2026; no disposition appears in the Ninth Circuit's latest opinion/memorandum listings (through Dec 22) or in trackers. The remaining window is roughly days 35-50 after argument, over the holidays. In a small sample of recent published Ninth Circuit opinions, none issued within 50 days of argument (fastest about 85 days, most 6-16 months); one memorandum issued in 32 days. Tech First Amendment PI appeals are sometimes faster (about 30, 49, 57 and 160 days; the 49-day figure is from memory), which lifts the hazard modestly. The panel appeared skeptical of xAI, but the novel First Amendment issue and many amici point to a published opinion, and the law is already in force, so there is little urgency. No sign of settlement or dismissal; latest docket entries could not be opened. No human prediction market found in a web search.",
+   "sources": [
+    "https://benchlight.org/courts/ninth-circuit/cases/26-1591-xai-llc-v-bonta",
+    "https://www.pymnts.com/cpi-posts/musks-xai-faces-skeptical-us-judges-over-california-ai-disclosure-law/",
+    "https://www.ca9.uscourts.gov/decisions/opinions/",
+    "https://www.ca9.uscourts.gov/decisions/memoranda/",
+    "https://knightcolumbia.org/litigation/xai-v-bonta",
+    "https://www.neoteo.com/en/ninth-circuit-heard-xais-challenge-to-california-ai-disclosure-law",
+    "https://www.courtlistener.com/?q=%22X.AI%22+Bonta&type=r&court=ca9",
+    "https://www.stopspying.org/xaillcvbonta",
+    "Ninth Circuit decision PDFs (cdn.ca9.uscourts.gov): 24-1011, 24-4549, 24-5566, 24-6376, 25-1005, 25-2520, 25-273, 25-2755, 25-3136, 25-3767, 25-4042, 25-437"
+   ],
+   "reference_class": "Argued Ninth Circuit civil/First Amendment preliminary-injunction appeals still undecided about 35 days after argument, disposed of within the next 15 days"
+  }
+ ]
+}

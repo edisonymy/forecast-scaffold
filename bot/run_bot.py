@@ -46,18 +46,20 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "bot"))  # so sibling bot modules import when run direct
 
 # ruff: noqa: E402  (imports follow the sys.path bootstrap above)
+import code_tools  # Bash, Python and files for the research runs, sandboxed
 import markets  # harness-side Polymarket/Manifold candidate lookup (record-only, sighted only)
 import or_proxy  # loopback shim restoring WebSearch on the OpenRouter path
 import priors  # same-template prior outcomes from the resolutions overlay (record-only)
 from metaculus import IncompletePostList, MetaculusClient, MetaculusError
 
 from forecast_scaffold.core import (
-    MAX_TOTAL_ESCAPE_MASS,
+    POOL_PERCENTILE_KEYS,
     ForecastRecord,
     Journal,
     _utc_now,
     apply_recalibration,
     clamp,
+    full_percentiles,
     geo_mean_odds,
     load_config,
     load_recalibration,
@@ -100,6 +102,11 @@ SUPPORTED_TYPES = ("binary", "multiple_choice", *CONTINUOUS)
 # still see earlier runs' failures.
 MAX_QUESTION_FAILURES = 3
 FAILURE_WINDOW_HOURS = 24.0
+# A question that has no forecast at all is not left alone for a day: three quick failures on
+# 2026-10-10 did that to q46188, and it closed unforecast.
+NEW_QUESTION_FAILURE_WINDOW_HOURS = 3.0
+# What the platform accepts for a binary question. The bot adds no narrower band of its own.
+PLATFORM_BAND = (0.001, 0.999)
 # main()'s exit status when at least one question failed because EVERY agent call errored
 # (subscription out of credit, auth outage, rate limit). bot.yml reruns on OpenRouter only
 # on this code; 1 (question-level failures only) alerts but does not re-spend elsewhere.
@@ -148,12 +155,26 @@ PROVIDERS = ("subscription", "openrouter")
 UNKNOWN_METERED_COST = -1.0
 # Blind mode: enforce no-crowd-peeking at the tool level too (the prompt instruction alone
 # is not verifiable). Search snippets can still leak in principle; this closes direct fetches.
-BLIND_DISALLOWED = (
-    "WebFetch(domain:metaculus.com),WebFetch(domain:manifold.markets),"
-    "WebFetch(domain:polymarket.com),WebFetch(domain:kalshi.com),"
-    "WebFetch(domain:goodjudgment.io),WebFetch(domain:gjopen.com),"
-    "WebFetch(domain:metaforecast.org)"
-)
+def _webfetch_deny(*domains: str) -> str:
+    """Deny rules for each domain AND its subdomains: a bare domain matches that host only,
+    so ``metaculus.com`` alone left ``www.metaculus.com`` readable (found 2026-12-22)."""
+    return ",".join(f"WebFetch(domain:{prefix}{domain})"
+                    for domain in domains for prefix in ("", "*."))
+
+
+# Test runs only (operator, 2026-12-22): a test measures our own forecast, so it may not see
+# the crowd's. A LIVE run may read Metaculus — comments and related questions are evidence.
+TEST_DISALLOWED = _webfetch_deny("metaculus.com")
+BLIND_DISALLOWED = _webfetch_deny(
+    "metaculus.com", "manifold.markets", "polymarket.com", "kalshi.com",
+    "goodjudgment.io", "gjopen.com", "metaforecast.org")
+
+
+def denied_domains(disallowed: str) -> list[str]:
+    """The domains (wildcards included) a --disallowed-tools value keeps WebFetch from."""
+    return re.findall(r"domain:([^)]+)", disallowed)
+
+
 # Defense-in-depth against prompt injection (every run, not just blind ones): the agent
 # needs Read for the skill's own references and scripts, never for process environments
 # or the CLI's credential/config store — which is exactly where the auth the subprocess
@@ -206,12 +227,16 @@ For binary:
 Every payload (all question types) must include "sources": the URLs or named datasets you
 ACTUALLY consulted this run — not background knowledge. Listing sources you did not open
 is never acceptable; an empty list is honest only where a run genuinely retrieved nothing
-new — a research run has a tier minimum stated in its prompt and enforced by the harness.
+new.
 On a research run, derive your prior from a NAMED "reference_class" (the class of past cases
 it is computed over) BEFORE adjusting on news, and state the rough "base_rate" it implies — a
 dict over the SAME exact option labels for multiple_choice, or a number in the question's units
 for numeric/discrete/date; base_rate is an anchor, not your submission (it need not sum to 1).
 An even spread you cannot trace to a reference class is the known failure mode.
+Your binary number is submitted as you give it. Going past 1% or 99% adds under 1 point when you
+are right and costs 100 to 230 when you are wrong, so it pays only if you would be wrong less than
+once in 250 such calls, counting misread criteria, odd resolutions and surprises you have not
+thought of. That fits an outcome already settled. It rarely fits one with months left to run.
 For multiple_choice (probabilities over the EXACT option labels given, summing to 1):
 ```json
 {"probabilities": {"<option A>": 0.5, "<option B>": 0.5}, "reasoning": "...",
@@ -221,17 +246,14 @@ For multiple_choice (probabilities over the EXACT option labels given, summing t
 ```
 For numeric/discrete/date (strictly increasing, strictly inside the stated bounds; for date
 questions the values are unix timestamps in seconds, matching the bounds given). Optionally
-include "expected_value" (your mean/EV point estimate, same units), and — only where the
-Bounds section says that bound is OPEN, and only when you can name the mechanism — the
-escape masses "p_below_lower" and/or "p_above_upper" (omit the one you are not declaring;
-the example shows an upper escape priced at 8%, see the Bounds section for how to price it).
+include "expected_value" (your mean/EV point estimate, same units). Where the Bounds section
+says a bound is OPEN, give its escape mass, "p_below_lower" or "p_above_upper" (the example
+shows an upper escape priced at 8%, see the Bounds section for how to price it).
 On a research run, state "dispersion_90_10" BEFORE you tune percentiles: the 10-90 width,
 in question units, that your OWN dispersion analysis implies (reference-class SD x 2.56,
 realized vol scaled to the horizon, the historical spread of the quantity) — and name that
-computation in "dispersion_basis". Your declared p90-p10 must not come out materially
-narrower than this number: the harness rejects the payload if it does. If after reflection
-you believe the distribution really is tighter than the reference class, the fix is to
-restate dispersion_90_10 with a basis that says why — never to quietly clip the percentiles:
+computation in "dispersion_basis". Use it as a check on yourself: if your p90-p10 comes out
+much narrower than that number, one of the two is wrong, so work out which and say why:
 ```json
 {"percentiles": {"10": 1.0, "25": 2.0, "50": 3.0, "75": 4.0, "90": 5.0},
  "expected_value": 3.2, "p_above_upper": 0.08,
@@ -242,46 +264,32 @@ restate dispersion_90_10 with a basis that says why — never to quietly clip th
 ```
 """
 
-# Announced in the research (full) run's system prompt AND enforced mechanically in its
-# validate/repair loop — prevention at the earliest point, not a post-hoc catch. The first
-# live batch (2026-07) put its most crowd-divergent calls on its thinnest research: the MC
-# and numeric questions run single-run, so nothing structural ever asked them to research
-# (q44381: 0 sources; q44382/q44511: 2). A count of distinct consulted sources is a contract
-# field the harness can check in code — the pattern behind every proven win (v0.4.0) —
-# unlike "write a dossier", which can be satisfied narratively from memory. Known limit:
-# a count can be padded with unread URLs; the public journal's source list is the audit
-# trail.
+# Announced in the research run's prompt. A run that lists fewer is asked ONCE to research
+# again (research_run) and its answer is then used either way. The first live batch (2026-07)
+# put its most crowd-divergent calls on its thinnest research (q44381: 0 sources), which is why
+# we ask; discarding the second answer too cost q46188 its only forecasts (2026-10-10, three
+# runs on a provider with no working search), which is why we no longer insist.
 SOURCE_FLOOR_SECTION = """
-## Research floor (this run — mandatory)
+## Sources
 
-This is the research run: "sources" in your json must list at least {floor} DISTINCT
-sources you actually consulted this run (URLs or named datasets; duplicates count once).
-Fewer is an invalid payload at this tier and will be rejected — do the searches before
-estimating. If the evidence you find is thin or one-sided, say so in the reasoning and
-stay closer to the base rate; thin evidence changes the number, never the floor.
+This is the research run: aim for at least {floor} DISTINCT sources you actually consulted this
+run (URLs or named datasets; duplicates count once), and do the searches before estimating. If
+fewer exist, or your search tools fail, list what you really have and say so in the reasoning.
+Thin or one-sided evidence is a reason to stay closer to the base rate.
 """
 
-# Announced in the research run's prompt AND enforced in its validate/repair loop, the same
-# earliest-point pattern as the source floor. The binary contract example already asked for a
-# reference_class/base_rate; the MC and numeric examples did not, and nothing checked either —
-# so a live MC bucket question (Vanguard ETF filing counts, 2026-07) came back an even
-# 32/31/34 when a Poisson/historical reference class implied ~50/35/16, because nothing
-# structural ever asked the MC run to derive a prior before adjusting on news. Requiring a
-# NAMED class the harness can see empty-check turns "derive a base rate" from narrative advice
-# into a contract field. Known limits: a named class can still be hand-waved into the string
-# (this floor cannot verify the class actually fits the question), and the record's base_rate
-# field is a scalar, so an MC base-rate dict is validated here but not journaled — the audit
-# trail there is reference_class plus the reasoning text.
+# The binary contract example asks for a reference_class/base_rate; this asks the same of MC and
+# continuous runs, after a live MC question (Vanguard ETF filing counts, 2026-07) came back an
+# even 32/31/34 when a historical class implied ~50/35/16. Advice only: no research run in the
+# traces (4,694 calls to 2026-12-22) ever left it out.
 REFERENCE_CLASS_SECTION = """
-## Reference-class floor (this run — mandatory)
+## Reference class
 
-"reference_class" is REQUIRED on this run and will be REJECTED if missing: before adjusting on
-news, derive your prior from a NAMED class of past cases and put that class in
-"reference_class" (a non-empty string). Also give the rough "base_rate" it implies — for
-multiple_choice a dict over the SAME exact option labels, for numeric/discrete/date a number in
-the question's units. base_rate is an anchor, not your submission: it need not sum to 1, and
-you adjust off it with the evidence. An even spread you cannot trace to a reference class is the
-known failure mode.
+Before adjusting on news, derive your prior from a NAMED class of past cases and put that class
+in "reference_class". Also give the rough "base_rate" it implies — for multiple_choice a dict
+over the SAME exact option labels, for numeric/discrete/date a number in the question's units.
+base_rate is an anchor, not your submission: it need not sum to 1, and you adjust off it with the
+evidence. An even spread you cannot trace to a reference class is the known failure mode.
 """
 
 # The research CHECKLIST from docs/forecasting-tips-draft-2026-08-09.md, shipped in v0.4.24 —
@@ -383,6 +391,8 @@ def _shrink_trace(doc: dict[str, Any], cap: int) -> dict[str, Any]:
         for key in ("reasoning", "dispersion_basis"):
             if isinstance(call.get(key), str):
                 call[key] = call[key][:cap]
+        for step in call.get("calculations") or []:
+            step["code"], step["output"] = step["code"][:cap // 4], step["output"][:cap // 4]
     return doc
 
 
@@ -549,6 +559,46 @@ def numeric_axis(question: dict[str, Any]) -> str:
     return text
 
 
+def curve_section(question: dict[str, Any]) -> str:
+    """How a run with a shell hands over the whole curve it means, not five points of it."""
+    scaling = question.get("scaling") or {}
+    if scaling.get("range_min") is None or scaling.get("range_max") is None:
+        return ""
+    count = question.get("inbound_outcome_count")
+    command = " ".join([
+        "python3 skills/forecast/scripts/fsj.py curve --samples values.txt",
+        f"--min={scaling['range_min']} --max={scaling['range_max']}",
+        *(["--open-lower"] if question.get("open_lower_bound") else []),
+        *(["--open-upper"] if question.get("open_upper_bound") else []),
+        *([f"--zero-point={scaling['zero_point']}"]
+          if scaling.get("zero_point") is not None else []),
+        *([f"--size={int(count) + 1}"] if count else []),
+    ])
+    return f"""
+## Your curve
+
+First settle your forecast as you would without a tool: the five percentiles and any out-of-range
+probabilities. Put them in your answer as "first_answer":
+{{"percentiles": {{"10": ..., "25": ..., "50": ..., "75": ..., "90": ...}}, "p_above_upper": ...}}.
+
+Those five points alone get joined up by code, which bends the curve at each of them and guesses
+your tails. So then draw the shape you mean between and beyond them. Write it as simulated outcomes
+in question units, about a million, one per line, out-of-range ones included: a distribution, or
+scenarios mixed by how likely you think each is, that agrees with the numbers you settled. Run
+
+{command}
+
+It draws the curve and prints "percentiles" (many more than five) and the out-of-range fields. Copy
+those into your answer as printed; they are what is submitted.
+
+The tool is for the shape; your judgment decides where the curve sits. If the two disagree, find
+out which is wrong and say so in "reasoning": a simulation landing elsewhere is not in itself a
+reason to move. If the drawing shows a peak, a gap or a thin tail that comes from the method and
+not from how the question can turn out, change the simulation and run it again. Allow for a changed
+trend, revised data or an odd resolution. If you cannot run it, answer with the five percentiles.
+"""
+
+
 def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | None) -> str:
     # The 2026-07-06 Lovable miss (q44378, 8% vs crowd 31%): the brief's only timestamp
     # was "Closes: <ts>" — the forecast-lock time — and the agent read it as the event
@@ -572,7 +622,7 @@ def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | N
         "\n## Fine print",
         question_text(post, question, "fine_print"),
         "\n## Background",
-        question_text(post, question, "description")[:4000],
+        question_text(post, question, "description"),
     ]
     if question.get("type") == "multiple_choice":
         parts.append(f"\n## Options\n{json.dumps(question.get('options') or [])}")
@@ -596,10 +646,16 @@ def build_brief(post: dict[str, Any], question: dict[str, Any], crowd: float | N
             "altogether — collapse, shutdown, delisting or ruin on the low side; a regime "
             "break, compounding or a redefinition on the high side — and price it. If there "
             "is a concrete mechanism, declare that probability as \"p_below_lower\" and/or "
-            "\"p_above_upper\" (each in [0, 0.5]; together at most 0.6); your five "
+            "\"p_above_upper\" (fractions, e.g. 0.08); your "
             "percentiles then describe the distribution CONDITIONAL on landing inside the "
-            "range. Omit a field where you see no such mechanism, and never declare mass "
-            "past a CLOSED bound — that is an invalid payload."
+            "range. The range was set when the question was written, so the likeliest outcome "
+            "can sit outside it: if the latest value or the best estimate is already past a "
+            "bound, more than half belongs there. Check the units and the resolution source "
+            "first, then give the number you believe. "
+            "Seeing no such mechanism makes the chance small, not zero: results landed past 2 of "
+            "the 212 open ends our runs left blank, and a blank is submitted as 0.1%. Give the "
+            "number you believe. Never declare mass past a CLOSED bound — that is an invalid "
+            "payload."
         )
     if crowd is not None:
         parts.append(f"\n## Community prediction (at fetch time)\n{crowd}")
@@ -674,8 +730,10 @@ def with_research_tools(agent_cmd: str, deny_domains: str, log: Path) -> str:
 
     The deny-list and the call log are LAUNCH arguments of the server, written into a
     one-off config file: the agent can call the tools but cannot loosen either."""
+    # A copy beside the config: a boxed run cannot see the checkout.
+    tool = Path(shutil.copy(ROOT / "bot" / "research_tools.py", log.parent))
     server = {"command": sys.executable,
-              "args": [str(ROOT / "bot" / "research_tools.py"),
+              "args": [str(tool),
                        "--deny-domains", deny_domains, "--log", str(log)]}
     config = log.with_suffix(".mcp.json")
     config.write_text(json.dumps({"mcpServers": {"research": server}}), encoding="utf-8")
@@ -844,6 +902,11 @@ def last_call_usage() -> dict[str, Any]:
     return getattr(_CALL_USAGE, "usage", None) or {}
 
 
+def last_call_tools() -> list[dict[str, Any]]:
+    """Every tool call of this thread's most recent agent call (code-tools runs only)."""
+    return getattr(_CALL_USAGE, "tools", None) or []
+
+
 def _set_call_usage(usage: dict[str, Any] | None) -> None:
     _CALL_USAGE.usage = dict(usage or {})
 
@@ -890,6 +953,8 @@ def _usage_summary(envelope: dict[str, Any]) -> dict[str, Any]:
         "web_search": searches or tools.get("web_search_requests", searches),
         "cost_usd_envelope": envelope.get("total_cost_usd"),
         "duration_api_ms": envelope.get("duration_api_ms"),
+        # Tool calls the CLI refused to run: should stay near none.
+        "refused": len(envelope.get("permission_denials") or []),
     }
 
 
@@ -910,6 +975,14 @@ def agent_workdir() -> Path:
         return _WORKDIR
 
 
+def run_workdir() -> Path:
+    """One run's OWN working directory, for a run that can write files: sharing one would
+    let a run read its siblings' notes, and their independence is what the pool is worth."""
+    workdir = Path(tempfile.mkdtemp(prefix="forecast-run-"))
+    shutil.copytree(SKILL, workdir / "skills" / "forecast")
+    return workdir
+
+
 def agent_skill_dir() -> Path:
     """Where the agent finds the skill: the copy inside agent_workdir()."""
     return agent_workdir() / "skills" / "forecast"
@@ -918,8 +991,11 @@ def agent_skill_dir() -> Path:
 def run_agent(
     agent_cmd: str, prompt: str, system: str | None, timeout: int,
     provider: str = "subscription", strict_metering: bool = False,
+    workdir: Path | None = None,
 ) -> tuple[str, float, str]:
     """Run the headless agent; returns (text, cost_usd, model).
+
+    ``workdir``: the run's own directory (default: the shared read-only one).
 
     When the agent is ``claude -p --output-format json`` the stdout is a result envelope
     carrying ``total_cost_usd`` and ``modelUsage`` — unwrap it so the journal can record
@@ -935,17 +1011,45 @@ def run_agent(
     # secrets it does not need out of its environment. Submission is pure Python and happens
     # after the agent returns — the agent never needs METACULUS_TOKEN or the leak-guard list.
     _set_call_usage(None)  # a failed call must not inherit the previous call's usage
+    _CALL_USAGE.tools = []
     agent_env = agent_environment(provider)
+    if workdir is not None and code_tools.enabled(agent_cmd):
+        agent_env.update(code_tools.run_environment(workdir))
+        cmd = code_tools.boxed(cmd, agent_env, workdir, timeout)
     try:
         result = subprocess.run(
             cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=timeout, cwd=agent_workdir(), env=agent_env,
+            # The box ends the run at the limit itself, and everything the run started with it.
+            errors="replace", timeout=timeout + (30 if cmd[0] == "node" else 0),
+            cwd=workdir or agent_workdir(), env=agent_env,
         )
+        if cmd[0] == "node" and result.returncode == code_tools.OUT_OF_TIME:
+            raise subprocess.TimeoutExpired(cmd, timeout, output=result.stdout)
+    except subprocess.TimeoutExpired as exc:
+        # A run that already wrote its answer keeps it, whatever held the CLI open.
+        out = exc.stdout or ""
+        out = out.decode("utf-8", "replace") if isinstance(out, bytes) else out
+        if not code_tools.enabled(agent_cmd) or code_tools.read_stream(out)[0] == out:
+            raise  # no result envelope in it
+        result = subprocess.CompletedProcess(cmd, 0, out, "")
     except OSError as exc:
         # The CLI could not even start (2026-11-17: a 6-minute npm install left a
         # non-executable `claude`, ENOEXEC). That is infra, not the question: report it
         # as a provider failure so the caller falls back instead of ledgering a bench.
         raise RuntimeError(f"agent failed (launch): {exc}") from exc
+    if code_tools.enabled(agent_cmd):
+        if code_tools.refused_to_start(result.returncode, result.stdout):
+            lost = result.returncode in code_tools.NEVER_STARTS
+            if lost:
+                code_tools.mark_unavailable("the box did not start")
+            shell_alert(f"{'research runs have' if lost else 'a research run had'} no shell this "
+                        f"tick: {result.stderr.strip()[-300:] or 'it did not start'}")
+            return run_agent(code_tools.without_code_tools(agent_cmd), prompt, system, timeout,
+                             provider, strict_metering, workdir)
+        # Everything below reads one result envelope, whichever format produced it.
+        result.stdout, _CALL_USAGE.tools = code_tools.read_stream(result.stdout)
+        if code_tools.answered(result.stdout):
+            result.returncode = 0
     if result.returncode != 0:
         # `--output-format json` reports errors (e.g. auth 401s) in the stdout envelope
         # with an empty stderr — include both so failures are diagnosable from logs.
@@ -956,6 +1060,10 @@ def run_agent(
             envelope = json.loads(result.stdout)
             if isinstance(envelope, dict) and envelope.get("result"):
                 detail = f"{str(envelope['result'])[:300]} | {detail}"
+            # Far past the first 500 characters in a real envelope, and is_call_budget_stop
+            # needs it.
+            if isinstance(envelope, dict) and envelope.get("subtype", "success") != "success":
+                detail = f'"subtype":"{envelope["subtype"]}" | {detail}'
         raise RuntimeError(f"agent failed ({result.returncode}): {detail}")
     try:
         envelope = json.loads(result.stdout)
@@ -1028,12 +1136,6 @@ def distinct_source_count(payload: dict[str, Any]) -> int:
     return len({str(s).strip() for s in raw if str(s).strip()})
 
 
-#: Reject a numeric payload whose declared p90-p10 is below this fraction of the run's own
-#: stated ``dispersion_90_10``. 0.75 leaves honest room for mild, argued tightening while
-#: firing on the observed failure (Parana q45325 declared 0.69x its own stated width).
-DISPERSION_WIDTH_FLOOR = 0.75
-
-
 def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[str]:
     qtype = question.get("type", "binary")
     if qtype == "binary":
@@ -1083,7 +1185,7 @@ def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[
                     f"({rmin}, {rmax}); violating: {', '.join(bad)}"
                 )
         # Declared escape mass (v0.4.23), same earliest-point rule: a field on a closed
-        # bound or out of [0, 0.5] is repairable feedback, not a crash at CDF build.
+        # bound or outside [0, 1] is repairable feedback, not a crash at CDF build.
         escape: dict[str, float | None] = {}
         for name in ("p_below_lower", "p_above_upper"):
             if payload.get(name) is None:
@@ -1102,45 +1204,14 @@ def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[
                 upper_open=bool(question.get("open_upper_bound")),
             )
         )
-        # Dispersion consistency (v0.4.26). The 2026-08-10 Parana miss (q45325, -142.4
-        # spot peer): the run's own reasoning stated an 11-day reference-class SD of
-        # 0.5 m — a 1.28 m 10-90 width — and then declared a 0.88 m one, with p10 pinned
-        # at the shallowest edge of its own stated recession-rate floor. The prose
-        # contained the right dispersion; the percentiles quietly clipped it. So the
-        # contract asks for the analysis-implied 10-90 width as a NUMBER beside its named
-        # basis, and this check refuses a percentile set materially narrower than the
-        # run's own stated math — repairable feedback quoting both numbers, the same
-        # earliest-point pattern as the source and reference-class floors. A genuinely
-        # tight question (a pegged FX rate) passes by stating a tight dispersion: nothing
-        # here pushes width in any direction, it only forbids numbers that contradict the
-        # run's own analysis (blanket widening was tested and killed, wave 2). Skipped
-        # when declared escape mass exceeds 5%: the percentiles are then CONDITIONAL on
-        # landing inside the range and legitimately narrower than the unconditional
-        # dispersion (e.g. q45299, 45% above-bound).
-        disp_raw = payload.get("dispersion_90_10")
-        if disp_raw is not None:
-            disp: float | None
+        if not errors and rmin is not None and rmax is not None:
+            # The real test of the numbers is whether they make a curve Metaculus takes.
+            # Found out here, the agent can correct them; found out after pooling, the
+            # question is lost with every run already paid for.
             try:
-                disp = float(disp_raw)
-            except (TypeError, ValueError):
-                errors.append(f"dispersion_90_10 must be a number, got {disp_raw!r}")
-                disp = None
-            if disp is not None and disp <= 0:
-                errors.append(f"dispersion_90_10 must be > 0, got {disp}")
-                disp = None
-            total_escape = (escape["p_below_lower"] or 0.0) + (escape["p_above_upper"] or 0.0)
-            if (disp is not None and total_escape <= 0.05
-                    and "10" in values and "90" in values):
-                declared_width = values["90"] - values["10"]
-                if declared_width < DISPERSION_WIDTH_FLOOR * disp:
-                    errors.append(
-                        f"your declared 10-90 interval (p90-p10 = {declared_width:g}) is "
-                        f"narrower than {DISPERSION_WIDTH_FLOOR}x your own stated "
-                        f"dispersion_90_10 ({disp:g}) — the percentiles contradict your "
-                        f"dispersion analysis. Either widen the percentiles to match it, or "
-                        f'restate dispersion_90_10 with a "dispersion_basis" that actually '
-                        f"implies the tighter width"
-                    )
+                build_submitted_cdf(payload, question)
+            except ValueError as exc:
+                errors.append(f"these percentiles cannot be turned into a curve: {exc}")
         return errors
     return [f"unsupported question type {qtype!r}"]
 
@@ -1155,6 +1226,15 @@ def _as_float(value: Any) -> float | None:
         return None
 
 
+def declared_escapes(payload: dict[str, Any], question: dict[str, Any]) -> list[float | None]:
+    """An accepted run's out-of-range chances, [below, above]. Past a closed bound it can only
+    have said 0, which counts as saying nothing: averaged with silent runs, which count as
+    0.01, a 0 there would put mass where the outcome cannot land."""
+    return [_as_float(payload.get(name)) if question.get(bound) else None
+            for name, bound in (("p_below_lower", "open_lower_bound"),
+                                ("p_above_upper", "open_upper_bound"))]
+
+
 #: What "one answer" means per question type, for the multi-run tier line below. Binary is
 #: the historical wording; the others exist because v0.4.28 pools every type, and telling a
 #: numeric run to "produce ONE final probability" is a contract it cannot satisfy.
@@ -1163,7 +1243,7 @@ MULTI_RUN_ANSWER = {"binary": "probability", "multiple_choice": "set of option p
 
 def build_system(
     tier: str, blind: bool, config: dict[str, Any] | None = None, *, multi_run: bool = False,
-    qtype: str = "binary",
+    qtype: str = "binary", skill_dir: Path | None = None,
 ) -> str:
     """The agent's system prompt: the skill text, the tier (with its parameters inlined —
     headless agents demonstrably don't go read config files), the output contract,
@@ -1180,8 +1260,8 @@ def build_system(
     tier_line = f"Run it at effort tier: {tier}."
     if multi_run:
         tier_line += (
-            f" Tier parameters (from config — execute, don't re-derive): "
-            f"searches={params.get('searches', '?')}. The harness runs and pools multiple "
+            f" Around {params.get('searches', '?')} searches is typical: use fewer when the "
+            f"answer is settled and more when it is not. The harness runs and pools multiple "
             f"independent runs of this question itself — produce ONE final "
             f"{MULTI_RUN_ANSWER.get(qtype, 'percentile set')}; "
             f"skip Step 4's in-context draw ensemble."
@@ -1193,9 +1273,10 @@ def build_system(
             f"many in-context draws under genuinely varied framings and include every one "
             f"of them in raw_draws."
         )
+    skill_dir = skill_dir or agent_skill_dir()
     system = (
-        f"You have this skill (references in {agent_skill_dir() / 'references'}, scripts in "
-        f"{agent_skill_dir() / 'scripts'}):\n\n{skill_text}\n\n{tier_line}\n{CONTRACT}"
+        f"You have this skill (references in {skill_dir / 'references'}, scripts in "
+        f"{skill_dir / 'scripts'}):\n\n{skill_text}\n\n{tier_line}\n{CONTRACT}"
         + SECURITY_SECTION
     )
     if blind:
@@ -1209,8 +1290,8 @@ def failures_path(journal_path: str) -> Path:
     return Path(journal_path).parent / "failures.jsonl"
 
 
-def recent_failure_counts(path: Path) -> dict[Any, int]:
-    """question_id -> failures inside FAILURE_WINDOW_HOURS. Unparseable lines and
+def recent_failure_counts(path: Path, hours: float = FAILURE_WINDOW_HOURS) -> dict[Any, int]:
+    """question_id -> failures inside the last ``hours``. Unparseable lines and
     entries without a question id are ignored — the ledger is advisory, never fatal."""
     try:
         # Decode JSON per line. A torn multibyte write must not hide other entries.
@@ -1220,7 +1301,7 @@ def recent_failure_counts(path: Path) -> dict[Any, int]:
     except OSError as exc:
         print(f"  warning: could not read failure ledger ({type(exc).__name__})")
         return {}
-    cutoff = datetime.now(UTC) - timedelta(hours=FAILURE_WINDOW_HOURS)
+    cutoff = datetime.now(UTC) - timedelta(hours=hours)
     counts: dict[Any, int] = {}
     for line in lines:
         try:
@@ -1330,9 +1411,11 @@ def newly_opened_close_keys(
 
 def collect_open_posts(
     client: MetaculusClient, tournament: str, limit: int,
-    errors: list[str] | None = None,
+    errors: list[str] | None = None, origins: dict[Any, set[str]] | None = None,
 ) -> list[dict[str, Any]]:
     """Open posts across one or more comma-separated tournament slugs, deduped by post id.
+
+    ``origins``, when given, is filled with the slugs each post id was found under.
 
     The bot climbs a ladder of tournaments (bot-testing-area -> MiniBench -> the seasonal
     FutureEval) and can run several at once — the biweekly MiniBench alongside the season.
@@ -1366,6 +1449,9 @@ def collect_open_posts(
             # forecasts (audit, 2026-09-22): report it so main() exits nonzero and alerts.
             if isinstance(exc, IncompletePostList) and exc.posts:
                 partial.setdefault(slug, {}).update((p["id"], p) for p in exc.posts)
+                if origins is not None:
+                    for post in exc.posts:
+                        origins.setdefault(post["id"], set()).add(slug)
             benign = slug not in partial and bool(re.search(r"-> HTTP (400|404):", str(exc)))
             # A 4xx other than 429 (dead token, bad slug) will not heal in ten seconds.
             permanent = bool(re.search(r"-> HTTP 4(?!29)\d\d:", str(exc)))
@@ -1383,6 +1469,8 @@ def collect_open_posts(
         before = len(complete)
         for post in fetched:
             complete.setdefault(post["id"], post)
+            if origins is not None:
+                origins.setdefault(post["id"], set()).add(slug)
         print(f"{len(fetched)} open post(s) in {slug} ({len(complete) - before} new)")
     # Prefer complete listings for cross-listed posts. Salvage known work only
     # after the normal slug retry is exhausted. main still reports fetch_errors.
@@ -1405,6 +1493,10 @@ SEASONAL_TOURNAMENT_RE = re.compile(
 # A warmup/practice/testing round can carry the same naming ahead of the real season —
 # never auto-add one of those (this bot has nothing to gain from forecasting on it).
 SEASONAL_EXCLUDE_RE = re.compile(r"(?i)(warmup|practice|testing)")
+# [ADDED 2026-12-23] The Metaculus Cup, the main human tournament. Bots are listed there with
+# no rank and no prize, so it is entered one edition at a time (--cup-from), never by default.
+CUP_TOURNAMENT_RE = re.compile(r"(?i)\bmetaculus cup\b")
+CUP_ENTRY_WINDOW = timedelta(days=90)  # three editions a year, four months apart
 
 
 def is_call_budget_stop(error: BaseException) -> bool:
@@ -1463,6 +1555,25 @@ def check_search_parity(provider: str, usage: dict[str, Any]) -> None:
               "this provider (compare usage.web_search in bot/journal/traces)")
 
 
+def check_shell(ran: dict[str, int]) -> None:
+    """Alert when every command of a run failed: the sandbox starts but refuses its work,
+    which costs research quality and nothing else would show it."""
+    if ran.get("bash_failed", 0) >= 3 and not ran["bash"]:
+        shell_alert("a research run's shell commands ALL failed — see `calculations` in its "
+                    "trace")
+
+
+def shell_alert(message: str) -> None:
+    """One ops alert per process about the shell: parallel runs lose it together."""
+    with _SHELL_ALERT_LOCK:
+        if _SHELL_ALERTED:
+            return
+        _SHELL_ALERTED.append(message)
+    ops_alert(message)
+
+
+_SHELL_ALERT_LOCK = threading.Lock()
+_SHELL_ALERTED: list[str] = []
 _SEARCH_ALERTED: set[str] = set()
 # Share of WebSearch calls that may come back without searching before we alert.
 SEARCH_MISS_ALERT_SHARE = 0.25
@@ -1528,13 +1639,17 @@ def discover_seasonal_slugs(projects: list[dict[str, Any]], now: datetime) -> li
     one. A project with neither end field is excluded outright (an undated tournament
     could be an all-time evergreen project, not a season). Sorted by start_date descending
     so the newest season leads when more than one project ever qualifies at once."""
+    return _active_slugs(
+        [p for p in projects if SEASONAL_TOURNAMENT_RE.search(str(p.get("name") or ""))], now)
+
+
+def _active_slugs(projects: list[dict[str, Any]], now: datetime) -> list[str]:
+    """Slugs of the projects accepting forecasts at `now`, newest first (the "active" rule
+    in discover_seasonal_slugs), warmup and practice rounds dropped."""
     active: list[tuple[datetime, str]] = []
     for project in projects:
-        name = str(project.get("name") or "")
         slug = project.get("slug")
-        if not slug or not SEASONAL_TOURNAMENT_RE.search(name):
-            continue
-        if SEASONAL_EXCLUDE_RE.search(name):
+        if not slug or SEASONAL_EXCLUDE_RE.search(str(project.get("name") or "")):
             continue
         start = _parse_iso_z(project.get("start_date"))
         if start is not None and start > now:
@@ -1546,6 +1661,32 @@ def discover_seasonal_slugs(projects: list[dict[str, Any]], now: datetime) -> li
         active.append((start or datetime.min.replace(tzinfo=UTC), str(slug)))
     active.sort(key=lambda pair: pair[0], reverse=True)
     return [slug for _, slug in active]
+
+
+def discover_cup_slugs(projects: list[dict[str, Any]], now: datetime,
+                       cup_from: datetime) -> list[str]:
+    """Slug of the one Metaculus Cup that starts within CUP_ENTRY_WINDOW of `cup_from`.
+
+    The start date is what separates the edition the operator asked for from the one before
+    it (still open until Jan 1) and the ones after it, so a Cup without one never matches."""
+    wanted = [
+        project for project in projects
+        if CUP_TOURNAMENT_RE.search(str(project.get("name") or ""))
+        and (start := _parse_iso_z(project.get("start_date"))) is not None
+        and cup_from <= start < cup_from + CUP_ENTRY_WINDOW
+    ]
+    return _active_slugs(wanted, now)
+
+
+def refresh_overrides(text: str) -> dict[str, float]:
+    """``"33016=168,some-slug=24"`` -> hours by tournament (--refresh-hours-for)."""
+    hours: dict[str, float] = {}
+    for item in filter(None, (part.strip() for part in text.split(","))):
+        slug, _, value = item.partition("=")
+        hours[slug.strip()] = float(value)  # argparse reports a ValueError as a usage error
+        if not slug.strip() or not hours[slug.strip()] > 0:
+            raise ValueError(item)
+    return hours
 
 
 def merged_tournament_slugs(configured: str, discovered: list[str]) -> str:
@@ -1613,7 +1754,11 @@ def forecast_question(
         "print). A near-miss contract is evidence, not an anchor — a real $386k "
         "book once priced a similarly-worded question 4x away from its Metaculus "
         "twin because one clause differed. State the contract differences you "
-        "checked before you lean on any market number."
+        "checked before you lean on any market number. "
+        "The same goes for anyone else's forecast you come across, on Metaculus or "
+        "elsewhere: it is one piece of evidence, not an answer to defer to. Settle your "
+        "own estimate from the facts first; if theirs then moves you, name the fact or "
+        "argument that did it, not the number."
     )
     market_facts = market_facts_brief(post, question, args, deadline)
     prior_facts = prior_facts_brief(post, question, args, journal)
@@ -1674,6 +1819,10 @@ def forecast_question(
     # the record's spokesperson (its sources/reference_class survive); the pool overwrites
     # probability + raw_draws.
     min_sources = max(0, int(tier_params.get("min_sources", 0) or 0))
+    with_code = bool(getattr(args, "code_tools", False))
+    if with_code and (reason := code_tools.unavailable()):
+        with_code = False
+        shell_alert(f"research runs have no shell this tick: {reason}")
     specs: list[dict[str, Any]] = []
     for slot_index, letter in enumerate(run_angles, start=1):
         # Angle F is market-blind BY DESIGN even in sighted mode — the blind denylist on
@@ -1682,7 +1831,9 @@ def forecast_question(
         run_blind = args.blind or letter == "F"
         # One --disallowed-tools flag only: repeated flags are last-wins in the CLI, so the
         # always-on deny list and the blind-mode domains must travel together.
-        run_disallowed = ALWAYS_DISALLOWED + ("," + BLIND_DISALLOWED if run_blind else "")
+        run_disallowed = ",".join(filter(None, [
+            ALWAYS_DISALLOWED, BLIND_DISALLOWED if run_blind
+            else TEST_DISALLOWED if getattr(args, "dry_run", False) else ""]))
         run_cmd = f"{base_cmd} --disallowed-tools {shlex.quote(run_disallowed)}"
         candidate_slot = slot_index - (n_runs - len(run_models)) - 1
         if slot_index > 1 and candidate_slot >= 0:
@@ -1691,15 +1842,22 @@ def forecast_question(
                 run_cmd = openrouter_model_cmd(run_cmd)
         # The same sites a blind run may not WebFetch, it may not fetch raw either.
         tools_log = Path(tempfile.mkdtemp(prefix="research-tools-")) / "calls.jsonl"
+        denied = denied_domains(run_disallowed)
         run_cmd = with_research_tools(
-            run_cmd, ",".join(re.findall(r"domain:([^)]+)", run_disallowed)), tools_log)
+            run_cmd, ",".join(d for d in denied if "*" not in d), tools_log)
+        workdir = None
+        if with_code:
+            workdir = run_workdir()
+            run_cmd = code_tools.with_code_tools(
+                run_cmd, denied, _SECRETS_TO_HIDE, tools_log.with_name("settings.json"))
         # The sighted brief carries the market-scan mandate AND the harness's own market
         # candidates. Angle F is market-blind, so it gets neither; in --blind mode
         # market_facts is "" for every angle.
         run_brief = (base_brief if run_blind
                      else base_brief + crowd_signals + market_facts)
         run_system = (
-            build_system(tier, run_blind, config, multi_run=n_runs > 1, qtype=qtype)
+            build_system(tier, run_blind, config, multi_run=n_runs > 1, qtype=qtype,
+                         skill_dir=workdir / "skills" / "forecast" if workdir else None)
             + (SOURCE_FLOOR_SECTION.format(floor=min_sources) if min_sources else "")
             # An angle run IS a research run, so the MC/continuous reference-class and
             # dispersion floors gate it — announced here so attempt 0 already knows the
@@ -1707,19 +1865,23 @@ def forecast_question(
             + (REFERENCE_CLASS_SECTION
                if min_sources and qtype in ("multiple_choice", *CONTINUOUS) else "")
             + RESEARCH_CHECKLIST_SECTION
+            + (code_tools.PROMPT_SECTION if with_code else "")
+            + (curve_section(question) if with_code and qtype in CONTINUOUS else "")
             + (FAST_PROXY_SECTION if slow_question else "")
             + angle_brief_section(letter, angle_sections[letter])
         )
         specs.append({
             "slot_index": slot_index, "letter": letter, "run_blind": run_blind,
             "cmd": run_cmd, "prompt": run_brief + prior_facts,
-            "system": run_system, "tools_log": tools_log,
+            "system": run_system, "tools_log": tools_log, "workdir": workdir,
         })
 
     specs, results, errors = launch_runs(state, specs, min_sources)
     payload, model_used, errors = collect_runs(state, specs, results, errors)
     for spec in specs:  # the per-run tool config and call log: counted, no longer needed
         shutil.rmtree(spec["tools_log"].parent, ignore_errors=True)
+        if spec["workdir"]:
+            shutil.rmtree(spec["workdir"], ignore_errors=True)
     settle_question_spend(state)
     if payload is None:
         skip_question(state, journal, errors)
@@ -1908,22 +2070,25 @@ def prior_facts_brief(
 def research_run(
     state: QuestionRun, cmd: str, run_prompt: str, run_system: str, timeout: int,
     min_sources: int = 0, trace_meta: dict[str, Any] | None = None,
-    tools_log: Path | None = None,
+    tools_log: Path | None = None, workdir: Path | None = None,
 ) -> tuple[dict[str, Any] | None, str, list[str]]:
     """One agent call (plus at most one repair retry) against this question's contract.
 
-    ``min_sources`` turns on the research floors TOGETHER: distinct sources, plus (on
-    MC/continuous) the reference-class and dispersion requirements."""
+    Only an answer the platform could not accept is refused. One that merely lists fewer than
+    ``min_sources`` distinct sources is asked to research again, once, and is kept if the
+    second try is no better or never arrives: a thin forecast beats none."""
     question, args, deadline, qtype = state.question, state.args, state.deadline, state.qtype
     errors: list[str] = []
     first_error: str | None = None
     candidate: dict[str, Any] | None = None
+    thin: tuple[dict[str, Any], str] | None = None  # a usable first answer, short of sources
     model = ""
     started = time.monotonic()
     # This run's own spend: state.cost is shared, and with --parallel-runs a delta on it
     # would book the sibling runs' calls to this one.
     own_cost = [0.0]
     attempts: list[dict[str, Any]] = []
+    tool_calls: list[dict[str, Any]] = []  # across attempts; code-tools runs only
     # Attempt 0's rejection reasons, kept for the trace: "this run needed a repair and
     # here is what was wrong with its first answer" is a review signal the journal has
     # nowhere to put, and it is how a systematically sloppy contract surfaces.
@@ -1953,6 +2118,11 @@ def research_run(
                 usage.update(take_tool_calls(tools_log))
             except (OSError, UnicodeError) as exc:
                 print(f"  warning: unavailable research tool counts ({type(exc).__name__})")
+            if code_tools.enabled(cmd):
+                ran = code_tools.counts(tool_calls)
+                usage.update(ran)
+                entry["calculations"] = code_tools.calculations(tool_calls, _SECRETS_TO_HIDE)
+                check_shell(ran)
             if usage:
                 entry["usage"] = usage
             if (ok and "research" in str(trace_meta.get("stage", ""))
@@ -1968,6 +2138,10 @@ def research_run(
                 # The pooled record only retains the spokesperson's explanation.
                 entry["dispersion_90_10"] = _as_float(cand.get("dispersion_90_10"))
                 entry["dispersion_basis"] = str(cand.get("dispersion_basis") or "")[:600]
+                # The numbers settled before the curve was drawn (curve_section): scored next to
+                # the submitted ones, they show whether drawing it helps or hurts.
+                if isinstance(first := cand.get("first_answer"), dict):
+                    entry["first_estimate"] = payload_estimate(first, qtype)
             entry["reasoning"] = str(cand.get("reasoning") or "")[:MAX_TRACE_TEXT]
             entry["sources"] = [str(s)[:300] for s in cand.get("sources") or []
                                 if str(s).strip()]
@@ -1984,11 +2158,16 @@ def research_run(
         # sorted back into (phase, run_index) order before it is written.
         state.trace_calls.append(entry)
 
-    # Attempt-0 percentiles kept ONLY when the dispersion-width guard was among the
-    # rejection reasons, journaled as percentiles_pre_guard so resolution can score
-    # the guard's effect PAIRED on exactly the questions it fired on (no A/B arm
-    # needed — the counterfactual is the run's own first answer).
-    pre_guard_percentiles: dict[str, Any] | None = None
+    def accept(cand: dict[str, Any]) -> dict[str, Any]:
+        # Keep a valid answer when optional journal metadata has the wrong shape. This is
+        # AFTER the source check, before either trace or record.
+        for key in ("what_would_change_my_mind", "raw_draws", "sources"):
+            if key in cand and not isinstance(cand[key], list):
+                print(f"  warning: ignoring non-list {key}")
+                del cand[key]
+        add_trace(True, cand, [])
+        return cand
+
     for attempt in range(2):
         if attempt and deadline is not None and time.monotonic() > deadline:
             # The repair retry can add a whole agent-call to a run already past the
@@ -2006,11 +2185,6 @@ def research_run(
             # to a clean first attempt.
             first_error = errors[0] if errors else None
             attempt0_errors = list(errors)
-            if (isinstance(candidate, dict)
-                    and isinstance(candidate.get("percentiles"), dict)
-                    and any("dispersion_90_10" in e and "narrower" in e
-                            for e in errors)):
-                pre_guard_percentiles = dict(candidate["percentiles"])
         # Every call is bounded by the WALL CLOCK as well as by --timeout [ADDED
         # 2026-09-03]: --timeout is per call, so with 3-7 calls per question a single
         # hung subprocess could burn the whole 85-minute tick while the deadline checks
@@ -2029,15 +2203,17 @@ def research_run(
                 break
             attempts.append({})
             _set_call_usage(None)
+            options: dict[str, Any] = {}
             if state.hard_cap_openrouter:
+                options["strict_metering"] = True
+            if workdir is not None:
+                options["workdir"] = workdir
+            try:
                 output, attempt_cost, model = run_agent(
-                    call_cmd, prompt, run_system, effective_timeout, args.provider,
-                    strict_metering=True,
-                )
-            else:
-                output, attempt_cost, model = run_agent(
-                    call_cmd, prompt, run_system, effective_timeout, args.provider
-                )
+                    call_cmd, prompt, run_system, effective_timeout, args.provider, **options)
+            finally:
+                if workdir is not None:
+                    tool_calls += last_call_tools()
             attempts[-1] = last_call_usage()
             if attempt_cost == UNKNOWN_METERED_COST:
                 fail_closed_metered(state)
@@ -2072,80 +2248,27 @@ def research_run(
                 fail_closed_metered(state)
             continue
         errors = validate_payload(candidate, question)
-        if min_sources > 0 and (found := distinct_source_count(candidate)) < min_sources:
-            # The research floor: reject BEFORE the forecast is accepted, so the
-            # repair retry re-researches rather than a gate catching it post-hoc.
-            errors.append(
-                f'research run listed {found} distinct source(s); this tier requires '
-                f'at least {min_sources} — run real searches and list in "sources" '
-                f'only what you actually consulted'
-            )
-        # Reference-class floor: research runs on MC/continuous must name the class their
-        # prior is computed over (binary's contract example is its own guard, so it is
-        # left alone here). Same reject-before-accept point as the source
-        # floor — the live 32/31/34 even-spread failure was an MC run that never derived a
-        # prior from a reference class. See the block comment on REFERENCE_CLASS_SECTION.
-        if min_sources > 0 and qtype in ("multiple_choice", *CONTINUOUS):
-            if not str(candidate.get("reference_class") or "").strip():
-                errors.append(
-                    'research run must name a "reference_class" (the class of past cases '
-                    'your prior is computed over) as a non-empty string — derive the prior '
-                    'from it before adjusting on news; an even spread you cannot trace to a '
-                    'reference class is the known failure mode'
-                )
-            # Dispersion floor (v0.4.26), continuous only: the research run must state
-            # the width its own analysis implies BEFORE the percentiles are accepted,
-            # so the consistency check in validate_payload() has a number to hold the
-            # percentiles against. Same reject-before-accept point as the source floor;
-            # motivation on the check itself (Parana q45325).
-            if qtype in CONTINUOUS:
-                if candidate.get("dispersion_90_10") is None:
-                    errors.append(
-                        'research run must state "dispersion_90_10" — the 10-90 width '
-                        "in question units your OWN dispersion analysis implies "
-                        "(reference-class SD x 2.56, realized vol scaled to the "
-                        "horizon, historical spread) — computed BEFORE tuning the "
-                        'percentiles, with the computation named in "dispersion_basis"'
-                    )
-                elif not str(candidate.get("dispersion_basis") or "").strip():
-                    errors.append(
-                        '"dispersion_basis" must name the computation behind '
-                        'dispersion_90_10 (e.g. "SD of 11-day changes 0.5 x 2.56") '
-                        "as a non-empty string"
-                    )
-            base_rate = candidate.get("base_rate")
-            if qtype == "multiple_choice" and isinstance(base_rate, dict):
-                options = [str(o) for o in question.get("options") or []]
-                # Same invented-label hazard as the probabilities check: a base_rate keyed
-                # on a label that is not an option is a prior over a case that cannot happen.
-                extra = [k for k in base_rate if k not in options]
-                if extra:
-                    errors.append(
-                        f'"base_rate" keys must be the exact option labels given (do not '
-                        f'invent labels): {extra}'
-                    )
-                try:
-                    [float(v) for v in base_rate.values()]
-                except (TypeError, ValueError):
-                    errors.append('every "base_rate" value must be a number')
-        if not errors:
-            # Keep a valid answer when optional journal metadata has the wrong
-            # shape. This is AFTER the source check, before either trace or record.
-            for key in ("what_would_change_my_mind", "raw_draws", "sources"):
-                if key in candidate and not isinstance(candidate[key], list):
-                    print(f"  warning: ignoring non-list {key}")
-                    del candidate[key]
-            # Only a real guard retry can supply its own before-image.
-            candidate.pop("percentiles_pre_guard", None)
-            if attempt:
-                print(
-                    f"  repaired on retry: {question.get('id')} "
-                    f"({(first_error or '')[:200]})"
-                )
-                if pre_guard_percentiles is not None:
-                    candidate["percentiles_pre_guard"] = pre_guard_percentiles
-            add_trace(True, candidate, [])
-            return candidate, model, []
+        if errors:
+            continue
+        found = distinct_source_count(candidate)
+        if attempt == 0 and found < min_sources:
+            thin = candidate, model
+            errors = [
+                f'it listed {found} distinct source(s) and a research run should have at least '
+                f'{min_sources} — run real searches and list in "sources" only what you '
+                f'actually consulted'
+            ]
+            continue
+        if attempt:
+            print(f"  repaired on retry: {question.get('id')} ({(first_error or '')[:200]})")
+        if found < min_sources:
+            print(f"  warning: {question.get('id')} rests on {found} source(s)")
+        return accept(candidate), model, []
+    if thin is not None:
+        candidate, model = thin
+        print(f"  warning: {question.get('id')} keeps its first answer, short of sources "
+              f"(second try: {'; '.join(errors)[:200]})")
+        return accept(candidate), model, []
     add_trace(False, None, errors)
     return None, "", errors
 
@@ -2174,7 +2297,7 @@ def launch_runs(
             trace_meta={"phase": 1, "stage": "angle_research", "mode": "research",
                         "run_index": spec["slot_index"], "angle": spec["letter"],
                         "blind": spec["run_blind"]},
-            tools_log=spec["tools_log"],
+            tools_log=spec["tools_log"], workdir=spec["workdir"],
         )
 
     results: list[tuple[dict[str, Any] | None, str, list[str]]] = []
@@ -2246,10 +2369,7 @@ def collect_runs(
                 state.run_percentiles.append(
                     {str(k): float(v) for k, v in candidate["percentiles"].items()}
                 )
-                state.run_escapes.append([
-                    _as_float(candidate.get("p_below_lower")),
-                    _as_float(candidate.get("p_above_upper")),
-                ])
+                state.run_escapes.append(declared_escapes(candidate, question))
             shown = (f"median {state.run_percentiles[-1]['50']:.4g}" if qtype in CONTINUOUS
                      else f"top {max(state.run_probabilities[-1].values()):.2f}")
             print(f"  angle {letter}: {shown}{blind_tag}")
@@ -2286,6 +2406,23 @@ def skip_question(state: QuestionRun, journal: Journal, errors: list[str]) -> No
             failures_path(str(journal.path)), state.question.get("id"),
             "invalid payload after retry: " + "; ".join(errors)[:200],
         )
+
+
+def pool_runs_percentiles(
+    runs: list[dict[str, float]], question: dict[str, Any],
+) -> dict[str, float]:
+    """The runs' average curve. Runs that all gave five percentiles are averaged at those five;
+    once one gave its whole curve, every run is read at all of the curve's points."""
+    scaling = question.get("scaling") or {}
+    zero_point = scaling.get("zero_point")
+    if all(len(run) <= len(POOL_PERCENTILE_KEYS) for run in runs):
+        return pool_percentiles(runs, zero_point=zero_point)
+    full = [
+        full_percentiles(run, float(scaling["range_min"]), float(scaling["range_max"]),
+                         zero_point=zero_point)
+        for run in runs
+    ]
+    return pool_percentiles(full, zero_point=zero_point, keys=tuple(full[0]))
 
 
 def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
@@ -2342,25 +2479,17 @@ def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
     # run's own answer as the single-run counterfactual resolution scores this change against.
     if len(run_percentiles) > 1:
         state.percentiles_run1 = dict(run_percentiles[0])
-        pooled_pcts = pool_percentiles(
-            run_percentiles, zero_point=(question.get("scaling") or {}).get("zero_point")
-        )
+        pooled_pcts = pool_runs_percentiles(run_percentiles, question)
         run_medians = [float(run["50"]) for run in run_percentiles]
         state.pool_phase1 = dict(pooled_pcts)
         state.spread_phase1 = max(run_medians) - min(run_medians)
         below = pool_escape_mass([pair[0] for pair in run_escapes])
         above = pool_escape_mass([pair[1] for pair in run_escapes])
-        # Each run's pair passed validate_escape_mass on its own, but two runs can each
-        # declare a legal half and pool past the COMBINED ceiling. Scale the pair down
-        # (keeping their ratio) rather than let percentiles_to_cdf raise on a question whose
-        # forecast has already been paid for.
+        # A silent side counts as 0.01, so the two means can add to a hair over 1.
         total_escape = (below or 0.0) + (above or 0.0)
-        if total_escape > MAX_TOTAL_ESCAPE_MASS:
-            factor = MAX_TOTAL_ESCAPE_MASS / total_escape
-            below = None if below is None else below * factor
-            above = None if above is None else above * factor
-            print(f"  pooled escape mass {total_escape:.2f} scaled to "
-                  f"{MAX_TOTAL_ESCAPE_MASS}")
+        if total_escape > 1.0:
+            below = None if below is None else below / total_escape
+            above = None if above is None else above / total_escape
         medians = "/".join(f"{run['50']:.4g}" for run in run_percentiles)
         print(f"  pooled {len(run_percentiles)} {pool_source}: medians {medians} -> "
               f"{pooled_pcts['50']:.4g}")
@@ -2421,11 +2550,11 @@ def normalize_for_platform(payload: dict[str, Any], question: dict[str, Any]) ->
         # is the narrower DEFAULTS [0.02, 0.98], and inheriting it would mean ACTIVATING
         # recalibration silently tightens what a params-free run could submit.
         recal_pooled = apply_recalibration(
-            raw_pooled, recal_a, recal_b, clamp_band=(0.01, 0.99)
+            raw_pooled, recal_a, recal_b, clamp_band=PLATFORM_BAND
         )
         if recal_pooled != raw_pooled:
             raw_probability = raw_pooled
-        payload["probability"] = clamp(recal_pooled, 0.01, 0.99)
+        payload["probability"] = clamp(recal_pooled, *PLATFORM_BAND)
     elif qtype == "multiple_choice":
         payload["probabilities"] = mc_within_api_bounds(
             {str(o): float(payload["probabilities"][str(o)])
@@ -2483,9 +2612,6 @@ def build_submitted_cdf(
             p_above_upper=p_above_upper,
             interpolation=cdf_scaling["interpolation"],
         )
-        if p_below_lower is not None or p_above_upper is not None:
-            print(f"  declared escape mass: below {submitted_cdf[0]:.3f}, "
-                  f"above {1.0 - submitted_cdf[-1]:.3f}")
     return submitted_cdf, cdf_scaling, p_below_lower, p_above_upper
 
 
@@ -2503,6 +2629,9 @@ def build_record(
     submitted_cdf, cdf_scaling, p_below_lower, p_above_upper = build_submitted_cdf(
         payload, question
     )
+    if submitted_cdf and (p_below_lower is not None or p_above_upper is not None):
+        print(f"  declared escape mass: below {submitted_cdf[0]:.3f}, "
+              f"above {1.0 - submitted_cdf[-1]:.3f}")
     return ForecastRecord(
         question=title,
         question_type=qtype if qtype in ("binary", "multiple_choice", "date") else "numeric",
@@ -2533,10 +2662,6 @@ def build_record(
         dispersion_basis=(
             str(payload["dispersion_basis"]).strip() or None
             if payload.get("dispersion_basis") is not None else None
-        ),
-        percentiles_pre_guard=(
-            {str(k): float(v) for k, v in payload["percentiles_pre_guard"].items()}
-            if isinstance(payload.get("percentiles_pre_guard"), dict) else None
         ),
         # Multi-run provenance, written ONLY when a pool actually happened (a single-run
         # forecast journals byte-identically to before v0.4.28). run_*[0] is the research
@@ -2752,6 +2877,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model-effort", default=AGENT_EFFORT,
                         choices=["low", "medium", "high", "xhigh", "max"],
                         help="the model's effort level; always passed explicitly")
+    parser.add_argument("--code-tools", action="store_true",
+                        help="give each research run a sandboxed shell with internet access "
+                             "(bot/code_tools.py; Linux with bubblewrap and socat)")
     parser.add_argument("--agent-cmd", default=None,
                         help="whole headless agent command, replacing the one built from "
                              "--model and --model-effort (see agent_command)")
@@ -2777,6 +2905,21 @@ def main(argv: list[str] | None = None) -> int:
                              "spend from the same --budget; each refresh appends a new "
                              "journal record at its own forecast_at, matching how the "
                              "platform scores forecasts over time")
+    parser.add_argument("--cup-from", type=date.fromisoformat, default=None, metavar="YYYY-MM-DD",
+                        help="also enter the one Metaculus Cup that starts on or within 90 days "
+                             "after this date, whatever its slug (default: none). It pays bots "
+                             "nothing, so it is skipped on --provider openrouter")
+    parser.add_argument("--cup-refresh-hours", type=float, default=168.0,
+                        help="--refresh-hours for questions found only in that Cup "
+                             "(default: weekly); unused while --refresh-hours is 0")
+    parser.add_argument("--refresh-hours-for", type=refresh_overrides, default={},
+                        metavar="SLUG=HOURS,...",
+                        help="--refresh-hours for single tournaments, by the slug or id given to "
+                             "--tournament. A question in several takes the shortest interval")
+    parser.add_argument("--no-refresh", default="",
+                        help="comma-separated post OR question ids to forecast once and then "
+                             "leave standing (never withdrawn), e.g. unscored questions that "
+                             "a prize rule still requires")
     parser.add_argument("--refresh-budget", type=float, default=0.0,
                         help="spend after which this invocation stops starting REFRESHES of "
                              "standing forecasts (0 = use --budget). Never-forecast questions "
@@ -2850,6 +2993,8 @@ def main(argv: list[str] | None = None) -> int:
     # question whose answer costs more than it teaches.
     banned = {t.strip() for t in str(args.skip_posts or "").split(",") if t.strip()}
     single = args.post is not None
+    cup_slugs: set[str] = set()
+    origins: dict[Any, set[str]] = {}  # post id -> the tournament slugs it was found under
     if single:
         posts = [client.post_detail(args.post)]
         print(f"backtest: post {args.post} (dry-run, filters bypassed)")
@@ -2865,13 +3010,18 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"tournament discovery unavailable ({exc}) — using configured list only")
                 projects = []
             discovered = discover_seasonal_slugs(projects, datetime.now(UTC))
+            if args.cup_from and args.provider != "openrouter":
+                cup_slugs = set(discover_cup_slugs(
+                    projects, datetime.now(UTC),
+                    datetime.combine(args.cup_from, datetime.min.time(), UTC)))
+                discovered += sorted(cup_slugs)
             args.tournament = merged_tournament_slugs(args.tournament or "", discovered)
             if discovered:
                 print(f"discovered seasonal tournament(s): {', '.join(discovered)}")
             else:
                 print(f"no active seasonal tournament discovered (configured: "
                       f"{args.tournament})")
-        posts = collect_open_posts(client, args.tournament, args.limit, fetch_errors)
+        posts = collect_open_posts(client, args.tournament, args.limit, fetch_errors, origins)
         if banned:
             kept = [p for p in posts if str(p.get("id")) not in banned]
             if dropped := len(posts) - len(kept):
@@ -2879,8 +3029,11 @@ def main(argv: list[str] | None = None) -> int:
             posts = kept
     ledger = failures_path(args.journal)
     failure_counts = recent_failure_counts(ledger)
+    new_failure_counts = recent_failure_counts(ledger, NEW_QUESTION_FAILURE_WINDOW_HOURS)
     pending = []
     refresh = []  # standing forecasts old enough to re-forecast (see --refresh-hours)
+    refresh_every = {**dict.fromkeys(cup_slugs, args.cup_refresh_hours), **args.refresh_hours_for}
+    held = {t.strip() for t in args.no_refresh.split(",") if t.strip()}
     for post in posts:
         for question in client.questions_of(post):
             title = question.get("title", post.get("title", "untitled"))
@@ -2906,11 +3059,15 @@ def main(argv: list[str] | None = None) -> int:
             if str(question.get("id")) in banned:
                 print(f"skip (banned question id): {title!r}")
                 continue
-            if failure_counts.get(question.get("id"), 0) >= MAX_QUESTION_FAILURES:
+            standing = client.already_forecasted(question)
+            window, counts = (
+                (FAILURE_WINDOW_HOURS, failure_counts) if standing
+                else (NEW_QUESTION_FAILURE_WINDOW_HOURS, new_failure_counts))
+            if counts.get(question.get("id"), 0) >= MAX_QUESTION_FAILURES:
                 print(f"skip (failed {MAX_QUESTION_FAILURES}x in the last "
-                      f"{FAILURE_WINDOW_HOURS:.0f}h — backing off): {title!r}")
+                      f"{window:.0f}h — backing off): {title!r}")
                 continue
-            if single or args.include_forecasted or not client.already_forecasted(question):
+            if single or args.include_forecasted or not standing:
                 pending.append((post, question))
             elif args.refresh_hours > 0:
                 # Re-forecast gate (v0.4.9): a standing forecast qualifies for refresh
@@ -2918,7 +3075,13 @@ def main(argv: list[str] | None = None) -> int:
                 # inside an hour, and the cron fires every 10 minutes, so without a
                 # minimum-age condition every tick would re-spend on the same question.
                 age = client.my_forecast_age_hours(question)
-                if age is not None and age >= args.refresh_hours:
+                if held & {str(post.get("id")), str(question.get("id"))}:
+                    continue
+                # Listed in several tournaments: the most frequent schedule wins.
+                due = min((refresh_every.get(slug, args.refresh_hours)
+                           for slug in origins.get(post.get("id"), ())),
+                          default=args.refresh_hours)
+                if age is not None and age >= due:
                     refresh.append((post, question))
     # Soonest-closing first: those forecasts lock in scoring coverage a batch cannot
     # recover later, while far-out questions can wait for the next budget window.

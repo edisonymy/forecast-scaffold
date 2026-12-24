@@ -1,0 +1,303 @@
+{
+ "record_id": "2026-12-24-58130748",
+ "question": "Will the Case-Shiller home price index for Tampa rise year over year in October 2026?",
+ "question_id": 47493,
+ "url": "https://www.metaculus.com/questions/47247/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-24T00:04:22+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 3.3487,
+ "pools": {
+  "pooled_runs": 0.611705791668918,
+  "phase1": 0.611705791668918,
+  "spread_phase1": 0.15
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-24T00:04:22+00:00",
+  "values_sha256": "8a49b3a52705f00753dd80b31370b6e5edfecef1eae3b3ece0b53fe2f02a8bf4",
+  "spot_scoring_time": "2026-12-24T03:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "probability": 0.611705791668918
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.043,
+   "seconds": 158.1,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d; cd d; for s in TPXRNSA TPXRSA ATNHPIUS45300M; do curl -sL -m 60 \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=$s\" -o $s.csv; tail -40 $s.csv; done",
+     "output": "2023-06-01,376.6713909268\n2023-07-01,379.3577213757\n2023-08-01,380.8130188723\n2023-09-01,382.7308542941\n2023-10-01,382.7110982421\n2023-11-01,383.2474263043\n2023-12-01,382.1893434754\n2024-01-01,381.2645344599\n2024-02-01,379.7602316916\n2024-03-01,381.5500581595\n2024-04-01,384.1501290673\n2024-05-01,387.2762754160\n2024-06-01,388.1447514604\n2024-07-01,387.8320721693\n2024-08-01,387.0186051839\n2024-09-01,386.5939373012\n2024-10-01,384.2475956780\n2024-11-01,381.6722891096\n2024-12-01,377.7577582643\n2025-01-01,375.5138504877\n2025-02-01,374.3682149943\n2025-03-01,373.2272696389\n2025-04-01,375.9387441539\n2025-05-01,377.8875529600\n2025-06-01,378.9390778059\n2025-07-01,376.8015140348\n2025-08-01,374.0488750914\n2025-09-01,370.4874182491\n2025-10-01,368.2002421530\n2025-11-01,366.9443524952\n2025-12-01,366. [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1if4mfx5/d; cat > ../a.py <<'E'\nimport pandas as pd,numpy as np\nn=pd.read_csv('TPXRNSA.csv',index_col=0,parse_dates=True).iloc[:,0].dropna();s=pd.read_csv('TPXRSA.csv',index_col=0,parse_dates=True).iloc[:,0].dropna()\ny=n.pct_change(12)*100\nprint(pd.DataFrame({'y':y,'dy':y.diff(),'mn':n.pct_change()*100,'ms':s.pct_change()*100}).tail(30).round(3))\nm=n.pct_change()*100\nprint(pd.DataFrame({'sep':m[m.index.month==9].values,'oct':m[m.index.month==10].reindex(m[m.index.month==9].index+pd.DateOffset(months=1)).values},index=m[m.index.month==9].index.year))\nd=y.diff();import statsmodels.api as sm\nfor a in ('2012','2023'):\n  X=pd.concat([d.shift(1),d.shift(2),d.shift(3)],axis=1).loc[a:'2026'];Y=d.loc[a:'2026']\n  r=sm.OLS(Y,sm.add_constant(X.values)).fit();print(a,r.params.values,r.resid.std(), r.predict([[1,d.iloc[-1],d.iloc[-2],d.iloc[-3]]]))\nE\npython3 -I ../a.py\ncurl -sL -m 200 \"https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfr_tier_0.33_0.67_month.csv\" -o z1.csv\ncurl -sL -m 200 \"https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv\" -o z2.csv\nls -la; for f in z1 z2; do python3 -I - [..]",
+     "output": "                      y     dy     mn     ms\nobservation_date                            \n2024-04-01        3.528 -0.163  0.681 -0.167\n2024-05-01        3.322 -0.207  0.814  0.005\n2024-06-01        3.046 -0.276  0.224 -0.198\n2024-07-01        2.234 -0.812 -0.081 -0.132\n2024-08-01        1.630 -0.604 -0.210  0.077\n2024-09-01        1.009 -0.620 -0.110  0.253\n2024-10-01        0.401 -0.608 -0.607 -0.151\n2024-11-01       -0.411 -0.812 -0.670 -0.231\n2024-12-01       -1.160 -0.749 -1.026 -0.459\n2025-01-01       -1.508 -0.349 -0.594 -0.185\n2025-02-01       -1.420  0.088 -0.305 -0.369\n2025-03-01       -2.181 -0.761 -0.305 -0.562\n2025-04-01       -2.138  0.044  0.726 -0.200\n2025-05-01       -2.424 -0.287  0.518 -0.324\n2025-06-01       -2.372  0.053  0.278 -0.195\n2025-07-01       -2.844 -0.472 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1if4mfx5/d; for m in 06:07 07:08 08:09 09:10 10:11 11:12; do :; done\nget(){ curl -sL -m 60 -A \"Mozilla/5.0\" \"$1\" -o $2; file $2; }\nget https://www.floridarealtors.org/sites/default/files/2026-11/October-2026-Fla-MSA-summary.pdf oct.pdf\nget https://www.floridarealtors.org/sites/default/files/2026-12/November-2026-Fla-MSA-summary.pdf nov.pdf\nget https://www.floridarealtors.org/sites/default/files/2026-10/September-2026-Fla-MSA-summary.pdf sep.pdf\nget https://www.floridarealtors.org/sites/default/files/2026-09/August-2026-Fla-MSA-summary.pdf aug.pdf\nfor f in aug sep oct nov; do python3 -I -c \"\nimport pypdf\nt='\\n'.join(p.extract_text() for p in pypdf.PdfReader('$f.pdf').pages)\nprint('$f',[l for l in t.split('\\n') if 'Tampa' in l])\"; done",
+     "output": "oct.pdf: PDF document, version 1.7, 2 page(s)\nnov.pdf: PDF document, version 1.7, 2 page(s)\nsep.pdf: PDF document, version 1.7, 2 page(s)\naug.pdf: PDF document, version 1.7, 2 page(s)\naug ['Tampa-St.Petersburg-Clearwater MSA', 'Tampa-St.Petersburg-Clearwater MSA']\nsep ['Tampa-St.Petersburg-Clearwater MSA', 'Tampa-St.Petersburg-Clearwater MSA']\noct ['Tampa-St.Petersburg-Clearwater MSA', 'Tampa-St.Petersburg-Clearwater MSA']\nnov ['Tampa-St.Petersburg-Clearwater MSA', 'Tampa-St.Petersburg-Clearwater MSA']"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1if4mfx5/d; for f in aug sep oct nov; do python3 -I -c \"\nimport pypdf\nt='\\n'.join(p.extract_text() for p in pypdf.PdfReader('$f.pdf').pages).split('\\n')\nprint('$f',len(t)); \nii=[i for i,l in enumerate(t) if 'Tampa' in l]\nprint(t[ii[0]-25:ii[0]+3] if '$f'=='aug' else '')\nnums=[l for l in t if '\\$' in l]; print(len(nums), nums[:60] if '$f'=='aug' else '')\n\"; done\npython3 -I - <<'E'\nimport pypdf\nprint(pypdf.PdfReader('oct.pdf').pages[0].extract_text(extraction_mode='layout')[:7000])\nE",
+     "output": "aug 247\n['(Broward, Miami-Dade, and Palm Beach counties)', 'Naples-Immokalee-Marco Island MSA', '(Collier County)', 'North Port-Sarasota-Bradenton MSA', '(Manatee and Sarasota counties)', 'Ocala MSA', '(Marion County)', 'Orlando-Kissimmee-Sanford MSA', '(Lake, Orange, Osceola, and Seminole counties)', 'Palm Bay-Melbourne-Titusville MSA', '(Brevard County)', 'Panama City MSA', '(Bay and Gulf counties)', 'Pensacola-Ferry Pass-Brent MSA', '(Escambia and Santa Rosa counties)', 'Port St. Lucie MSA', '(Martin and St. Lucie counties)', 'Punta Gorda MSA', '(Charlotte County)', 'Sebastian-Vero Beach MSA', '(Indian River County)', 'Sebring MSA', '(Highlands County)', 'Tallahassee MSA', '(Gadsden, Jefferson, Leon, and Wakulla counties)', 'Tampa-St.Petersburg-Clearwater MSA', '(Hernando, Hillsbor [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1if4mfx5; cat > b.py <<'E'\nimport pandas as pd,numpy as np,statsmodels.api as sm\nfrom scipy.stats import norm\nn=pd.read_csv('d/TPXRNSA.csv',index_col=0,parse_dates=True).iloc[:,0].dropna();y=n.pct_change(12)*100\nout={}\nfor f in('z1','z2'):\n  d=pd.read_csv(f'd/{f}.csv');r=d[d.RegionName.str.startswith('Tampa')].iloc[0,5:].astype(float);r.index=pd.to_datetime(r.index).to_period('M').to_timestamp();out[f]=r.pct_change(12)*100\nD=pd.DataFrame({'y':y}).join(pd.DataFrame(out),how='outer').dropna(how='all')\nprint(D.loc['2024':].round(2).to_string())\nd=D.diff()\nfor start in('2012','2022','2024'):\n  for cols in (['z1'],['z1','z2']):\n    X=pd.concat([d.y.shift(1),d.y.shift(2)]+[d[c] for c in cols]+[d[c].shift(1) for c in cols]+[d[c].shift(-1) for c in cols],axis=1)\n    X.columns=range(X.shape[1]);T='2026-10-01';XX=X.loc[start:T].dropna();Y=d.y.reindex(XX.index)\n    tr=Y.notna();m=sm.OLS(Y[tr],sm.add_constant(XX[tr].values)).fit()\n    p=float(m.predict(np.r_[1,XX.loc[T].values])[0]);s=m.mse_resid**.5\n    print(start,cols,m.params.values.round(2),'pred dy',round(p,3),'sd',round(s,3),'P',round(1-norm.cdf((0.155-p)/s),3),'r',m.resid.tail(5).round(2).values)\nE\npython3 -I  [..]",
+     "output": "                     y    z1    z2\nobservation_date                  \n2024-01-01        4.63  3.12  1.92\n2024-02-01        4.21  3.77  2.77\n2024-03-01        3.69  4.01  3.34\n2024-04-01        3.53  3.70  3.58\n2024-05-01        3.32  3.04  3.39\n2024-06-01        3.05  1.81  2.71\n2024-07-01        2.23  1.16  1.90\n2024-08-01        1.63  0.57  1.12\n2024-09-01        1.01 -0.12  0.51\n2024-10-01        0.40 -0.88 -0.13\n2024-11-01       -0.41 -1.54 -0.82\n2024-12-01       -1.16 -2.15 -1.49\n2025-01-01       -1.51 -2.44 -2.04\n2025-02-01       -1.42 -3.26 -2.65\n2025-03-01       -2.18 -4.15 -3.39\n2025-04-01       -2.14 -4.64 -4.18\n2025-05-01       -2.42 -5.02 -4.81\n2025-06-01       -2.37 -5.36 -5.25\n2025-07-01       -2.84 -5.85 -5.67\n2025-08-01       -3.35 -6.20 -6.07\n2025-09-01       -4.17 -6 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1if4mfx5/d; for v in 2026-05-27 2026-08-26 2026-09-30 2026-10-28 2026-11-25; do curl -sL -m 60 \"https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=TPXRNSA&vintage_date=$v\" -o v$v.csv; echo $v; tail -14 v$v.csv | cut -c1-80; done",
+     "output": "2026-05-27\n2025-02-01,374.354975873725\n2025-03-01,373.213014492787\n2025-04-01,375.938682576621\n2025-05-01,377.879229761002\n2025-06-01,378.928589138361\n2025-07-01,376.791353779472\n2025-08-01,374.045406236581\n2025-09-01,370.487715872783\n2025-10-01,368.254584124507\n2025-11-01,366.978261064433\n2025-12-01,366.941150475389\n2026-01-01,365.945065729592\n2026-02-01,366.609915889830\n2026-03-01,365.996410938935\n2026-08-26\n2025-05-01,377.8792810754\n2025-06-01,378.9321708849\n2025-07-01,376.7949560518\n2025-08-01,374.0491829779\n2025-09-01,370.4878390274\n2025-10-01,368.2192387515\n2025-11-01,366.9650424697\n2025-12-01,366.9084529265\n2026-01-01,365.9464717447\n2026-02-01,366.5554712895\n2026-03-01,365.9570014638\n2026-04-01,369.2862913411\n2026-05-01,371.7370680733\n2026-06-01,374.4185544410\n2026-09-30\n2025-0 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1if4mfx5; (curl -sL -m 50 -A \"Mozilla/5.0\" \"https://www.freddiemac.com/fmac-resources/research/docs/fmhpi_master_file.csv\" -o d/fm.csv; ls -l d/fm.csv; head -c 200 d/fm.csv) &\n(cd d; for f in aug sep nov; do python3 -I -c \"\nimport pypdf\nr=pypdf.PdfReader('$f.pdf')\nfor p in r.pages:\n  print('$f',[' '.join(l.split()) for l in p.extract_text(extraction_mode='layout').split('\\n') if 'Tampa' in l])\"; done) &\nwait\ncat > c.py <<'E'\nimport pandas as pd,numpy as np,statsmodels.api as sm\nfrom scipy.stats import norm\nf=pd.read_csv('d/fm.csv');t=f[f.GEO_Name.astype(str).str.startswith('Tampa')]\nprint(t.GEO_Name.unique())\nt=t.assign(d=pd.to_datetime(dict(year=t.Year,month=t.Month,day=1))).set_index('d');N=t.Index_NSA.astype(float);S=t.Index_SA.astype(float)\nn=pd.read_csv('d/TPXRNSA.csv',index_col=0,parse_dates=True).iloc[:,0].dropna();y=n.pct_change(12)*100\nfy=N.pct_change(12)*100;f3=N.rolling(3).mean().pct_change(12)*100\nD=pd.DataFrame({'cs':y,'fm':fy,'fm3':f3,'fmSAm':S.pct_change()*100});print(D.tail(26).round(2).to_string())\nd=D.diff()\nfor st in('2012','2022','2024'):\n  X=pd.concat([d.cs.shift(1),d.cs.shift(2),d.fm3,d.fm3.shift(1)],axis=1);T=pd.Timestamp('2026-10-01 [..]",
+     "output": "aug ['Tampa-St.Petersburg-Clearwater MSA 3,104 -7.6% $410,000 2.5% 25,897 -4.9% $410,000 2.5%']\naug ['Tampa-St.Petersburg-Clearwater MSA 949 -7.9% $274,000 4.1% 8,663 3.1% $276,000 0.4%']\n-rw-r--r-- 1 runner runner 16226600 Dec 24 00:03 d/fm.csv\nYear,Month,GEO_Type,GEO_Name,GEO_Code,Index_NSA,Index_SA\r\n1975,1,State,AK,.,34.8405867,35.24922844\r\n1975,2,State,AK,.,35.34986421,35.83205966\r\n1975,3,State,AK,.,35.87584651,36.25283461\r\n1975,4,State,Asep ['Tampa-St.Petersburg-Clearwater MSA 2,938 -7.7% $400,000 0.5% 28,835 -5.2% $409,000 2.3%']\nsep ['Tampa-St.Petersburg-Clearwater MSA 937 1.0% $253,500 -2.5% 9,600 2.9% $275,000 0.0%']\nnov ['Tampa-St.Petersburg-Clearwater MSA 2,235 -13.7% $400,000 0.0% 33,715 -6.8% $408,000 2.0%']\nnov ['Tampa-St.Petersburg-Clearwater MSA 728 -5.9% $260,000 2.0% [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1if4mfx5; cat > e.py <<'E'\nimport pandas as pd,numpy as np,statsmodels.api as sm,warnings\nfrom scipy.stats import norm\nwarnings.filterwarnings('ignore')\nf=pd.read_csv('d/fm.csv',low_memory=False);t=f[f.GEO_Name.astype(str).str.startswith('Tampa')]\nt=t.assign(d=pd.to_datetime(dict(year=t.Year,month=t.Month,day=1))).set_index('d')\nF=t.Index_NSA.astype(float).rolling(3).mean().pct_change(12)*100\ny=pd.read_csv('d/TPXRNSA.csv',index_col=0,parse_dates=True).iloc[:,0].dropna().pct_change(12)*100\nz=pd.read_csv('d/z1.csv');r=z[z.RegionName.str.startswith('Tampa')].iloc[0,5:].astype(float);r.index=pd.to_datetime(r.index).to_period('M').to_timestamp();Z=r.pct_change(12)*100\nD=pd.DataFrame({'y':y,'F':F,'Z':Z});d=D.diff();T=pd.Timestamp('2026-10-01')\nspecs={'ar':[], 'F':['F'],'Z':['Z'],'FZ':['F','Z']}\nfor k,c in specs.items():\n  X=pd.concat([d.y.shift(1),d.y.shift(2)]+[d[a] for a in c]+[(D.y-D[a]).shift(1) for a in c],axis=1);X.columns=range(X.shape[1]);X=sm.add_constant(X)\n  for st in('2012','2020'):\n    e=[];\n    for q in pd.date_range('2023-10-01',T,freq='MS'):\n      tr=X.loc[st:q-pd.DateOffset(months=1)].dropna();Y=d.y.reindex(tr.index);ok=Y.notna()\n      m=sm.OLS( [..]",
+     "output": "ar 2012 pred 0.207 oosRMSE 0.382 bias -0.029 last6 [ 0.06 -0.02  0.33  0.14 -0.04 -0.03] P 0.554 bias-adj12 P 0.718\nar 2020 pred 0.207 oosRMSE 0.439 bias -0.018 last6 [ 0.12 -0.04  0.34  0.05 -0.08 -0.03] P 0.547 bias-adj12 P 0.666\nF 2012 pred 0.644 oosRMSE 0.367 bias 0.039 last6 [-0.21 -0.1   0.28  0.12 -0.15 -0.32] P 0.909 bias-adj12 P 0.938\nF 2020 pred 0.684 oosRMSE 0.376 bias 0.001 last6 [-0.28 -0.15  0.23  0.08 -0.2  -0.37] P 0.921 bias-adj12 P 0.93\nZ 2012 pred 0.111 oosRMSE 0.363 bias 0.074 last6 [ 0.11 -0.09  0.05 -0.19 -0.12  0.07] P 0.451 bias-adj12 P 0.488\nZ 2020 pred 0.262 oosRMSE 0.365 bias -0.044 last6 [-0.02 -0.19 -0.04 -0.28 -0.27 -0.09] P 0.616 bias-adj12 P 0.557\nFZ 2012 pred 0.621 oosRMSE 0.368 bias 0.052 last6 [-0.19 -0.1   0.27  0.1  -0.16 -0.31] P 0.897 bias-adj12  [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 20,
+    "input": 14,
+    "cache_read": 349571,
+    "cache_write": 90334,
+    "cache_write_1h": 90334,
+    "output": 9542,
+    "thinking": 1431,
+    "web_search": 5,
+    "cost_usd_envelope": 1.0430283,
+    "duration_api_ms": 98628,
+    "fetch_raw": 4,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 4,
+    "bash": 8
+   },
+   "estimate": 0.68,
+   "reasoning": "Yes needs an October 2026 NSA monthly change better than about -0.46% (Sept index 369.91 vs Oct 2025 368.20). Annual change has improved 11 straight months, from -4.18% to -0.16%, with recent gains of +0.47, +0.34 and +0.25pt; an autoregression predicts about +0.21pt vs +0.16 needed, or roughly 55%.\nFor Yes: Freddie Mac Tampa HPI accelerated to +2.1% YoY in October (model about 90%, though it over-predicted the last two months); Redfin repeat-sales Tampa +0.3% MoM SA and +0.9% YoY in October; Florida Realtors metro median +1.6% YoY.\nFor No: seasonally adjusted Case-Shiller Tampa weakened to -0.29% in September; Zillow raw index improvement nearly stalled (model about 45-62%); closings down 16% YoY.\nRecent revisions to the October 2025 base are negligible. No market on Case-Shiller Tampa was found; the housing contracts found appear to use Zillow dollar values and were not used as an anchor. Release date of Dec 29 taken from the question, not independently confirmed.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=TPXRNSA",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=TPXRSA",
+    "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=TPXRNSA",
+    "https://www.freddiemac.com/fmac-resources/research/docs/fmhpi_master_file.csv",
+    "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfr_tier_0.33_0.67_month.csv",
+    "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
+    "https://www.redfin.com/news/home-price-index-october-2026/",
+    "https://www.redfin.com/news/home-price-index-november-2026/",
+    "https://www.redfin.com/news/home-price-index-september-2026/",
+    "https://www.floridarealtors.org/sites/default/files/2026-11/October-2026-Fla-MSA-summary.pdf",
+    "https://www.floridarealtors.org/sites/default/files/2026-10/September-2026-Fla-MSA-summary.pdf",
+    "https://www.floridarealtors.org/sites/default/files/2026-12/November-2026-Fla-MSA-summary.pdf",
+    "https://www.morningstar.com/news/pr-newswire/20261124ny05568/sp-cotality-case-shiller-index-reports-annual-gain-in-september-2026"
+   ],
+   "reference_class": "One-month changes in Tampa Case-Shiller NSA year-over-year growth given its own recent momentum (autoregression since 2012, out-of-sample tested from October 2023)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.3484,
+   "seconds": 173.7,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-c9pb4vy0; mkdir -p d; for s in TPXRNSA TPXRSA; do curl -sL -m 60 \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=$s\" -o d/$s.csv; tail -30 d/$s.csv; done",
+     "output": "2024-04-01,384.1501290673\n2024-05-01,387.2762754160\n2024-06-01,388.1447514604\n2024-07-01,387.8320721693\n2024-08-01,387.0186051839\n2024-09-01,386.5939373012\n2024-10-01,384.2475956780\n2024-11-01,381.6722891096\n2024-12-01,377.7577582643\n2025-01-01,375.5138504877\n2025-02-01,374.3682149943\n2025-03-01,373.2272696389\n2025-04-01,375.9387441539\n2025-05-01,377.8875529600\n2025-06-01,378.9390778059\n2025-07-01,376.8015140348\n2025-08-01,374.0488750914\n2025-09-01,370.4874182491\n2025-10-01,368.2002421530\n2025-11-01,366.9443524952\n2025-12-01,366.8868187668\n2026-01-01,365.9323397533\n2026-02-01,366.6205379749\n2026-03-01,366.0184966656\n2026-04-01,369.3353274016\n2026-05-01,371.6773586134\n2026-06-01,374.3092752507\n2026-07-01,373.9734121044\n2026-08-01,372.5195411487\n2026-09-01,369.9129122580\n2024-04-01,384. [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-c9pb4vy0; \ncurl -sL -m 90 \"https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfr_tier_0.33_0.67_sm_sa_month.csv\" -o d/zsa.csv\ncurl -sL -m 90 \"https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_month.csv\" -o d/zraw.csv\ncurl -sL -m 90 \"https://www.freddiemac.com/fmac-resources/research/docs/fmhpi_master_file.csv\" -o d/fm.csv\nls -la d; head -c 300 d/fm.csv\npython3 -I - <<'E'\nimport pandas as pd\nt=pd.read_csv('d/TPXRNSA.csv',index_col=0).iloc[:,0]\nprint(pd.DataFrame({'mom':t.pct_change()*100,'yoy':t.pct_change(12)*100}).tail(28))\nfor f in ['d/zsa.csv','d/zraw.csv']:\n  try:\n    z=pd.read_csv(f);r=z[z.RegionName.str.contains('Tampa',na=False)].iloc[0,5:].astype(float)\n    print(f);print(pd.DataFrame({'l':r,'mom':r.pct_change()*100,'yoy':r.pct_change(12)*100}).tail(18))\n  except Exception as e: print(f,e)\ntry:\n  f=pd.read_csv('d/fm.csv');f=f[f.GEO_Name.str.contains('Tampa',na=False)]\n  f=f.assign(m=f.Index_NSA.pct_change()*100,y=f.Index_NSA.pct_change(12)*100,ms=f.Index_SA.pct_change()*100);print(f.tail(20).to_string())\nexcept Exception as e: print(e)\nE",
+     "output": "total 25488\ndrwxr-xr-x 2 runner runner     4096 Dec 24 00:01 .\ndrwx------ 6 runner runner     4096 Dec 24 00:01 ..\n-rw-r--r-- 1 runner runner    12271 Dec 24 00:01 TPXRNSA.csv\n-rw-r--r-- 1 runner runner    12270 Dec 24 00:01 TPXRSA.csv\n-rw-r--r-- 1 runner runner 16226600 Dec 24 00:01 fm.csv\n-rw-r--r-- 1 runner runner  5341285 Dec 24 00:01 zraw.csv\n-rw-r--r-- 1 runner runner  4490353 Dec 24 00:01 zsa.csv\nYear,Month,GEO_Type,GEO_Name,GEO_Code,Index_NSA,Index_SA\r\n1975,1,State,AK,.,34.8405867,35.24922844\r\n1975,2,State,AK,.,35.34986421,35.83205966\r\n1975,3,State,AK,.,35.87584651,36.25283461\r\n1975,4,State,AK,.,36.42996996,36.53098778\r\n1975,5,State,AK,.,37.04737979,36.77130721\r\n1975,6,State,AK,.,37.7208957<stdin>:10: DtypeWarning: Columns (4: GEO_Code) have mixed types. Specify dtype option o [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-c9pb4vy0; cat > m.py <<'E'\nimport pandas as pd,numpy as np,statsmodels.api as sm\nt=pd.read_csv('d/TPXRNSA.csv',index_col=0,parse_dates=True).iloc[:,0]\nt.index=t.index.to_period('M')\nf=pd.read_csv('d/fm.csv',low_memory=False);f=f[f.GEO_Name.str.contains('Tampa',na=False)]\nf.index=pd.PeriodIndex([pd.Period(year=y,month=m,freq='M') for y,m in zip(f.Year,f.Month)])\ndef Z(p):\n    z=pd.read_csv(p);r=z[z.RegionName.str.contains('Tampa',na=False)].iloc[0,5:].astype(float);r.index=pd.PeriodIndex(r.index,freq='M');return r\nz=Z('d/zraw.csv')\nyo=lambda s:np.log(s).diff(12)*100\nD=pd.DataFrame({'c':yo(t),'f':yo(f.Index_NSA),'f3':yo(f.Index_NSA.rolling(3).mean()),'z':yo(z)})\nD=D.reindex(pd.period_range('1988-01','2026-11',freq='M'))\nd=D.diff(); \nX=pd.DataFrame({'l1':d.c.shift(1),'l2':d.c.shift(2),'l3':d.c.shift(3),'l4':d.c.shift(4),'f':d.f,'f3':d.f3,'z':d.z,'z1':d.z.shift(1),'gapf':(D.f3.shift(1)-D.c.shift(1)),'gapz':D.z.shift(1)-D.c.shift(1)})\no=pd.Period('2026-10','M')\nprint(D.tail(20))\nfor st in ['2001-06','2012-01','2022-06','2023-06']:\n  for cols in [['l1'],['l1','l2','l3','l4'],['l1','l3','f3'],['l1','l3','z'],['l1','l3','f3','z'],['l1','l3','f3','z','gapf','gapz'] [..]",
+     "output": "                c         f        f3         z\n2025-04 -2.160722 -2.105931 -1.822552 -5.133063\n2025-05 -2.454166 -2.559635 -2.158647 -5.512247\n2025-06 -2.400289 -2.849867 -2.504847 -5.865716\n2025-07 -2.885388 -3.393183 -2.933273 -6.373081\n2025-08 -3.408630 -3.648060 -3.295869 -6.755090\n2025-09 -4.255540 -3.225447 -3.422383 -6.616272\n2025-10 -4.266020 -2.940859 -3.272095 -6.283919\n2025-11 -3.935215 -2.914295 -3.027125 -5.727392\n2025-12 -2.919973 -2.675677 -2.843900 -5.345718\n2026-01 -2.584690 -1.992751 -2.528192 -4.893473\n2026-02 -2.091249 -1.172421 -1.946137 -4.108612\n2026-03 -1.950367 -0.808241 -1.322834 -3.474273\n2026-04 -1.772124 -0.747853 -0.909051 -3.213995\n2026-05 -1.657051 -0.567924 -0.708039 -2.813418\n2026-06 -1.229305 -0.402512 -0.573024 -2.093554\n2026-07 -0.753386  0.131449 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-c9pb4vy0; for y in 2024 2025 2026; do for m in january february march april may june july august september october november december; do u=\"https://www.redfin.com/news/home-price-index-$m-$y/\"; curl -sL -m 30 -A \"Mozilla/5.0\" \"$u\" -o d/r.html; python3 -I -c \"\nimport re\ns=re.sub(r'<[^>]+>',' ',open('d/r.html',errors='ignore').read());s=re.sub(r'\\s+',' ',s)\nm=re.findall(r'Tampa, FL\\s+(-?[\\d.]+%)\\s+(-?[\\d.]+%)',s);print('$y $m',m[:2],len(s))\"; sleep 1; done; done\ncurl -sL -m 60 \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=ATNHPIUS45300Q\" | tail -8\ncurl -sL -m 60 \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=MEDLISPRI45300\" | tail -3",
+     "output": "2024 january [] 2822\n2024 february [] 2822\n2024 march [] 2822\n2024 april [] 2822\n2024 may [] 2822\n2024 june [] 99270\n2024 july [] 99543\n2024 august [] 99246\n2024 september [] 99486\n2024 october [] 100102\n2024 november [] 99655\n2024 december [] 99565\n2025 january [] 99568\n2025 february [] 99804\n2025 march [] 99861\n2025 april [] 99935\n2025 may [] 100212\n2025 june [] 102102\n2025 july [] 100644\n2025 august [] 99864\n2025 september [] 99935\n2025 october [] 100537\n2025 november [] 99979\n2025 december [] 100288\n2026 january [] 99677\n2026 february [] 99865\n2026 march [('0.3%', '2.5%')] 100267\n2026 april [('-0.3%', '2.5%')] 100264\n2026 may [('0.2%', '3.0%')] 100688\n2026 june [('-0.1%', '3.0%')] 101532\n2026 july [('0.2%', '3.7%')] 101197\n2026 august [('0.0%', '4.1%')] 101190\n2026 september [('-0 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-c9pb4vy0; curl -sL -m 40 \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=TPXRNSA,MIXRNSA,ATXRNSA,PHXRNSA,LVXRNSA,DNXRNSA,DAXRNSA,CRXRNSA,SEXRNSA,SDXRNSA,POXRNSA,MNXRNSA&cosd=2010-01-01\" -o d/cs.csv; head -c 300 d/cs.csv; wc -l d/cs.csv\ncat > p.py <<'E'\nimport pandas as pd,numpy as np,statsmodels.api as sm\nN={'TPXRNSA':'Tampa','MIXRNSA':'Miami','ATXRNSA':'Atlanta','PHXRNSA':'Phoenix','LVXRNSA':'Las Vegas','DNXRNSA':'Denver-','DAXRNSA':'Dallas','CRXRNSA':'Charlotte-','SEXRNSA':'Seattle','SDXRNSA':'San Diego','POXRNSA':'Portland-V','MNXRNSA':'Minneapolis'}\nc=pd.read_csv('d/cs.csv',index_col=0,parse_dates=True);c.index=c.index.to_period('M')\nf=pd.read_csv('d/fm.csv',low_memory=False);f=f[(f.GEO_Type=='CBSA')&(f.Year>=2009)]\nz=pd.read_csv('d/zraw.csv');yo=lambda s:np.log(s).diff(12)*100\nR=[]\nfor k,n in N.items():\n    if k not in c: print('no',k);continue\n    g=f[f.GEO_Name.str.startswith(n)];g=g[g.GEO_Name==g.GEO_Name.iloc[0]]\n    fs=pd.Series(g.Index_NSA.values,index=pd.PeriodIndex([pd.Period(year=a,month=b,freq='M') for a,b in zip(g.Year,g.Month)]))\n    q=z[z.RegionName.str.startswith(n.rstrip('-V').rstrip('-'))].iloc[0,5:].astype(float);q.index=pd.Period [..]",
+     "output": "observation_date,TPXRNSA,MIXRNSA,ATXRNSA,PHXRNSA,LVXRNSA,DNXRNSA,DAXRNSA,CRXRNSA,SEXRNSA,SDXRNSA,POXRNSA,MNXRNSA\n1987-01-01,,68.4992900000,,,66.3582960000,50.1960150000,,63.3881890000,,54.6675900000,41.0549000000,\n1987-02-01,,68.7642100000,,,67.0301150000,49.9580330000,,63.9362950000,,54.8914490000,478 d/cs.csv\n2012-01 ['l1', 'l2', 'l3'] pred yoy 0.019 se 0.589 tampa-se 0.605 P 0.51\n2012-01 ['l1', 'l2', 'l3', 'f3', 'f3l'] pred yoy 0.392 se 0.473 tampa-se 0.436 P 0.80\n2012-01 ['l1', 'l2', 'l3', 'z', 'z1'] pred yoy -0.044 se 0.511 tampa-se 0.502 P 0.47\n2012-01 ['l1', 'l2', 'l3', 'f3', 'f3l', 'z', 'z1'] pred yoy 0.291 se 0.467 tampa-se 0.436 P 0.73\n2022-06 ['l1', 'l2', 'l3'] pred yoy -0.073 se 0.570 tampa-se 0.477 P 0.45\n2022-06 ['l1', 'l2', 'l3', 'f3', 'f3l'] pred yoy 0.426 se 0.427 tam [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-c9pb4vy0; mkdir -p pdf; \nfor x in 2025-12/November-2025 2026-01/December-2025 2026-02/January-2026 2026-03/February-2026 2026-04/March-2026 2026-05/April-2026 2026-06/May-2026 2026-07/June-2026 2026-08/July-2026 2026-09/August-2026 2026-10/September-2026 2026-11/October-2026; do n=${x#*/}; curl -sL -m 12 -A \"Mozilla/5.0\" \"https://www.floridarealtors.org/sites/default/files/$x-Fla-MSA-summary.pdf\" -o pdf/$n.pdf; done\ncat > q.py <<'E'\nimport glob,pypdf,os\nfor p in sorted(glob.glob('pdf/*.pdf'),key=os.path.getmtime):\n    try:\n        t='\\n'.join(x.extract_text() for x in pypdf.PdfReader(p).pages)\n        print(p);[print('   ',l[:200]) for l in t.split('\\n') if 'Tampa' in l]\n    except Exception as e: print(p,e)\nE\ntimeout 50 python3 -I q.py",
+     "output": "pdf/November-2025.pdf\n    Tampa-St.Petersburg-Clearwater MSA\n    Tampa-St.Petersburg-Clearwater MSA\npdf/December-2025.pdf\n    Tampa-St.Petersburg-Clearwater MSA\n    Tampa-St.Petersburg-Clearwater MSA\npdf/January-2026.pdf\n    Tampa-St.Petersburg-Clearwater MSA\n    Tampa-St.Petersburg-Clearwater MSA\npdf/February-2026.pdf\n    Tampa-St.Petersburg-Clearwater MSA\n    Tampa-St.Petersburg-Clearwater MSA\npdf/March-2026.pdf\n    Tampa-St.Petersburg-Clearwater MSA\n    Tampa-St.Petersburg-Clearwater MSA\npdf/April-2026.pdf\n    Tampa-St.Petersburg-Clearwater MSA\n    Tampa-St.Petersburg-Clearwater MSA\npdf/May-2026.pdf\n    Tampa-St.Petersburg-Clearwater MSA\n    Tampa-St.Petersburg-Clearwater MSA\npdf/June-2026.pdf\n    Tampa-St.Petersburg-Clearwater MSA\n    Tampa-St.Petersburg-Clearwater MSA\npdf/July-20 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-c9pb4vy0; for v in 2026-04-15 2026-07-15 2026-10-15; do curl -sL -m 20 \"https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv\" -o d/fh.csv; break; done; grep -i '\"\\?Tampa' d/fh.csv | tail -12; ls -la d/fh.csv",
+     "output": "distress-free,purchase-only,quarterly,MSA,\"Tampa, FL (MSAD)\",45294,2023,4,552.18,558.05,,\r\ndistress-free,purchase-only,quarterly,MSA,\"Tampa, FL (MSAD)\",45294,2024,1,547.63,545.98,,\r\ndistress-free,purchase-only,quarterly,MSA,\"Tampa, FL (MSAD)\",45294,2024,2,569.54,561.02,,\r\ndistress-free,purchase-only,quarterly,MSA,\"Tampa, FL (MSAD)\",45294,2024,3,558.48,556.93,,\r\ndistress-free,purchase-only,quarterly,MSA,\"Tampa, FL (MSAD)\",45294,2024,4,545.37,550.76,,\r\ndistress-free,purchase-only,quarterly,MSA,\"Tampa, FL (MSAD)\",45294,2025,1,553.56,551.21,,\r\ndistress-free,purchase-only,quarterly,MSA,\"Tampa, FL (MSAD)\",45294,2025,2,556.17,547.11,,\r\ndistress-free,purchase-only,quarterly,MSA,\"Tampa, FL (MSAD)\",45294,2025,3,542.70,543.01,,\r\ndistress-free,purchase-only,quarterly,MSA,\"Tampa, FL (MSAD)\",45294, [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-c9pb4vy0; cat > q2.py <<'E'\nimport glob,pypdf,os,re\nfor i,p in enumerate(sorted(glob.glob('pdf/*.pdf'),key=os.path.getmtime)):\n    t=pypdf.PdfReader(p).pages[0].extract_text()\n    L=[l.strip() for l in t.split('\\n') if l.strip()]\n    if i==11: print('\\n'.join(L[:80]))\n    names=[l for l in L if 'MSA' in l]\n    rows=[l for l in L if '$' in l and '%' in l]\n    k=[j for j,l in enumerate(names) if 'Tampa' in l]\n    print(p,len(names),len(rows),k); print('  ',[r for r in rows if re.match(r'^[2-5],\\d{3}\\s',r)])\nE\ntimeout 50 python3 -I q2.py; python3 -I - <<'E'\nimport pandas as pd\nh=pd.read_csv('d/fh.csv',low_memory=False);h=h[h.place_name.astype(str).str.startswith('Tampa')&h.hpi_type.astype(str).str.len().gt(0)]\nfor k,g in h.groupby(['hpi_type','hpi_flavor']):\n    g=g.sort_values(['yr','period']);print(k,(g.index_nsa.pct_change(4)*100).tail(8).round(2).tolist(),g[['yr','period']].iloc[-1].tolist())\nE",
+     "output": "pdf/November-2025.pdf 24 38 [20]\n   ['2,591 -2.8% $399,900 -1.5% 36,161 2.0% $400,000 -3.1%']\npdf/December-2025.pdf 24 39 [20]\n   ['3,249 -3.1% $410,000 0.0% 39,410 1.6% $400,000 -3.0%']\npdf/January-2026.pdf 24 38 [20]\n   ['2,240 -8.9% $386,500 -2.1% 2,240 -8.9% $386,500 -2.1%']\npdf/February-2026.pdf 24 38 [20]\n   ['2,564 -10.9% $404,000 1.0% 4,804 -10.0% $399,000 0.0%']\npdf/March-2026.pdf 24 38 [20]\n   ['3,618 -2.0% $400,000 0.0% 8,422 -6.7% $399,999 0.0%']\npdf/April-2026.pdf 24 38 [20]\n   ['3,453 -5.9% $405,000 1.3% 11,875 -6.5% $400,000 0.0%']\npdf/May-2026.pdf 24 38 [20]\n   ['3,668 -5.8% $410,000 0.6% 15,543 -6.3% $403,000 0.8%']\npdf/June-2026.pdf 24 38 [20]\n   ['3,759 -0.8% $424,900 3.6% 19,302 -5.3% $408,000 2.0%']\npdf/July-2026.pdf 24 38 [20]\n   ['3,491 -0.5% $415,000 2.5% 22,79 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 28,
+    "input": 20,
+    "cache_read": 543804,
+    "cache_write": 112294,
+    "cache_write_1h": 112294,
+    "output": 11678,
+    "thinking": 2658,
+    "web_search": 9,
+    "cost_usd_envelope": 1.3484311999999996,
+    "duration_api_ms": 146450,
+    "fetch_raw": 8,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 8,
+    "bash": 8
+   },
+   "estimate": 0.53,
+   "reasoning": "Tampa NSA YoY path: -1.22 (Jun), -0.75, -0.41, -0.16 (Sep), with improvements shrinking 0.47, 0.34, 0.25. About +0.16 more is needed, i.e. an October NSA monthly change better than about -0.46% versus -0.62% in Oct 2025, or roughly flat seasonally adjusted after -0.04/-0.10/-0.28. Pooled 12-metro regressions give 39-51% on momentum only, 32-47% adding Zillow, 77-84% adding Freddie Mac, 58-74% with all (current-vintage data, so Freddie Mac's signal is probably overstated). For Yes: Freddie Mac Oct YoY +2.1%, Redfin repeat-sales Oct +0.3% MoM/+0.9% YoY, Florida Realtors median +1.6%. For No: Zillow YoY still -0.38% and stalling, closed sales -16%, median growth cooling, 0.00% resolves No. No matching prediction market found.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=TPXRNSA",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=TPXRSA",
+    "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=TPXRNSA (vintages 2026-09-30, 2026-10-28, 2026-11-25)",
+    "https://www.prnewswire.com/news-releases/sp-cotality-case-shiller-index-reports-annual-gain-in-september-2026-302949528.html",
+    "https://www.freddiemac.com/fmac-resources/research/docs/fmhpi_master_file.csv",
+    "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_month.csv",
+    "https://www.redfin.com/news/home-price-index-october-2026/",
+    "https://www.redfin.com/news/home-price-index-september-2026/",
+    "https://www.redfin.com/news/home-price-index-november-2026/",
+    "https://www.floridarealtors.org/sites/default/files/2026-11/October-2026-Fla-MSA-summary.pdf",
+    "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv",
+    "https://www.besttamparealestateagents.com/blog/tampa-bay-housing-market-update-december-2026/",
+    "https://www.cotality.com/insights/articles/us-home-price-insights-december-2026"
+   ],
+   "reference_class": "One-month changes in Case-Shiller metro YoY rates given the prior three months' momentum (12 metros, 2012-2026), asking how often the change exceeds the +0.16 points needed"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.9572,
+   "seconds": 152.5,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "for s in TPXRNSA TPXRSA; do curl -sL -m 40 \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=$s\" -o $s.csv; tail -24 $s.csv; done",
+     "output": "2024-10-01,384.2475956780\n2024-11-01,381.6722891096\n2024-12-01,377.7577582643\n2025-01-01,375.5138504877\n2025-02-01,374.3682149943\n2025-03-01,373.2272696389\n2025-04-01,375.9387441539\n2025-05-01,377.8875529600\n2025-06-01,378.9390778059\n2025-07-01,376.8015140348\n2025-08-01,374.0488750914\n2025-09-01,370.4874182491\n2025-10-01,368.2002421530\n2025-11-01,366.9443524952\n2025-12-01,366.8868187668\n2026-01-01,365.9323397533\n2026-02-01,366.6205379749\n2026-03-01,366.0184966656\n2026-04-01,369.3353274016\n2026-05-01,371.6773586134\n2026-06-01,374.3092752507\n2026-07-01,373.9734121044\n2026-08-01,372.5195411487\n2026-09-01,369.9129122580\n2024-10-01,383.8360229934\n2024-11-01,382.9496229968\n2024-12-01,381.1901724560\n2025-01-01,380.4849073007\n2025-02-01,379.0797593529\n2025-03-01,376.9480023685\n2025-04-01,376. [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > a.py <<'E'\nimport pandas as pd\nn=pd.read_csv('TPXRNSA.csv',index_col=0,parse_dates=True).iloc[:,0];s=pd.read_csv('TPXRSA.csv',index_col=0,parse_dates=True).iloc[:,0]\ny=n.pct_change(12)*100\nd=pd.DataFrame({'nm':n.pct_change()*100,'sm':s.pct_change()*100,'yoy':y,'dy':y.diff()})\nprint(d.tail(40).round(3).to_string())\nprint(d[d.index.month==10].tail(14).round(3))\nx=pd.DataFrame({'d':d.dy,'l':d.dy.shift(),'l2':d.dy.shift(2)}).dropna()['2011':]\nimport numpy as np\nA=np.c_[np.ones(len(x)),x.l,x.l2];b,r,_,_=np.linalg.lstsq(A,x.d,rcond=None);e=x.d-A@b;print(b,e.std(),e['2023':].std(),b@[1,d.dy.iloc[-1],d.dy.iloc[-2]])\nE\npython3 -I a.py\ncurl -sL -m 100 \"https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfr_tier_0.33_0.67_month.csv\" -o z1.csv; ls -l z1.csv\ncurl -sL -m 100 \"https://files.zillowstatic.com/research/public_csvs/median_sale_price/Metro_median_sale_price_uc_sfr_month.csv\" -o z2.csv; ls -l z2.csv\ncurl -sL -m 100 \"https://www.freddiemac.com/fmac-resources/research/docs/fmhpi_master_file.csv\" -o fm.csv; ls -l fm.csv; head -c 300 fm.csv",
+     "output": "                     nm     sm    yoy     dy\nobservation_date                            \n2023-06-01        0.492  0.150 -0.931 -1.634\n2023-07-01        0.713  0.588 -0.789  0.142\n2023-08-01        0.384  0.657  0.019  0.808\n2023-09-01        0.504  0.796  1.428  1.409\n2023-10-01       -0.005  0.414  2.227  0.799\n2023-11-01        0.140  0.575  3.409  1.182\n2023-12-01       -0.276  0.323  4.153  0.744\n2024-01-01       -0.242  0.183  4.627  0.474\n2024-02-01       -0.395 -0.432  4.213 -0.414\n2024-03-01        0.471  0.121  3.691 -0.522\n2024-04-01        0.681 -0.167  3.528 -0.163\n2024-05-01        0.814  0.005  3.322 -0.207\n2024-06-01        0.224 -0.198  3.046 -0.276\n2024-07-01       -0.081 -0.132  2.234 -0.812\n2024-08-01       -0.210  0.077  1.630 -0.604\n2024-09-01       -0.110  0.253 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > b.py <<'E'\nimport pandas as pd\nf=pd.read_csv('fm.csv');print(f.GEO_Type.unique());f=f[(f.GEO_Type=='CBSA')&f.GEO_Name.str.contains('Tampa')]\nf.index=pd.to_datetime(dict(year=f.Year,month=f.Month,day=1));fm=f.Index_NSA.astype(float);fs=f.Index_SA.astype(float)\ndef z(p):\n    d=pd.read_csv(p);d=d[d.RegionName.str.contains('Tampa')].iloc[0,5:].astype(float);d.index=pd.to_datetime(d.index).to_period('M').to_timestamp();return d\nz1,z2=z('z1.csv'),z('z2.csv')\nc=pd.read_csv('TPXRNSA.csv',index_col=0,parse_dates=True).iloc[:,0]\ng=lambda s:s.pct_change(12,fill_method=None)*100\nma=lambda s:s.rolling(3).mean()\no=pd.DataFrame({'cs':g(c),'fm':g(fm),'fm3':g(ma(fm)),'fs_m':fs.pct_change()*100,'fn_m':fm.pct_change()*100,'zhvi':g(z1),'zh3':g(ma(z1)),'msp':g(z2),'msp3':g(ma(z2)),'med':z2})\nprint(o['2023-06':].round(2).to_string())\nE\npython3 -I b.py\nfor u in \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=ATNHPIUS45300Q\" \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=TPXRHTNSA\" \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=TPXRMTNSA\" \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=TPXRLTNSA\" \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=MEDLISPRI45300\"; do curl -sL  [..]",
+     "output": "/tmp/forecast-run-p3etkk13/b.py:2: DtypeWarning: Columns (4: GEO_Code) have mixed types. Specify dtype option on import or set low_memory=False.\n  f=pd.read_csv('fm.csv');print(f.GEO_Type.unique());f=f[(f.GEO_Type=='CBSA')&f.GEO_Name.str.contains('Tampa')]\n<StringArray>\n['State', 'CBSA', 'US']\nLength: 3, dtype: str\n              cs    fm   fm3  fs_m  fn_m  zhvi   zh3   msp  msp3       med\n2023-06-01 -0.93  1.19  1.70  1.03  1.07 -1.87 -0.76 -0.68 -0.07  382500.0\n2023-07-01 -0.79  2.26  1.59  1.19  1.02 -1.98 -1.65 -0.33 -0.47  380000.0\n2023-08-01  0.02  3.41  2.28  0.82  0.58 -1.29 -1.71  2.70  0.54  380000.0\n2023-09-01  1.43  3.88  3.18  0.33  0.10 -0.39 -1.22  1.31  1.21  367750.0\n2023-10-01  2.23  4.58  3.95  0.17 -0.02  0.42 -0.42  1.37  1.80  370000.0\n2023-11-01  3.41  5.72  4.72 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > c.py <<'E'\nimport re\ns=open('b.py').read().replace(\"print(o[\",\"#\")\nexec(s)\nimport numpy as np\no['t']=o.cs.diff()\nP={'ar':['l'],'fm':['l','dfm3'],'zh':['l','dzh'],'all':['l','dfm3','dzh','dmsp3'],'gap':['l','dfm3','dzh','gapz']}\no['l']=o.t.shift();o['dfm3']=o.fm3.diff();o['dzh']=o.zhvi.diff();o['dmsp3']=o.msp3.diff();o['gapz']=(o.zhvi-o.cs.shift())\no['dfm1']=o.fm.diff(); o['dfm3l']=o.dfm3.shift(); P['alllag']=['l','dfm3','dfm3l','dzh','dmsp3']\nfor st in ['2012-01','2019-06','2023-01']:\n  for k,v in P.items():\n    d=o[st:'2026-09'][['t']+v].dropna();A=np.c_[np.ones(len(d)),d[v]];b=np.linalg.lstsq(A,d.t,rcond=None)[0];e=d.t-A@b\n    n=o.loc['2026-10-01',v].astype(float).copy(); \n    n['l']=o.t['2026-09-01']\n    if 'gapz' in n: n['gapz']=o.zhvi['2026-10-01']-o.cs['2026-09-01']\n    p=b@np.r_[1,n]; sd=e.std(); from_=o.cs['2026-09-01']\n    from scipy.stats import norm\n    print(st,k,len(d),b.round(2),'pred d',round(p,3),'sd',round(sd,3),'yoy',round(from_+p,3),'P',round(norm.cdf((from_+p)/sd),2))\nE\npython3 -I c.py 2>/dev/null",
+     "output": "<StringArray>\n['State', 'CBSA', 'US']\nLength: 3, dtype: str\n2012-01 ar 177 [-0.    0.82] pred d 0.204 sd 0.675 yoy 0.049 P 0.53\n2012-01 fm 177 [0.   0.2  0.96] pred d 0.681 sd 0.481 yoy 0.526 P 0.86\n2012-01 zh 177 [-0.02  0.41  0.57] pred d 0.137 sd 0.569 yoy -0.018 P 0.49\n2012-01 all 177 [-0.    0.21  0.93 -0.    0.03] pred d 0.671 sd 0.48 yoy 0.516 P 0.86\n2012-01 gap 177 [-0.    0.22  0.9   0.01  0.03] pred d 0.644 sd 0.478 yoy 0.489 P 0.85\n2012-01 alllag 177 [-0.    0.24  1.   -0.11  0.    0.02] pred d 0.66 sd 0.48 yoy 0.504 P 0.85\n2019-06 ar 88 [0.   0.91] pred d 0.233 sd 0.602 yoy 0.078 P 0.55\n2019-06 fm 88 [0.01 0.23 0.95] pred d 0.687 sd 0.38 yoy 0.532 P 0.92\n2019-06 zh 88 [0.01 0.46 0.58] pred d 0.175 sd 0.472 yoy 0.019 P 0.52\n2019-06 all 88 [ 0.01  0.24  0.91 -0.02  0.04] pre [..]"
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p r; for m in june-2025 july-2025 august-2025 september-2025 october-2025 november-2025 december-2025 january-2026 february-2026 march-2026 april-2026 may-2026 june-2026 july-2026 august-2026 september-2026 october-2026 november-2026; do curl -sL -m 40 -A \"Mozilla/5.0\" \"https://www.redfin.com/news/home-price-index-$m/\" -o r/$m.html; python3 -I -c \"\nimport sys,re\nfrom bs4 import BeautifulSoup\nt=BeautifulSoup(open(sys.argv[1]).read(),'lxml')\nprint(sys.argv[1],[r.get_text('|',strip=True) for r in t.find_all('tr') if 'Tampa' in r.text], [m for m in re.findall(r'[^.]*Tampa[^.]*\\.\\d[^.]*\\.',t.get_text())][:2])\" r/$m.html; sleep 2; done",
+     "output": "r/june-2025.html [] ['\\xa0\\nAt the other end of the spectrum, Tampa, FL posted a 4.5% decline in prices from a year ago—the biggest drop of any major metro.']\nr/july-2025.html [] ['5% year over year), Tampa, FL (-4.2%) and Dallas (-2.']\nr/august-2025.html [] ['7% year over year), Tampa, FL (-3.5%), and Oakland, CA (-2.']\nr/september-2025.html [] ['2% year over year), Tampa, FL (-4.1%), and Phoenix (-2.']\nr/october-2025.html [] ['4%) posted the largest year-over-year gains, while Tampa, FL (-3.6%), Austin (-3.']\nr/november-2025.html [] []\nr/december-2025.html [] []\nr/january-2026.html [] []\nr/february-2026.html [] []\nr/march-2026.html ['Tampa, FL|0.3%|2.5%'] ['3%\\n\\n\\nTampa, FL\\n0.3%\\n2.']\nr/april-2026.html ['Tampa, FL|-0.3%|2.5%'] ['7%\\n\\n\\nTampa, FL-0.3%2.']\nr/may-2026.html ['Tampa,  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > d.py <<'E'\ns=open('c.py').read()\nexec(s.split(\"for st in\")[0])\nv=['l','dfm3','dzh'];d=o['2019-06':'2026-09'][['t']+v].dropna();A=np.c_[np.ones(len(d)),d[v]];b=np.linalg.lstsq(A,d.t,rcond=None)[0]\nd['fit']=A@b;d['res']=d.t-d.fit;print(d.tail(20).round(2).to_string())\nE\npython3 -I d.py 2>/dev/null",
+     "output": "<StringArray>\n['State', 'CBSA', 'US']\nLength: 3, dtype: str\n               t     l  dfm3   dzh   fit   res\n2025-02-01  0.09 -0.35 -0.37 -0.82 -0.41  0.50\n2025-03-01 -0.76  0.09 -0.37 -0.89 -0.31 -0.45\n2025-04-01  0.04 -0.76 -0.34 -0.50 -0.48  0.52\n2025-05-01 -0.29  0.04 -0.33 -0.37 -0.29  0.00\n2025-06-01  0.05 -0.29 -0.34 -0.34 -0.37  0.43\n2025-07-01 -0.47  0.05 -0.42 -0.50 -0.37 -0.10\n2025-08-01 -0.51 -0.47 -0.35 -0.35 -0.43 -0.08\n2025-09-01 -0.82 -0.51 -0.12  0.12 -0.22 -0.59\n2025-10-01 -0.01 -0.82  0.15  0.32 -0.04  0.03\n2025-11-01  0.32 -0.01  0.24  0.50  0.23  0.09\n2025-12-01  0.98  0.32  0.18  0.37  0.25  0.73\n2026-01-01  0.33  0.98  0.31  0.41  0.52 -0.20\n2026-02-01  0.48  0.33  0.57  0.73  0.62 -0.14\n2026-03-01  0.14  0.48  0.61  0.60  0.70 -0.56\n2026-04-01  0.17  0.14  0.41   [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > e.py <<'E'\ns=open('c.py').read()\nexec(s.split(\"for st in\")[0])\nfrom scipy.stats import norm\n# rolling out-of-sample one-step forecasts, last 36 months, several specs\nfor k,v in {'ar':['l'],'zh':['l','dzh'],'fm+zh':['l','dfm3','dzh']}.items():\n    r=[]\n    for t in o['2023-10':'2026-09'].index:\n        d=o['2015-01':t][['t']+v].dropna().iloc[:-1]\n        A=np.c_[np.ones(len(d)),d[v]];b=np.linalg.lstsq(A,d.t,rcond=None)[0]\n        r.append(o.t[t]-b@np.r_[1,o.loc[t,v].astype(float)])\n    r=pd.Series(r,index=o['2023-10':'2026-09'].index)\n    print(k,'oos sd',round(r.std(),3),'mean all',round(r.mean(),3),'last8 mean',round(r[-8:].mean(),3),'last8 sd',round(r[-8:].std(),3),'autocorr',round(r.autocorr(),2))\nprint('dYoY > +0.155 share, last 12/24:',(o.t[:'2026-09'].tail(12)>.155).mean(),(o.t[:'2026-09'].tail(24)>.155).mean())\nprint('SA mom, need > ~0:')\nsa=pd.read_csv('TPXRSA.csv',index_col=0,parse_dates=True).iloc[:,0].pct_change()*100\nprint((sa.tail(12)>-0.012).mean(),(sa.tail(24)>-0.012).mean())\nfor p in ['TPXRSA.csv','TPXRNSA.csv']:\n    x=pd.read_csv(p,index_col=0,parse_dates=True).iloc[:,0];print(p,'required Oct mom %',round((x['2025-10-01']/x['2026-09-01']-1)*100,3))\nE\ntim [..]",
+     "output": "<StringArray>\n['State', 'CBSA', 'US']\nLength: 3, dtype: str\nar oos sd 0.396 mean all -0.029 last8 mean 0.036 last8 sd 0.185 autocorr -0.3\nzh oos sd 0.371 mean all -0.057 last8 mean -0.154 last8 sd 0.145 autocorr -0.01\nfm+zh oos sd 0.376 mean all 0.023 last8 mean -0.146 last8 sd 0.25 autocorr 0.2\ndYoY > +0.155 share, last 12/24: 0.75 0.375\nSA mom, need > ~0:\n0.4166666666666667 0.20833333333333334\nTPXRSA.csv required Oct mom % -0.012\nTPXRNSA.csv required Oct mom % -0.463"
+    }
+   ],
+   "usage": {
+    "num_turns": 23,
+    "input": 16,
+    "cache_read": 288853,
+    "cache_write": 76163,
+    "cache_write_1h": 76163,
+    "output": 9071,
+    "thinking": 1739,
+    "web_search": 9,
+    "cost_usd_envelope": 0.9572010000000002,
+    "duration_api_ms": 124016,
+    "fetch_raw": 3,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 3,
+    "bash": 7,
+    "web_fetch": 1
+   },
+   "estimate": 0.62,
+   "reasoning": "Tampa YoY went -1.22, -0.75, -0.41, -0.16 from June to September 2026. A positive October needs an NSA monthly change above about -0.46% (last October was -0.62%), or an SA change of roughly zero or better.\nFor Yes: 11 straight months of YoY improvement; Freddie Mac Tampa HPI YoY rose from +1.3% to +2.1% in October (3-month average +0.7% to +1.4%); Redfin repeat-sales HPI for Aug-Oct was +0.3% m/m SA and +0.9% YoY; the metro median was reported +1.6% YoY.\nFor No: improvement is slowing (0.47, 0.34, 0.25); the SA index fell 0.29% in September and met the required change in only 5 of the last 12 months; Zillow YoY has stalled near -0.3%; Freddie-based models have overpredicted recently.\nModels: trend-only about 0.55, Zillow-based about 0.50, Freddie-based 0.80-0.92 before correcting for recent overprediction. Blended mean about +0.1% with SD about 0.33.\nNo prediction market found on Kalshi, Polymarket or bookmakers. The S&P press page returned 403, so FRED index levels were used.",
+   "sources": [
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=TPXRNSA",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=TPXRSA",
+    "https://www.freddiemac.com/fmac-resources/research/docs/fmhpi_master_file.csv",
+    "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfr_tier_0.33_0.67_month.csv",
+    "https://files.zillowstatic.com/research/public_csvs/median_sale_price/Metro_median_sale_price_uc_sfr_month.csv",
+    "https://www.redfin.com/news/home-price-index-october-2026/",
+    "https://www.redfin.com/news/home-price-index-september-2026/",
+    "https://www.redfin.com/news/home-price-index-november-2026/",
+    "https://www.noradarealestate.com/blog/tampa-home-prices-hold-steady-sales-fall-17-percent-october-2026/",
+    "https://www.floridarealtors.org/news-media/news-articles/2026/12/florida-home-sales-decline-november-prices-remain-steady"
+   ],
+   "reference_class": "One-month changes in Tampa Case-Shiller NSA year-over-year growth, autoregressive on the prior month's change (2012-2026), relative to the +0.155 point improvement needed"
+  }
+ ]
+}

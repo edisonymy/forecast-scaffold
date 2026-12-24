@@ -179,7 +179,7 @@ class TestAngleMode:
         assert "Angle A — anomaly hunt" in (agent.calls[2]["system"] or "")
         # each angle run is a FULL research run (source floor present), not a reasoning run
         for call in agent.calls:
-            assert "Research floor (this run" in (call["system"] or "")
+            assert "at least" in (call["system"] or "") and "## Sources" in call["system"]
             assert "Dossier (multi-run mode" not in (call["system"] or "")
             assert "Reasoning run (shared dossier)" not in (call["system"] or "")
 
@@ -413,8 +413,8 @@ class TestNonBinaryPoolsAreJournaled:
         # spread is in question units: medians 30/40/50
         assert record["spread_phase1"] == pytest.approx(20.0)
         assert record["aggregation"] == "quantile_mean(angles=P,P,P)"
-        # escape mass averages over the runs that declared one
-        assert record["p_above_upper"] == pytest.approx(0.1)
+        # a run that declared no escape mass counts as 0.01
+        assert record["p_above_upper"] == pytest.approx(0.04)
         assert record["run_escapes"] == [[None, None], [None, 0.1], [None, None]]
 
     def test_mc_pool_and_leader_spread(
@@ -483,6 +483,22 @@ class TestTraces:
         path = tmp_path / record["trace_path"]
         assert path.exists(), f"no trace at {record['trace_path']}"
         return json.loads(path.read_text(encoding="utf-8"))
+
+    def test_numbers_settled_before_the_curve_are_kept_but_not_submitted(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    ) -> None:
+        before = {"percentiles": {"10": 11, "25": 21, "50": 31, "75": 41, "90": 51},
+                  "p_above_upper": 0.2}
+        outputs = [fenced(numeric_angle(1, 10, 20, 30, 40, 50, first_answer=before)),
+                   fenced(numeric_angle(2, 10, 20, 30, 40, 50, first_answer="about 30")),
+                   fenced(numeric_angle(3, 10, 20, 30, 40, 50))]
+        _, record, ok = run(monkeypatch, tmp_path, outputs, config_parallel(),
+                            question=NUMERIC_Q)
+        assert ok and record is not None
+        first, *others = self.trace_of(tmp_path, record)["calls"]
+        assert first["first_estimate"] == before
+        assert all("first_estimate" not in call for call in others)
+        assert record["percentiles"]["50"] == 30
 
     def test_per_run_width_and_final_buckets_are_separate(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
@@ -771,3 +787,79 @@ class TestEveryCallIsBoundedByTheWallClock:
                            config=config_parallel(),
                            deadline=time.monotonic() - 5.0, timeout=3600)
         assert not ok and agent.calls == []
+
+
+class TestCodeTools:
+    """--code-tools: each research run gets its own directory and the sandboxed shell."""
+
+    def launch(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, why_not: str
+               ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        calls: list[dict[str, Any]] = []
+
+        def agent(cmd: str, prompt: str, system: str | None, timeout: int,
+                  provider: str = "subscription", workdir: Path | None = None,
+                  ) -> tuple[str, float, str]:
+            calls.append({"cmd": cmd, "system": system, "workdir": workdir,
+                          "existed": workdir is not None and workdir.is_dir()})
+            run_bot._CALL_USAGE.tools = [{"tool": "Bash", "ok": True, "output": "0.42",
+                                          "input": {"command": "python base_rate.py"}}]
+            return fenced(research_payload(0.4)), 0.05, "claude-sonnet-5"
+
+        monkeypatch.setattr(run_bot, "run_agent", agent)
+        monkeypatch.setattr(run_bot, "_SHELL_ALERTED", [])
+        monkeypatch.setattr(run_bot.code_tools, "_unavailable", why_not)
+        args = argparse.Namespace(
+            blind=False, effort="high", provider="subscription", timeout=60, dry_run=True,
+            comment=False, budget=0.0, code_tools=True, agent_cmd=run_bot.agent_command())
+        journal = Journal(str(tmp_path / "j.jsonl"))
+        assert run_bot.forecast_question(StubClient(), POST, QUESTION, args,
+                                         config_with_angles(["D", "A"]), journal,
+                                         {"usd": 0.0}, None)
+        record = json.loads((tmp_path / "j.jsonl").read_text(encoding="utf-8"))
+        return calls, json.loads((tmp_path / record["trace_path"]).read_text(encoding="utf-8"))
+
+    def test_runs_do_not_share_a_directory_and_the_trace_shows_the_code(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        calls, trace = self.launch(monkeypatch, tmp_path, "")
+        dirs = [c["workdir"] for c in calls]
+        assert len(set(dirs)) == 2 and all(c["existed"] for c in calls)
+        assert not any(d.exists() for d in dirs)  # cleaned up afterwards
+        for call in calls:
+            assert "Bash" in call["cmd"] and "## Code and data" in call["system"]
+            assert str(call["workdir"]) in call["system"]
+            assert "WebFetch(domain:*.metaculus.com)" in call["cmd"]
+        for call in trace["calls"]:
+            assert call["usage"]["bash"] == 1
+            assert call["calculations"] == [
+                {"ok": True, "code": "python base_rate.py", "output": "0.42"}]
+
+    @pytest.mark.parametrize("dry_run", [True, False])
+    def test_only_a_test_run_is_kept_off_metaculus(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, dry_run: bool
+    ) -> None:
+        cmds: list[str] = []
+
+        def agent(cmd: str, *_a: Any, **_k: Any) -> tuple[str, float, str]:
+            cmds.append(cmd)
+            raise RuntimeError("agent failed (1): stop here")
+
+        monkeypatch.setattr(run_bot, "run_agent", agent)
+        args = argparse.Namespace(
+            blind=False, effort="high", provider="subscription", timeout=60, dry_run=dry_run,
+            comment=False, budget=0.0, agent_cmd=run_bot.agent_command())
+        run_bot.forecast_question(StubClient(), POST, QUESTION, args,
+                                  config_with_angles(["D"]), Journal(str(tmp_path / "j.jsonl")),
+                                  {"usd": 0.0}, None)
+        assert cmds and all(("metaculus.com" in cmd) is dry_run for cmd in cmds)
+
+    def test_without_a_sandbox_the_run_is_what_it_was_and_the_operator_hears_once(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: Any
+    ) -> None:
+        calls, trace = self.launch(monkeypatch, tmp_path, "bwrap is not installed")
+        assert len(calls) == 2
+        for call in calls:
+            assert call["workdir"] is None and "Bash" not in call["cmd"]
+            assert "## Code and data" not in call["system"]
+        assert "calculations" not in trace["calls"][0]
+        assert capsys.readouterr().out.count("bwrap is not installed") == 1

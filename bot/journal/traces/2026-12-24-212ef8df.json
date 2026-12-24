@@ -1,0 +1,287 @@
+{
+ "record_id": "2026-12-24-212ef8df",
+ "question": "Will a Met Office snow or ice warning be in force anywhere in the UK on New Year’s Day 2027?",
+ "question_id": 47497,
+ "url": "https://www.metaculus.com/questions/47251/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-24T12:06:33+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 3.0996,
+ "pools": {
+  "pooled_runs": 0.800562351481933,
+  "phase1": 0.800562351481933,
+  "spread_phase1": 0.21
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-24T12:06:34+00:00",
+  "values_sha256": "c4639e96d1dcf1635524f25531bf1b9837eb876c74348c44f8d66241c7c2da7a",
+  "spot_scoring_time": "2026-12-24T15:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "probability": 0.800562351481933
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1786,
+   "seconds": 297.4,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y294oe8b; mkdir -p d; for p in \"57.2,-3.8\" \"57.5,-5\" \"55,-3\" \"54.6,-6.5\" \"53.5,-1.8\" \"52,-1\" \"60.2,-1.2\"; do IFS=, read a b <<< \"$p\"; curl -s -m 60 \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=$a&longitude=$b&hourly=temperature_2m,precipitation,snowfall,temperature_850hPa&models=ecmwf_ifs025,gfs025&forecast_days=12\" -o \"d/e_$a.json\"; ls -la d/e_$a.json; sleep 1; done; curl -s -m 60 \"https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings\" -o d/w.html; ls -la d; head -c 300 d/e_55.json",
+     "output": "-rw-r--r-- 1 runner runner 488400 Dec 24 12:01 d/e_57.2.json\n-rw-r--r-- 1 runner runner 496949 Dec 24 12:01 d/e_57.5.json\n-rw-r--r-- 1 runner runner 488662 Dec 24 12:01 d/e_55.json\n-rw-r--r-- 1 runner runner 485844 Dec 24 12:01 d/e_54.6.json\n-rw-r--r-- 1 runner runner 487224 Dec 24 12:01 d/e_53.5.json\n-rw-r--r-- 1 runner runner 487403 Dec 24 12:01 d/e_52.json\n-rw-r--r-- 1 runner runner 94 Dec 24 12:01 d/e_60.2.json\ntotal 2984\ndrwxr-xr-x 2 runner runner   4096 Dec 24 12:01 .\ndrwx------ 6 runner runner   4096 Dec 24 12:01 ..\n-rw-r--r-- 1 runner runner 487403 Dec 24 12:01 e_52.json\n-rw-r--r-- 1 runner runner 487224 Dec 24 12:01 e_53.5.json\n-rw-r--r-- 1 runner runner 485844 Dec 24 12:01 e_54.6.json\n-rw-r--r-- 1 runner runner 488662 Dec 24 12:01 e_55.json\n-rw-r--r-- 1 runner runner 488400  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y294oe8b; mkdir -p s; cat > s/a.py <<'E'\nimport json,sys,glob,re\nimport numpy as np\nfor f in sorted(glob.glob('d/e_*.json')):\n    j=json.load(open(f))\n    if 'hourly' not in j: print(f,j);continue\n    h=j['hourly'];t=h['time'];print(f,j['elevation'],t[0],t[-1])\n    for M in ['ecmwf_ifs025','gfs025|gefs025|ncep']:\n        def get(v): return np.array([[np.nan if x is None else x for x in h[k]] for k in h if k.startswith(v) and re.search(M,k)],float)\n        T=get('temperature_2m');P=get('precipitation');S=get('snowfall');T8=get('temperature_850hPa')\n        if not len(T): print('no',M,list(h)[:3]);continue\n        print(M,T.shape)\n        for d in range(5,12):\n            s=slice(d*24,d*24+24)\n            q=lambda a:np.round(np.nanpercentile(a,[10,25,50,75,90]),1)\n            try: print(t[d*24][:10],'Tmin',q(np.nanmin(T[:,s],1)),'T850min',q(np.nanmin(T8[:,s],1)) if len(T8) else '', 'P',q(np.nansum(P[:,s],1)),'snow',q(np.nansum(S[:,s],1)),'P(snow>1cm)',np.mean(np.nansum(S[:,s],1)>1).round(2))\n            except Exception as e: print(e)\nE\npython3 -I s/a.py\npython3 -I -c \"\nfrom bs4 import BeautifulSoup\nt=BeautifulSoup(open('d/w.html').read(),'lxml').get_text('  [..]",
+     "output": "/tmp/forecast-run-y294oe8b/s/a.py:15: RuntimeWarning: All-NaN slice encountered\n  try: print(t[d*24][:10],'Tmin',q(np.nanmin(T[:,s],1)),'T850min',q(np.nanmin(T8[:,s],1)) if len(T8) else '', 'P',q(np.nansum(P[:,s],1)),'snow',q(np.nansum(S[:,s],1)),'P(snow>1cm)',np.mean(np.nansum(S[:,s],1)>1).round(2))\n/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1396: RuntimeWarning: All-NaN slice encountered\n  return _nanquantile_unchecked(\nd/e_52.json 82.0 2026-12-24T00:00 2027-01-04T23:00\necmwf_ifs025 (51, 288)\n2026-12-29 Tmin [3.2 4.  4.8 5.8 6.1] T850min [-3.5 -3.  -2.5 -2.  -1.1] P [0.  0.2 0.4 1.  1.5] snow [0. 0. 0. 0. 0.] P(snow>1cm) 0.0\n2026-12-30 Tmin [0.  0.8 1.4 1.9 2.5] T850min [-4.8 -4.3 -4.  -3.4 -3.1] P [0.  0.  0.2 1.1 2. ] snow  [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-y294oe8b; mkdir -p d2; sleep 45\ncurl -s -m 60 \"https://weather.metoffice.gov.uk/forecast/uk\" -o d2/uk.html\ncurl -s -m 60 \"https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/UK\" -o d2/rss.xml\ncurl -s -m 90 \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=60.2,57.7,56.8,56.5,55.3,54.7&longitude=-1.2,-5,-5,-3,-3.7,-2.4&hourly=temperature_2m,precipitation,snowfall&models=ecmwf_ifs025,ecmwf_aifs025,icon_global,gem_global&start_date=2026-12-30&end_date=2027-01-02\" -o d2/m.json\nls -la d2; head -c 400 d2/m.json; echo; cat d2/rss.xml | head -c 1500\npython3 -I - <<'E'\nfrom bs4 import BeautifulSoup\nt=BeautifulSoup(open('d2/uk.html').read(),'lxml').get_text(' ',strip=True)\ni=t.find('Long range'); \nimport re\nfor m in re.finditer(r'(Tue|Wed|Thu|Fri|Sat|Sun|Mon)[a-z]* \\d+ (Dec|Jan)[a-z]* - ',t): print(t[m.start()-50:m.start()+1300]);print('--')\ni=t.find('Outlook');print(t[i-1200:i+800])\nt=BeautifulSoup(open('d/w.html').read(),'lxml').get_text(' ',strip=True);print(t[5000:9000])\nE",
+     "output": "ls names a path that is computed at run time, which cannot be checked against the read block (permissions.blockReadsOutsideWorkingDirectories)"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y294oe8b; mkdir -p d2\ncurl -s -m 60 \"https://weather.metoffice.gov.uk/forecast/uk\" -o d2/uk.html\ncurl -s -m 60 \"https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/UK\" -o d2/rss.xml\ncurl -s -m 90 \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=60.2,57.7,56.8,56.5,55.3,54.7&longitude=-1.2,-5,-5,-3,-3.7,-2.4&hourly=temperature_2m,precipitation,snowfall&models=ecmwf_ifs025,ecmwf_aifs025,icon_global,gem_global&start_date=2026-12-30&end_date=2027-01-02\" -o d2/m.json\nhead -c 300 d2/m.json; echo; head -c 1500 d2/rss.xml",
+     "output": "head: cannot open 'd2/m.json' for reading: No such file or directory\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss xmlns:dc=\"http://purl.org/dc/elements/1.1/\" version=\"2.0\">\n    <channel>\n        <title>Met Office warnings for UK</title>\n        <link>https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings</link>\n        <description>Weather warnings of severe and extreme weather from the Met Office</description>\n        <language>en-gb</language>\n        <copyright>(c) Crown copyright</copyright>\n        <pubDate>Mon, 21 Dec 2026 12:00:41 GMT</pubDate>\n        <dc:creator>webteam@metoffice.gov.uk</dc:creator>\n    </channel>\n</rss>"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y294oe8b\nfor m in ecmwf_ifs025 icon_global gem_global; do curl -s -m 18 -w \"$m %{http_code} %{time_total}\\n\" \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=60.2,57.7,56.8,55.3&longitude=-1.2,-5,-5,-3.7&hourly=temperature_2m,precipitation,snowfall&models=$m&start_date=2026-12-31&end_date=2027-01-01\" -o d2/m_$m.json; done",
+     "output": "ecmwf_ifs025 000 18.002016\nicon_global 000 18.002313\ngem_global 200 0.578513"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y294oe8b\npython3 -I - <<'E'\nfrom bs4 import BeautifulSoup\nimport re\nt=BeautifulSoup(open('d2/uk.html').read(),'lxml').get_text(' ',strip=True)\nfor k in ['Outlook for','Long range','New Year']:\n    for m in list(re.finditer(k,t))[:3]: print(k,m.start(),t[max(0,m.start()-200):m.start()+900],'\\n--')\nt=BeautifulSoup(open('d/w.html').read(),'lxml').get_text(' ',strip=True);print(t[5600:7600])\nE",
+     "output": "Outlook for 5413  cloud and occasional drizzle. Rain gradually spreading southeastwards, becoming heavier later. Brighter spells developing in the north, with blustery showers. Updated: 04:00 (UTC) on Thu 24 Dec 2026 Outlook for Saturday to Monday: Boxing Day starts wet, then turns brighter and cooler with showers. Further rain spreading into northern areas Sunday. Monday staying windy, with showers mainly in the northwest. Updated: 04:00 (UTC) on Thu 24 Dec 2026 Outlook for Mon 28 Dec to Wed 6 Jan The weather will remain changeable in the run up to New Year as various weather systems move in from the Atlantic. These will bring spells of rain, interspersed with more showery conditions. Rainfall is likely to be heaviest and most persistent in the northwest, with much drier conditions i [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y294oe8b\ncat > s/b.py <<'E'\nimport json,re,numpy as np\nj=json.load(open('d2/m_gem_global.json')); j=j if isinstance(j,list) else [j]\nfor x in j:\n    h=x['hourly']; g=lambda v:np.array([[np.nan if a is None else a for a in h[k]] for k in h if k.startswith(v)],float)\n    T,P,S=g('temperature_2m'),g('precipitation'),g('snowfall'); s=slice(24,48)\n    q=lambda a:np.round(np.nanpercentile(a,[10,25,50,75,90]),1)\n    print(x['latitude'],x['elevation'],T.shape,'Tmin',q(T[:,s].min(1)),'Tmax',q(T[:,s].max(1)),'P',q(P[:,s].sum(1)),'snow',q(S[:,s].sum(1)))\n# ECMWF/GFS joint per-member proxy across UK land points on 1 Jan\nfs=['57.2','57.5','55','54.6','53.5','52']\nfor M in ['ecmwf','gfs|gefs|ncep']:\n    ice=[];sn=[]\n    for f in fs:\n        h=json.load(open(f'd/e_{f}.json'))['hourly']\n        g=lambda v:np.array([[np.nan if a is None else a for a in h[k]] for k in h if k.startswith(v) and re.search(M,k)],float)\n        T,P,S=g('temperature_2m'),g('precipitation'),g('snowfall'); s=slice(8*24,9*24); w=slice(8*24-12,9*24)\n        ice.append((np.nanmin(T[:,s],1)<-0.5)&(np.nansum(P[:,w],1)>1)); sn.append(np.nansum(S[:,s],1)>2)\n    ice,sn=np.array(ice),np.array(sn)\n    print( [..]",
+     "output": "60.0 43.0 (21, 48) Tmin [2.8 3.4 5.  5.7 6.5] Tmax [4.7 5.3 6.6 7.3 8.6] P [0.  0.2 1.1 1.9 9.8] snow [0. 0. 0. 0. 0.]\n57.5 892.0 (21, 48) Tmin [-11.7  -8.7  -6.7  -4.7  -4.4] Tmax [-7.2 -4.2 -2.8 -1.2  1.5] P [ 0.5  0.8  3.5  9.9 13. ] snow [0.1 0.4 1.  4.  8.6]\n57.0 879.0 (21, 48) Tmin [-11.2  -8.   -5.9  -3.9  -2.9] Tmax [-4.7 -3.7 -1.9 -1.3  0.9] P [ 0.6  1.3  3.6 15.3 23.6] snow [0.2 0.4 0.8 3.  7.8]\n55.5 566.0 (21, 48) Tmin [-8.5 -6.6 -4.2 -2.4 -1.4] Tmax [-3.7 -1.4  0.1  1.3  6. ] P [ 0.   0.2  3.  11.  14.1] snow [0.  0.  0.1 1.9 3.3]\necmwf ice proxy by point [0.55 0.84 0.35 0.04 0.51 0.24] any low-level 0.78 snow>2cm by point [0.06 0.35 0.04 0.04 0.22 0.08] any 0.51 either 0.88\ngfs|gefs|ncep ice proxy by point [0.48 0.81 0.16 0.16 0.23 0.03] any low-level 0.65 snow>2cm by poi [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y294oe8b; mkdir -p d3\nfor y in 2018 2019 2020 2021 2022 2023 2024 2025 2026; do curl -s -m 6 -w \"$y %{http_code} %{size_download}\\n\" \"https://css.weatheronline.co.uk/weather/warnings/Europe/UK/0/${y}0101.htm\" -o d3/${y}0101.htm; done\ncat > s/c.py <<'E'\nimport glob,re\nfrom bs4 import BeautifulSoup\nfor f in sorted(glob.glob('d3/*.htm')):\n    t=BeautifulSoup(open(f,errors='ignore').read(),'lxml').get_text(' ',strip=True)\n    print(f,len(t),{k:len(re.findall(k,t,re.I)) for k in ['snow','\\\\bice\\\\b','warning','rain','wind']}); \n    if '2024' in f or '2025' in f: print(t[:1500])\nE\npython3 -I s/c.py",
+     "output": "2018 403 5089\n2019 403 5095\n2020 403 5094\n2021 403 5094\n2022 403 5094\n2023 403 5097\n2024 403 5095\n2025 403 5097\n2026 403 5094\nd3/20180101.htm 58 {'snow': 0, '\\\\bice\\\\b': 0, 'warning': 0, 'rain': 0, 'wind': 0}\nd3/20190101.htm 58 {'snow': 0, '\\\\bice\\\\b': 0, 'warning': 0, 'rain': 0, 'wind': 0}\nd3/20200101.htm 58 {'snow': 0, '\\\\bice\\\\b': 0, 'warning': 0, 'rain': 0, 'wind': 0}\nd3/20210101.htm 58 {'snow': 0, '\\\\bice\\\\b': 0, 'warning': 0, 'rain': 0, 'wind': 0}\nd3/20220101.htm 58 {'snow': 0, '\\\\bice\\\\b': 0, 'warning': 0, 'rain': 0, 'wind': 0}\nd3/20230101.htm 58 {'snow': 0, '\\\\bice\\\\b': 0, 'warning': 0, 'rain': 0, 'wind': 0}\nd3/20240101.htm 58 {'snow': 0, '\\\\bice\\\\b': 0, 'warning': 0, 'rain': 0, 'wind': 0}\nJust a moment... Enable JavaScript and cookies to continue\nd3/20250101.htm 58 {'snow': 0 [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-y294oe8b\ncurl -s -m 25 -w \"%{http_code} %{time_total}\\n\" \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=60.2,57.7&longitude=-1.2,-3.5&hourly=temperature_2m,precipitation,snowfall&models=icon_seamless&forecast_days=9\" -o d2/icon.json; head -c 200 d2/icon.json; echo\ncurl -s -m 25 -w \"%{http_code} %{time_total}\\n\" \"https://api.open-meteo.com/v1/forecast?latitude=57.2,57.6,56.5,55.3,54.6,53.4,52.5&longitude=-3.8,-3.5,-3.5,-3.7,-6.5,-1.8,-1.9&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,snowfall_sum&models=ecmwf_ifs025,gfs_seamless,gem_seamless,ecmwf_aifs025_single&start_date=2026-12-30&end_date=2027-01-02\" -o d2/det.json\npython3 -I -c \"\nimport json\nfor x in json.load(open('d2/det.json')):\n    print(x['latitude'],x['elevation']); [print('  ',k,v) for k,v in x['daily'].items()]\"",
+     "output": "Exit code 1\n200 0.755508\n[{\"latitude\":60.24717,\"longitude\":-1.2743986,\"generationtime_ms\":4.5348405838012695,\"utc_offset_seconds\":0,\"timezone\":\"GMT\",\"timezone_abbreviation\":\"GMT\",\"elevation\":43.0,\"hourly_units\":{\"time\":\"iso86\n000 25.002952\nTraceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: 'd2/det.json'"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y294oe8b\ncurl -s -m 12 -w \"%{http_code} %{time_total}\\n\" \"https://api.open-meteo.com/v1/forecast?latitude=57.2,56.5,55.3,53.4&longitude=-3.8,-3.5,-3.7,-1.8&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,snowfall_sum&models=ecmwf_ifs025,gfs_seamless&start_date=2026-12-30&end_date=2027-01-02\" -o d2/det2.json\ntest -f d2/det2.json && python3 -I -c \"\nimport json\nfor x in json.load(open('d2/det2.json')):\n    print(x['latitude'],x['elevation']); [print('  ',k,v) for k,v in x['daily'].items()]\"",
+     "output": "200 0.082963\n57.25 219.0\n   time ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']\n   temperature_2m_min_ecmwf_ifs025 [-0.9, -1.9, -1.4, -6.4]\n   temperature_2m_max_ecmwf_ifs025 [2.6, 0.9, 2.5, 1.8]\n   precipitation_sum_ecmwf_ifs025 [0.2, 2.3, 8.1, 5.2]\n   snowfall_sum_ecmwf_ifs025 [0.0, 1.61, 2.03, 0.0]\n   temperature_2m_min_gfs_seamless [-3.5, -5.8, -5.9, -3.3]\n   temperature_2m_max_gfs_seamless [2.7, 0.7, -0.7, 3.9]\n   precipitation_sum_gfs_seamless [7.0, 9.1, 0.0, 5.4]\n   snowfall_sum_gfs_seamless [0.07, 3.22, 0.0, 0.0]\n56.5 95.0\n   time ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']\n   temperature_2m_min_ecmwf_ifs025 [-1.9, -2.4, 0.7, -3.8]\n   temperature_2m_max_ecmwf_ifs025 [2.9, 0.8, 3.6, 3.6]\n   precipitation_sum_ecmwf_ifs025 [0.7, 1.2, 4.8, 0.0]\n   snowfall_s [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y294oe8b\npython3 -I -c \"\nimport json,numpy as np\nfor x in json.load(open('d2/icon.json')):\n    h=x['hourly'];t=h['time'];i=[k for k,a in enumerate(t) if a.startswith('2026-12-31') or a.startswith('2027-01-01')]\n    g=lambda v:np.array([[np.nan if a is None else a for a in h[k]] for k in h if k.startswith(v)],float)[:,i]\n    T,P,S=g('temperature_2m'),g('precipitation'),g('snowfall')\n    print(x['latitude'],x['elevation'],T.shape,t[-1],'nonnull last',np.isfinite(T).sum(1)[:3])\n    for a,n in((slice(0,24),'31'),(slice(24,48),'01')): print(n,np.round(np.nanpercentile(T[:,a].min(1),[10,25,50,75,90]),1),np.round(np.nanpercentile(P[:,a].sum(1),[10,50,90]),1),np.round(np.nanpercentile(S[:,a].sum(1),[10,50,90]),1))\"",
+     "output": "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1396: RuntimeWarning: All-NaN slice encountered\n  return _nanquantile_unchecked(\n60.24717 43.0 (40, 48) 2027-01-01T23:00 nonnull last [13 13 13]\n31 [nan nan nan nan nan] [nan nan nan] [nan nan nan]\n01 [nan nan nan nan nan] [nan nan nan] [nan nan nan]\n57.652473 0.0 (40, 48) 2027-01-01T23:00 nonnull last [13 13 13]\n31 [nan nan nan nan nan] [nan nan nan] [nan nan nan]\n01 [nan nan nan nan nan] [nan nan nan] [nan nan nan]"
+    }
+   ],
+   "usage": {
+    "num_turns": 32,
+    "input": 20,
+    "cache_read": 485096,
+    "cache_write": 92248,
+    "cache_write_1h": 92248,
+    "output": 10623,
+    "thinking": 1111,
+    "web_search": 11,
+    "cost_usd_envelope": 1.1785575,
+    "duration_api_ms": 143991,
+    "fetch_raw": 5,
+    "fetch_raw_failed": 3,
+    "fetch_raw_http_404": 1,
+    "fetch_raw_text": 5,
+    "fetch_raw_http_other": 1,
+    "bash": 9,
+    "bash_failed": 2
+   },
+   "estimate": 0.79,
+   "reasoning": "Base rate: snow/ice warnings were in force on 1 Jan 2023, 2025 and 2026; only rain/wind warnings were found for 1 Jan 2024; 2019-2022 were not verified. That suggests roughly 55-60% for any New Year's Day.\nUpdate up: the Met Office 10-day trend turns winds NW/N from 30 Dec into early January. ECMWF and GFS ensembles give median Highland minima of about -1.5 to -2C with showers. My rough proxy (frost plus recent precipitation, or >2cm snow, at any sampled point) is met in 88% of ECMWF and 74% of GFS members. The ECMWF deterministic run has significant frontal snow over northern England and southern Scotland on 1 Jan.\nCounter: the Met Office wording is muted (temperatures around average, some hill snow in the north, no strong signal for severe winter weather). The GFS deterministic run is largely dry, lead time is 8 days, and marginal hill snow or patchy ice does not always get a warning.\nNo prediction market or bookmaker price was found. The RSS feed showed no warnings in force (feed timestamp 21 Dec).",
+   "sources": [
+    "https://www.metoffice.gov.uk/blog/2026/10-day-trend-very-mild-christmas-before-a-cooler-start-to-2027",
+    "https://weather.metoffice.gov.uk/forecast/uk",
+    "https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings",
+    "https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/UK",
+    "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/mixed-weather-for-christmas-week",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS, GFS and GEM ensembles)",
+    "https://api.open-meteo.com/v1/forecast (ECMWF IFS and GFS deterministic)",
+    "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2024/unsettled-weather-ushers-in-new-year",
+    "https://uk.news.yahoo.com/met-office-deliver-snow-verdict-103505215.html",
+    "https://www.coventrytelegraph.net/news/coventry-news/uk-weather-maps-lists-midlands-35083362"
+   ],
+   "reference_class": "New Year's Days (and similar early-January days) with any Met Office snow or ice warning in force somewhere in the UK"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.9979,
+   "seconds": 240.8,
+   "calculations": [
+    {
+     "ok": false,
+     "code": "cat > e.py <<'E'\nimport requests,json\nlocs={\"Aviemore\":(57.19,-3.83),\"Inverness\":(57.48,-4.22),\"Aberdeen\":(57.15,-2.1),\"Lerwick\":(60.15,-1.15),\"Glasgow\":(55.86,-4.25),\"Belfast\":(54.6,-5.93),\"Leeds\":(53.8,-1.55),\"London\":(51.5,-.12),\"Norwich\":(52.63,1.3)}\nfor m in [\"ecmwf_ifs025\",\"gfs025\",\"ecmwf_aifs025\"]:\n  for n,(a,b) in locs.items():\n    try:\n      r=requests.get(\"https://ensemble-api.open-meteo.com/v1/ensemble\",params=dict(latitude=a,longitude=b,hourly=\"temperature_2m,snowfall,temperature_850hPa\",models=m,start_date=\"2026-12-30\",end_date=\"2027-01-02\",timezone=\"GMT\"),timeout=60).json()\n      h=r[\"hourly\"];t=h[\"time\"]\n      ix=[i for i,x in enumerate(t) if x.startswith(\"2027-01-01\")]\n      def mem(v): return [[h[k][i] for i in ix if h[k][i] is not None] for k in h if k.startswith(v)]\n      T=[min(x) for x in mem(\"temperature_2m\") if x]; S=[sum(x) for x in mem(\"snowfall\") if x]; U=[sum(x)/len(x) for x in mem(\"temperature_850hPa\") if x]\n      q=lambda v:[round(sorted(v)[int(p*(len(v)-1))],1) for p in(.1,.25,.5,.75,.9)] if v else None\n      print(m,n,len(T),\"Tmin\",q(T),\"snowcm\",q(S),\"P>0.5\",round(sum(s>.5 for s in S)/max(1,len(S)),2),\"T850\",q(U))\n    except Exception as e: print [..]",
+     "output": "Exit code 143\nCommand timed out after 2m 0s\necmwf_ifs025 Aviemore 51 Tmin [-5.5, -3.9, -2.1, -1.0, 1.3] snowcm [0.0, 0.0, 0.1, 0.4, 1.1] P>0.5 0.22 T850 [-6.5, -6.0, -5.0, -3.5, -0.6]\necmwf_ifs025 Inverness 51 Tmin [-3.0, -2.2, -1.2, 0.3, 2.0] snowcm [0.0, 0.1, 0.4, 0.7, 2.7] P>0.5 0.43 T850 [-6.4, -6.0, -4.8, -3.2, -0.8]\necmwf_ifs025 Aberdeen 51 Tmin [-3.4, -2.4, -1.4, -0.4, 1.5] snowcm [0.0, 0.0, 0.2, 1.1, 2.0] P>0.5 0.37 T850 [-6.1, -5.7, -4.5, -3.6, -1.3]\necmwf_ifs025 Lerwick 51 Tmin [-0.1, 0.4, 1.3, 1.9, 3.4] snowcm [0.0, 0.0, 0.2, 0.7, 1.7] P>0.5 0.31 T850 [-7.4, -6.6, -5.5, -4.5, -2.5]\necmwf_ifs025 Glasgow 51 Tmin [-1.9, -1.4, -0.1, 1.2, 2.9] snowcm [0.0, 0.0, 0.0, 0.0, 0.1] P>0.5 0.04 T850 [-5.8, -5.1, -4.2, -3.0, 0.9]\necmwf_ifs025 Belfast 51 Tmin [-1.1, -0.3, 0.8, 2.0, 4.1] s [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > e2.py <<'E'\nimport requests,sys\nfrom concurrent.futures import ThreadPoolExecutor\nlocs={\"Aviemore\":(57.19,-3.83),\"Inverness\":(57.48,-4.22),\"Aberdeen\":(57.15,-2.1),\"Lerwick\":(60.15,-1.15),\"Glasgow\":(55.86,-4.25),\"Belfast\":(54.6,-5.93),\"Leeds\":(53.8,-1.55),\"Norwich\":(52.63,1.3)}\ndef go(m):\n  out=[]\n  try:\n    r=requests.get(\"https://ensemble-api.open-meteo.com/v1/ensemble\",params=dict(latitude=\",\".join(str(v[0]) for v in locs.values()),longitude=\",\".join(str(v[1]) for v in locs.values()),hourly=\"temperature_2m,snowfall,precipitation\",models=m,start_date=\"2026-12-31\",end_date=\"2027-01-01\",timezone=\"GMT\"),timeout=40).json()\n    if isinstance(r,dict): return m+\" \"+str(r)[:200]\n    q=lambda v:[round(sorted(v)[int(p*(len(v)-1))],1) for p in(.1,.25,.5,.75,.9)] if v else None\n    anyS=None\n    for n,d in zip(locs,r):\n      h=d[\"hourly\"];ix=[i for i,x in enumerate(h[\"time\"]) if x.startswith(\"2027-01-01\")]\n      mem=lambda v:[[h[k][i] for i in ix if h[k][i] is not None] for k in h if k.startswith(v)]\n      T=[min(x) for x in mem(\"temperature_2m\") if x];S=[sum(x) for x in mem(\"snowfall\")];P=[sum(x) for x in mem(\"precipitation\")]\n      hit=[(s>1) for s in S]; ice=[(t<0 and p>.5) for  [..]",
+     "output": "ecmwf_ifs025 Aviemore n=51 Tmin[-5.5, -3.9, -2.1, -1.0, 1.3] snow[0.0, 0.0, 0.1, 0.4, 1.1] P(frost&precip)=0.61\necmwf_ifs025 Inverness n=51 Tmin[-3.0, -2.2, -1.2, 0.3, 2.0] snow[0.0, 0.1, 0.4, 0.7, 2.7] P(frost&precip)=0.49\necmwf_ifs025 Aberdeen n=51 Tmin[-3.4, -2.4, -1.4, -0.4, 1.5] snow[0.0, 0.0, 0.2, 1.1, 2.0] P(frost&precip)=0.47\necmwf_ifs025 Lerwick n=51 Tmin[-0.1, 0.4, 1.3, 1.9, 3.4] snow[0.0, 0.0, 0.2, 0.7, 1.7] P(frost&precip)=0.14\necmwf_ifs025 Glasgow n=51 Tmin[-1.9, -1.4, -0.1, 1.2, 2.9] snow[0.0, 0.0, 0.0, 0.0, 0.1] P(frost&precip)=0.31\necmwf_ifs025 Belfast n=51 Tmin[-1.1, -0.3, 0.8, 2.0, 4.1] snow[0.0, 0.0, 0.0, 0.0, 0.0] P(frost&precip)=0.22\necmwf_ifs025 Leeds n=51 Tmin[-2.4, -1.6, -0.4, 0.9, 3.0] snow[0.0, 0.0, 0.0, 0.6, 1.3] P(frost&precip)=0.29\necmwf_ifs025 Norwich n=5 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > e3.py <<'E'\nimport requests,math\nfrom concurrent.futures import ThreadPoolExecutor\nL={\"Braemar\":(57.0,-3.4),\"Dalwhinnie\":(56.93,-4.24),\"Altnaharra\":(58.28,-4.44),\"Peterhead\":(57.5,-1.8),\"Alston\":(54.8,-2.44),\"Durham\":(54.78,-1.57)}\nq=lambda v:[round(sorted(v)[int(p*(len(v)-1))],1) for p in(.1,.25,.5,.75,.9)] if v else None\ndef go(a):\n  m,day=a\n  try:\n    r=requests.get(\"https://ensemble-api.open-meteo.com/v1/ensemble\",params=dict(latitude=\",\".join(str(v[0]) for v in L.values()),longitude=\",\".join(str(v[1]) for v in L.values()),hourly=\"temperature_2m,snowfall,precipitation,pressure_msl,wind_direction_10m\",models=m,start_date=\"2026-12-30\",end_date=\"2027-01-01\",timezone=\"GMT\"),timeout=45).json()\n    if isinstance(r,dict): return m+str(r)[:200]\n    o=[];anyh={}\n    for d in [\"2026-12-30\",\"2026-12-31\",\"2027-01-01\"]:\n      hits=None\n      for n,x in zip(L,r):\n        h=x[\"hourly\"];ix=[i for i,t in enumerate(h[\"time\"]) if t.startswith(d)]\n        mem=lambda v:[[h[k][i] for i in ix if h[k][i] is not None] for k in h if k.startswith(v)]\n        S=[sum(z) for z in mem(\"snowfall\")];T=[min(z) for z in mem(\"temperature_2m\") if z];P=[sum(z)/len(z) for z in mem(\"pressure_msl\") if z]\n   [..]",
+     "output": "ecmwf_ifs025 2026-12-30 Braemar Tmin[-2.9, -2.0, -1.3, -0.6, 0.2] snow[0.0, 0.0, 0.1, 0.4, 0.9] P[992.1, 992.9, 996.0, 999.0, 1002.6] northerly=0.29\necmwf_ifs025 2026-12-30 Dalwhinnie Tmin[-4.4, -3.2, -1.8, -0.8, -0.3] snow[0.0, 0.1, 0.4, 0.8, 1.4] P[992.9, 993.7, 997.1, 999.3, 1003.8] northerly=0.06\necmwf_ifs025 2026-12-30 Altnaharra Tmin[-1.4, -0.3, 0.4, 1.2, 1.6] snow[0.0, 0.0, 0.0, 0.1, 0.5] P[989.8, 991.2, 995.3, 998.1, 1001.1] northerly=0.27\necmwf_ifs025 2026-12-30 Peterhead Tmin[-2.1, -1.1, -0.1, 0.5, 1.3] snow[0.0, 0.0, 0.2, 0.6, 2.1] P[989.5, 991.3, 994.4, 997.3, 1001.0] northerly=0.22\necmwf_ifs025 2026-12-30 Alston Tmin[-1.5, -0.9, -0.2, 0.3, 0.7] snow[0.0, 0.0, 0.0, 0.2, 0.5] P[995.7, 998.3, 1000.1, 1002.9, 1005.7] northerly=0.12\necmwf_ifs025 2026-12-30 Durham Tmin[0.3, 0.6 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > e4.py <<'E'\nimport requests\nL={\"Braemar\":(57.0,-3.4),\"Inverness\":(57.48,-4.22),\"Glasgow\":(55.86,-4.25),\"Belfast\":(54.6,-5.93),\"Alston\":(54.8,-2.44),\"Leeds\":(53.8,-1.55)}\nM=[\"ecmwf_ifs025\",\"gfs_seamless\",\"icon_seamless\",\"gem_seamless\",\"ukmo_seamless\",\"meteofrance_seamless\"]\nr=requests.get(\"https://api.open-meteo.com/v1/forecast\",params=dict(latitude=\",\".join(str(v[0]) for v in L.values()),longitude=\",\".join(str(v[1]) for v in L.values()),daily=\"temperature_2m_min,temperature_2m_max,snowfall_sum,precipitation_sum\",models=\",\".join(M),start_date=\"2026-12-30\",end_date=\"2027-01-02\",timezone=\"GMT\"),timeout=30).json()\nif isinstance(r,dict): print(r)\nelse:\n  for n,d in zip(L,r):\n    print(n,d[\"daily\"][\"time\"])\n    for m in M:\n      print(\"  \",m,*[(v[:16],d[\"daily\"].get(v+\"_\"+m)) for v in[\"temperature_2m_min\",\"temperature_2m_max\",\"snowfall_sum\",\"precipitation_sum\"]])\nE\ntimeout 35 python3 e4.py",
+     "output": "Braemar ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']\n   ecmwf_ifs025 ('temperature_2m_m', [-2.3, -1.8, -1.5, -9.5]) ('temperature_2m_m', [1.0, -0.5, 1.2, 0.7]) ('snowfall_sum', [0.07, 3.01, 1.82, 0.0]) ('precipitation_su', [2.6, 4.0, 8.9, 0.9])\n   gfs_seamless ('temperature_2m_m', [-0.9, -5.9, -6.0, -3.5]) ('temperature_2m_m', [1.6, 0.3, -1.3, 3.4]) ('snowfall_sum', [0.7, 5.88, 0.0, 0.0]) ('precipitation_su', [4.7, 12.8, 0.0, 6.6])\n   icon_seamless ('temperature_2m_m', [0.0, None, None, None]) ('temperature_2m_m', [2.2, None, None, None]) ('snowfall_sum', [0.0, None, None, None]) ('precipitation_su', [3.0, None, None, None])\n   gem_seamless ('temperature_2m_m', [0.2, 0.5, -1.1, -3.9]) ('temperature_2m_m', [1.7, 1.9, 1.6, -1.1]) ('snowfall_sum', [0.0, 0.0, 0.14, 1.54]) ('pr [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 24,
+    "input": 14,
+    "cache_read": 231726,
+    "cache_write": 84149,
+    "cache_write_1h": 84149,
+    "output": 7897,
+    "thinking": 706,
+    "web_search": 10,
+    "cost_usd_envelope": 0.9979179999999999,
+    "duration_api_ms": 125902,
+    "fetch_raw": 5,
+    "fetch_raw_text": 5,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_404": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 3,
+    "bash_failed": 1
+   },
+   "estimate": 0.68,
+   "reasoning": "Hand-built base rate: snow/ice warnings were in force on 1 Jan in about 5 of the last 10 years (2017, 2021, 2023, 2025, 2026 per press/Met Office reports; other years unconfirmed and treated as No). As of 24 Dec 2026 the Met Office page shows no warnings through 30 Dec, and its seven-day window does not yet reach 1 Jan. ECMWF ensemble shows a cool showery polar-maritime pattern (T850 about -5C, Highland minima -2 to -4C, about half of members with frost plus precipitation at northern Scottish sites; 59% have >1cm snow at one or more of 8 sampled sites), versus 39% for GFS and 29% for ECMWF-AIFS. Any yellow ice warning anywhere in the UK suffices, which favours Yes. Against: the Met Office outlook says temperatures around average with only some hill snow in the north, the main GFS run is cold but dry on the day, and lead time is 8 days. No Polymarket, Kalshi, Manifold or bookmaker market found.",
+   "sources": [
+    "https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings",
+    "https://weather.metoffice.gov.uk/forecast/uk",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS, ECMWF AIFS, GFS, GEM ensembles)",
+    "https://api.open-meteo.com/v1/forecast (ECMWF, GFS, GEM deterministic)",
+    "https://news.stv.tv/scotland/met-office-issues-yellow-weather-warning-for-ice-across-scotland-on-new-years-day",
+    "https://britbrief.co.uk/weather/snow/uk-snow-75-areas-set-for-new-years-day-flurries.html"
+   ],
+   "reference_class": "1 January dates 2017-2026 with a Met Office snow or ice warning in force anywhere in the UK (hand-counted from press reports)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.9232,
+   "seconds": 284.2,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd $TMPDIR; for m in ecmwf_ifs025 gfs025 ; do curl -s \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=57.0,57.5,55.9,54.6,53.5,52.5,51.5&longitude=-3.4,-4.2,-3.2,-6.5,-1.8,-1.9,-0.5&daily=temperature_2m_min,temperature_2m_max,snowfall_sum,precipitation_sum&models=$m&forecast_days=12&timezone=UTC\" -o $m.json; ls -l $m.json; head -c 300 $m.json; done",
+     "output": "-rw-r--r-- 1 runner runner 173283 Dec 24 12:01 ecmwf_ifs025.json\n[{\"latitude\":57.0,\"longitude\":-3.5,\"generationtime_ms\":3.0243396759033203,\"utc_offset_seconds\":0,\"timezone\":\"GMT\",\"timezone_abbreviation\":\"GMT\",\"elevation\":339.0,\"daily_units\":{\"time\":\"iso8601\",\"temperature_2m_min\":\"°C\",\"temperature_2m_min_member01\":\"°C\",\"temperature_2m_min_member02\":\"°C\",\"temper-rw-r--r-- 1 runner runner 106758 Dec 24 12:01 gfs025.json\n[{\"latitude\":57.0,\"longitude\":-3.5,\"generationtime_ms\":1.0492801666259766,\"utc_offset_seconds\":0,\"timezone\":\"GMT\",\"timezone_abbreviation\":\"GMT\",\"elevation\":339.0,\"daily_units\":{\"time\":\"iso8601\",\"temperature_2m_min\":\"°C\",\"temperature_2m_min_member01\":\"°C\",\"temperature_2m_min_member02\":\"°C\",\"temper"
+    },
+    {
+     "ok": true,
+     "code": "cat > $TMPDIR/a.py <<'E'\nimport json,sys,os,numpy as np\nd=os.environ['TMPDIR']\nn=['Braemar','Inverness','Edinburgh','Omagh','Pennine','Birm','London']\nfor m in ['ecmwf_ifs025','gfs025']:\n  J=json.load(open(f'{d}/{m}.json'))\n  tot={}\n  for nm,l in zip(n,J):\n    D=l['daily'];print(m,nm,l['elevation'])\n    for i,t in enumerate(D['time']):\n      if t<'2026-12-28':continue\n      g=lambda v:np.array([D[k][i] for k in D if k.startswith(v) and D[k][i] is not None],float)\n      mn,mx,s,p=[g(x) for x in('temperature_2m_min','temperature_2m_max','snowfall_sum','precipitation_sum')]\n      if len(mn)==0: continue\n      print(t,len(mn),'min',np.percentile(mn,[10,50,90]).round(1),'max',np.percentile(mx,[10,50,90]).round(1),'P(sn>1cm)',(s>1).mean().round(2),'P(sn>3)',(s>3).mean().round(2),'pr',np.median(p).round(1))\nE\npython3 -I $TMPDIR/a.py",
+     "output": "ecmwf_ifs025 Braemar 339.0\n2026-12-28 51 min [1.3 2.3 3.4] max [3.4 4.9 6.9] P(sn>1cm) 0.0 P(sn>3) 0.0 pr 3.2\n2026-12-29 51 min [-1.   0.2  1. ] max [1.8 2.5 3.9] P(sn>1cm) 0.0 P(sn>3) 0.0 pr 5.3\n2026-12-30 51 min [-3.8 -1.5 -0.2] max [0.2 0.9 1.8] P(sn>1cm) 0.08 P(sn>3) 0.0 pr 1.1\n2026-12-31 51 min [-5.9 -3.4 -1. ] max [-0.6  0.4  1.6] P(sn>1cm) 0.18 P(sn>3) 0.02 pr 1.6\n2027-01-01 51 min [-7.7 -3.8  0. ] max [-1.8  0.8  4.6] P(sn>1cm) 0.27 P(sn>3) 0.04 pr 2.0\n2027-01-02 51 min [-7.9 -2.2  2. ] max [-0.4  2.5  5.8] P(sn>1cm) 0.29 P(sn>3) 0.1 pr 5.3\n2027-01-03 51 min [-7.  -0.9  1.5] max [-0.3  2.2  3.7] P(sn>1cm) 0.1 P(sn>3) 0.06 pr 2.9\n2027-01-04 51 min [-6.9 -1.5  1.5] max [-0.3  2.1  4.1] P(sn>1cm) 0.16 P(sn>3) 0.08 pr 2.3\necmwf_ifs025 Inverness 0.0\n2026-12-28 51 min [2.9 4.  5. ]  [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd $TMPDIR; \nLAT=\"60.3,59.0,58.3,58.2,57.7,57.4,57.5,57.0,56.8,56.4,55.4,55.0,54.6,55.0,54.8\"\nLON=\"-1.2,-3.0,-3.8,-6.4,-5.2,-4.0,-2.8,-3.4,-5.0,-4.5,-3.6,-2.2,-3.2,-7.0,-6.2\"\nfor m in ecmwf_ifs025 ecmwf_aifs025 gfs025 icon_global gem_global ukmo_global_ensemble_20km; do curl -s \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=$LAT&longitude=$LON&hourly=temperature_2m,snowfall,precipitation,temperature_850hPa&models=$m&start_date=2026-12-30&end_date=2027-01-02&timezone=UTC\" -o e_$m.json; echo $m; ls -l e_$m.json|cut -c20-60; head -c 150 e_$m.json;echo; sleep 2; done\nfor m in ecmwf_ifs025 gfs_seamless ukmo_seamless icon_seamless gem_seamless; do curl -s \"https://api.open-meteo.com/v1/forecast?latitude=$LAT&longitude=$LON&hourly=temperature_2m,snowfall,precipitation,temperature_850hPa&models=$m&start_date=2026-12-30&end_date=2027-01-02&timezone=UTC\" -o d_$m.json; head -c 100 d_$m.json;echo; done",
+     "output": "Exit code 143\nCommand timed out after 2m 0s"
+    },
+    {
+     "ok": false,
+     "code": "cd $TMPDIR; ls -l *.json; LAT=\"60.3,58.3,57.7,57.4,57.5,57.0,56.4,55.4,55.0,54.6,54.8\"; LON=\"-1.2,-3.8,-5.2,-4.0,-2.8,-3.4,-4.5,-3.6,-2.2,-3.2,-6.2\"\nfor m in ecmwf_ifs025 gfs025; do curl -s -m 45 \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=$LAT&longitude=$LON&hourly=temperature_2m,snowfall,precipitation&models=$m&start_date=2026-12-31&end_date=2027-01-01&timezone=UTC\" -o e_$m.json & done; wait; ls -l e_*.json; head -c 200 e_gfs025.json",
+     "output": "Exit code 1\n-rw-r--r-- 1 runner runner 173283 Dec 24 12:01 ecmwf_ifs025.json\n-rw-r--r-- 1 runner runner 106758 Dec 24 12:01 gfs025.json\nls: cannot access 'e_*.json': No such file or directory\nhead: cannot open 'e_gfs025.json' for reading: No such file or directory"
+    },
+    {
+     "ok": true,
+     "code": "cd $TMPDIR; LAT=\"60.3,58.3,57.7,57.4,57.5,57.0,56.4,55.4,55.0,54.6,54.8\"; LON=\"-1.2,-3.8,-5.2,-4.0,-2.8,-3.4,-4.5,-3.6,-2.2,-3.2,-6.2\"\nfor m in ecmwf_ifs025 gfs_seamless icon_seamless gem_seamless; do curl -s -m 40 \"https://api.open-meteo.com/v1/forecast?latitude=$LAT&longitude=$LON&daily=temperature_2m_min,temperature_2m_max,snowfall_sum,precipitation_sum&models=$m&start_date=2026-12-30&end_date=2027-01-02&timezone=UTC\" -o d_$m.json & done; wait\ncat > d.py <<'E'\nimport json,os\nfor m in ['ecmwf_ifs025','gfs_seamless','icon_seamless','gem_seamless']:\n  try:\n    J=json.load(open(f\"d_{m}.json\"))\n    for l in J: D=l['daily'];print(m,l['latitude'],l['longitude'],l['elevation'],*[f\"{a}/{b}/s{s}/p{p}\" for a,b,s,p in zip(D['temperature_2m_min'],D['temperature_2m_max'],D['snowfall_sum'],D['precipitation_sum'])])\n  except Exception as e: print(m,e,open(f\"d_{m}.json\").read()[:200] if os.path.exists(f\"d_{m}.json\") else '')\nE\npython3 -I d.py",
+     "output": "ecmwf_ifs025 60.25 -1.25 115.0 0.5/3.5/s0.98/p4.8 0.3/2.5/s0.21/p2.3 0.3/3.4/s0.07/p2.0 -0.5/1.7/s0.07/p0.6\necmwf_ifs025 58.25 -3.75 376.0 -2.0/-0.0/s1.33/p1.8 -4.0/-1.7/s1.12/p1.6 -2.4/0.4/s1.19/p1.8 -4.7/-0.3/s0.0/p0.0\necmwf_ifs025 57.75 -5.25 343.0 -3.7/0.4/s12.67/p18.0 -7.4/-0.9/s2.87/p4.0 -5.1/0.0/s3.36/p4.6 -7.7/-2.2/s0.14/p0.3\necmwf_ifs025 57.5 -4.0 420.0 -2.0/1.0/s0.0/p0.0 -3.5/-0.2/s0.49/p0.8 -2.9/1.5/s4.69/p11.1 -3.7/0.3/s0.14/p1.3\necmwf_ifs025 57.5 -2.75 135.0 -0.6/2.9/s0.0/p0.0 -3.0/1.0/s3.15/p4.3 -1.0/3.1/s3.15/p6.0 -3.0/1.9/s0.56/p2.9\necmwf_ifs025 57.0 -3.5 339.0 -2.3/1.0/s0.07/p2.6 -1.8/-0.5/s3.01/p4.0 -1.5/1.2/s1.82/p8.9 -9.5/0.7/s0.0/p0.9\necmwf_ifs025 56.5 -4.5 302.0 -0.6/1.0/s0.07/p1.7 -1.8/0.3/s2.31/p4.4 -1.2/1.6/s0.49/p3.8 -9.4/1.3/s0.0/p0.0\necmwf_ifs025 55.5 -3.5  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd $TMPDIR; LAT=\"58.3,57.7,57.4,57.5,57.0,56.4,55.4,54.6,54.8\"; LON=\"-3.8,-5.2,-4.0,-2.8,-3.4,-4.5,-3.6,-3.2,-6.2\"\nfor m in ecmwf_ifs025 gfs025 ecmwf_aifs025 gem_global; do curl -sS -m 50 -w \"$m %{http_code} %{size_download}\\n\" \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=$LAT&longitude=$LON&daily=temperature_2m_min,temperature_2m_max,snowfall_sum&models=$m&forecast_days=10&timezone=UTC\" -o f_$m.json & done; wait\ncat > f.py <<'E'\nimport json,numpy as np\nfor m in ['ecmwf_ifs025','gfs025','ecmwf_aifs025','gem_global']:\n  try:\n    J=json.load(open(f\"f_{m}.json\"));T=J[0]['daily']['time']\n    for day in ['2026-12-30','2026-12-31','2027-01-01','2027-01-02']:\n      if day not in T: continue\n      i=T.index(day)\n      A=lambda v:np.array([[l['daily'][k][i] if l['daily'][k][i] is not None else np.nan for k in l['daily'] if k.startswith(v)] for l in J],float)\n      s=A('snowfall_sum');mn=A('temperature_2m_min')\n      print(m,day,s.shape,'P(any site snow>1,2,5cm)',[(np.nanmax(s,0)>x).mean().round(2) for x in(1,2,5)],'P(>=5 sites min<-1)',((mn<-1).sum(0)>=5).mean().round(2),'median mins',np.nanmedian(mn,1).round(1))\n  except Exception as e: print(m,repr(e))\nE\npython3 -I f.py",
+     "output": "gem_global 200 64339\necmwf_aifs025 200 152063\necmwf_ifs025 200 152715\ncurl: (28) Connection timed out after 50001 milliseconds\ngfs025 000 0\necmwf_ifs025 2026-12-30 (9, 51) P(any site snow>1,2,5cm) [np.float64(0.96), np.float64(0.96), np.float64(0.73)] P(>=5 sites min<-1) 0.69 median mins [-2.5 -2.8 -2.2 -0.6 -1.5 -2.3 -0.7  0.6  1. ]\necmwf_ifs025 2026-12-31 (9, 51) P(any site snow>1,2,5cm) [np.float64(0.96), np.float64(0.92), np.float64(0.53)] P(>=5 sites min<-1) 0.92 median mins [-3.8 -4.2 -3.3 -1.6 -3.4 -4.6 -2.4 -1.1  0.4]\necmwf_ifs025 2027-01-01 (9, 51) P(any site snow>1,2,5cm) [np.float64(0.84), np.float64(0.71), np.float64(0.37)] P(>=5 sites min<-1) 0.84 median mins [-4.9 -4.9 -3.6 -2.2 -3.8 -4.7 -2.7 -1.2  0.6]\necmwf_ifs025 2027-01-02 (9, 51) P(any site snow>1,2,5cm) [np.float6 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 26,
+    "input": 16,
+    "cache_read": 272632,
+    "cache_write": 78335,
+    "cache_write_1h": 78335,
+    "output": 7350,
+    "thinking": 426,
+    "web_search": 8,
+    "cost_usd_envelope": 0.9231699999999999,
+    "duration_api_ms": 99217,
+    "fetch_raw": 8,
+    "fetch_raw_text": 8,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_404": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 4,
+    "bash_failed": 2
+   },
+   "estimate": 0.89,
+   "reasoning": "Base rate: snow/ice warnings were confirmed for New Year's Day 2025 and 2026; searches for 2020-2024 were inconclusive, so ~50% is a judgmental anchor for an arbitrary 1 January. Key update: the Met Office 10-day trend (23 Dec) has winds turning NW/northerly by 30 Dec, with the cooler showery pattern possibly persisting into early 2027. ECMWF, ECMWF-AIFS and GEM ensembles give sub-zero Scottish minima and about 71%, 57% and 48% of members with >2cm snow at one or more of nine northern UK points on 1 Jan. Yellow ice/snow warnings have a low threshold: one covered much of Scotland on 21 Dec 2026, and any part of the day anywhere in the UK counts. Against: no warning issued yet (page showed none through 30 Dec), Met Office text mentions only some hill snow and no strong signal for severe winter weather, and some members turn milder by 1 Jan. No prediction market or bookmaker price found.",
+   "sources": [
+    "https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings",
+    "https://weather.metoffice.gov.uk/forecast/uk",
+    "https://weather.metoffice.gov.uk/long-range-forecast",
+    "https://www.metoffice.gov.uk/blog/2026/10-day-trend-very-mild-christmas-before-a-cooler-start-to-2027",
+    "https://www.weatheronline.co.uk/cgi-app/reports?LANG=en&MENU=203&DAY=20261224",
+    "https://britbrief.co.uk/weather/forecast/met-office-snow-possible-in-north-for-new-year.html",
+    "https://britbrief.co.uk/weather/forecast/snow-forecast-for-north-east-on-new-years-day.html",
+    "Open-Meteo ensemble API (ECMWF IFS, ECMWF AIFS, GFS, GEM)",
+    "Open-Meteo forecast API (ECMWF, GFS, ICON, GEM deterministic)"
+   ],
+   "reference_class": "New Year's Days with a Met Office yellow/amber/red snow or ice warning in force somewhere in the UK, recent years"
+  }
+ ]
+}

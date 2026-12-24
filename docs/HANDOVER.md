@@ -353,6 +353,8 @@ fires, attempt-0 percentiles are journaled as `percentiles_pre_guard` — score 
 PAIRED at wave-4 resolution alongside the preregistered pchip-widen test. Known limit: it
 catches the numbers-narrower-than-own-analysis class, NOT the thin-tails-despite-stated-
 fat-tails class (that is what pchip + the preregistered widen address).
+**Rejection retired 2026-12-22:** it fired three times in 366 runs, each a unit mix-up. Runs
+are still asked for the two fields, as a check on themselves; see the changelog.
 
 **PREREGISTERED for the 2026-08-24 wave readout (decide by the same CI-excludes-zero
 rule, n>=90 pooled): global widen w=1.15 ON TOP of pchip** (backtest +5.6/q, CI90

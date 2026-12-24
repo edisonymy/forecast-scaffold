@@ -148,24 +148,38 @@ class TestFloorOnResearchRun:
         retry = agent.calls[1]["prompt"]
         assert "0 distinct source(s)" in retry and "at least 3" in retry
 
-    def test_padding_with_duplicates_does_not_pass(
+    def test_duplicates_count_once(
             self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         padded = dict(THIN_MC, sources=["https://a", "https://a", "https://a"])
         agent, record, ok = run(monkeypatch, tmp_path,
-                                [fenced(padded), fenced(padded)],
+                                [fenced(padded), fenced(RESEARCHED_MC)],
                                 tiers(min_sources=3), MC_Q)
-        assert not ok and record is None
-        assert len(agent.calls) == 2  # floor tripped, retry tripped again -> question fails
+        assert ok and record is not None
+        assert len(agent.calls) == 2 and "listed 1 distinct" in agent.calls[1]["prompt"]
 
-    def test_two_thin_attempts_fail_and_ledger(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    @pytest.mark.parametrize("second", [
+        fenced({**THIN_MC, "probabilities": {"A": 0.7, "B": 0.3}}),  # thin again
+        "no json at all",                                            # unusable
+        None,                                                        # the call dies
+    ])
+    def test_a_thin_answer_is_used_when_the_second_try_is_no_better(
+            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, second: str | None) -> None:
+        # q46188 had three complete forecasts thrown away for listing no sources (2026-10-10,
+        # a provider with no working search) and closed with none.
         agent, record, ok = run(monkeypatch, tmp_path,
-                                [fenced(THIN_MC), fenced(THIN_MC)],
+                                [fenced(THIN_MC), *([second] if second else [])],
                                 tiers(min_sources=3), MC_Q)
+        assert len(agent.calls) == 2  # asked once, never more
+        assert ok and record is not None
+        assert record["probabilities"][0] == (0.7 if second and "0.7" in second else 0.6)
+        assert not (tmp_path / "failures.jsonl").exists()
+
+    def test_an_unusable_answer_is_still_refused(
+            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+        bad = fenced({**RESEARCHED_MC, "probabilities": {"A": 0.6, "C": 0.4}})
+        _, record, ok = run(monkeypatch, tmp_path, [bad, bad], tiers(min_sources=3), MC_Q)
         assert not ok and record is None
-        ledger = tmp_path / "failures.jsonl"
-        assert ledger.exists()
-        assert "distinct source(s)" in ledger.read_text(encoding="utf-8")
+        assert (tmp_path / "failures.jsonl").exists()
 
     def test_floor_announced_in_research_system_prompt(
             self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -179,7 +193,7 @@ class TestFloorOnResearchRun:
         agent, _, ok = run(monkeypatch, tmp_path, [fenced(THIN_MC)],
                            tiers(min_sources=0), MC_Q)
         assert ok and len(agent.calls) == 1
-        assert "Research floor" not in agent.calls[0]["system"]
+        assert "## Sources" not in agent.calls[0]["system"]
 
 
 class TestRepairedOnRetryMarker:
@@ -210,33 +224,21 @@ class TestRepairedOnRetryMarker:
         assert "repaired on retry" not in out
 
 
-class TestReferenceClassFloor:
-    """v0.4.6: research runs on MC/continuous must name a reference_class (the even-spread
-    32/31/34 failure was an MC run that never derived a prior from one). Enforced only when
-    min_sources>0 and the type is non-binary; binary keeps its own contract example."""
+class TestReferenceClassAdvice:
+    """MC and continuous research runs are asked for a reference_class (the even-spread
+    32/31/34 miss never derived a prior from one). Asked, not policed: leaving it out costs
+    neither the answer nor a second call."""
 
-    def test_mc_missing_reference_class_repairs(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-        no_ref = {"probabilities": {"A": 0.6, "B": 0.4}, "reasoning": "researched",
-                  "sources": ["https://s/1", "https://s/2", "https://s/3"]}
-        agent, record, ok = run(monkeypatch, tmp_path,
-                                [fenced(no_ref), fenced(RESEARCHED_MC)],
-                                tiers(min_sources=3), MC_Q)
-        assert ok and record is not None
-        assert "reference_class" in agent.calls[1]["prompt"]
-        assert record["reference_class"] == "past comparable cases"
-
-    def test_numeric_missing_reference_class_repairs(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-        no_ref = {"percentiles": {"10": 10, "25": 20, "50": 30, "75": 40, "90": 50},
-                  "reasoning": "researched",
-                  "sources": ["https://s/1", "https://s/2", "https://s/3"]}
-        agent, record, ok = run(monkeypatch, tmp_path,
-                                [fenced(no_ref), fenced(RESEARCHED_NUMERIC)],
-                                tiers(min_sources=3), NUMERIC_Q)
-        assert ok and record is not None
-        assert "reference_class" in agent.calls[1]["prompt"]
-        assert record["reference_class"] == "past quarters"
+    @pytest.mark.parametrize("question, full", [
+        (MC_Q, RESEARCHED_MC), (NUMERIC_Q, RESEARCHED_NUMERIC)])
+    def test_leaving_the_supporting_fields_out_costs_nothing(
+            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+            question: dict[str, Any], full: dict[str, Any]) -> None:
+        bare = {k: v for k, v in full.items() if k not in (
+            "reference_class", "base_rate", "dispersion_90_10", "dispersion_basis")}
+        agent, record, ok = run(monkeypatch, tmp_path, [fenced(bare)],
+                                tiers(min_sources=3), question)
+        assert ok and record is not None and len(agent.calls) == 1
 
     def test_min_sources_zero_does_not_require_reference_class(
             self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -247,18 +249,6 @@ class TestReferenceClassFloor:
                                 tiers(min_sources=0), MC_Q)
         assert ok and record is not None and len(agent.calls) == 1
         assert "Reference-class floor" not in agent.calls[0]["system"]
-
-    def test_mc_base_rate_invented_label_rejected(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-        bad = {"probabilities": {"A": 0.6, "B": 0.4}, "reasoning": "researched",
-               "reference_class": "past cases", "base_rate": {"A": 0.5, "C": 0.5},
-               "sources": ["https://s/1", "https://s/2", "https://s/3"]}
-        agent, record, ok = run(monkeypatch, tmp_path,
-                                [fenced(bad), fenced(RESEARCHED_MC)],
-                                tiers(min_sources=3), MC_Q)
-        assert ok and record is not None  # repaired on the retry
-        retry = agent.calls[1]["prompt"]
-        assert "base_rate" in retry and "invent labels" in retry
 
     def test_mc_base_rate_not_summing_to_one_accepted(
             self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -284,8 +274,7 @@ class TestReferenceClassFloor:
         agent, _, ok = run(monkeypatch, tmp_path, [fenced(RESEARCHED_MC)],
                            tiers(min_sources=3), MC_Q)
         assert ok
-        assert "Reference-class floor" in agent.calls[0]["system"]
-        assert "REQUIRED" in agent.calls[0]["system"]
+        assert "## Reference class" in agent.calls[0]["system"]
 
 
 class TestResearchChecklist:
@@ -354,7 +343,7 @@ class TestResearchChecklist:
         assert len(agent.calls) == 3
         for call in agent.calls:
             assert "Research checklist" in call["system"]
-            assert "Research floor" in call["system"]
+            assert "## Sources" in call["system"]
 
     def test_skill_reference_carries_the_same_items(self) -> None:
         text = self.flat(
@@ -419,100 +408,22 @@ class TestDefaults:
             assert params["min_sources"] <= params["searches"], tier
 
 
-class TestDispersionFloor:
-    """v0.4.26: research runs on continuous types must state dispersion_90_10 (the 10-90
-    width their own analysis implies) with a named basis, and validate_payload refuses a
-    percentile set materially narrower than it. Motivated by the 2026-08-10 Parana miss
-    (q45325, -142.4): the run's reasoning stated an 11-day SD of 0.5 m and its declared
-    10-90 implied 0.34 — the prose held the right dispersion, the numbers clipped it."""
+class TestDispersionAdvice:
+    """Runs on continuous types state dispersion_90_10 (the 10-90 width their own analysis
+    implies) as a check on themselves. The harness used to reject percentiles narrower than
+    0.75x of it; all three rejections in 366 runs were unit mix-ups (basis points against
+    percent, q46014 and q47178), each paying for a second run that changed nothing."""
 
-    def test_numeric_missing_dispersion_repairs(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-        no_disp = {"percentiles": {"10": 10, "25": 20, "50": 30, "75": 40, "90": 50},
-                   "reasoning": "researched", "reference_class": "past quarters",
-                   "sources": ["https://s/1", "https://s/2", "https://s/3"]}
-        agent, record, ok = run(monkeypatch, tmp_path,
-                                [fenced(no_disp), fenced(RESEARCHED_NUMERIC)],
-                                tiers(min_sources=3), NUMERIC_Q)
-        assert ok and record is not None
-        assert "dispersion_90_10" in agent.calls[1]["prompt"]
-        assert record["dispersion_90_10"] == 45
-        assert record["dispersion_basis"].startswith("SD of quarterly")
-
-    def test_dispersion_without_basis_repairs(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-        no_basis = {**RESEARCHED_NUMERIC}
-        del no_basis["dispersion_basis"]
-        agent, record, ok = run(monkeypatch, tmp_path,
-                                [fenced(no_basis), fenced(RESEARCHED_NUMERIC)],
-                                tiers(min_sources=3), NUMERIC_Q)
-        assert ok and record is not None
-        assert "dispersion_basis" in agent.calls[1]["prompt"]
-
-    def test_percentiles_narrower_than_own_dispersion_repair_keeps_pre_guard(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-        # Declared 10-90 width 8 against self-stated 45: the Parana failure shape. The
-        # repair widens; the record must keep the pre-guard percentiles for paired scoring.
-        narrow = {**RESEARCHED_NUMERIC,
+    @pytest.mark.parametrize("stated", [45, 4500, "wide", -3])
+    def test_the_stated_width_never_blocks_an_answer(
+            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stated: Any) -> None:
+        narrow = {**RESEARCHED_NUMERIC, "dispersion_90_10": stated,
                   "percentiles": {"10": 26, "25": 28, "50": 30, "75": 32, "90": 34}}
-        agent, record, ok = run(monkeypatch, tmp_path,
-                                [fenced(narrow), fenced(RESEARCHED_NUMERIC)],
-                                tiers(min_sources=3), NUMERIC_Q)
-        assert ok and record is not None
-        retry = agent.calls[1]["prompt"]
-        assert "narrower than 0.75x your own stated dispersion_90_10" in retry
-        assert record["percentiles"]["90"] == 50.0
-        assert record["percentiles_pre_guard"] == {
-            "10": 26.0, "25": 28.0, "50": 30.0, "75": 32.0, "90": 34.0}
-
-    def test_consistent_tight_forecast_passes_untouched(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-        # A pegged-FX-style question: tight percentiles WITH a tight self-stated dispersion
-        # pass on the first attempt — the guard enforces consistency, not width.
-        tight = {**RESEARCHED_NUMERIC,
-                 "percentiles": {"10": 29, "25": 29.5, "50": 30, "75": 30.5, "90": 31},
-                 "dispersion_90_10": 2.2,
-                 "dispersion_basis": "central-bank band, daily SD 0.85 x 2.56"}
-        agent, record, ok = run(monkeypatch, tmp_path, [fenced(tight)],
+        agent, record, ok = run(monkeypatch, tmp_path, [fenced(narrow)],
                                 tiers(min_sources=3), NUMERIC_Q)
         assert ok and record is not None and len(agent.calls) == 1
-        assert record.get("percentiles_pre_guard") is None
-
-    def test_large_declared_escape_mass_skips_the_width_check(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-        # With >5% declared escape the percentiles are conditional-on-inside and may be
-        # legitimately narrower than the unconditional dispersion (the Nino q45299 shape).
-        q = {**NUMERIC_Q, "open_upper_bound": True}
-        conditional = {**RESEARCHED_NUMERIC,
-                       "percentiles": {"10": 26, "25": 28, "50": 30, "75": 32, "90": 34},
-                       "p_above_upper": 0.45}
-        agent, record, ok = run(monkeypatch, tmp_path, [fenced(conditional)],
-                                tiers(min_sources=3), q)
-        assert ok and record is not None and len(agent.calls) == 1
-
-    def test_min_sources_zero_does_not_require_dispersion(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-        no_disp = {"percentiles": {"10": 10, "25": 20, "50": 30, "75": 40, "90": 50},
-                   "reasoning": "from dossier", "sources": []}
-        agent, record, ok = run(monkeypatch, tmp_path, [fenced(no_disp)],
-                                tiers(min_sources=0), NUMERIC_Q)
-        assert ok and record is not None and len(agent.calls) == 1
-
-    def test_binary_research_run_needs_no_dispersion(
-            self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-        payload = {"probability": 0.4, "reasoning": "researched",
-                   "sources": ["https://s/1", "https://s/2", "https://s/3"]}
-        agent, record, ok = run(monkeypatch, tmp_path, [fenced(payload)],
-                                tiers(min_sources=3), BINARY_Q)
-        assert ok and record is not None and len(agent.calls) == 1
-
-    def test_nonsense_dispersion_is_repairable_feedback(self) -> None:
-        pcts = {"percentiles": {"10": 10.0, "25": 20.0, "50": 30.0, "75": 40.0, "90": 50.0}}
-        q = {**NUMERIC_Q, "scaling": {"range_min": 0.0, "range_max": 100.0}}
-        errors = run_bot.validate_payload({**pcts, "dispersion_90_10": "wide"}, q)
-        assert errors == ["dispersion_90_10 must be a number, got 'wide'"]
-        errors = run_bot.validate_payload({**pcts, "dispersion_90_10": -3}, q)
-        assert errors and "must be > 0" in errors[0]
+        assert record["percentiles"]["90"] == 34.0
+        assert record.get("dispersion_90_10") == (None if stated == "wide" else stated)
 
     def test_contract_offers_the_dispersion_fields(self) -> None:
         assert "dispersion_90_10" in run_bot.CONTRACT

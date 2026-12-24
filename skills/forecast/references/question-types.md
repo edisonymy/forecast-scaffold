@@ -42,10 +42,13 @@ run its validators rather than eyeballing.
 - **Where a bound is OPEN, price the escape before you price the shape.** Ask what would take the
   quantity out of the range entirely — collapse, shutdown or ruin below; a regime break or
   compounding above — and if there is a concrete mechanism, declare that unconditional probability
-  as `--p-below-lower` / `--p-above-upper` (each in [0, 0.5], together at most 0.6; valid only on
-  an open bound). The five percentiles then describe the distribution *conditional* on landing
+  as `--p-below-lower` / `--p-above-upper` (fractions; valid only on an open bound). The range was
+  set when the question was written, so the likeliest outcome can sit outside it: if the best
+  estimate is already past a bound, more than half belongs there — check the units and the
+  source first. The five percentiles then describe the distribution *conditional* on landing
   inside the range, and the built CDF carries the declared mass at the endpoint instead of the
-  platform's 0.001 floor. Omit them when you see no such mechanism — the CDF is then unchanged.
+  platform's 0.001 floor. Seeing no such mechanism makes the chance small, not zero: outcomes
+  landed past 2 of 212 open bounds that runs had left blank. Give the number you believe.
 
   ```
   python fsj.py cdf --percentiles "10:5,25:8,50:12,75:20,90:35" --min 0 --max 100 \
@@ -54,6 +57,19 @@ run its validators rather than eyeballing.
 
   This is what the 2026-07-27 miss cost: two outcomes landed outside their range, each scoring the
   worst payable value, on runs whose own reasoning had named the escape.
+- **With a shell, give the whole curve and not only five points.** Settle the five first. Joined up
+  by code, they bend the curve at each of them and leave its tails to a guess, so draw the shape you
+  mean between and beyond them: simulated outcomes that agree with the numbers you settled, about a
+  million, one per line, out-of-range ones included, then:
+
+  ```
+  python fsj.py curve --samples values.txt --min 0 --max 100 [--open-lower] [--open-upper] [--zero-point Z]
+  ```
+
+  It draws the curve and prints the percentiles (many more than five) and the out-of-range
+  fractions to use. Nothing is smoothed. The tool is for the shape; your judgment decides where the
+  curve sits. If the two disagree, find out which is wrong. If the drawing shows a peak, a gap or a
+  thin tail that comes from the method and not from the question, change the simulation.
 - Record with `fsj.py record --type numeric --percentiles "10:5,25:8,50:12,75:20,90:35" …`
   (add `--p-above-upper 0.08` when you declared one, so the journal preregisters it).
 

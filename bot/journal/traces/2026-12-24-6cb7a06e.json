@@ -1,0 +1,252 @@
+{
+ "record_id": "2026-12-24-6cb7a06e",
+ "question": "Will the Bank of Japan’s December 2026 Summary of Opinions use the word “neutral” at least five times?",
+ "question_id": 47494,
+ "url": "https://www.metaculus.com/questions/47248/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-24T03:03:12+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 2.252,
+ "pools": {
+  "pooled_runs": 0.4766591469978251,
+  "phase1": 0.4766591469978251,
+  "spread_phase1": 0.02
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-24T03:03:13+00:00",
+  "values_sha256": "9ac75316c51f288842ebbf02050fd57de7c4bcffcc098566e11fee275d5069a8",
+  "spot_scoring_time": "2026-12-24T06:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "probability": 0.4766591469978251
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.674,
+   "seconds": 91.4,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d && cd d && for y in 2024 2025 2026; do curl -s -m 40 -o idx$y.htm \"https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_$y/index.htm\"; grep -o 'op[ie0-9_a-z]*\\.pdf' idx$y.htm | sort -u; done; ls -la",
+     "output": "opi260428.pdf\nopi260616.pdf\nopi260731.pdf\nopi260918.pdf\nopi261030.pdf\ntotal 128\ndrwxr-xr-x 2 runner runner  4096 Dec 24 03:01 .\ndrwx------ 6 runner runner  4096 Dec 24 03:01 ..\n-rw-r--r-- 1 runner runner 37876 Dec 24 03:01 idx2024.htm\n-rw-r--r-- 1 runner runner 37875 Dec 24 03:01 idx2025.htm\n-rw-r--r-- 1 runner runner 37573 Dec 24 03:01 idx2026.htm"
+    },
+    {
+     "ok": true,
+     "code": "cat > ../a.sh <<'E'\ngrep -o 'href=\"[^\"]*opi[^\"]*\"' idx2024.htm | head -30; grep -o 'href=\"[^\"]*opi[^\"]*\"' idx2026.htm | head\nfor x in 240123 240319 240426 240614 240731 240920 241031 241219 250124 250319 250501 250617 250731 250919 251030 251219 260123 260319 260428 260616 260731 260918 261030 261218; do y=20${x:0:2}; f=opi$x.pdf; curl -s -m 40 -o $f \"https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_$y/$f\"; sleep 1; done; ls -la *.pdf\nE\nbash ../a.sh\ncat > ../c.py <<'E'\nimport re,glob,pypdf\nfor f in sorted(glob.glob('*.pdf')):\n    try: t=' '.join(p.extract_text() for p in pypdf.PdfReader(f).pages)\n    except Exception as e: print(f,'ERR',str(e)[:50]); continue\n    t=re.sub(r'\\s+',' ',t); open(f[:-4]+'.txt','w').write(t)\n    print(f,len(re.findall(r'\\bneutral\\b',t,re.I)),len(re.findall('neutral',t,re.I)),len(re.findall(r'natural rate',t,re.I)),len(t.split()))\n    if f>='opi2509':\n        for m in re.finditer(r'\\bneutral',t,re.I): print('    ',t[max(0,m.start()-150):m.end()+80])\nE\npython3 -I ../c.py",
+     "output": "href=\"/en/mopo/mpmsche_minu/opinion_2026/index.htm\"\nhref=\"/mopo/mpmsche_minu/opinion_2024/index.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_all/index.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2021/index.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2022/index.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2023/index.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2025/index.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2024/opi241219.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2024/opi241031.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2024/opi240920.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2024/opi240731.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2024/opi240614.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2024/opi240426.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2024/opi240319.htm\"\nhref=\"/en/mopo/mpmsche_minu/opinion_2024/op [..]"
+    },
+    {
+     "ok": true,
+     "code": "for u in \"https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf\" \"https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k260918a.pdf\" \"https://www.boj.or.jp/about/press/kaiken_2026/kk261221a.pdf\"; do curl -s -m 25 -o \"$(basename $u)\" \"$u\" & done; wait\ncat > ../r.py <<'E'\nimport pypdf,re\nfor f in ['k261218a.pdf','k260918a.pdf','kk261221a.pdf']:\n    try: t=' '.join(p.extract_text() for p in pypdf.PdfReader(f).pages)\n    except Exception as e: print(f,'ERR',e); continue\n    t=re.sub(r'\\s+',' ',t); print('=====',f,len(t))\n    if f[0:2]=='k2': print(t[:7500])\n    else:\n        t=t.replace(' ',''); ms=[m.start() for m in re.finditer('中立',t)]; print('中立 count',len(ms))\n        last=-999\n        for i in ms:\n            if i-last>250: print('--',t[max(0,i-150):i+250]); last=i\nE\npython3 -I ../r.py",
+     "output": "===== k261218a.pdf 11397\n1 December 18, 2026 Bank of Japan Change in the Guideline for Money Market Operations 1. At the Monetary Policy Meeting held today, the Policy Board of the Bank of Japan decided, by a 7-2 majority vote, to set the following guideline for money market operations for the intermeeting period: [Note] The Bank will encourage the uncollateralized overnight call rate to remain at around 1.5 percent.1 2. In accordance with the change in the guideline for money market operations, the Bank decided, by a 7-2 majority vote, to change the interest rates applied to its measures.2 [Note] (1) Interest rate applied to the complementary deposit facility The interest rate applied to the complementary deposit facility (the interest rate applied to current account balances held by [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -s -m 25 -o sp.htm \"https://www.boj.or.jp/en/about/press/koen_2026/index.htm\"; curl -s -m 25 -o min.htm \"https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/index.htm\"\npython3 -I - <<'E'\nimport re\nfor f in ['sp.htm','min.htm']:\n    t=open(f,errors='ignore').read()\n    for r in re.findall(r'<tr>(.*?)</tr>',t,re.S)[:16]:\n        print(re.sub(r'\\s+',' ',re.sub('<[^>]+>',' ',r))[:200],re.findall(r'href=\"([^\"]+)\"',r))\nt=open('opi261030.txt').read(); i=t.find('Monetary Policy ',900); print(t[t.find('II'):][:9500])\nE",
+     "output": " Date Speaker Title  []\n Nov.&nbsp;30,&nbsp;2026 UEDA Kazuo, Governor \"Japan's Economy and Monetary Policy\" (Speech at a Meeting with Business Leaders in Nagoya)&nbsp;  ['/en/about/press/koen_2026/ko261130a.htm']\n Nov.&nbsp;27,&nbsp;2026 KAMIYAMA Kazushige, Executive Director \"Digital Money and Payments: Transitioning Toward a New Paradigm\" (Keynote Speech at the IMF MCM-OAP Seminar in Tokyo)&nbsp;  ['/en/about/press/koen_2026/ko261127a.htm']\n Nov.&nbsp;26,&nbsp;2026 TAMURA Naoki, Member of the Policy Board \"Economic Activity, Prices, and Monetary Policy in Japan\" (Speech at a Meeting with Local Leaders in Yamanashi)&nbsp;  ['/en/about/press/koen_2026/ko261126a.htm']\n Nov.&nbsp;16,&nbsp;2026 TAKATA Hajime, Member of the Policy Board \"Economic Activity, Prices, and Monetary Policy in J [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 12,
+    "input": 10,
+    "cache_read": 160543,
+    "cache_write": 62376,
+    "cache_write_1h": 62376,
+    "output": 4754,
+    "thinking": 679,
+    "web_search": 4,
+    "cost_usd_envelope": 0.6739661,
+    "duration_api_ms": 60810,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 4
+   },
+   "estimate": 0.47,
+   "reasoning": "Own whole-word counts from the BoJ PDFs: Oct25 2, Dec25 7, Jan26 1, Mar 2, Apr 2, Jun 5, Jul 1, Sep 4, Oct 6. That is 3 of the last 8 at 5 or more, and hike meetings gave 7, 5 and 4. The December meeting hiked to 1.5% (7-2), inside the BoJ's 1.1-2.5% neutral range. Tamura urged reaching neutral soon on Nov 26, and the neutral rate and its possible re-estimation came up repeatedly at the press conference, which supports an elevated count. Against that, the statement omits neutral, and Ueda and the dissenters focused on financial conditions and cumulative effects, so 3-4 mentions is very plausible. No human prediction market was found. The summary is due Dec 28 at 8:50 JST and was not yet published when checked.",
+   "sources": [
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/index.htm",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi260918.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi260731.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi260616.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2025/opi251219.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf",
+    "https://www.boj.or.jp/about/press/kaiken_2026/kk261221a.pdf",
+    "https://wtvbam.com/2026/12/18/bank-of-japan-governor-uedas-comments-at-news-conference/",
+    "https://www.boj.or.jp/en/about/press/koen_2026/index.htm"
+   ],
+   "reference_class": "BoJ English Summaries of Opinions over the last 8 meetings (Dec 2025-Oct 2026), with extra weight on hike meetings"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.8125,
+   "seconds": 108.6,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p dl && cd dl && for u in 2026/index.htm 2025/index.htm 2024/index.htm; do curl -s -m 40 -o i_${u%%/*}.htm https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_$u; sleep 1; done; grep -oh 'opi[0-9]*\\.pdf' i_*.htm | sort -u; ls -la",
+     "output": "opi260428.pdf\nopi260616.pdf\nopi260731.pdf\nopi260918.pdf\nopi261030.pdf\ntotal 128\ndrwxr-xr-x 2 runner runner  4096 Dec 24 03:01 .\ndrwx------ 6 runner runner  4096 Dec 24 03:01 ..\n-rw-r--r-- 1 runner runner 37876 Dec 24 03:01 i_2024.htm\n-rw-r--r-- 1 runner runner 37875 Dec 24 03:01 i_2025.htm\n-rw-r--r-- 1 runner runner 37573 Dec 24 03:01 i_2026.htm"
+    },
+    {
+     "ok": true,
+     "code": "grep -oE 'href=\"[^\"]*(opi|gai|k2)[^\"]*\"' i_2025.htm i_2026.htm | head -50; for f in 2026/opi260428 2026/opi260616 2026/opi260731 2026/opi260918 2026/opi261030 2026/opi260123 2026/opi260319 2025/opi251219 2025/opi251030 2025/opi250919 2025/opi250731 2025/opi250617 2025/opi250501 2025/opi250319 2025/opi250124 2024/opi241219 2024/opi241031 2024/opi240920 2024/opi240731 2024/opi240614 2026/opi261218; do curl -s -m 40 -w \"%{http_code} $f\\n\" -o $(basename $f).pdf https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_$f.pdf; sleep 1; done",
+     "output": "i_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_2026/index.htm\"\ni_2025.htm:href=\"/mopo/mpmsche_minu/opinion_2025/index.htm\"\ni_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_all/index.htm\"\ni_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_2021/index.htm\"\ni_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_2022/index.htm\"\ni_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_2023/index.htm\"\ni_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_2024/index.htm\"\ni_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_2025/opi251219.htm\"\ni_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_2025/opi251030.htm\"\ni_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_2025/opi250919.htm\"\ni_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_2025/opi250731.htm\"\ni_2025.htm:href=\"/en/mopo/mpmsche_minu/opinion_2025/opi250617.htm\"\ni_2025.htm:href=\"/en/mo [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > ../cnt.py <<'E'\nimport glob,re,sys,logging\nlogging.disable(50)\nfrom pypdf import PdfReader\nfor f in sorted(glob.glob(sys.argv[1]+'/opi*.pdf')):\n    try: t=' '.join(p.extract_text() for p in PdfReader(f).pages)\n    except Exception as e: print(f,'ERR',str(e)[:60]);continue\n    t=re.sub(r'\\s+',' ',t)\n    m=[x.start() for x in re.finditer(r'\\bneutral\\b',t,re.I)]\n    print('\\n##',f[-10:-4],len(m),'words',len(t.split()),'neutral* total',len(re.findall('neutral',t,re.I)))\n    if f[-10:-4]>'2509':\n        for i in m: print('   -',t[max(0,i-150):i+90])\nE\npython3 -I ../cnt.py .",
+     "output": "## 240614 1 words 1918 neutral* total 1\n\n## 240731 2 words 1923 neutral* total 2\n\n## 240920 0 words 1810 neutral* total 0\n\n## 241031 1 words 1971 neutral* total 1\n\n## 241219 0 words 1881 neutral* total 0\n\n## 250124 1 words 1884 neutral* total 1\n\n## 250319 1 words 1904 neutral* total 1\n\n## 250501 0 words 2020 neutral* total 0\n\n## 250617 0 words 1996 neutral* total 0\n\n## 250731 1 words 2062 neutral* total 1\n\n## 250919 1 words 2037 neutral* total 1\n   -  a restrictive level. That said, with risks to prices being skewed to the upside, the Bank should set the policy interest rate a little closer to the neutral rate to prevent future shocks arising from possible rapid policy interest rate hik\n\n## 251030 2 words 2006 neutral* total 2\n   - ding on the outlook for economic activity and prices  [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -s -m 40 -o kk.pdf https://www.boj.or.jp/about/press/kaiken_2026/kk261221a.pdf & curl -s -m 40 -o st.pdf https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf & curl -s -m 40 -o sp.htm https://www.boj.or.jp/en/about/press/koen_2026/index.htm & wait\ncat > ../kk.py <<'E'\nimport re\nfrom pypdf import PdfReader\nt=''.join(p.extract_text() for p in PdfReader('kk.pdf').pages);t=re.sub(r'\\s+','',t)\nprint(len(t),t.count('中立'))\nlast=-999\nfor m in re.finditer('中立',t):\n    if m.start()-last>250: print('--',t[max(0,m.start()-200):m.start()+250]);last=m.start()\ntry:\n    print('STATEMENT',re.sub(r'\\s+',' ',' '.join(p.extract_text() for p in PdfReader('st.pdf').pages))[:6000])\nexcept Exception as e: print(e)\nE\npython3 -I ../kk.py; python3 -I -c \"\nimport re;t=open('sp.htm').read();print(re.sub(r'\\s+',' ',re.sub('<[^>]+>',' ',t))[1500:5500]);print(re.findall(r'koen_2026/ko26(?:1[0-2])[^\\\"]*',t))\"",
+     "output": "18340 14\n-- 利上げペースは3か月程度を維持していかれるというお考えなんでしょうか。また、今回の利上げを決めた理由を改めて、そこも併せてお考えをお聞かせください。二点目は米国の金融政策との関係についてです。先週、ＦＲＢは、来年の利上げについて、2ないし3回との見通しを公表しました。米国の利上げによって日米の金利差が拡大することになれば、円安要因ともなり、輸入物価を引き上げることにもつながります。日本の政策金利は中立金利に近づきつつあるとの見方が市場ではありますが、米国の利上げ回数次第によって、日本の利上げの回数を増やす必要があるとはお考えになりますでしょうか。米国の利上げ方針が日銀の金融政策運営に与える影響についてご教示ください。（答）まず一問目ですけれども、先ほど申し上げました通り、本日の決定会合では、経済・物価が中心的な見通しに概ね沿って推移し、基調的な物価上昇率が2％程度の水準となる中、ご指摘の、短観でも示されてますように、金融環境が引き続き緩和した状態にあること、様々な物価の上振れリスクにも留\n-- 減速する時期が遅れたり、来年度の物価が想定よりも上振れる可能性やリスクを今どの程度みていらっしゃるのか。そういったものも含めて今回利上げの判断になったとは思うんですけれども、こうした物価の上振れリスクが今みてるよりも更に顕現化した場合は利上げのペースを速める必要があるのかどうか。これが一点目です。二点目なんですけれども、今回の声明では今回の利上げ後も、金融環境は緩和的というふうに判断しました。これ中立とみられる水準まで、あと数回は利上げの余地があるというふうにみていらっしゃるのか。こちらをお願いします。（答）一番目のご質問ですけれども、物価の上振れリスクは先ほど申し上げましたように依然としてあるというふうに考えています。それが10月の展望レポートと比 [..]"
+    },
+    {
+     "ok": true,
+     "code": "for d in 261130 261127 261126 261116 261112 261015; do curl -s -m 40 -o ko$d.htm https://www.boj.or.jp/en/about/press/koen_2026/ko${d}a.htm; curl -s -m 40 -o ko$d.pdf https://www.boj.or.jp/en/about/press/koen_2026/data/ko${d}a1.pdf; done\npython3 -I - <<'E'\nimport re,os\nfrom pypdf import PdfReader\nrd=lambda f:re.sub(r'\\s+',' ',' '.join(p.extract_text() for p in PdfReader(f).pages))\ns=rd('st.pdf');i=s.find('Voting against');print(s[i:i+1500])\nfor d in '261130 261127 261126 261116 261112 261015'.split():\n    h=re.sub(r'\\s+',' ',re.sub('<[^>]+>',' ',open(f'ko{d}.htm').read()))\n    k=h.find('Speeches 2026');print('\\n##',d,h[:160])\n    t=h\n    try:\n        p=rd(f'ko{d}.pdf');t=p if len(p)>3000 else h\n    except Exception as e: pass\n    m=[x.start() for x in re.finditer('neutral',t,re.I)];print(len(t),len(m))\n    for i in m[:6]:print('  -',t[max(0,i-120):i+100])\no=rd('opi261030.pdf')\ni=o.find('Opinions on Monetary Policy');print(o[i:i+9500])\nE",
+     "output": "invalid pdf header: b'<!DOC'\nEOF marker not found\nVoting against the action: ASADA Toichiro and SATO Ayano. Asada Toichiro dissented, considering that, in order to examine a little more the cumulative effects of past rate hikes on economic activity and prices that emerge with a time lag, it was desirable for the Bank to maintain the guideline for money market operations this time. Sato Ayano dissented, considering that both upside and downside uncertainties regarding economic activity and prices have increased recently, and in order to carefully examine the cumulative effects of past adjustments to the degree of accommodation in financial conditions, it was desirable for the Bank to maintain the current monetary policy. 4 Attachment Economic Activity and Prices in Japan: Current Situa [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 17,
+    "input": 12,
+    "cache_read": 209142,
+    "cache_write": 74376,
+    "cache_write_1h": 74376,
+    "output": 5784,
+    "thinking": 697,
+    "web_search": 5,
+    "cost_usd_envelope": 0.8125041,
+    "duration_api_ms": 78140,
+    "fetch_raw": 4,
+    "fetch_raw_text": 4,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 5
+   },
+   "estimate": 0.47,
+   "reasoning": "Counted 'neutral' in 20 BoJ Summaries of Opinions. The last 8 were 7,1,2,2,5,1,4,6, so 3 of 8 reached five; the last three hike meetings were 7,5,4. Before Dec 2025 counts were 0-2.\nUp: neutral-rate debate has intensified. Tamura, Takata and Koeda used the word 12, 20 and 11 times in recent speeches, the October minutes show long discussion, the rate is now 1.5% inside the 1.1-2.5% range, and Ueda raised possible re-estimation on Dec 18.\nDown: the Dec 18 statement excerpt read and both dissents avoid the word, framing policy by accommodative financial conditions and cumulative effects; Ueda's Nov 30 speech had zero uses. Counts are noisy because one or two opinions drive them.\nExpected count is about 4.5 with wide dispersion, so P(>=5) is slightly below even. The December summary was not yet posted (404). No prediction market was found by search.",
+   "sources": [
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/index.htm",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi260918.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi260731.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi260616.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2025/opi251219.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf",
+    "https://www.boj.or.jp/about/press/kaiken_2026/kk261221a.pdf",
+    "https://www.boj.or.jp/en/about/press/koen_2026/ko261126a.htm",
+    "https://www.boj.or.jp/en/about/press/koen_2026/ko261116a.htm",
+    "https://www.boj.or.jp/en/about/press/koen_2026/ko261112a.htm",
+    "https://www.boj.or.jp/en/about/press/koen_2026/ko261015a.htm",
+    "https://www.boj.or.jp/en/about/press/koen_2026/ko261130a.htm",
+    "https://kfgo.com/2026/12/18/bank-of-japan-governor-uedas-comments-at-news-conference/",
+    "https://wkzo.com/2026/12/22/boj-board-agreed-to-keep-hiking-rates-october-minutes-show/",
+    "https://www.dlri.co.jp/report/macro/684679.html",
+    "https://mufgresearch.com/rates/boj-monetary-policy-navigator-18-december-2026/"
+   ],
+   "reference_class": "BoJ English Summaries of Opinions from Dec 2025 to Oct 2026 (8 meetings), share with at least five uses of 'neutral'"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.7655,
+   "seconds": 94.5,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d && cd d && for y in 2024 2025 2026; do curl -sL -o idx$y.htm \"https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_$y/index.htm\"; grep -oE '[^\"]*opi[0-9]{6}\\.(pdf|htm)' idx$y.htm | sort -u; done; ls -la",
+     "output": "/en/mopo/mpmsche_minu/opinion_2024/opi240123.htm\n/en/mopo/mpmsche_minu/opinion_2024/opi240319.htm\n/en/mopo/mpmsche_minu/opinion_2024/opi240426.htm\n/en/mopo/mpmsche_minu/opinion_2024/opi240614.htm\n/en/mopo/mpmsche_minu/opinion_2024/opi240731.htm\n/en/mopo/mpmsche_minu/opinion_2024/opi240920.htm\n/en/mopo/mpmsche_minu/opinion_2024/opi241031.htm\n/en/mopo/mpmsche_minu/opinion_2024/opi241219.htm\n/en/mopo/mpmsche_minu/opinion_2025/opi250124.htm\n/en/mopo/mpmsche_minu/opinion_2025/opi250319.htm\n/en/mopo/mpmsche_minu/opinion_2025/opi250501.htm\n/en/mopo/mpmsche_minu/opinion_2025/opi250617.htm\n/en/mopo/mpmsche_minu/opinion_2025/opi250731.htm\n/en/mopo/mpmsche_minu/opinion_2025/opi250919.htm\n/en/mopo/mpmsche_minu/opinion_2025/opi251030.htm\n/en/mopo/mpmsche_minu/opinion_2025/opi251219.htm\n/en/mopo/mp [..]"
+    },
+    {
+     "ok": true,
+     "code": "for y in 2024 2025 2026; do for f in $(grep -oE 'opi[0-9]{6}\\.(pdf|htm)' idx$y.htm | sort -u | cut -d. -f1); do curl -sL -o $f.pdf \"https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_$y/$f.pdf\"; sleep 1; done; done\ncat > ../c.py <<'E'\nimport re,glob,pypdf,sys\nfor f in sorted(glob.glob(sys.argv[1]+'/opi*.pdf')):\n    try: t=' '.join(p.extract_text() for p in pypdf.PdfReader(f).pages)\n    except Exception as e: print(f,e); continue\n    t=re.sub(r'\\s+',' ',t); open(f[:-3]+'txt','w').write(t)\n    m=[x.start() for x in re.finditer(r'\\bneutral\\b',t,re.I)]\n    print(f[-13:],len(t),len(m),'neutrality',len(re.findall('neutrality',t,re.I)))\n    if f[-10:-8] in('25','26'):\n        for i in m: print('    ',t[max(0,i-130):i+90])\nE\npython3 -I ../c.py .",
+     "output": "opi240123.pdf 11432 0 neutrality 0\nopi240319.pdf 11965 0 neutrality 0\nopi240426.pdf 11919 0 neutrality 0\nopi240614.pdf 11996 1 neutrality 0\nopi240731.pdf 11758 2 neutrality 0\nopi240920.pdf 11262 0 neutrality 0\nopi241031.pdf 12105 1 neutrality 0\nopi241219.pdf 11663 0 neutrality 0\nopi250124.pdf 11637 1 neutrality 0\n     is MPM.  If the Bank decides to raise the policy interest rate at this MPM, the timing of the policy change will be sufficiently neutral, in the sense that it is neither hawkish nor dovish compared with average market e\nopi250319.pdf 11785 1 neutrality 0\n     t. Therefore, the Bank will need to consider options including a shift from its current accommodative monetary policy stance to a neutral one.  Given that the rise in asset prices has led to an increase in the exp [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -s --max-time 40 -L \"https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/index.htm\" -o mpr.htm; grep -oE '/en/mopo/mpmdeci/mpr_2026/[a-z0-9]+\\.(pdf|htm)' mpr.htm | sort -u | tail; curl -s --max-time 40 -L -o k261218a.pdf https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf; python3 -I -c \"\nimport pypdf\nprint('\\n'.join(p.extract_text() for p in pypdf.PdfReader('k261218a.pdf').pages)[:9000])\"",
+     "output": "/en/mopo/mpmdeci/mpr_2026/mpr260918a.pdf\n/en/mopo/mpmdeci/mpr_2026/mpr260918b.pdf\n/en/mopo/mpmdeci/mpr_2026/mpr260925a.pdf\n/en/mopo/mpmdeci/mpr_2026/mpr260930a.pdf\n/en/mopo/mpmdeci/mpr_2026/mpr261009a.pdf\n/en/mopo/mpmdeci/mpr_2026/mpr261030a.pdf\n/en/mopo/mpmdeci/mpr_2026/mpr261030b.pdf\n/en/mopo/mpmdeci/mpr_2026/mpr261030c.pdf\n/en/mopo/mpmdeci/mpr_2026/mpr261130a.pdf\n/en/mopo/mpmdeci/mpr_2026/mpr261218a.pdf\n1 \nDecember 18, 2026 \nBank of Japan \n \nChange in the Guideline for Money Market Operations \n \n1. At the Monetary Policy Meeting held today, the Policy Board of the Bank of Japan decided, by \na 7-2 majority vote, to set the following guideline for money market operations for the \nintermeeting period: [Note] \nThe Bank will encourage the uncollateralized overnight call rate to remain a [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -s --max-time 40 -L https://www.boj.or.jp/en/about/press/koen_2026/index.htm -o koen.htm; python3 -I - <<'E'\nimport re\nt=open('koen.htm').read()\nfor m in re.findall(r'<tr.*?</tr>',t,re.S)[:22]:\n    print(re.sub(r'\\s+',' ',re.sub('<[^>]+>',' ',m)), re.findall(r'ko\\d+\\w*\\.(?:pdf|htm)',m))\nE\nfor f in $(grep -oE 'ko26(09|1[0-2])[0-9]{2}[a-z]' koen.htm | sort -u); do (curl -s --max-time 45 -L -o $f.pdf https://www.boj.or.jp/en/about/press/koen_2026/data/$f.pdf; head -c4 $f.pdf | grep -q PDF || curl -s --max-time 45 -L -o $f.pdf https://www.boj.or.jp/en/about/press/koen_2026/$f.pdf) & sleep .5; done; wait\npython3 -I - <<'E'\nimport glob,re,pypdf\nfor f in sorted(glob.glob('ko26*.pdf')):\n    try:t=re.sub(r'\\s+',' ',' '.join(p.extract_text() for p in pypdf.PdfReader(f).pages))\n    except Exception as e: print(f,e);continue\n    m=[x.start() for x in re.finditer(r'\\bneutral\\b',t,re.I)]\n    print('##',f,t[:150],len(m))\n    for i in m[:8]: print('   ',t[max(0,i-120):i+100])\nE\ncat opi260918.txt | sed 's/⚫/\\n-/g' | sed -n '/III\\|Monetary Policy/,$p' | cut -c1-500 | tail -32",
+     "output": " Date Speaker Title  []\n Nov.&nbsp;30,&nbsp;2026 UEDA Kazuo, Governor \"Japan's Economy and Monetary Policy\" (Speech at a Meeting with Business Leaders in Nagoya)&nbsp;  ['ko261130a.htm']\n Nov.&nbsp;27,&nbsp;2026 KAMIYAMA Kazushige, Executive Director \"Digital Money and Payments: Transitioning Toward a New Paradigm\" (Keynote Speech at the IMF MCM-OAP Seminar in Tokyo)&nbsp;  ['ko261127a.htm']\n Nov.&nbsp;26,&nbsp;2026 TAMURA Naoki, Member of the Policy Board \"Economic Activity, Prices, and Monetary Policy in Japan\" (Speech at a Meeting with Local Leaders in Yamanashi)&nbsp;  ['ko261126a.htm']\n Nov.&nbsp;16,&nbsp;2026 TAKATA Hajime, Member of the Policy Board \"Economic Activity, Prices, and Monetary Policy in Japan: Japan's Money and Capital Market Transformation -- Will a Paradigm Shift [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 16,
+    "input": 10,
+    "cache_read": 166393,
+    "cache_write": 70136,
+    "cache_write_1h": 70136,
+    "output": 4984,
+    "thinking": 648,
+    "web_search": 6,
+    "cost_usd_envelope": 0.7655244999999999,
+    "duration_api_ms": 73538,
+    "fetch_raw": 3,
+    "fetch_raw_text": 3,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 4
+   },
+   "estimate": 0.49,
+   "reasoning": "Counted the word directly in 23 official English summaries (2024 to Oct 2026). The last nine counts are 2,7,1,2,2,5,1,4,6, so 3 of 9 reach five; the last three hike meetings gave 7,5,4. Salience is higher now: the policy rate is 1.5%, inside the BoJ's 1.1-2.5% estimated neutral range, Tamura is urging a quick move to neutral, Ueda raised possible re-estimation, and Asada's November speech discussed proximity to neutral. Against: the December statement text I read does not use the word, the dissents stressed cumulative effects, opinions often paraphrase, and counts are very volatile (July had 1). An expected count of about 4.5-5 with overdispersion gives roughly a coin flip. One general search found no prediction market; Kalshi and bookmaker sites were not checked directly.",
+   "sources": [
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/index.htm",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261030.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi260918.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi260616.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2025/opi251219.pdf",
+    "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf",
+    "https://www.dlri.co.jp/report/macro/684679.html",
+    "https://www.dlri.co.jp/report/macro/684682.html",
+    "https://wtvbam.com/2026/12/18/bank-of-japan-governor-uedas-comments-at-news-conference/"
+   ],
+   "reference_class": "BoJ English Summaries of Opinions from Oct 2025 to Oct 2026 (nine meetings), share with at least five uses of 'neutral'"
+  }
+ ]
+}

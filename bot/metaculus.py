@@ -196,8 +196,15 @@ class MetaculusClient:
 
     @staticmethod
     def already_forecasted(question: dict[str, Any]) -> bool:
-        my = question.get("my_forecasts") or {}
-        return bool(my.get("latest"))
+        """Whether a forecast of ours is standing. One that was withdrawn or has expired
+        (`end_time` in the past) scores nothing, so its question counts as unforecast."""
+        latest = (question.get("my_forecasts") or {}).get("latest")
+        if not latest:
+            return False
+        try:
+            return float(latest.get("end_time")) > time.time()
+        except (TypeError, ValueError):  # null: it stands until replaced
+            return True
 
     @staticmethod
     def my_forecast_age_hours(

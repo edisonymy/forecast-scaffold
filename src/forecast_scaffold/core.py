@@ -218,7 +218,7 @@ class ForecastRecord:
     percentiles: dict[str, float] | None = None  # numeric/date: {"10": v, ...} monotone
     expected_value: float | None = None  # optional point estimate / EV alongside percentiles
     # Declared out-of-bound ("escape") mass on an OPEN bound (v0.4.23). Unconditional
-    # probabilities in [0, 0.5] that the outcome lands entirely outside the question's range;
+    # probabilities that the outcome lands entirely outside the question's range;
     # when either is set the five percentiles describe the distribution CONDITIONAL on landing
     # inside. Valid only where the corresponding bound is open (see validate_escape_mass).
     # Both default None and are omitted from the serialized record, so a run that declares
@@ -227,17 +227,15 @@ class ForecastRecord:
     p_above_upper: float | None = None  # numeric/discrete/date: P(outcome > range_max)
     # Self-stated dispersion contract (v0.4.26): the 10-90 width in question units that the
     # run's OWN dispersion analysis implies, stated before the percentiles were tuned, and
-    # the named computation behind it. The bot's validate/repair loop refuses a percentile
-    # set materially narrower than this number (bot/run_bot.py, DISPERSION_WIDTH_FLOOR) —
+    # the named computation behind it, for the run to check its percentiles against —
     # motivated by the 2026-08-10 Parana miss (q45325, -142.4), whose reasoning stated an
     # 11-day SD of 0.5 m and whose declared 10-90 implied 0.34: the prose held the right
-    # dispersion and the percentiles quietly clipped it. All three fields default None and
+    # dispersion and the percentiles quietly clipped it. (Until 2026-12-22 the bot rejected
+    # such a set; the only three rejections were unit mix-ups.) All three fields default None and
     # are omitted from the serialized record, so prior records are byte-identical.
     dispersion_90_10: float | None = None
     dispersion_basis: str | None = None  # e.g. "SD of 11-day changes 0.5 m x 2.56"
-    # Attempt-0 percentiles from a run whose first payload the dispersion-width guard
-    # rejected (kept ONLY in that case), so resolution can score the guard's effect paired
-    # against the run's own pre-guard answer — no A/B arm needed.
+    # Old records only: the first answer of a run that the retired dispersion check rejected.
     percentiles_pre_guard: dict[str, float] | None = None
     # Multi-run provenance for the non-binary types (v0.4.28), the analogue of ``raw_draws``
     # on binaries: the per-run values the pool was built from, research run FIRST, plus that
@@ -752,8 +750,9 @@ def apply_recalibration(
     deployment is byte-for-byte a no-op.
 
     ``clamp_band`` exists for callers whose own submission band is WIDER than the DEFAULTS
-    one (the bot clamps to [0.01, 0.99]): ACTIVATING recalibration must never tighten the
-    effective band, so such a caller passes its band instead of inheriting the default."""
+    one (the bot clamps to the platform's [0.001, 0.999]): ACTIVATING recalibration must
+    never tighten the effective band, so such a caller passes its band instead of inheriting
+    the default."""
     if (a, b) == (1.0, 0.0):
         return p
     if clamp_band is None:
@@ -935,7 +934,8 @@ POOL_PERCENTILE_KEYS = ("10", "25", "50", "75", "90")
 
 
 def pool_percentiles(
-    runs: list[dict[str, float]], *, zero_point: float | None = None
+    runs: list[dict[str, float]], *, zero_point: float | None = None,
+    keys: tuple[str, ...] = POOL_PERCENTILE_KEYS,
 ) -> dict[str, float]:
     """Quantile-average ("Vincentize") several independent runs' percentiles into one set.
 
@@ -966,7 +966,7 @@ def pool_percentiles(
         raise ValueError("runs must be non-empty")
     values: dict[str, list[float]] = {}
     for i, run in enumerate(runs):
-        for key in POOL_PERCENTILE_KEYS:
+        for key in keys:
             if key not in run:
                 raise ValueError(f"run {i} is missing percentile key {key!r}")
             values.setdefault(key, []).append(float(run[key]))
@@ -988,27 +988,30 @@ def pool_percentiles(
         logs = [math.log(abs(d)) for d in shifted]
         return zero_point + sign * math.exp(sum(logs) / len(logs))
 
-    pooled = [mean_of(key) for key in POOL_PERCENTILE_KEYS]
+    pooled = [mean_of(key) for key in keys]
     if any(a >= b for a, b in zip(pooled, pooled[1:], strict=False)):
         pooled.sort()
         for i in range(1, len(pooled)):
             if pooled[i] <= pooled[i - 1]:
                 pooled[i] = math.nextafter(pooled[i - 1], math.inf)
-    return dict(zip(POOL_PERCENTILE_KEYS, pooled, strict=True))
+    return dict(zip(keys, pooled, strict=True))
+
+
+#: What a run that declares no escape mass is taken to mean when another run did declare some.
+#: Outcomes escaped 2 of the 303 open bounds on which some or all runs said nothing.
+SILENT_ESCAPE_MASS = 0.01
 
 
 def pool_escape_mass(values: list[float | None]) -> float | None:
-    """Arithmetic mean of the declared out-of-bound masses, ignoring the runs that declared
-    nothing; ``None`` when no run declared any.
+    """Arithmetic mean of the out-of-bound masses, a silent run counting as
+    ``SILENT_ESCAPE_MASS``; ``None`` when no run declared any.
 
-    Not a mean over ALL runs on purpose: a run that omits the field has said nothing about
-    the tail (the contract asks for it only when the run can name a mechanism), not that the
-    tail is zero — averaging a silence in as a 0 would let one silent run halve a declared
-    escape and reintroduce exactly the undeclared-tail failure the field exists to fix."""
-    present = [float(v) for v in values if v is not None]
-    if not present:
+    Silence is not zero (that would undercut the runs that priced a tail), but it is not
+    agreement either: skipping silent runs, as this did while a declaration was capped at
+    0.5, would let one run's 0.9 stand as the pool of three."""
+    if all(v is None for v in values):
         return None
-    return sum(present) / len(present)
+    return sum(SILENT_ESCAPE_MASS if v is None else float(v) for v in values) / len(values)
 
 
 def pool_mc(runs: list[dict[str, float]]) -> dict[str, float]:
@@ -1103,12 +1106,15 @@ def validate_percentiles(percentiles: dict[str, float]) -> list[str]:
     return errors
 
 
-#: Ceiling on each declared escape mass, and on the two together. A forecaster who believes
-#: more than half the mass sits outside the range has the wrong range, not a tail — and past
-#: 0.6 combined there is barely an in-range distribution left to elicit. Both are guard rails
-#: against a fat-finger 0.9, not calibration advice.
-MAX_ESCAPE_MASS = 0.5
-MAX_TOTAL_ESCAPE_MASS = 0.6
+#: The most probability a submitted curve can carry outside the range, both sides together.
+#: This is the platform's arithmetic, not advice: it refuses a curve with under 0.01 spread
+#: evenly INSIDE the range (``CDF_UNIFORM_MIX``) or under 0.001 past an open bound, which
+#: leaves 0.989; the last 0.001 is room for rounding. A forecast that declares more is trimmed
+#: when the curve is built, never refused. Declarations used to be limited to 0.5 a side and
+#: 0.6 in all, on the reasoning that a likely escape means "the wrong range" — but the platform
+#: picks the range, not the forecaster, and the cap held runs at exactly 0.50 on questions that
+#: then resolved outside (q46181, q46410, q46570).
+MAX_TOTAL_ESCAPE_MASS = 0.988
 
 
 def validate_escape_mass(
@@ -1122,9 +1128,10 @@ def validate_escape_mass(
 
     The two fields are unconditional probabilities that the outcome escapes the question's
     range entirely (regime break, collapse, redenomination). They are meaningful ONLY where
-    the platform left that bound open: past a CLOSED bound the outcome cannot land, so a
-    declaration there is a misread of the question, not a bold tail — an error, never a
-    silent zero. See ``percentiles_to_cdf`` for how the mass reaches the submitted CDF.
+    the platform left that bound open: past a CLOSED bound the outcome cannot land, so any
+    mass declared there is a misread of the question, not a bold tail — an error, never a
+    silent zero. A plain 0 there is right, and the same as leaving the field out. See
+    ``percentiles_to_cdf`` for how the mass reaches the submitted CDF.
     """
     errors: list[str] = []
     for name, value, is_open, bound in (
@@ -1136,21 +1143,18 @@ def validate_escape_mass(
         if not isinstance(value, int | float) or isinstance(value, bool):
             errors.append(f"{name} must be a number, got {value!r}")
             continue
-        if not is_open:
+        if not is_open and value != 0:
             errors.append(
                 f"{name} is only valid when the {bound} bound is OPEN — this question's "
                 f"{bound} bound is closed, so no outcome can land past it"
             )
-        if not 0.0 <= float(value) <= MAX_ESCAPE_MASS:
-            errors.append(f"{name}={value} must be in [0, {MAX_ESCAPE_MASS}]")
+        if not 0.0 <= float(value) <= 1.0:
+            errors.append(f"{name}={value} must be a fraction in [0, 1]")
     if errors:
         return errors
     total = float(p_below_lower or 0.0) + float(p_above_upper or 0.0)
-    if total > MAX_TOTAL_ESCAPE_MASS:
-        errors.append(
-            f"p_below_lower + p_above_upper = {total:.3f} exceeds {MAX_TOTAL_ESCAPE_MASS} — "
-            "that much escape mass means the range is wrong, not the tails"
-        )
+    if total > 1.0 + 1e-9:
+        errors.append(f"p_below_lower + p_above_upper = {total:.3f} is more than 1")
     return errors
 
 
@@ -1161,7 +1165,7 @@ def validate_mc(options: list[str], probabilities: list[float]) -> list[str]:
         return errors
     if len(options) < 2:
         errors.append("multiple_choice needs at least 2 options")
-    if any(p < 0.0 or p > 1.0 for p in probabilities):
+    if not all(0.0 <= p <= 1.0 for p in probabilities):  # written so that NaN fails too
         errors.append("every probability must be in [0, 1]")
     total = sum(probabilities)
     if abs(total - 1.0) > 0.01:
@@ -1424,9 +1428,14 @@ def percentiles_to_cdf(
             "declared percentile values must lie strictly inside (range_min, range_max)"
         )
 
+    p_below_lower = p_below_lower if lower_open else None
+    p_above_upper = p_above_upper if upper_open else None
     escape_declared = p_below_lower is not None or p_above_upper is not None
     p_below = float(p_below_lower or 0.0)
     p_above = float(p_above_upper or 0.0)
+    if (outside := p_below + p_above) > MAX_TOTAL_ESCAPE_MASS:
+        p_below *= MAX_TOTAL_ESCAPE_MASS / outside
+        p_above *= MAX_TOTAL_ESCAPE_MASS / outside
 
     # (location in [0,1], cumulative fraction) anchors, incl. the bound anchors.
     locs = [clamp(_scale_location(v, range_min, range_max, zero_point), 0.0, 1.0)
@@ -1474,7 +1483,7 @@ def percentiles_to_cdf(
         start = max(p_below, MIN_OPEN_TAIL) if lower_open else 0.0
         end = 1.0 - (max(p_above, MIN_OPEN_TAIL) if upper_open else 0.0)
         interior = end - start
-        if interior <= CDF_UNIFORM_MIX:  # pragma: no cover - MAX_TOTAL_ESCAPE_MASS forbids it
+        if interior <= CDF_UNIFORM_MIX:  # pragma: no cover - trimmed above
             raise ValueError(
                 f"declared escape mass leaves only {interior:.4f} of probability inside the "
                 f"range — less than the {CDF_UNIFORM_MIX} the minimum-step term needs"
@@ -1547,6 +1556,148 @@ def validate_cdf(
     elif abs(cdf[-1] - 1.0) > eps:
         errors.append(f"closed upper bound needs cdf[-1] == 1.0, got {cdf[-1]}")
     return errors
+
+
+# ---------------------------------------------------------------------- whole curves
+
+#: The percentiles ``fsj.py curve`` hands back. Five numbers cannot carry a curve: joined up,
+#: they bend at every declared point, dip at the median, and lose 1 to 17 points of expected
+#: score against the distribution the forecaster had in mind. These lose under 1 (two peaks,
+#: fat tails, a spike and a small count included). Dense in the tails, where the score is won.
+CURVE_LEVELS = (0.5, 1, 1.5, 2, 3, 5, 7.5, *(10 + 2.5 * i for i in range(33)),
+                92.5, 95, 97, 98, 98.5, 99, 99.5)
+
+
+def _unscale_location(
+    location: float, range_min: float, range_max: float, zero_point: float | None
+) -> float:
+    """The nominal value at a [0, 1] location: the inverse of ``_scale_location``."""
+    if zero_point is None:
+        return range_min + (range_max - range_min) * location
+    ratio = (range_max - zero_point) / (range_min - zero_point)
+    return range_min + (range_max - range_min) * (math.pow(ratio, location) - 1) / (ratio - 1)
+
+
+def _percentiles_of(
+    curve: list[float], range_min: float, range_max: float, zero_point: float | None
+) -> dict[str, float]:
+    """``CURVE_LEVELS`` percentiles, conditional on landing inside the range, of a CDF given
+    at equally spaced locations and straight between them."""
+    bins = len(curve) - 1
+    out: dict[str, float] = {}
+    k = 0
+    for level in CURVE_LEVELS:
+        target = curve[0] + level / 100 * (curve[-1] - curve[0])
+        while k < bins - 1 and curve[k + 1] < target:
+            k += 1
+        step = curve[k + 1] - curve[k]
+        location = (k + ((target - curve[k]) / step if step > 0 else 0.5)) / bins
+        out[f"{level:g}"] = _unscale_location(location, range_min, range_max, zero_point)
+    return out
+
+
+def curve_from_samples(
+    samples: list[float],
+    range_min: float,
+    range_max: float,
+    *,
+    lower_open: bool = False,
+    upper_open: bool = False,
+    zero_point: float | None = None,
+    cdf_size: int = DEFAULT_CDF_SIZE,
+) -> dict[str, Any]:
+    """A forecaster's simulated outcomes as the answer fields that carry their whole shape.
+
+    ``{"percentiles", "p_below_lower", "p_above_upper"}``, the escape fields only where the
+    bound is open. The samples are counted in the platform's own bins (a discrete question's
+    outcomes each fill theirs) and nothing is smoothed: a lumpy simulation gives a lumpy curve.
+    Samples past a CLOSED bound are impossible outcomes and are left out."""
+    bins = cdf_size - 1
+    counts = [0] * bins
+    below = above = 0
+    for value in samples:
+        if not math.isfinite(value):
+            raise ValueError(f"samples must be finite numbers, got {value}")
+        if value < range_min:
+            below += 1
+        elif value > range_max:
+            above += 1
+        else:
+            location = _scale_location(value, range_min, range_max, zero_point)
+            counts[min(max(math.ceil(location * bins - 1e-9) - 1, 0), bins - 1)] += 1
+    inside = sum(counts)
+    if not samples or (not inside and not (below and lower_open) and not (above and upper_open)):
+        raise ValueError("no sample is a possible outcome of this question")
+    total = inside + (below if lower_open else 0) + (above if upper_open else 0)
+    curve = [0.0]
+    for count in counts if inside else [1] * bins:  # nothing inside: spread what is left evenly
+        curve.append(curve[-1] + count)
+    # Each percentile keeps 1e-6 of the range (of its distance from the zero point on a log
+    # scale): far finer than a bin, and short to write out.
+    exact = _percentiles_of(curve, range_min, range_max, zero_point)
+    rounded = {
+        key: round(value, max(0, 6 - math.floor(math.log10(
+            range_max - range_min if zero_point is None else abs(value - zero_point)))))
+        for key, value in exact.items()}
+    ordered = [range_min, *rounded.values(), range_max]
+    tidy = all(a < b for a, b in zip(ordered, ordered[1:], strict=False))
+    answer: dict[str, Any] = {"percentiles": rounded if tidy else exact}
+    if lower_open:
+        answer["p_below_lower"] = round(below / total, 5)
+    if upper_open:
+        answer["p_above_upper"] = round(above / total, 5)
+    return answer
+
+
+def full_percentiles(
+    percentiles: dict[str, float],
+    range_min: float,
+    range_max: float,
+    *,
+    zero_point: float | None = None,
+) -> dict[str, float]:
+    """``percentiles`` at every one of ``CURVE_LEVELS``, read off the curve they stand for, so
+    runs that gave different ones can be averaged.
+
+    Read off the exact interpolant, not the submitted CDF: the platform's minimum step moves
+    every percentile a little, and stated values among moved ones put a spike at each."""
+    stated = sorted((float(key), value) for key, value in percentiles.items())
+    places = [0.0, *(_scale_location(v, range_min, range_max, zero_point) for _, v in stated), 1.0]
+    shares = [0.0, *(level / 100 for level, _ in stated), 1.0]
+    low, high = [0.0] * len(CURVE_LEVELS), [1.0] * len(CURVE_LEVELS)
+    for _ in range(60):  # bisect all levels at once
+        middle = [(a + b) / 2 for a, b in zip(low, high, strict=True)]
+        reached = _pchip_eval(places, shares, middle)
+        for k, level in enumerate(CURVE_LEVELS):
+            if reached[k] < level / 100:
+                low[k] = middle[k]
+            else:
+                high[k] = middle[k]
+    read = {f"{level:g}": _unscale_location(place, range_min, range_max, zero_point)
+            for level, place in zip(CURVE_LEVELS, high, strict=True)}
+    return {**read, **{f"{level:g}": value for level, value in stated if f"{level:g}" in read}}
+
+
+def draw_curve(cdf: list[float], range_min: float, range_max: float,
+               zero_point: float | None = None, rows: int = 24) -> str:
+    """The submitted curve as text: how much probability each slice of the range gets."""
+    bins = len(cdf) - 1
+    lo, hi = cdf[0], cdf[-1]
+    first = next(i for i in range(bins) if cdf[i + 1] >= lo + 0.004 * (hi - lo))
+    last = next(i for i in range(bins, 0, -1) if cdf[i - 1] <= hi - 0.004 * (hi - lo))
+    width = max(1, math.ceil((last - first) / rows))
+    edges = [*range(first, last, width), last]
+    shares = [cdf[b] - cdf[a] for a, b in zip(edges, edges[1:], strict=False)]
+    heights = [s / (b - a) for s, a, b in zip(shares, edges, edges[1:], strict=False)]
+
+    def at(edge: int) -> str:
+        return f"{_unscale_location(edge / bins, range_min, range_max, zero_point):.6g}"
+
+    lines = [f"below {range_min:g}: {lo:.1%}"]
+    lines += [f"{at(a):>12} to {at(b):<12} {share:6.1%} {'#' * round(50 * h / max(heights))}"
+              for a, b, share, h in zip(edges, edges[1:], shares, heights, strict=False)]
+    lines.append(f"above {range_max:g}: {1 - hi:.1%}")
+    return "\n".join(lines)
 
 
 # --------------------------------------------------------------------------- interop
@@ -1914,6 +2065,43 @@ def _cmd_cdf(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_curve(args: argparse.Namespace) -> int:
+    shape = {"lower_open": args.open_lower, "upper_open": args.open_upper,
+             "zero_point": args.zero_point}
+    try:
+        text = Path(args.samples).read_text(encoding="utf-8-sig")
+        samples = [float(word) for word in text.replace(",", " ").split()]
+        answer = curve_from_samples(
+            samples, args.range_min, args.range_max, cdf_size=args.size, **shape)
+        cdf = percentiles_to_cdf(
+            answer["percentiles"], args.range_min, args.range_max, cdf_size=args.size,
+            p_below_lower=answer.get("p_below_lower"), p_above_upper=answer.get("p_above_upper"),
+            interpolation="pchip", **shape)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(draw_curve(cdf, args.range_min, args.range_max, args.zero_point))
+    impossible = sum((not args.open_lower and v < args.range_min)
+                     or (not args.open_upper and v > args.range_max) for v in samples)
+    if impossible:
+        print(f"note: {impossible / len(samples):.1%} of the values are past a closed bound, "
+              "which cannot happen; they were left out")
+    if len(samples) < 50_000:
+        print(f"note: {len(samples)} values make a lumpy curve; draw a million or so")
+    for name, side, bound in (("p_below_lower", "below", args.range_min),
+                              ("p_above_upper", "above", args.range_max)):
+        if answer.get(name, 1.0) < 0.005:
+            print(f"note: {answer[name]:.2%} of the values land {side} {bound:g}. That is the "
+                  "risk you simulated, not the risk that the simulation is wrong: outcomes landed "
+                  "past 2 of 212 open bounds that forecasts had left blank. If you believe more "
+                  f'than that, put your number in "{name}"; the percentiles stay as printed.')
+    print("10/25/50/75/90 inside the range: "
+          + " ".join(f"{answer['percentiles'][key]:g}" for key in POOL_PERCENTILE_KEYS))
+    print("\nFor your answer, as printed:")
+    print(json.dumps(answer))
+    return 0
+
+
 def _cmd_export(args: argparse.Namespace) -> int:
     config = _config_or_none(args)
     if config is None:
@@ -2055,6 +2243,18 @@ def _build_parser() -> argparse.ArgumentParser:
              "numerics); linear reproduces the pre-v0.4.25 staircase construction exactly",
     )
     p.set_defaults(func=_cmd_cdf)
+
+    p = sub.add_parser(
+        "curve", help="turn your own simulated outcomes into percentiles that keep their shape")
+    p.add_argument("--samples", required=True,
+                   help="file of simulated outcomes in question units, out-of-range ones included")
+    p.add_argument("--min", dest="range_min", type=float, required=True)
+    p.add_argument("--max", dest="range_max", type=float, required=True)
+    p.add_argument("--open-lower", dest="open_lower", action="store_true")
+    p.add_argument("--open-upper", dest="open_upper", action="store_true")
+    p.add_argument("--zero-point", dest="zero_point", type=float)
+    p.add_argument("--size", type=int, default=DEFAULT_CDF_SIZE)
+    p.set_defaults(func=_cmd_curve)
 
     p = sub.add_parser("export", help="export the journal in an interop format")
     p.add_argument("--format", default="decision-record", choices=["decision-record"])

@@ -16,6 +16,7 @@ import pytest
 from forecast_scaffold.core import (
     DEFAULT_CDF_SIZE,
     MAX_PMF_VALUE,
+    MAX_TOTAL_ESCAPE_MASS,
     MIN_CDF_STEP,
     ForecastRecord,
     _scale_location,
@@ -262,18 +263,39 @@ def test_escape_mass_on_a_closed_bound_is_rejected() -> None:
         percentiles_to_cdf(WIDE, 0.0, 100.0, lower_open=True, p_above_upper=0.1)
 
 
+def test_zero_past_a_closed_bound_is_the_same_as_leaving_it_out() -> None:
+    assert percentiles_to_cdf(WIDE, 0.0, 100.0, p_below_lower=0, p_above_upper=0.0) == \
+        percentiles_to_cdf(WIDE, 0.0, 100.0)
+    assert percentiles_to_cdf(WIDE, 0.0, 100.0, upper_open=True, p_below_lower=0.0) == \
+        percentiles_to_cdf(WIDE, 0.0, 100.0, upper_open=True)
+
+
 def test_escape_mass_range_and_sum_are_validated() -> None:
-    with pytest.raises(ValueError, match=r"p_below_lower=0.6 must be in \[0, 0.5\]"):
-        percentiles_to_cdf(WIDE, 0.0, 100.0, lower_open=True, p_below_lower=0.6)
-    with pytest.raises(ValueError, match=r"p_above_upper=-0.1 must be in \[0, 0.5\]"):
+    with pytest.raises(ValueError, match="p_below_lower=60 must be a fraction"):
+        percentiles_to_cdf(WIDE, 0.0, 100.0, lower_open=True, p_below_lower=60)
+    with pytest.raises(ValueError, match="p_above_upper=-0.1 must be a fraction"):
         percentiles_to_cdf(WIDE, 0.0, 100.0, upper_open=True, p_above_upper=-0.1)
-    with pytest.raises(ValueError, match="exceeds 0.6"):
+    with pytest.raises(ValueError, match="is more than 1"):
         percentiles_to_cdf(WIDE, 0.0, 100.0, lower_open=True, upper_open=True,
-                           p_below_lower=0.5, p_above_upper=0.5)
+                           p_below_lower=0.6, p_above_upper=0.5)
+
+
+@pytest.mark.parametrize("size", [3, 6, 11, 61, 102, 201, 232])
+@pytest.mark.parametrize("sides", [(True, True), (False, True), (True, False)])
+def test_certainty_of_an_escape_still_builds_a_legal_curve(
+    size: int, sides: tuple[bool, bool]
+) -> None:
+    lower, upper = sides
+    side = {"p_above_upper": 1.0} if upper else {"p_below_lower": 1.0}
+    for declared in (WIDE, NARROW):
+        cdf = percentiles_to_cdf(declared, 0.0, 100.0, lower_open=lower, upper_open=upper,
+                                 cdf_size=size, **side)
+        assert validate_cdf(cdf, lower_open=lower, upper_open=upper, cdf_size=size) == []
+        assert (1.0 - cdf[-1] if upper else cdf[0]) == pytest.approx(0.988, abs=1e-6)
 
 
 def test_validate_escape_mass_accepts_the_boundary_values() -> None:
-    assert validate_escape_mass(0.5, 0.1, lower_open=True, upper_open=True) == []
+    assert validate_escape_mass(0.9, 0.1, lower_open=True, upper_open=True) == []
     assert validate_escape_mass(None, None, lower_open=False, upper_open=False) == []
     assert validate_escape_mass(0.0, 0.0, lower_open=True, upper_open=True) == []
 
@@ -309,16 +331,16 @@ def test_escape_mass_record_serializes_only_when_set() -> None:
     assert record.to_dict()["p_below_lower"] == 0.13
 
 
-@pytest.mark.parametrize("p_below", [0.0, 0.001, 0.05, 0.3, 0.5])
-@pytest.mark.parametrize("p_above", [0.0, 0.001, 0.05, 0.3])
+@pytest.mark.parametrize("p_below", [0.0, 0.001, 0.05, 0.5, 0.72, 0.95, 1.0])
+@pytest.mark.parametrize("p_above", [0.0, 0.001, 0.05, 0.5])
 @pytest.mark.parametrize("declared", [WIDE, NARROW])
 def test_escape_mass_keeps_every_platform_constraint(
     p_below: float, p_above: float, declared: dict[str, float]
 ) -> None:
-    """Property sweep incl. the extremes (0.5, 0.0) and (0.3, 0.3): monotone, min step,
-    per-bin cap, and endpoints that honor what was declared."""
-    if p_below + p_above > 0.6:
-        pytest.skip("forbidden by MAX_TOTAL_ESCAPE_MASS")
+    """Property sweep up to all the mass the platform lets out of the range: monotone, min
+    step, per-bin cap, and endpoints that honor what was declared."""
+    if p_below + p_above > 1.0:
+        pytest.skip("not a probability")
     cdf = percentiles_to_cdf(
         declared, 0.0, 100.0, lower_open=True, upper_open=True,
         p_below_lower=p_below, p_above_upper=p_above,
@@ -328,6 +350,8 @@ def test_escape_mass_keeps_every_platform_constraint(
     assert all(step >= MIN_CDF_STEP - 1e-12 for step in steps)
     assert all(step <= MAX_PMF_VALUE + 1e-9 for step in steps)
     assert all(0.0 <= v <= 1.0 for v in cdf)
+    trim = min(1.0, MAX_TOTAL_ESCAPE_MASS / ((p_below + p_above) or 1.0))
+    p_below, p_above = p_below * trim, p_above * trim
     assert cdf[0] == pytest.approx(max(p_below, 0.001), abs=1e-9)
     assert 1.0 - cdf[-1] == pytest.approx(max(p_above, 0.001), abs=1e-9)
 

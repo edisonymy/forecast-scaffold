@@ -6,7 +6,92 @@ and mirror `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Security
+- **The whole research session runs in a box, with a stand-in for its login** (`bot/box/`,
+  Anthropic's sandbox runtime). Only its shell commands were boxed before: the session's own
+  process stood outside, holding the model login, beside the checkout. The real login is now
+  swapped in outside the box, only on requests to the model's own address and only as the login
+  header: the runtime by itself also swaps it into message text, where a reply could repeat it.
+  Commands run in Claude Code's auto mode, and refusals are counted. The box's packages
+  and the runs' Python packages are locked by hash, and the bot's Python never loads the latter.
+
+### Added
+- **Update intervals per tournament** (`--refresh-hours-for SLUG=HOURS`) and a list of questions to
+  forecast once and leave standing (`--no-refresh`). Animal Futures goes from every two days to
+  weekly, and its three unscored long questions are no longer updated.
+- **The bot enters the next Metaculus Cup when it opens** (`--cup-from DATE`), whatever slug it
+  gets: one edition only, updated weekly (`--cup-refresh-hours`), never on paid OpenRouter,
+  because bots get no rank or prize there.
+- **The research runs have a shell** (`--code-tools`, on in the tournament workflow): Bash,
+  Python with the usual data packages, files and the open internet, inside Claude Code's own
+  sandbox (`bot/code_tools.py`). A run can now download a full series and compute on it, as
+  the skill's hosts always could. Commands cannot see credentials, the checkout, the journal,
+  the question's other runs or the machine's own services; `--selftest` proves it from the
+  inside. No sandbox, no shell: the run keeps its read-only tools and an ops alert says so.
+  Traces keep the code and its output (`calculations`).
+- Runs are told that someone else's forecast, wherever they find it, is evidence and not an
+  answer to defer to.
+- **A run can submit the whole curve it means** (`fsj.py curve`). Five percentiles joined by code
+  bend at every one of the five: 44 of 73 numeric curves in December had two peaks that no run
+  had asked for. A run with a shell now settles its five numbers as before, draws the shape it
+  means as simulated outcomes, looks at it, and answers with 47 percentiles read off it. Nothing
+  is smoothed. The first five are kept in the trace (`first_estimate`) so that resolutions can
+  show whether drawing the curve helps. Against a run's own
+  distribution, five points lose 1 to 17 points of expected score and these lose under 1.
+  Redrawing the same five points was tested on 427 resolved questions and rejected: the smoothest
+  curve scored 4.7 worse a question, a two-hump logistic mix no different (+0.2). Five
+  percentiles are still accepted, and runs that all give five are averaged exactly as before.
+
+### Fixed
+
+- **Runs were refused ordinary shell commands**: 22 of the first 365, in 17 of 67 runs, because
+  the CLI had a question (it could not follow a folder change or a quote) and nobody was there to
+  answer. Nothing asks any more. Output comes back whole up to 100,000 characters; 8 results had
+  been cut to their first 2,000. The self-test checks both, needs no login, and runs in CI.
+- A withdrawn or expired forecast still counted as standing, so its question was never forecast
+  again. It now counts as unforecast.
+- Two malformed answers got past the bot's own check and would have cost the question after its
+  runs were paid for: an option probability of NaN, and percentiles that differ only in the last
+  digit. Both now go back to the agent for a corrected answer. `tests/test_platform_rules.py`
+  sends random and malformed answers down the bot's real path and holds the result to Metaculus's
+  own rules.
+- A page's unusual line break (U+2028, U+2029 or U+0085), copied into a command's output or an
+  answer, cut that event of the CLI's stream in two: the call dropped out of the trace, or the
+  whole run was lost. The stream is now split at newlines only.
+
+### Removed
+- **Hard limits on what a forecast may say.** Runs now get advice instead, and the harness
+  refuses only what Metaculus would refuse. Measured on 1,725 live forecasts before changing:
+
+  | limit | what it did | now |
+  |---|---|---|
+  | at most 50% past one end of the range, 60% past both | held 50 runs on 11 questions at the cap; 3 of the 6 that resolved landed outside | any probability, with a prompt to check units and source first (Metaculus refuses a curve with under about 1% inside, so the submitted curve is trimmed to 98.8%) |
+  | binary answers clamped to 1%-99% | 17 submissions sat on it; none has resolved, so untested | Metaculus's own 0.1%-99.9%; the prompt gives the arithmetic for going past 1% |
+  | fewer than 3 sources, twice: answer discarded | cost 46188 its only three forecasts when a provider's search was down | asked once to research again, then the answer is used |
+  | no reference class or stated spread: rejected | never happened in 4,694 runs | advice |
+  | range under 0.75x the run's own stated spread: rejected | three rejections in 366 runs, all unit mix-ups | advice |
+  | background cut at 4,000 characters | hid the rest of a long question | full text |
+
+- A question with no forecast that fails three times is retried after 3 hours, not 24.
+- When some runs declare out-of-range mass and others say nothing, silence now counts as 1%
+  in the average instead of being skipped. Outcomes escaped 2 of the 303 bounds where runs
+  were silent, and without this one run's 90% could stand as the pool of three.
+
+### Fixed
+- The domain deny-list matched bare hosts only, so a blind run could still open
+  `www.metaculus.com`. Subdomains are now included, and test (dry) runs are kept off
+  Metaculus altogether; live runs may read it.
+
 ### Changed
+- **Runs are told that a result can land past an open end of the range when they see no mechanism
+  for it.** They used to be told to leave such an end blank, and a blank is submitted as 0.1%.
+  Since that advice went live on 9 August, results landed past 2 of 212 blank ends, at -147 and
+  -142. The brief, the skill and `fsj.py curve` now state that record and ask for the number the
+  run believes: no percentage is prescribed and none is applied. On 40 questions in the live
+  format, the two ends that were really passed went from 0.13% to 0.6% and from 0.5% to 0.8%,
+  while the ends runs had left at 0.2% or less stayed near 0.15%. A wording that prescribed 0.5%
+  to 1% scored no better.
+- A run may say 0 past a closed end of the range. That is right, but it was sent back for repair.
 - **The forecasting model is Claude Opus 5.6** (`AGENT_MODEL`), still at `high`, with the CLI
   pinned at 2.1.354 (5.6 needs it) in every workflow except Manifold's. Tested on ten open
   questions, three runs each, subscription, no failures in 90 runs:
