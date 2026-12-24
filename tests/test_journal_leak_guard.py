@@ -362,21 +362,37 @@ def test_workflows_use_content_free_scanner_and_tournament_publish_safely() -> N
     assert "--redact-model-output" in bot
 
 
-def test_bot_commit_step_scans_every_secret_it_is_handed() -> None:
-    """FIX G (2026-09-03 review): the Commit journal step runs no bot, so any secret in its
-    env exists only to be searched for in the journal it is about to publish. A secret exposed
-    there but NOT scanned is the one combination with cost and no benefit."""
-    bot = (ROOT / ".github" / "workflows" / "bot.yml").read_text(encoding="utf-8")
-    step = bot.split("- name: Commit journal (pre-registration)")[1].split("- name:")[0]
-    exposed = {
-        line.split(":")[0].strip()
-        for line in step.split("run: |")[0].splitlines()
-        if ": ${{ secrets." in line
-    }
-    scan = next(line for line in step.splitlines() if line.strip().startswith("for secret in"))
-    scanned = {name.strip('";$ ') for name in scan.split()[3:] if name.startswith('"$')}
-    # LEAK_PATTERNS is the deny-list itself (a pattern file, not a credential value).
-    assert exposed - {"LEAK_PATTERNS"} == scanned
+def test_nothing_is_published_or_uploaded_before_the_credential_scan() -> None:
+    """The scan step runs no bot, so any secret in its env exists only to be searched for. One
+    exposed there but not scanned has cost and no benefit; one the bot holds but the scan does
+    not know could be published. An artifact of a public repository is public too."""
+    for name, publishes in (("bot.yml", 3), ("bot-test.yml", 3)):
+        text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+        before, after = text.split("- name: Scan for credentials")
+        step, *later = after.split("- name:")
+        exposed = {
+            line.split(":")[0].strip()
+            for line in step.split("run: ")[0].splitlines()
+            if ": ${{ secrets." in line
+        }
+        assert exposed == set(step.split(" -- ")[1].split())
+        held = {n for n in ("METACULUS_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "OPENROUTER_API_KEY")
+                if f"secrets.{n}" in before}
+        assert held <= exposed
+        assert "upload-artifact" not in before
+        gated = [s for s in later if "steps.scan.outcome == 'success'" in s]
+        assert len(gated) == publishes
+        assert all(s in gated for s in later if "upload-artifact" in s or "git push" in s)
+
+
+def test_no_job_that_holds_a_key_builds_a_package() -> None:
+    """`pip install -e .` runs the newest setuptools, unpinned, beside the job's secrets."""
+    for path in (ROOT / ".github" / "workflows").glob("*.yml"):
+        text = path.read_text(encoding="utf-8")
+        jobs = re.split(r"^  (?=[\w-]+:$)", text.split("\njobs:\n")[1], flags=re.M)
+        for job in jobs:
+            if "secrets." in job and path.name != "manifold.yml":  # shut down
+                assert "pip install -e" not in job, path.name
 
 
 # --------------------------------------------------------------- [ADDED 2026-09-09] traces

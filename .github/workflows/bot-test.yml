@@ -69,7 +69,6 @@ jobs:
 
       - name: Install
         run: |
-          pip install -e .
           npm install -g @anthropic-ai/claude-code@2.1.354
 
       - name: Code sandbox
@@ -133,14 +132,24 @@ jobs:
             ${{ inputs.blind && '--blind' || '' }} \
             ${{ inputs.include_forecasted && '--include-forecasted' || '' }}
 
-      - name: Show journal
+      - name: Scan for credentials
+        # Anyone signed in to GitHub can read this log and download the artifact.
+        id: scan
         if: ${{ always() }}
+        env:
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python scripts/scan_for_secrets.py bot/journal -- METACULUS_TOKEN CLAUDE_CODE_OAUTH_TOKEN OPENROUTER_API_KEY
+
+      - name: Show journal
+        if: ${{ always() && steps.scan.outcome == 'success' }}
         run: cat bot/journal/forecasts.jsonl || true
 
       - name: Upload journal and traces
         # A provider failure exits 75 and would otherwise hide the traces of the runs that
         # did complete — which is exactly what a provider-parity test needs to see.
-        if: ${{ always() }}
+        if: ${{ always() && steps.scan.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: bot-test-journal
@@ -148,7 +157,7 @@ jobs:
           retention-days: 14
 
       - name: Show backtest rows and per-call usage
-        if: ${{ always() }}
+        if: ${{ always() && steps.scan.outcome == 'success' }}
         # --post backtests write to the gitignored backtests journal; print what they cost
         # and why (traces carry per-call token usage).
         run: |
