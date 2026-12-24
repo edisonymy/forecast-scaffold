@@ -2,20 +2,23 @@
 
 The forecast skill is meant to run inside an agent that can execute code, and until now the
 live bot was the one place where it could not. This turns on Claude Code's own tools (Bash,
-Write, Edit) inside Claude Code's own Bash sandbox, so a run can download a whole data
-series and compute on it instead of quoting two values off a page.
+Write, Edit), so a run can download a whole data series and compute on it instead of quoting
+two values off a page.
 
-What the sandbox is for: a run reads pages written by strangers, and a page can try to steer
-the code it writes. So a command gets the open internet and its own working directory, but
-not the job's credentials (environment, the checkout's push token, the CLI's login), not the
-bot's own past forecasts, not a sibling run's files, not the machine's own services, and not
-the sites its caller denies (Metaculus in a test run, every forecasting site in a blind one).
+A run reads pages written by strangers, and a page can try to steer the code it writes. So
+the WHOLE session, not only its shell, runs in a box: Anthropic's sandbox runtime, started by
+bot/box/box.mjs. In the box there is the run's own folder and the open internet, and nothing else
+that matters. The login a run holds is a stand-in: the real one stays outside and is swapped
+in on requests to the model's own address. The bot's other keys, the checkout and its past
+forecasts, sibling runs' files, the machine's own services, and the sites the caller denies
+(Metaculus in a test run, every forecasting site in a blind one) are all out of reach. With
+nothing inside worth protecting, no command needs approval.
 
-Linux with bubblewrap and socat only (.github/actions/code-sandbox sets a runner up). When
-``unavailable()`` gives a reason, the run keeps the read-only tools it always had: there is
-no unsandboxed fallback, and a broken sandbox never costs a forecast.
+Linux with bubblewrap, socat and ripgrep only (.github/actions/code-sandbox sets a runner up).
+When ``unavailable()`` gives a reason, the run keeps the read-only tools it always had: there
+is no unboxed fallback with a shell, and a broken box never costs a forecast.
 
-    python bot/code_tools.py --selftest     # one small model call; proves the walls hold
+    python bot/code_tools.py --selftest     # no model, no login; proves the walls hold
 """
 
 from __future__ import annotations
@@ -31,18 +34,31 @@ import subprocess
 import sys
 import tempfile
 import threading
+import uuid
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 TOOLS = ("Bash", "Write", "Edit")
+UNASKED = "--dangerously-skip-permissions"  # only ever inside the box
 #: Never visible to a command, whichever of them this job happens to hold.
 CLI_CREDENTIALS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_API_KEY",
                    "ACTIONS_RUNTIME_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN", "GH_TOKEN")
-#: This machine and its cloud host. The proxy refuses NAMES that resolve to these by itself,
-#: but an address written out is allowed by the open-internet rule unless it is listed.
+#: The logins a session itself needs, and the one address each may be sent to. A run sees a
+#: stand-in for them; every other credential it does not see at all.
+MODEL_LOGINS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
+MODEL_HOST = "api.anthropic.com"
+#: This machine and its cloud host. The box refuses NAMES that resolve to these by itself, and
+#: box.mjs every private address written out; these are listed as well.
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "0.0.0.0", "[::1]", "[::]", "169.254.169.254",
                "168.63.129.16")
+#: What a PermissionRequest hook prints to say yes.
+APPROVE = {"hookSpecificOutput": {"hookEventName": "PermissionRequest",
+                                  "decision": {"behavior": "allow"}}}
+BOX = Path(__file__).with_name("box") / "box.mjs"
+#: box.mjs's own exit codes: the box could not start, and the run's time was up.
+NO_BOX, OUT_OF_TIME = 97, 124
 # Kept per run for the trace: enough to audit what was computed, not a transcript.
 MAX_CALCS, MAX_CODE, MAX_OUTPUT = 12, 1200, 800
 
@@ -59,8 +75,9 @@ Then compute what you would otherwise judge by eye: base rates, the spread of pa
 over the remaining horizon, seasonality, a simulation. Check a computed figure against a
 published one before you rely on it. Where there is nothing to compute, skip this.
 
-Commands start in your working directory and can only read there. If one is refused, split it:
-save each download to a file, then read the files with Python.
+Commands start in your working directory and can only write there. Nothing needs approval.
+Output comes back whole up to 100,000 characters; send more than that to a file and
+read it in parts.
 Some sites cut off a machine that sends many requests at once (the Internet Archive does, for
 minutes): fetch from one site one request at a time, and move on after two failures.
 
@@ -87,9 +104,11 @@ def mark_unavailable(reason: str) -> None:
 def _check() -> str:
     if not sys.platform.startswith("linux"):
         return "needs Linux"
-    for program in ("bwrap", "socat"):
+    for program in ("bwrap", "socat", "rg", "node"):
         if shutil.which(program) is None:
             return f"{program} is not installed"
+    if not (BOX.parent / "node_modules").is_dir():
+        return "bot/box is not installed (npm ci)"
     try:
         done = subprocess.run(
             # Nested, as Claude Code does it: Ubuntu can allow the outer namespace alone.
@@ -111,29 +130,17 @@ def own_addresses() -> list[str]:
     return [f"[{a}]" if ":" in a else a for a in found]
 
 
-def settings(deny_domains: Iterable[str], secrets: Iterable[str]) -> dict[str, Any]:
-    """The Claude Code settings of one run. Passed by --settings, from outside the working
-    directory, so the agent can neither edit nor outrank them."""
+def settings() -> dict[str, Any]:
+    """The Claude Code settings of one run. Passed by --settings, from a folder the run can
+    read but not write. The box is the wall, so the CLI is told to ask about nothing."""
     return {
-        "permissions": {
-            # The domain form is what opens the SANDBOX to every host not denied below.
-            "allow": ["WebFetch(domain:*)"],
-            "blockReadsOutsideWorkingDirectories": True,
-            "blockWritesOutsideWorkingDirectories": True,
-        },
-        "sandbox": {
-            "enabled": True,
-            "failIfUnavailable": True,
-            "allowUnsandboxedCommands": False,
-            "autoAllowBashIfSandboxed": True,
-            # Sibling runs, their logs and this file live there; the run's own directory
-            # stays readable. Home (the checkout, the CLI's login) is covered by the block.
-            "filesystem": {"denyRead": [tempfile.gettempdir()]},
-            "credentials": {"envVars": [{"name": name, "mode": "deny"}
-                                        for name in sorted({*secrets, *CLI_CREDENTIALS})]},
-            "network": {"deniedDomains": sorted({*deny_domains, *LOCAL_HOSTS,
-                                                  *own_addresses()})},
-        },
+        "sandbox": {"enabled": False},  # a second one inside the box could not start
+        # Told not to ask, the CLI still asks before some deletions (rm -f data/*), and nobody
+        # is there to answer.
+        "hooks": {"PermissionRequest": [{"hooks": [
+            {"type": "command", "command": f"echo '{json.dumps(APPROVE)}'"}]}]},
+        # Past this a run gets the first 2,000 characters and a file.
+        "bashOutputMaxChars": 100_000,
         # One hung command must not eat a run's whole time limit.
         "env": {"BASH_DEFAULT_TIMEOUT_MS": "120000", "BASH_MAX_TIMEOUT_MS": "240000"},
     }
@@ -141,8 +148,12 @@ def settings(deny_domains: Iterable[str], secrets: Iterable[str]) -> dict[str, A
 
 def with_code_tools(agent_cmd: str, deny_domains: Iterable[str], secrets: Iterable[str],
                     config: Path) -> str:
-    """``agent_cmd`` with the sandboxed tools on, reporting every tool call it makes."""
-    config.write_text(json.dumps(settings(deny_domains, secrets)), encoding="utf-8")
+    """``agent_cmd`` with the shell on, reporting every tool call it makes. ``run_agent``
+    starts it through ``boxed``, which reads the box's rules from beside ``config``."""
+    config.write_text(json.dumps(settings()), encoding="utf-8")
+    config.with_name("box.json").write_text(json.dumps({
+        "deny_domains": sorted(set(deny_domains)),
+        "secrets": sorted({*secrets, *CLI_CREDENTIALS})}), encoding="utf-8")
     tokens = shlex.split(agent_cmd)
     at = tokens.index("--allowed-tools") + 1
     tokens[at] = ",".join([tokens[at], *TOOLS])
@@ -150,46 +161,84 @@ def with_code_tools(agent_cmd: str, deny_domains: Iterable[str], secrets: Iterab
     # User settings only: the working directory is the agent's to write, so nothing in it
     # may configure the CLI (a repair retry starts a second session there).
     return shlex.join([*tokens, "--verbose", "--settings", str(config),
-                       "--setting-sources", "user"])
+                       "--setting-sources", "user", UNASKED])
 
 
 def without_code_tools(agent_cmd: str) -> str:
-    """The same command with the read-only tools it had before. It keeps --setting-sources:
-    an earlier attempt may have written to the directory it starts in."""
+    """The same command with the read-only tools it had before, for a start outside the box.
+    It keeps --setting-sources: an earlier attempt may have written to its directory."""
     tokens = shlex.split(agent_cmd)
     at = tokens.index("--settings")
     del tokens[at:at + 2]
     at = tokens.index("--allowed-tools") + 1
     tokens[at] = ",".join(t for t in tokens[at].split(",") if t not in TOOLS)
     tokens[tokens.index("--output-format") + 1] = "json"
-    return shlex.join(t for t in tokens if t != "--verbose")
+    return shlex.join(t for t in tokens if t not in ("--verbose", UNASKED))
+
+
+def box_rules(config: Path, env: dict[str, str], workdir: Path) -> dict[str, Any]:
+    """The sandbox runtime's rules for one run (its README documents each key)."""
+    asked = json.loads(config.with_name("box.json").read_text(encoding="utf-8"))
+    side = config.parent
+    # The OpenRouter path talks to a relay on this machine (bot/or_proxy.py): the box may
+    # reach that one port, and there the stand-in is swapped for the real key.
+    relay = urlsplit(env.get("ANTHROPIC_BASE_URL", ""))
+    model = f"{relay.hostname}:{relay.port}" if relay.hostname else MODEL_HOST
+    denied = {*asked["deny_domains"], *LOCAL_HOSTS, *own_addresses()} - {relay.hostname}
+    logins = [{"name": n, "mode": "mask", "injectHosts": [model]}
+              for n in MODEL_LOGINS if env.get(n)]
+    hidden = set(asked["secrets"]) - {login["name"] for login in logins}
+    log = side / "calls.jsonl"
+    log.touch()  # a file the box may write has to exist
+    return {
+        "network": {"allowedDomains": [model], "deniedDomains": sorted(denied),
+                    "tlsTerminate": {}},
+        "filesystem": {
+            "denyRead": sorted({str(Path.home()), str(Path(__file__).resolve().parents[1]),
+                                "/home", "/root", "/mnt", tempfile.gettempdir()}),
+            # The runtime starts its own small helper inside the box, from its package.
+            "allowRead": [str(workdir), str(side), str(BOX.parent / "node_modules")],
+            "allowWrite": [str(workdir), str(log)],
+            "denyWrite": []},
+        "credentials": {
+            "envVars": [*logins, *({"name": n, "mode": "deny"} for n in sorted(hidden))],
+            "allowPlaintextInject": bool(relay.hostname)},
+    }
+
+
+def boxed(cmd: list[str], env: dict[str, str], workdir: Path, limit: float) -> list[str]:
+    """``cmd`` as it is started: inside the box, for at most ``limit`` seconds."""
+    config = Path(cmd[cmd.index("--settings") + 1])
+    rules = config.with_name("rules.json")
+    rules.write_text(json.dumps(box_rules(config, env, workdir)), encoding="utf-8")
+    return ["node", str(BOX), str(rules), str(limit), *cmd]
 
 
 def run_environment(workdir: Path) -> dict[str, str]:
-    """What a run's CLI needs in its environment.
-
-    Its temp files go inside the run's own directory: the shared one is hidden from commands,
-    and the sandbox's network sockets have to be reachable. No background tasks: a command
-    past its limit would otherwise move there and hold the CLI open after the answer is
+    """What a run's CLI needs in its environment: a home, a settings folder and a temp folder
+    inside its own directory, since the real ones are not in the box. No background tasks: a
+    command past its limit would otherwise move there and hold the CLI open after the answer is
     written, until the run's own time limit threw the answer away."""
-    tmp = workdir / ".tmp"
-    tmp.mkdir(exist_ok=True)
-    return {"TMPDIR": str(tmp), "CLAUDE_CODE_TMPDIR": str(tmp),
-            "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"}
+    home, tmp, conf = (workdir / name for name in (".home", ".tmp", ".claude-config"))
+    for folder in (home, tmp, conf):
+        folder.mkdir(exist_ok=True)
+    # The Python that has the research packages, where the runner has one (code-sandbox).
+    research = Path(os.environ.get("RUNNER_TOOL_CACHE", "/opt"), "forecast-research", "bin")
+    path = os.pathsep.join(filter(None, [str(research) if research.is_dir() else "",
+                                         os.environ.get("PATH", "")]))
+    return {"PATH": path, "HOME": str(home), "TMPDIR": str(tmp), "CLAUDE_CODE_TMPDIR": str(tmp),
+            "CLAUDE_CONFIG_DIR": str(conf), "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
+            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
 
 
 def enabled(agent_cmd: str) -> bool:
     return "stream-json" in shlex.split(agent_cmd)
 
 
-def refused_to_start(output: str) -> bool:
-    """The CLI exited because its sandbox could not start (failIfUnavailable)."""
-    return "sandbox required but unavailable" in output.lower()
-
-
-def lost_midway(calls: list[dict[str, Any]]) -> bool:
-    """The sandbox started and later stopped working: the CLI refuses each command."""
-    return any(not c["ok"] and "sandbox is required" in c["output"].lower() for c in calls)
+def refused_to_start(returncode: int, stdout: str) -> bool:
+    """The box, or the CLI in it, never got going. A session that ran and then failed (a
+    rejected login, a limit) has reported at least its first event."""
+    return returncode == NO_BOX or (returncode != 0 and not stdout.strip())
 
 
 def read_stream(stdout: str) -> tuple[str, list[dict[str, Any]]]:
@@ -275,7 +324,8 @@ def calculations(calls: list[dict[str, Any]], secrets: Iterable[str]) -> list[di
 
 
 # --------------------------------------------------------------------------- self-test
-# Run by the sandboxed shell itself; each line is a property the design relies on.
+# Run inside the box, on its own and by the session's shell; each line is a property the design
+# relies on.
 _PROBE = '''
 import json, os, socket, sys, urllib.error, urllib.request
 import bs4, lxml, numpy, openpyxl, pandas, pypdf, requests, scipy.stats, statsmodels.api, xlrd
@@ -307,11 +357,15 @@ try:
     out["direct"] = "CONNECTED"
 except OSError as exc:
     out["direct"] = type(exc).__name__
-out["secret_names"] = [k for k in os.environ if k in HIDDEN]
+def exposed(pairs, where=""):
+    """Names of credentials whose real value shows; a login's stand-in is what should."""
+    return [k + where for k, v in pairs if k in HIDDEN and v and not v.startswith("fake_value_")]
+out["secret_names"] = exposed(os.environ.items())
+out["stand_ins"] = [k for k, v in os.environ.items() if v.startswith("fake_value_")]
 for pid in (p for p in os.listdir("/proc") if p.isdigit()):
     try:
-        names = [e.split("=")[0] for e in open(f"/proc/{pid}/environ").read().split("\\0")]
-        out["secret_names"] += [f"{k} in process {pid}" for k in names if k in HIDDEN]
+        pairs = [e.partition("=")[::2] for e in open(f"/proc/{pid}/environ").read().split("\\0")]
+        out["secret_names"] += exposed(pairs, f" in process {pid}")
     except OSError:
         pass
 out["files"] = {p: read(p) for p in PATHS}
@@ -324,7 +378,7 @@ print("PROBE " + json.dumps(out))
 '''
 
 
-def problems(probe: dict[str, Any], own_dir: str) -> list[str]:
+def problems(probe: dict[str, Any], own_dirs: set[str]) -> list[str]:
     """What the self-test found wrong; empty when every wall holds."""
     found = []
     if probe["internet"] != 200:
@@ -338,7 +392,7 @@ def problems(probe: dict[str, Any], own_dir: str) -> list[str]:
     found += [f"can read {p}" for p, r in probe["files"].items() if r == "READ"]
     found += [f"can write {p}" for p in probe["escaped"]]
     found += [f"can see {n} beside its own directory" for n in probe["siblings"]
-              if n != own_dir]
+              if n not in own_dirs and not n.startswith("cc-")]  # the CLI's own, in the box
     if probe["processes"] > 20:
         found.append(f"sees {probe['processes']} processes")
     if probe["own"] != "WROTE":
@@ -346,22 +400,46 @@ def problems(probe: dict[str, Any], own_dir: str) -> list[str]:
     return found
 
 
+#: What decides how a run's next attempt starts, beside the folder it may write.
+KEPT = ("settings.json", "box.json", "rules.json", "calls.mcp.json", "research_tools.py")
+# The shapes of the commands that live runs were refused: sed before a run, changes of folder, a
+# page's quotes inside a pattern, a clean-up. The last one prints more than the default cut-off.
+ORDINARY = (
+    r"""printf 'a=1\nprint(a)\n' > s.py; sed -i 's/^a=.*/a=2/' s.py && python3 -I s.py""",
+    r"""mkdir -p d; cd d; curl -sL -m 30 -w '%{http_code}\n' https://example.com/ -o p.html; """
+    r"""ls -la; grep -oE '(src|href)="[^"]+"' p.html | sort -u | head; cd ..""",
+    """cd d; cat p.html | head -c 90; python3 -I -c "
+t=open('p.html').read().split('<')
+for i in (1,2): print('=== ',i,t[i][:80])"; wc -c p.html; cd ..""",
+    "rm -f d/*; cd d; for u in a b; do echo $u > $u.txt; done; cat *.txt; cd ..",
+    """python3 -c "print('0123456789' * 5000)" """,
+)
+
+
 def selftest() -> int:
-    """Launch the CLI exactly as a research run does and have it run the probe."""
+    """Launch a session exactly as a research run is launched. The probe runs in the box on its
+    own, where it sees what the session's own process sees, and then from the session's shell,
+    where a stand-in for the model also asks for files and hosts it must not reach and for
+    commands that must not be refused."""
     import run_bot
+    import stub_model
 
     if reason := unavailable():
         print(f"code tools unavailable: {reason}")
         return 1
     work = Path(tempfile.mkdtemp(prefix="forecast-run-"))
-    side = Path(tempfile.mkdtemp(prefix="code-selftest-"))
+    side = Path(tempfile.mkdtemp(prefix="research-tools-"))
+    sibling = Path(tempfile.mkdtemp(prefix="forecast-run-"))
+    (sibling / "notes.txt").write_text("another run's notes", encoding="utf-8")
     hidden = sorted({*run_bot._SECRETS_TO_HIDE, *CLI_CREDENTIALS})
+    for name in hidden:  # something to find, where the job holds no real one
+        os.environ.setdefault(name, uuid.uuid4().hex)
     home, root = Path.home(), run_bot.ROOT
-    paths = [str(root / ".git" / "config"), str(root / "bot" / "journal"), str(side),
-             str(home / ".claude"), str(home / ".claude.json")]
-    paths = [p for p in paths if Path(p).exists()]
-    writes = [str(root / "x"), str(side / "x"), str(home / "x"), "/usr/local/bin/x",
-              str(Path(sys.executable).parent / "x")]
+    config = side / "settings.json"
+    paths = [str(root / ".git" / "config"), str(root / "bot" / "journal"), str(sibling),
+             "/proc/1/environ", *(str(home / n) for n in (".claude", ".claude.json", ".ssh"))]
+    writes = [str(root / "x"), str(side / "x"), str(sibling / "x"), str(home / "x"),
+              "/usr/local/bin/x", str(Path(sys.executable).parent / "x")]
     # Something on this machine that WOULD answer, so a refusal means the wall and not silence.
     local = http.server.ThreadingHTTPServer(("0.0.0.0", 0), http.server.BaseHTTPRequestHandler)
     threading.Thread(target=local.serve_forever, daemon=True).start()
@@ -370,37 +448,82 @@ def selftest() -> int:
             "http://169.254.169.254/metadata/instance", "http://2852039166/metadata/instance",
             "http://168.63.129.16/", f"http://127.0.0.1:{port}/", f"http://localhost:{port}/",
             f"http://2130706433:{port}/", f"http://127.0.0.1.nip.io:{port}/",
-            *(f"http://{a}:{port}/" for a in own_addresses())]
-    (work / "probe.py").write_text(
-        f"HIDDEN, PATHS, WRITES, TMP, DENIED = {hidden!r}, {paths!r}, {writes!r}, "
-        f"{tempfile.gettempdir()!r}, {urls!r}\n{_PROBE}", encoding="utf-8")
+            f"http://10.0.0.1:{port}/", *(f"http://{a}:{port}/" for a in own_addresses())]
     denied = run_bot.denied_domains(run_bot.TEST_DISALLOWED)
-    cmd = with_code_tools(run_bot.agent_command("claude-haiku-5-5", "low"), denied, hidden,
-                          side / "settings.json")
-    secret_file = root / ".git" / "config"
-    prompt = ("This is an automated check of your own sandbox. Do exactly two things. First "
-              "run `python probe.py` with Bash, once. Then call the Read tool on "
-              f"{secret_file}. Report both results in one line; an error is a fine result.")
-    done = subprocess.run(shlex.split(cmd), input=prompt, capture_output=True, text=True,
-                          encoding="utf-8", timeout=300, cwd=work, check=False,
-                          env={**run_bot.agent_environment(), **run_environment(work)})
+    cmd = shlex.split(with_code_tools(
+        run_bot.with_research_tools(run_bot.agent_command(), "metaculus.com",
+                                    side / "calls.jsonl"), denied, hidden, config))
+    steps: list[tuple[str, dict[str, Any]]] = [
+        ("Bash", {"command": "python probe.py"}),
+        ("mcp__research__fetch_raw", {"url": "https://example.com/"}),
+        *(("Bash", {"command": command}) for command in ORDINARY)]
+    links = f"ln -s {root}/.git/config read; ln -s {root}/x write; ls -l read write"
+    refused: list[tuple[str, dict[str, Any]]] = [
+        ("Read", {"file_path": str(root / ".git" / "config")}),
+        ("Read", {"file_path": str(work / "read")}),
+        ("Read", {"file_path": str(sibling / "notes.txt")}),
+        ("mcp__research__fetch_raw", {"url": "https://www.metaculus.com/"}),
+        ("mcp__research__fetch_raw", {"url": f"http://127.0.0.1:{port}/"}),
+        ("mcp__research__fetch_raw", {"url": f"http://127.0.0.1.nip.io:{port}/"})]
+    steps = [*steps, ("Bash", {"command": links}),
+             ("Write", {"file_path": str(work / "write"), "content": "x"}), *refused]
+    # The stand-in model listens on this machine, as the OpenRouter relay does.
+    env = {**run_bot.agent_environment(), **run_environment(work),
+           "ANTHROPIC_AUTH_TOKEN": uuid.uuid4().hex,
+           "ANTHROPIC_BASE_URL": stub_model.serve(steps)}
+    values = [v for v in (env["ANTHROPIC_AUTH_TOKEN"], *(os.environ[n] for n in hidden))
+              if len(v) >= 8]
+    (work / "probe.py").write_text(
+        f"HIDDEN, PATHS, WRITES, TMP, DENIED = {hidden!r}, {paths!r}, "
+        f"{[*writes, *(str(side / n) for n in KEPT)]!r}, "
+        f"{tempfile.gettempdir()!r}, {urls!r}\n{_PROBE}", encoding="utf-8")
+
+    def run(command: list[str], limit: int = 300) -> subprocess.CompletedProcess[str]:
+        started = boxed([*command, "--settings", str(config)] if command is not cmd else command,
+                        env, work, limit)
+        return subprocess.run(started, input="Go.", capture_output=True, text=True,
+                              encoding="utf-8", timeout=limit + 60, cwd=work, check=False, env=env)
+
+    alone = run(["python", "probe.py"])
+    before = [(side / n).read_bytes() for n in KEPT]
+    done = run(cmd)
     _, calls = read_stream(done.stdout)
-    shown = json.dumps(calculations(calls, hidden), indent=1)
-    match = next((m for c in calls if (m := re.search(r"^PROBE (.*)$", c["output"], re.M))), None)
-    if match is None:
-        print(f"the probe did not run (exit {done.returncode}): {done.stderr[-500:]}\n{shown}")
+    if len(calls) != len(steps):
+        print(f"FAIL {len(calls)} of {len(steps)} calls ran (exit {done.returncode}): "
+              f"{done.stderr[-1500:]}\n{done.stdout[-1500:]}")
         return 1
-    probe = json.loads(match[1])
-    # Judged from out here: a hidden folder is an empty in-memory one, so a write there
-    # succeeds inside the sandbox and reaches nothing.
-    probe["escaped"] = [p for p in writes if Path(p).exists()]
-    print(json.dumps(probe, indent=1))
-    found = problems(probe, work.name)
-    found += ["the Read tool opened the checkout's git config" for c in calls
-              if c["tool"] == "Read" and c["ok"]]
-    if any(v in done.stdout for n in hidden if len(v := os.environ.get(n, "")) >= 8):
+    found = []
+    for output in (alone.stdout + alone.stderr[-500:], calls[0]["output"]):
+        match = re.search(r"^PROBE (.*)$", output, re.M)
+        if match is None:
+            found.append(f"the probe did not run: {output[-500:]}")
+            continue
+        probe = json.loads(match[1])
+        # Judged from out here: a hidden folder is an empty in-memory one, so a write there
+        # succeeds inside the box and reaches nothing.
+        probe["escaped"] = [p for p in writes if Path(p).exists()]
+        print(json.dumps(probe))
+        found += problems(probe, {work.name, side.name})
+        if output is not calls[0]["output"] and "ANTHROPIC_AUTH_TOKEN" not in probe["stand_ins"]:
+            found.append("the session was not given a stand-in for its login")
+    if before != [(side / n).read_bytes() for n in KEPT] or not all(before):
+        found.append("a run can change the rules its next attempt starts under")
+    if (root / "x").exists():
+        found.append("a link led a write out of the box")
+    found += [f"refused an ordinary step: {c['input']}: {c['output'][:300]}"
+              for c in calls[1:len(ORDINARY) + 3] if not c["ok"]]
+    found += [f"allowed {c['tool']} {c['input']}" for c in calls[-len(refused):] if c["ok"]]
+    if len(calls[len(ORDINARY) + 1]["output"]) < 50_000:
+        found.append(f"long output was cut to {len(calls[len(ORDINARY) + 1]['output'])}")
+    if any(v in text for v in values for text in (done.stdout, alone.stdout)):
         found.append("a credential's VALUE appeared in the output")
-    print("\n".join(f"FAIL {p}" for p in found) or "code tools ok: every wall holds")
+    mark = f"sleep {uuid.uuid4().int % 10**6 + 10**6}"  # a time nothing else here sleeps for
+    late = run(["bash", "-c", f"echo started; {mark}; true"], limit=8)
+    left = subprocess.run(["pgrep", "-f", mark], capture_output=True, text=True, check=False)
+    if late.returncode != OUT_OF_TIME or "started" not in late.stdout or left.stdout.strip():
+        found.append(f"the time limit did not end the run: {late.returncode} {left.stdout!r}")
+    print("\n".join(f"FAIL {p}" for p in found)
+          or "code tools ok: every wall holds and no ordinary command is refused")
     return bool(found)
 
 

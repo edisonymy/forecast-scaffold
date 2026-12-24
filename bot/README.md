@@ -87,22 +87,30 @@ it may not fetch raw either. Each call is counted in the trace (`usage.fetch_raw
 
 With `--code-tools` a run also gets Bash, Write and Edit, with Python, the usual data packages
 (`bot/code-requirements.txt`) and the open internet: the harness the skill has in Claude Code,
-so a run can download a whole series and compute on it. Commands run inside Claude Code's own
-sandbox (`bot/code_tools.py` writes its settings), because a run reads pages written by
-strangers and a page can try to steer the code it writes. From inside, a command cannot see:
+so a run can download a whole series and compute on it. A run reads pages written by strangers,
+and a page can try to steer the code it writes, so the whole session runs in a box: Anthropic's
+sandbox runtime, started by `bot/box/box.mjs` under rules from `bot/code_tools.py`. Not in the box:
 
-- any credential: the job's environment, the checkout (and its git token), the CLI's login;
-- the bot's journal, or the files of the question's other runs (each has its own directory);
+- the model login. The session holds a stand-in; the real one is swapped in outside, only on
+  requests to `api.anthropic.com` (or, on OpenRouter, to the relay on this machine);
+- every other credential, the checkout, the bot's journal, the files of the question's other runs;
 - this machine's own services and its cloud host's;
 - `metaculus.com` in a test (dry) run, or the whole blind list in a blind one. A live run may
   read Metaculus; its brief says another forecast is evidence, not an answer to defer to.
 
-It needs Linux with bubblewrap and socat; `.github/actions/code-sandbox` sets up a runner.
-Without them, or if the CLI cannot start its sandbox, the run keeps its read-only tools and
+A steered run can still waste the model allowance while it lasts. It cannot take anything away.
+The box's packages (`bot/box/package-lock.json`) and the runs' Python packages
+(`bot/code-requirements.txt`, built from `.in`) are locked by hash, and the bot's own Python never
+loads the latter.
+
+It needs Linux with bubblewrap, socat, ripgrep and node; `.github/actions/code-sandbox` sets up a
+runner. Without them, or if the box does not start, the run keeps its read-only tools and
 an ops alert says so: there is no unsandboxed fallback, and no forecast is lost. The trace
 counts commands (`usage.bash`, `bash_failed`) and keeps the code and its output, clipped
-(`calculations`). `python bot/code_tools.py --selftest` tries every wall from the inside with
-one small model call; `bot-test.yml` runs it before each subscription test.
+(`calculations`). A command the CLI would ask about is approved automatically: nobody is there
+to answer, and the sandbox, not the question, is the wall. `python bot/code_tools.py --selftest`
+tries every wall from the inside and checks that ordinary commands are not refused. A stand-in
+plays the model (`bot/stub_model.py`), so it needs no login; CI and `bot-test.yml` run it.
 
 ## Tiers and pooling
 

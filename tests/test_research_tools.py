@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import json
 import subprocess
 import sys
 import threading
 import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import quote, urlunsplit
 from typing import Any
 
 import pytest
@@ -376,3 +379,27 @@ def test_initialize_with_malformed_params_still_answers() -> None:
     reply = rt.handle_message({"jsonrpc": "2.0", "id": 1, "method": "initialize",
                                "params": ["not", "an", "object"]}, srv)
     assert reply is not None and reply["result"]["protocolVersion"] == rt.PROTOCOL_FALLBACK
+
+
+def test_inside_the_box_the_proxy_looks_names_up_and_the_deny_list_still_holds(monkeypatch):
+    seen = {}
+
+    def exchange(conn, target, headers):
+        seen.update(host=(conn.host, conn.port), target=target, headers=headers,
+                    tunnel=getattr(conn, "_tunnel_host", None))
+        return 200, {"content-type": "text/plain"}, b"hello"
+
+    word = uuid.uuid4().hex + "/"
+    proxy = urlunsplit(("http", f"srt:{quote(word, safe='')}@localhost:3128", "", "", ""))
+    monkeypatch.setenv("HTTPS_PROXY", proxy)
+    monkeypatch.setattr(rt, "_exchange", exchange)
+    net = rt.Net(None, rt._send_by_proxy)
+    assert "hello" in rt.fetch_raw("https://a.org/x", net=net)
+    assert seen["host"] == ("localhost", 3128) and seen["tunnel"] == "a.org"
+    assert "Proxy-Authorization" not in seen["headers"]  # that is for the proxy, not the site
+    rt.fetch_raw("http://a.org/x", net=net)
+    assert seen["target"] == "http://a.org:80/x"
+    assert seen["headers"]["Proxy-Authorization"] == (
+        "Basic " + base64.b64encode(f"srt:{word}".encode()).decode())
+    with pytest.raises(rt.ToolError, match="deny-list"):
+        rt.fetch_raw("https://www.metaculus.com/", deny=("metaculus.com",), net=net)
