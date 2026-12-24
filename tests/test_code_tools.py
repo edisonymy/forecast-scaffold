@@ -95,6 +95,19 @@ def test_a_late_background_turn_does_not_replace_the_answer():
     assert json.loads(code_tools.read_stream(stream(*EVENTS, failed))[0])["is_error"]
 
 
+def test_odd_line_breaks_copied_from_a_page_do_not_split_an_event():
+    # The CLI writes these three raw inside its JSON, and str.splitlines() breaks at each: a
+    # page's text would lose that call from the trace, and in the answer the whole run.
+    odd = "a\u2028b\u2029c\u0085d"
+    answer = {"type": "result", "result": f"{odd}\n{ANSWER}"}
+    events = [use("a", "Bash", command="cat page"), got("a", odd), answer]
+    out = "\n".join(json.dumps(e, ensure_ascii=False) for e in events)
+    for text in (out, out.replace("\n", "\r\n")):
+        envelope, calls = code_tools.read_stream(text)
+        assert json.loads(envelope)["result"] == f"{odd}\n{ANSWER}"
+        assert calls[0]["ok"] and calls[0]["output"] == odd
+
+
 def test_output_without_a_result_is_passed_through_for_the_error_message():
     assert code_tools.read_stream("Error: bad flag")[0] == "Error: bad flag"
 
