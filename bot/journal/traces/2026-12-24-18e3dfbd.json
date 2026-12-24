@@ -1,0 +1,297 @@
+{
+ "record_id": "2026-12-24-18e3dfbd",
+ "question": "Will Maariv publish a Lazar Research Knesset seat projection from December 26, 2026 through January 6, 2027?",
+ "question_id": 47499,
+ "url": "https://www.metaculus.com/questions/47253/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-24T18:03:20+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(angles=P,P,P)",
+ "cost_usd": 3.5585,
+ "pools": {
+  "pooled_runs": 0.2467080425607724,
+  "phase1": 0.2467080425607724,
+  "spread_phase1": 0.12
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-24T18:03:20+00:00",
+  "values_sha256": "2bb6ae2bde6c9d01a34d680697e8d92fd84d4ea2668293701240d3d8f994e9ee",
+  "spot_scoring_time": "2026-12-24T21:00:00+00:00",
+  "project_ids": [
+   33121
+  ]
+ },
+ "submitted": {
+  "probability": 0.2467080425607724
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.3266,
+   "seconds": 135.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "curl -sL -A \"Mozilla/5.0\" \"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=opinion+polling+next+Israeli+legislative+election+Lazar+Maariv&format=json&srsort=last_edit_desc\" | head -c 5000; curl -sL -A \"Mozilla/5.0\" \"https://www.maariv.co.il/news/politics\" | head -c 1500",
+     "output": "{\"batchcomplete\":\"\",\"query\":{\"searchinfo\":{\"totalhits\":5,\"suggestion\":\"opinion polling next israeli legislative election lamar maarif\",\"suggestionsnippet\":\"opinion polling next israeli legislative election <em>lamar maarif</em>\"},\"search\":[{\"ns\":0,\"title\":\"2026 Israeli legislative election campaign\",\"pageid\":84470016,\"size\":144451,\"wordcount\":13825,\"snippet\":\"article details the campaign ahead of the 2026 <span class=\\\"searchmatch\\\">Israeli</span> <span class=\\\"searchmatch\\\">legislative</span> <span class=\\\"searchmatch\\\">election</span>, which took place in <span class=\\\"searchmatch\\\">Israel</span> on 27 October 2026. As the campaign officially\",\"timestamp\":\"2026-12-23T00:32:43Z\"},{\"ns\":0,\"title\":\"2026 Israeli legislative election\",\"pageid\":71244652,\"size\":160963,\"wordcount\":11130,\"sn [..]"
+    },
+    {
+     "ok": true,
+     "code": "for t in \"Opinion_polling_for_the_next_Israeli_legislative_election\" \"Next_Israeli_legislative_election\" \"Opinion_polling_for_the_2030_Israeli_legislative_election\"; do echo \"== $t\"; curl -sL -A \"Mozilla/5.0\" \"https://en.wikipedia.org/w/index.php?title=$t&action=raw\" | head -c 15000; done; echo; curl -sL -A \"Mozilla/5.0\" \"https://www.maariv.co.il/news/politics\" | grep -o 'סקר[^\"<]\\{0,150\\}' | sort -u | head -40",
+     "output": "== Opinion_polling_for_the_next_Israeli_legislative_election\n#REDIRECT [[Next Israeli legislative election#Opinion polls]]\n[[Category:Opinion polling for future elections|Israel]]== Next_Israeli_legislative_election\n{{short description|none}}\n{{pp|small=yes}} \n{{Use dmy dates|date=December 2026}}\n{{Infobox legislative election\n| country = Israel\n| previous_election = [[2026 Israeli legislative election|2026]]\n| next_election = \n| election_date = By 29 October 2030\n| seats_for_election = All 120 seats in the [[Knesset]]\n| majority_seats = 61\n| turnout = \n| ongoing = yes\n| party1 = Likud\n| leader1 = [[Benjamin Netanyahu]]\n| percentage1 = \n| seats1 = \n| current_seats1 = 27\n| last_election1 = 27\n| party2 = [[Yashar (political party)|Yashar]]\n| leader2 = [[Gadi Eisenkot]]\n| percentage2 = \n [..]"
+    },
+    {
+     "ok": false,
+     "code": "curl -sL -A \"Mozilla/5.0\" \"https://en.wikipedia.org/w/index.php?title=Next_Israeli_legislative_election&action=raw\" > w.txt; grep -n -i \"opinion poll\" w.txt; awk '/==.*[Oo]pinion poll/{f=1} f' w.txt | head -c 15000; echo; echo =====HE; curl -sL -A \"Mozilla/5.0\" \"https://he.wikipedia.org/w/api.php?action=query&list=search&srsearch=סקרים+הבחירות+לכנסת+העשרים+ושבע&format=json\" | python3 -c \"import json,sys;[print(x['title'],x['timestamp']) for x in json.load(sys.stdin)['query']['search']]\"",
+     "output": "Exit code 1\n86:| opinion_polls = Opinion polling for the next Israeli legislative election\n271:==Opinion polls==\n375:{{Opinion polling for Israeli elections}}\n376:{{Future opinion polling}}\n==Opinion polls==\nPolls are listed in reverse chronological order and using the dates when the survey fieldwork was done, as opposed to the date of publication. Where the fieldwork dates are unknown, the date of publication is given instead.\n\nThe parties which hold Knesset seats are listed in descending order by the number of seats they received in the 2026 election: [[Likud]], [[Yashar (political party)|Yashar]], [[B'Yachad]] ([[Yesh Atid]] and [[Bennett 2026]] are counted separately, with five and seven seats respectively), the [[Joint List]], [[The Democrats (Israel)|The Democrats]], [[Ra'am]],  [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -sL -A \"Mozilla/5.0\" \"https://en.wikipedia.org/w/index.php?title=2022%E2%80%932023_opinion_polling_for_the_2026_Israeli_legislative_election&action=raw\" > a.txt; grep -n -A4 -i \"Opdrts\" a.txt | grep -iE \"opdrts|maariv|Panel|Lazar\" | tail -90\ncurl -sL -A \"Mozilla/5.0\" \"https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2022_Israeli_legislative_election&action=raw\" > b.txt; grep -n -A4 -i \"Opdrts\" b.txt | grep -iE -B2 \"maariv\" | tail -40",
+     "output": "1308:| {{Opdrts|11|12|Jun|2023}}\n1327:|rowspan=2 {{Opdrts||11|Jun|2023}}\n1362:| {{Opdrts||8|Jun|2023}}\n1382:| {{Opdrts|7|8|Jun|2023}}\n1383-| style=\"background:lightpink\" |Panels Politics\n1384-|''[[Maariv (newspaper)|Maariv]]''<ref name=\"MaarivJune08\">{{Cite news |author=Moshe Cohen |title=סקר מעריב: המחנה הממלכתי עדיין בצמרת, ומה מצבן של הליכוד ויש עתיד?|url=https://www.maariv.co.il/news/politics/Article-1013759 |access-date=9 June 2023 |date=9 June 2023 |website=Maariv |language=he-IL}}</ref>\n1401:| {{Opdrts||1|Jun|2023}}\n1420:| rowspan=2 {{Opdrts|31|1|Jun|2023}}\n1421-| rowspan=\"2\" style=\"background:lightpink\" |Panels Politics\n1422-| rowspan=\"2\" |''[[Maariv (newspaper)|Maariv]]''<ref name=\"MaarivJune02\">{{Cite news |author=Moshe Cohen |title=סקר מעריב: גנץ שוב פותח פער על נתניהו, שממ [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8ddwjfdx; for u in \"https://www.maariv.co.il/news/politics/article-1396982\" \"https://www.maariv.co.il/news/elections-2026\"; do echo \"== $u\"; curl -sL -A \"Mozilla/5.0\" \"$u\" | python3 -I -c \"\nimport sys;from bs4 import BeautifulSoup as B\ns=B(sys.stdin.read(),'lxml');[x.decompose() for x in s(['script','style'])]\nprint(s.get_text(' ',strip=True)[:6000])\"; done\nfor u in \"https://www.maariv.co.il/rss/rsschadashot\" \"https://www.maariv.co.il/Rss/RssFeedsPolitiMedini\" \"https://www.maariv.co.il/Rss/RssChadashot\"; do echo \"== $u\"; curl -sL -A \"Mozilla/5.0\" \"$u\" | grep -o '<title>[^/]*' | grep סקר | head; done\nsed -n 2363,2384p a.txt; sed -n 2326,2345p a.txt",
+     "output": "== https://www.maariv.co.il/news/politics/article-1396982\nסקר מנדטים: לו הבחירות היו נערכות היום - אלו היו התוצאות | חדשות מעריב חדשות פוליטי מדיני הנבחרת כלכלה ספורט תרבות רכילות בריאות פלילים ומשפט תיירות רכב זמני כניסת שבת לרכישת מנוי חדשות מבזקים פוליטי מדיני צבא וביטחון פלילים ומשפט חדשות בארץ חדשות בעולם בין החדשות חינוך איכות הסביבה בריאות פוליטי מדיני הנבחרת בן כספית מתי טוכפלד אבי בניהו אלון בן דוד רון קופמן שלמה מעוז רון מיברג נתן זהבי מיקי לוין מאיר עוזיאל כלכלה כלכלה בארץ הלאונג' עסקים בעולם רכב נדל\"ן צרכנות מט\"ח ספורט כדורגל ישראלי כדורגל עולמי כדורסל ישראלי כדורסל עולמי ענפים נוספים תוצאות ספורט תקצירי ספורט רכילות חדשות סלבס נתפסו בעדשה סטייל הכי חמים אופנה TMF הישרדות המירוץ למיליון ALLSTARS האח הגדול תרבות טלוויזיה מוזיקה קולנוע ספרות אמנות ובמה יהדות פרשת השבוע חגי י [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8ddwjfdx; cat > x.py <<'E'\nimport sys,re\nfrom bs4 import BeautifulSoup as B\ns=B(sys.stdin.read(),'lxml');[x.decompose() for x in s(['script','style'])]\nt=s.get_text(' ',strip=True);i=t.find('חדשות מהארץ והעולם >');print(t[max(i,0):max(i,0)+5000])\nE\nfor u in \"https://www.maariv.co.il/news/politics/article-1399915\" \"https://rotter.net/forum/scoops1/976648.shtml\"; do echo \"== $u\"; curl -sL -A \"Mozilla/5.0\" \"$u\" | python3 -I x.py; done\nfor p in \"tags/סקר-מנדטים\" \"tags/סקר\" \"tags/סקר-מעריב\" \"tags/מנחם-לזר\"; do echo \"== $p\"; curl -sL -A \"Mozilla/5.0\" \"https://www.maariv.co.il/$p\" | python3 -I x.py | head -c 2500; done\nfor t in \"Special:Search\"; do :; done\ncurl -sL -A \"Mozilla/5.0\" \"https://www.maariv.co.il/news/elections-2026\" | grep -oE '.{300}הציבור אמר את דברו.{100}' | head -c 1500",
+     "output": "== https://www.maariv.co.il/news/politics/article-1399915\nחדשות מהארץ והעולם > פוליטי-מדיני סערת חסימות הכבישים בהפגנות נגד ממשלת איזנקוט: הציבור אמר את דברו | סקר \"מעריב\" רוב הציבור תומך בחסימות כבישים, כחלק ממחאה פוליטית, כך עולה מסקר \"מעריב\" שנערך ע\"י ד”ר מנחם לזר, בשיתוף Panel4ALL. קיים גם רוב בנושא ועדת החקירה הממלכתית לטבח ה-7 באוקטובר, אך מחלוקת כבדה בנושא אחר משה כהן 09:32 | 18/12/2026 הוספה למקורות המועדפים עקבו אחרינו הפגנת הימין בקפלן | צילום: אבשלום ששוני מהפילוח עולה כי 68% ממצביעי גוש הימין תומכים בחסימות כבישים, לעומת 50% ממצביעי קואליציית גדי איזנקוט. לעומתם, על רקע אירועי האלימות שהופנו כלפי אזרחים ערבים, 61% ממצביעי המפלגות הערביות מתנגדים לחסימות כבישים. עוד עולה מסקר “מעריב” כי 53% מהציבור תומכים במחאת הימין (רובם בתנאי שאינה אלימה), 38% מתנגדים ו־9% אינם יודעים. ע [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8ddwjfdx; grep -n -i \"maariv\" b.txt | tail -25 | cut -c1-400; echo; grep -c . b.txt\ngrep -n \"Opdrts.*202[12]\" b.txt | tail -45 | cut -c1-90\nfor p in \"סקר-מעריב\" \"סקר-מנדטים\" \"סקר\"; do echo \"== $p\"; curl -sL -A \"Mozilla/5.0\" \"https://www.maariv.co.il/tags/$p\" | python3 -I -c \"\nimport sys;from bs4 import BeautifulSoup as B\ns=B(sys.stdin.read(),'lxml')\nfor a in s.select('article')[:25]:print(a.get_text(' | ',strip=True)[:220])\"; done",
+     "output": "1194:|[[Maariv]]<ref>{{cite web |title=עם סגירת הרשימות: גוש נתניהו נחלש, העבודה מתחזקת סקר מנדטים |url=https://www.maariv.co.il/elections-2022/Article-946174 |website=Maariv |date=16 September 2022|accessdate=17 September 2022}}</ref>\n1393:|''[[Maariv (newspaper)|Maariv]]''<ref name=\":11\" />\n1434:|''[[Maariv (newspaper)|Maariv]]''<ref name=\":11\">{{Cite web |title=סקר מעריב: הליכוד מתחזק, האם נתניהו קרוב להרכבת ממשלה? |url=https://www.maariv.co.il/elections-2022/Article-943050 |access-date=2 September 2022 |website=Maariv}}</ref>\n1491:|103fm<ref>{{Cite web |title=סקר 103fm: איחוד סמוטריץ' ובן גביר – 12 מנדטים |url=https://103fm.maariv.co.il/programs/media.aspx?ZrqvnVq=ILKGJL&c41t4nzVQ=GJL |access-date=29 August 2022 |website=103FM – האזנה לרדיו און ליין |language=he}}</ref>\n1553:|''[[ [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 32,
+    "input": 20,
+    "cache_read": 564103,
+    "cache_write": 108503,
+    "cache_write_1h": 108503,
+    "output": 7581,
+    "thinking": 1277,
+    "web_search": 16,
+    "cost_usd_envelope": 1.326566,
+    "duration_api_ms": 196688,
+    "refused": 0,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 6,
+    "bash_failed": 1
+   },
+   "estimate": 0.25,
+   "reasoning": "Status quo: since the Oct 27 election Maariv/Lazar has resumed weekly Friday polls (Dec 11 and Dec 18), but both were issue/approval only. I read the Dec 18 Maariv article and JPost's Dec 11 write-up and neither has a seat table. Maariv's own 'seat poll' tag shows no Lazar projection after Oct 23; its Dec 9 seat story was Amit Segal's Kantar poll. History: after the Nov 2022 election Maariv seat polls appeared Dec 23, Jan 27, Feb 24, and only became near-weekly in March 2023; after the 2021 election the first one found was April 2022. The window has only one normal Friday slot (Jan 1). For YES: weekly fieldwork is already running, the minority government is fragile, protests are large, seat polls were Maariv's flagship product and other pollsters have resumed. I put the chance that seats have resumed by Jan 1 at about one third, with some chance that particular week omits them. No Dec 25 poll was visible at research time. No human prediction market found (harness search of Polymarket/Manifold plus one web search covering Kalshi).",
+   "sources": [
+    "https://www.maariv.co.il/news/politics/article-1399915",
+    "https://www.maariv.co.il/news/politics/article-1396982",
+    "https://www.maariv.co.il/tags/סקר-מעריב",
+    "https://www.maariv.co.il/tags/סקר-מנדטים",
+    "https://www.maariv.co.il/news/politics",
+    "https://www.maariv.co.il/news/elections-2026",
+    "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917854",
+    "https://www.yahoo.com/news/politics/articles/anti-government-protests-may-backfiring-001836901.html",
+    "https://www.theyeshivaworld.com/news/israel-news/2638686/new-poll-53-back-protests-against-eisenkot-60-support-state-inquiry-into-october-7.html",
+    "https://www.israelnationalnews.com/news/438989",
+    "https://israelielections.com/2026/polls/",
+    "https://en.wikipedia.org/wiki/Next_Israeli_legislative_election",
+    "https://en.wikipedia.org/wiki/2022–2023_opinion_polling_for_the_2026_Israeli_legislative_election",
+    "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2022_Israeli_legislative_election"
+   ],
+   "reference_class": "Fridays in the first ~2-4 months after an Israeli election on which Maariv published a seat projection (2022-23 and 2021 cycles)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0908,
+   "seconds": 122.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat /tmp/forecast-run-cuhh321h/skills/forecast/references/research.md | head -120; curl -sL -m 30 https://israelielections.com/2026/polls/ | sed 's/<[^>]*>/ /g' | grep -v '^\\s*$' | head -200",
+     "output": "<persisted-output>\nOutput too large (104.9KB). Full output saved to: /tmp/forecast-run-cuhh321h/.claude-config/projects/-tmp-forecast-run-cuhh321h/1c4b6c61-b80a-4ee1-b194-8f71e5e7fdf8/tool-results/bll19xnv2.txt\n\nPreview (first 2KB):\n# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance. Use whatever search and fetch tools the host agent\nhas — native web search beats bespoke retrieval pipelines. This file is about *how* to hunt, not\nwhich tool.\n\n## Hunt for the RIGHT information\n\nBefore searching, write down: **what evidence would most change my estimate?** Search for that\nfirst — not for general background. Typical decisive evidence: the  [..]"
+    },
+    {
+     "ok": true,
+     "code": "F=$(ls /tmp/forecast-run-cuhh321h/.claude-config/projects/-tmp-forecast-run-cuhh321h/*/tool-results/bll19xnv2.txt); grep -n -i \"lazar\\|maariv\\|updated\\|Dec\" $F | head -40; wc $F; sed -n 60,140p $F | cut -c1-400",
+     "output": "<persisted-output>\nOutput too large (102KB). Full output saved to: /tmp/forecast-run-cuhh321h/.claude-config/projects/-tmp-forecast-run-cuhh321h/1c4b6c61-b80a-4ee1-b194-8f71e5e7fdf8/tool-results/bv2uzfghq.txt\n\nPreview (first 2KB):\n11:first — not for general background. Typical decisive evidence: the current official status of the\n26:  memory. Fetch the actual page when the claim is decisive; don't trust snippets.\n41:- **Deciding-body calendar**: term dates, recesses, scheduled sessions, bulletin cadence. Record a\n76:            Ballot  Parties  Polls  Results  Government  News  Social  Interviews  Ads  Statements  Stats    Government: 14 days  Sworn in Thursday, 10 December 2026             2026 Election      Polls  Polling for this election is closed: Israeli law bars publishing poll [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-cuhh321h; mkdir -p dl; UA=\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36\"\nfor u in https://www.maariv.co.il/news/politics https://www.maariv.co.il/tags/סקר https://www.maariv.co.il/tags/סקר-מנדטים https://www.maariv.co.il/Rss/RssFeedsPolitics \"https://he.wikipedia.org/wiki/סקרי_דעת_קהל_לקראת_הבחירות_לכנסת_העשרים_ושמונה\"; do n=$(echo $u|md5sum|cut -c1-6); curl -sL -m 30 -A \"$UA\" \"$u\" -o dl/$n -w \"$n %{http_code} %{size_download} $u\\n\"; grep -o 'סקר[^<\"]\\{0,120\\}' dl/$n | sort -u | head -30; done",
+     "output": "f875e0 200 172397 https://www.maariv.co.il/news/politics\n52ab29 200 156504 https://www.maariv.co.il/tags/סקר\nסקר\nסקר &quot;מעריב&quot; - כמה זמן תחזיק ממשלת לפיד-בנט? (צילום: מעריב אונליין)\nסקר - מעריב עם מגוון רחב של חדשות, מאמרים ותמונות אחרונות על סקר באתר החדשות המוביל בישראל\nסקר - מעריב עם מגוון רחב של חדשות, מאמרים ותמונות אחרונות על סקר באתר החדשות המוביל בישראל\\\nסקר \\\\\\\nסקר הוא שיטת מחקר שנועדה לאסוף נתונים או לבחון דעות ועמדות של אוכלוסייה מסוימת, על ידי שאילת שאלות מובנות מראש למדגם מייצג \nסקר מגלה על בוחרי גוש השינוי | שמואל רוזנר\nסקר מגלה על בוחרי גוש השינוי | שמואל רוזנר\\\nסקר מנדטים: איזנקוט פותח מבערים - גוש נתניהו מתרסק\nסקר מנדטים: איזנקוט פותח מבערים - גוש נתניהו מתרסק\\\nסקר מנדטים: איזנקוט שומר על כוחו - וגוש נתניהו נשאר מאחור\nסקר מנדטים: איזנקוט שומר על כוחו - וגוש נת [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-cuhh321h; UA=\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36\"\ncat > p.py <<'E'\nimport sys,re,html\nt=open(sys.argv[1],encoding='utf8',errors='ignore').read()\nseen=set()\nfor m in re.finditer(r'article-(\\d{7})',t):\n    pass\nfrom bs4 import BeautifulSoup\ns=BeautifulSoup(t,'lxml')\nfor a in s.find_all('a',href=re.compile(r'article-\\d+')):\n    x=a.get_text(' ',strip=True); h=a['href']\n    if x and (h,x) not in seen:\n        seen.add((h,x)); print(h.split('/')[-1],x[:150])\nE\nfor f in 52ab29 b3677a; do echo == $f; python3 -I p.py dl/$f | sort -r | head -50; done\nfor t in \"מנחם-לזר\" \"לזר-מחקרים\" \"סקרים\" \"סקר-מעריב\" \"גדי-איזנקוט\"; do curl -sL -m 30 -A \"$UA\" \"https://www.maariv.co.il/tags/$t\" -o dl/x$t -w \"%{http_code} $t\\n\"; python3 -I p.py \"dl/x$t\" | sort -r | head -30; sleep 1; done\ngrep -o 'href=\"[^\"]*rchive[^\"]*\"' dl/f875e0 | sort -u",
+     "output": "== 52ab29\narticle-1397482 קודם כול בלי נתניהו: מה הסקר מגלה על בוחרי גוש השינוי | שמואל רוזנר 12/12/2026 | 14:52\narticle-1396361 לא סמוטריץ' ולא בן גביר: זה הגורם ש-41% מהישראלים היו מוציאים ראשון מהממשלה 08/12/2026 | 06:00\narticle-1394974 כמה תהיו מוכנים לשלם על סופגניית גורמה? הבינה המלאכותית כבר יודעת 03/12/2026 | 12:24\narticle-1390975 815 חברות בנייה קרסו השנה - אבל יש נקודת אור ל-2027 22/11/2026 | 12:04\narticle-1384350 המומחה מעריך מה יעשה טראמפ אם יפסיד בקונגרס - ואיראן במוקד 03/11/2026 | 12:28\narticle-1384229 מינה צמח מטילה פצצה וחושפת: \"זה היה מאורגן על ידי אנשי הליכוד - הם צלצלו להתנצל\" 03/11/2026 | 08:28\narticle-1383243 3 מכל 4 עוינים: הצונאמי המדיני השקט שמטלטל את היחסים עם איטליה 01/11/2026 | 06:00\narticle-1380189 הבורסה תחגוג, הציבור ישלם: המחיר הכלכלי המפלצתי של תיקו פול [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-cuhh321h; UA=\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36\"\nfor u in https://www.maariv.co.il/articlearchive/category/1/subcategory/1/year/2026 https://www.maariv.co.il/tags/סקר-מנדטים?page=2 https://www.maariv.co.il; do n=$(echo $u|md5sum|cut -c1-6); curl -sL -m 30 -A \"$UA\" \"$u\" -o dl/$n -w \"$n %{http_code} %{size_download} $u\\n\"; python3 -I p.py dl/$n | grep -i \"סקר\\|מנדט\" ; done\ncurl -s -m 30 \"https://en.wikipedia.org/w/index.php?title=2022%E2%80%932023_opinion_polling_for_the_2026_Israeli_legislative_election&action=raw\" | grep -i -n \"maariv\" | cut -c1-250 | tail -60",
+     "output": "e7341e 200 197267 https://www.maariv.co.il/articlearchive/category/1/subcategory/1/year/2026\narticle-1315925 מחר ב\"מעריב\": סקר מנדטים דרמטי - ומה חושבים מצביעי איזנקוט על בנט\narticle-1279085 הרבה יותר מהפעם שעברה: מספר המנדטים הצפוי של הרשימה המשותפת\nccbe17 200 157516 https://www.maariv.co.il/tags/סקר-מנדטים?page=2\narticle-1396982 סקר מנדטים: לו הבחירות היו נערכות היום - אלו היו התוצאות 09/12/2026 | 15:02\narticle-1382881 בזמן שהיה אסור לפרסם: הדרמה שהתרחשה בסקרים יומיים לפני הבחירות | שמואל רוזנר 31/10/2026 | 06:00\narticle-1380692 הסקרים האחרונים של ערוצי הטלוויזיה ומעריב: אלו התוצאות לבחירות 2026 של ישראל 25/10/2026 | 06:00\narticle-1380289 סקר מנדטים של מעריב: עופר וינטר בחוץ - וגוש נתניהו נכנס לצרות 23/10/2026 | 06:00\narticle-1380027 סקרי המנדטים: המפלגה שנמצאת במומנטום שיא ויכולה ל [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-cuhh321h; for p in \"Opinion_polling_for_the_2022_Israeli_legislative_election\" ; do curl -s -m 30 \"https://en.wikipedia.org/w/index.php?title=$p&action=raw\" -o dl/w22; wc -c dl/w22; grep -n -i \"maariv\\|103\" dl/w22 | cut -c1-330 | tail -30; done\ncurl -s -m 30 \"https://en.wikipedia.org/w/index.php?title=2022%E2%80%932023_opinion_polling_for_the_2026_Israeli_legislative_election&action=raw\" -o dl/w23; sed -n 2230,2460p dl/w23 | cut -c1-260 | grep -v '^|-\\|^|[0-9({]\\|^$' | head -120\ngrep -o 'article-14[0-9]\\{5\\}[^>]*>[^<]*סקר[^<]*' dl/8b4ba6 | head; grep -o '[^<>]\\{0,100\\}סקר[^<>]\\{0,100\\}' dl/8b4ba6 | sort -u | head -20",
+     "output": "262886 dl/w22\n913:|''[[Maariv (newspaper)|Maariv]]''<ref name=Maariv29Sep>{{Cite news |first=Arik|last=Bender |title=אין הכרעה: גוש נתניהו יורד ל־59, מתנגדיו עולים ל–57 {{!}} סקר מנדטים מעריב |url=https://www.maariv.co.il/elections-2022/Article-949083 |date=2022-09-30 |access-date=2022-10-01 |website=Maariv |language=he}}</ref>\n1033:|[[Maariv (newspaper)|Maariv]]<ref>{{Cite web |title=סקר מעריב: גוש נתניהו מתחזק, אך התיקו בין הגושים נמשך |url=https://www.maariv.co.il/elections-2022/Article-947854 |access-date=2022-09-28 |website=www.maariv.co.il}}</ref>\n1194:|[[Maariv]]<ref>{{cite web |title=עם סגירת הרשימות: גוש נתניהו נחלש, העבודה מתחזקת סקר מנדטים |url=https://www.maariv.co.il/elections-2022/Article-946174 |website=Maariv |date=16 September 2022|accessdate=17 September 2022}}</ref> [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-cuhh321h; UA=\"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36\"\nfor a in 1396982 1396361 1397482; do curl -sL -m 30 -A \"$UA\" https://www.maariv.co.il/news/politics/article-$a -o dl/a$a; python3 -I - dl/a$a <<'E'\nimport sys\nfrom bs4 import BeautifulSoup\ns=BeautifulSoup(open(sys.argv[1]),'lxml')\nt=s.get_text(' ',strip=True); i=t.find('עקבו אחרינו'); print(t[max(0,i-500):i+2500]); print('---')\nE\ndone\nfor t in \"סקר-מעריב?page=2\" \"משה-כהן\" \"מנדטים\" \"סקר-בחירות\"; do curl -sL -m 30 -A \"$UA\" \"https://www.maariv.co.il/tags/$t\" -o dl/y -w \"%{http_code} $t\\n\"; python3 -I p.py dl/y | grep -E \"article-1(38[3-9]|39|40)\" | sort -r | head -30; sleep 1; done",
+     "output": " פתח תקווה עיתון דיגיטלי המקומון כרטיסים להופעות הצגות סטנד אפ הצגות ילדים זאפה הופעות הופעות בתל אביב מזג האוויר טכנולוגיה הורוסקופ תנאי שימוש מדיניות פרטיות מעריב > חדשות מהארץ והעולם > פוליטי-מדיני סקר מנדטים: לו הבחירות היו נערכות היום - אלו היו התוצאות יממה לפני השבעת ממשלת איזנקוט, סקר מנדטים מצביע על התחזקות גוש נתניהו ל-57 מנדטים, היחלשות גוש השינוי ל-44 וירידת יש עתיד מתחת לאחוז החסימה. כרבע ממצביעי גוש השינוי מתנגדים להקמת הממשלה מעריב אונליין 15:02 | 09/12/2026 הוספה למקורות המועדפים עקבו אחרינו ראש הממשלה בנימין נתניהו נגד ממשלת איזנקוט | צילום: דוברות הליכוד על פי הסקר, גוש נתניהו מתחזק מ-53 ל-57 מנדטים, בעוד גוש השינוי נחלש מ-48 ל-44 מנדטים. כוחן המצטבר של המפלגות הערביות נותר ללא שינוי ועומד על 19 מנדטים. למרות התחזקותו של גוש נתניהו, עדיין חסרים לו ארבעה מנדטים להשגת ר [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 28,
+    "input": 18,
+    "cache_read": 400154,
+    "cache_write": 90777,
+    "cache_write_1h": 90777,
+    "output": 7562,
+    "thinking": 1242,
+    "web_search": 11,
+    "cost_usd_envelope": 1.0907878,
+    "duration_api_ms": 144036,
+    "refused": 0,
+    "fetch_raw": 8,
+    "fetch_raw_text": 8,
+    "bash": 7
+   },
+   "estimate": 0.31,
+   "reasoning": "Maariv/Lazar resumed weekly Friday polls on Dec 11 and Dec 18, 2026, but both articles contained only attitudinal questions and no seat projection. I found no Lazar seat projection since the Oct 27 election; the Dec 9 seat poll on Maariv was Amit Segal's Kantar poll. After the Nov 2022 election Maariv seat polls were sparse (Dec 23, Jan 27, Feb 24, Mar 10) before becoming weekly, and none is listed from June 2021 until April 2022. The window has only one normal publication Friday (Jan 1). Upward pressure: weekly fieldwork is already running, seats were the staple question in 2023-26, the minority government is fragile, protests are large, and other pollsters are publishing seats. Downward: two straight omissions, Lazar's admitted election miss, and a shifting party lineup. No matching prediction market found (one web search plus the harness title search).",
+   "sources": [
+    "https://www.maariv.co.il/news/politics/article-1399915",
+    "https://www.maariv.co.il/news/politics/article-1397532",
+    "https://www.maariv.co.il/news/politics/article-1396982",
+    "https://www.maariv.co.il/news/elections-2026/article-1382520",
+    "https://www.maariv.co.il/tags/סקר-מעריב",
+    "https://www.maariv.co.il/tags/סקר-מנדטים",
+    "https://www.maariv.co.il/news/politics",
+    "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917854",
+    "https://www.jpost.com/israel-news/article-918628",
+    "https://www.jpost.com/israel-news/article-918936",
+    "https://en.wikipedia.org/wiki/Opinion_polling_for_the_next_Israeli_legislative_election",
+    "https://en.wikipedia.org/wiki/2022%E2%80%932023_opinion_polling_for_the_2026_Israeli_legislative_election",
+    "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2022_Israeli_legislative_election",
+    "https://israelielections.com/2026/polls/"
+   ],
+   "reference_class": "Fridays in the first ~3 months after an Israeli election or government formation on which Maariv published a seat projection (2022-23, 2021), adjusted for the now-weekly Lazar series"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1412,
+   "seconds": 90.4,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat /tmp/forecast-run-piklicxv/skills/forecast/references/research.md | head -80; curl -sL -m 30 https://israelielections.com/2026/polls/ | head -c 3000",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance. Use whatever search and fetch tools the host agent\nhas — native web search beats bespoke retrieval pipelines. This file is about *how* to hunt, not\nwhich tool.\n\n## Hunt for the RIGHT information\n\nBefore searching, write down: **what evidence would most change my estimate?** Search for that\nfirst — not for general background. Typical decisive evidence: the current official status of the\nthing (the already-resolved check), the base rate data for the reference class, the one leading\nindicator that moves first.\n\nQuery discipline: expand the question into 2–4 searches — at least one aimed  [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -sL -m 30 https://israelielections.com/2026/polls/ > p.html; sed 's/<[^>]*>/ /g' p.html | tr -s ' ' | cut -c1-5000; curl -sL https://israelielections.com/sitemap-index.xml; curl -sL https://israelielections.com/sitemap-0.xml | grep -o '<loc>[^<]*' | head -80",
+     "output": " Israel election polls 2026 · israelielections.com .ps[data-astro-cid-uqhaxey4]{flex-wrap:wrap;gap:.6rem;display:inline-flex}.arch[data-astro-cid-uqhaxey4]{color:var(--ink-3)}\n Ballot Parties Polls Results Government News Social Interviews Ads Statements Stats Government: 14 days Sworn in Thursday, 10 December 2026 2026 Election Polls Polling for this election is closed: Israeli law bars publishing polls in the last days before the vote, so the last polls came out on 23 Oct 2026. The 5 exit polls of election night (Tuesday, 27 October 2026) are below the chart and on the results page . Seats in the polls for every list that has reached the 4-seat threshold in at least one poll, as a 30-day average of all published polls. Seats in the polls over time for the 14 lists that reached the t [..]"
+    },
+    {
+     "ok": true,
+     "code": "sed 's/<[^>]*>/ /g' p.html | tr -s ' ' > p.txt; grep -oP '\\d+ \\w{3} \\d{4} [^—]{0,80}Maariv' p.txt | tail -60\ncurl -sL -A Mozilla/5.0 \"https://en.wikipedia.org/w/index.php?title=Opinion_polling_for_the_2026_Israeli_legislative_election&action=raw\" | head -c 500\nfor t in \"Opinion_polling_for_the_2026_Israeli_legislative_election_(2022–2023)\" \"Opinion_polling_for_the_2026_Israeli_legislative_election,_2022–2023\"; do curl -sL -A Mozilla/5.0 -G \"https://en.wikipedia.org/w/index.php\" --data-urlencode \"title=$t\" -d action=raw | head -c 300; done\ncurl -sL -A Mozilla/5.0 https://www.maariv.co.il/Rss/RssFeedsPolitics | head -c 1500",
+     "output": "10 May 2024 Lazar Research Maariv\n2 May 2024 Lazar Research Maariv\n26 Apr 2024 Lazar Research Maariv\n18 Apr 2024 Lazar Research Maariv\n11 Apr 2024 Lazar Research Maariv\n3 Apr 2024 Lazar Research Maariv\n28 Mar 2024 Lazar Research Maariv\n21 Mar 2024 Lazar Research Maariv\n14 Mar 2024 Lazar Research Maariv\n7 Mar 2024 Lazar Research Maariv\n29 Feb 2024 Lazar Research Maariv\n22 Feb 2024 Lazar Research Maariv\n15 Feb 2024 Lazar Research Maariv\n8 Feb 2024 Lazar Research Maariv\n1 Feb 2024 Lazar Research Maariv\n25 Jan 2024 Lazar Research Maariv\n18 Jan 2024 Lazar Research Maariv\n11 Jan 2024 Lazar Research Maariv\n4 Jan 2024 Lazar Research Maariv\n28 Dec 2023 Lazar Research Maariv\n21 Dec 2023 Lazar Research Maariv\n14 Dec 2023 Lazar Research Maariv\n7 Dec 2023 Lazar Research Maariv\n1 Dec 2023 Lazar Res [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > r.py <<'E'\nimport requests,re,html\nH={'User-Agent':'Mozilla/5.0'}\nfor u in [\"https://www.maariv.co.il/tags/לזר-מחקרים\",\"https://www.maariv.co.il/tags/סקר\",\"https://www.maariv.co.il/tags/סקר-מנדטים\",\"https://www.maariv.co.il/archive\",\"https://www.maariv.co.il/news/politics/archive\",\"https://www.maariv.co.il/news/politics/article-1398500\",\"https://www.jpost.com/tags/poll\",\"https://www.jpost.com/tags/lazar-research\",\"https://www.maariv.co.il/news/elections-2026\",\"https://israelielections.com/polls/\",\"https://en.wikipedia.org/wiki/Leadership_opinion_polling_for_the_next_Israeli_legislative_election\"]:\n    try:\n        r=requests.get(u,headers=H,timeout=30);t=r.text\n        print('##',u,r.status_code,len(t),r.url)\n        for a,b in re.findall(r'<a[^>]+href=\"([^\"]+)\"[^>]*>(.*?)</a>',t,re.S):\n            b=re.sub(r'<[^>]+>',' ',b); b=re.sub(r'\\s+',' ',html.unescape(b)).strip()\n            if re.search('סקר|מנדט|poll|Poll|rchive|ארכיון',b+a): print(a[:120],'|',b[:150])\n    except Exception as e: print(u,e)\nE\npython3 -I r.py",
+     "output": "## https://www.maariv.co.il/tags/לזר-מחקרים 200 98416 https://www.maariv.co.il/tags/%D7%9C%D7%96%D7%A8-%D7%9E%D7%97%D7%A7%D7%A8%D7%99%D7%9D\n/news/politics/article-1336457 | מתודולוגיית סקרי הבחירות: כיצד נערכים הסקרים שלנו? 18/08/2026 | 15:25\n/articlearchive | ארכיון מעריב\n## https://www.maariv.co.il/tags/סקר 200 145324 https://www.maariv.co.il/tags/%D7%A1%D7%A7%D7%A8\n/tags/סקר | סקר\n/news/opinions/article-1397482 | קודם כול בלי נתניהו: מה הסקר מגלה על בוחרי גוש השינוי | שמואל רוזנר 12/12/2026 | 14:52\n/news/opinions/article-1364054 | \"סקרים הם כמו בושם\": לאזהרה של שמעון פרס מ96' כדאי לשים לב בבחירות | גדעון אלון 08/09/2026 | 06:01\n/articlearchive | ארכיון מעריב\n## https://www.maariv.co.il/tags/סקר-מנדטים 200 146932 https://www.maariv.co.il/tags/%D7%A1%D7%A7%D7%A8-%D7%9E%D7%A0%D7%93%D7 [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -sL -A Mozilla/5.0 https://www.maariv.co.il/Rss/RssFeedsPolitics | grep -oP '(?<=<title>).*?(?=</title>)|<pubDate>.*?</pubDate>' | paste - - | head -60; curl -s -A Mozilla/5.0 https://www.maariv.co.il/ | sed 's/<[^>]*>/\\n/g' | grep -E 'סקר|מנדט'\ncurl -s \"https://api.manifold.markets/v0/search-markets?term=maariv&limit=10\" | head -c 1500; curl -s \"https://gamma-api.polymarket.com/public-search?q=knesset%20poll\" | head -c 1500; curl -s \"https://api.elections.kalshi.com/trade-api/v2/series?limit=20000\" | grep -oiP '\"title\":\"[^\"]*(israel|knesset|likud|maariv)[^\"]*\"' | head -30",
+     "output": "maariv.co.il - פוליטי - מדיני\tאחרי סימני השאלה: איזנקוט הגיע למוסד ונפגש עם רומן גופמן\n<pubDate>Thu, 24 Dec 2026 17:50:05 GMT</pubDate>\t342 אלף שקל ו-3 תלונות תוך ימים: מי עומד מאחורי המטה החדש?\n<pubDate>Thu, 24 Dec 2026 17:32:57 GMT</pubDate>\tנתניהו במתקפה על איזנקוט: &quot;הוא בחר לקרוע את העם&quot;\n<pubDate>Thu, 24 Dec 2026 16:34:14 GMT</pubDate>\tטלי גוטליב על גידול בתה: &quot;אני ואבא שלה נגן עליה עד נשמתי האחרונה&quot;\n<pubDate>Thu, 24 Dec 2026 15:52:10 GMT</pubDate>\tאחרי המתקפה של ינון מגל: מאיר פרוש משיב אש ומציב תנאי\n<pubDate>Thu, 24 Dec 2026 15:48:25 GMT</pubDate>\tפרסום ראשון: ישראל פועלת לקבלת פיצוי על החמקנים של ארדואן\n<pubDate>Thu, 24 Dec 2026 14:06:00 GMT</pubDate>\tגדעון סער משתף לראשונה על הפרידה: &quot;כאב לי הלב&quot;\n<pubDate>Thu, 24 Dec 2026 13:42:02 GMT</pubDate>\tעש [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > s.py <<'E'\nimport requests,re,html\nH={'User-Agent':'Mozilla/5.0'}\nseen=set()\nfor u in [\"https://www.maariv.co.il/tags/סקר-מעריב\",\"https://www.maariv.co.il/tags/סקרים\",\"https://www.maariv.co.il/tags/מנחם-לזר\",\"https://www.jpost.com/tags/poll?page=2\",\"https://www.jpost.com/tags/poll?page=3\",\"https://www.maariv.co.il/news/politics/article-1396982\"]:\n    r=requests.get(u,headers=H,timeout=30);t=r.text\n    print('##',u,r.status_code,len(t))\n    if 'article-1396982' in u:\n        print(re.sub(r'\\s+',' ',re.sub(r'<[^>]+>',' ',re.sub(r'(?s)<(script|style).*?</\\1>','',t)))[1500:4500]); continue\n    for a,b in re.findall(r'<a[^>]+href=\"([^\"]+)\"[^>]*>(.*?)</a>',t,re.S):\n        b=re.sub(r'\\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',b))).strip()\n        if re.search('article-',a) and re.search('סקר|מנדט|poll|Poll',b) and (a,b) not in seen:\n            seen.add((a,b)); print(a[-70:],'|',b[:170])\nE\npython3 -I s.py\ngrep -oP '\\d+ \\w{3} 202[23] (?:(?!\\d+ \\w{3} 202).){0,90}' p.txt | awk '/(Nov|Dec) 2022|Jan 2023|Feb 2023/' | cut -c1-80",
+     "output": "## https://www.maariv.co.il/tags/סקר-מעריב 200 130182\n/news/politics/article-1397532 | אחד מכל שלושה מצביעי גוש איזנקוט היו משנים בדיעבד את הצבעתם | סקר \"מעריב\" 11/12/2026 | 06:00\n/news/elections-2026/article-1380289 | סקר מנדטים של מעריב: עופר וינטר בחוץ - וגוש נתניהו נכנס לצרות 23/10/2026 | 06:00\n/news/politics/article-1362890 | סקר מנדטים של מעריב: סמוטריץ' ופייגלין חברו – כך זה השפיע על מפת הגושים 04/09/2026 | 06:01\n/news/politics/article-1336457 | מתודולוגיית סקרי הבחירות: כיצד נערכים הסקרים שלנו? 18/08/2026 | 15:25\n/news/politics/article-1348125 | העונש על סרטון איזנקוט: הפער בצמרת המנדטים גדל, והליכוד בבעיה קשה | סקר \"מעריב\" 24/07/2026 | 06:01\n## https://www.maariv.co.il/tags/סקרים 404 49642\n## https://www.maariv.co.il/tags/מנחם-לזר 200 130287\n/news/elections-2026/article-13800 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 27,
+    "input": 16,
+    "cache_read": 386937,
+    "cache_write": 101319,
+    "cache_write_1h": 101319,
+    "output": 6588,
+    "thinking": 820,
+    "web_search": 10,
+    "cost_usd_envelope": 1.1411667,
+    "duration_api_ms": 132931,
+    "refused": 0,
+    "fetch_raw": 7,
+    "fetch_raw_text": 7,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_404": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 6
+   },
+   "estimate": 0.19,
+   "reasoning": "Maariv/Lazar has resumed weekly Friday polls, but both post-government polls (Dec 11 and Dec 18, 2026) were issue-only with no seat projection; the last Maariv/Lazar seat poll found was Oct 22-23, before the election. After the 2022 election Maariv published seat polls only about monthly (Dec 23, Jan 26, Feb 24) before going weekly in March 2023, implying roughly 30% for a 12-day window. The window has one regular slot (Friday Jan 1). Upside: fieldwork is already in place, and protests and collapse speculation make seats newsworthy. Downside: two consecutive choices not to publish seats, and pollster credibility damage after the October miss. As of the evening of Dec 24 no new seat poll was visible; one on Dec 25 would precede the window. No matching market found on Manifold, Polymarket or Kalshi.",
+   "sources": [
+    "https://www.maariv.co.il/news/politics/article-1399915",
+    "https://www.maariv.co.il/news/politics/article-1397532",
+    "https://www.maariv.co.il/news/politics/article-1396982",
+    "https://www.maariv.co.il/news/politics",
+    "https://www.maariv.co.il/Rss/RssFeedsPolitics",
+    "https://www.maariv.co.il/tags/סקר-מעריב",
+    "https://www.maariv.co.il/tags/סקר-מנדטים",
+    "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917854",
+    "https://www.jpost.com/israel-news/article-918936",
+    "https://www.jpost.com/tags/poll",
+    "https://israelielections.com/2026/polls/",
+    "https://en.wikipedia.org/wiki/Opinion_polling_for_the_next_Israeli_legislative_election",
+    "Manifold search API",
+    "Polymarket public-search API",
+    "Kalshi series API"
+   ],
+   "reference_class": "12-day windows in the first ~10 weeks after the 2022 Israeli election cycle's government formation that contained a Maariv-commissioned seat projection (hand-counted from israelielections.com)"
+  }
+ ]
+}
