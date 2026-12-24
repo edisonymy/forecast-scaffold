@@ -1039,13 +1039,17 @@ def run_agent(
         raise RuntimeError(f"agent failed (launch): {exc}") from exc
     if code_tools.enabled(agent_cmd):
         if code_tools.refused_to_start(result.returncode, result.stdout):
-            code_tools.mark_unavailable("the box did not start")
-            shell_alert("research runs have no shell this tick: "
-                        f"{result.stderr.strip()[-300:] or 'the box did not start'}")
+            lost = result.returncode in code_tools.NEVER_STARTS
+            if lost:
+                code_tools.mark_unavailable("the box did not start")
+            shell_alert(f"{'research runs have' if lost else 'a research run had'} no shell this "
+                        f"tick: {result.stderr.strip()[-300:] or 'it did not start'}")
             return run_agent(code_tools.without_code_tools(agent_cmd), prompt, system, timeout,
                              provider, strict_metering, workdir)
         # Everything below reads one result envelope, whichever format produced it.
         result.stdout, _CALL_USAGE.tools = code_tools.read_stream(result.stdout)
+        if code_tools.answered(result.stdout):
+            result.returncode = 0
     if result.returncode != 0:
         # `--output-format json` reports errors (e.g. auth 401s) in the stdout envelope
         # with an empty stderr — include both so failures are diagnosable from logs.

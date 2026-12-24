@@ -206,7 +206,22 @@ def test_a_budget_stop_is_recognised_in_a_full_size_envelope(monkeypatch, tmp_pa
     assert run_bot.is_call_budget_stop(stop.value)
 
 
-@pytest.mark.parametrize("code", [code_tools.NO_BOX, 127])
+def test_a_command_auto_mode_could_not_check_does_not_cost_the_answer(monkeypatch, tmp_path: Path):
+    # The CLI's own ending of such a session: the answer, is_error, and exit code 1.
+    fault = f"Bash: no verdict {code_tools.UNCHECKED}"
+    ending = {"type": "result", "subtype": "success", "is_error": True, "result": ANSWER,
+              "total_cost_usd": 0.5, "errors": [fault]}
+    monkeypatch.setattr(run_bot.subprocess, "run", lambda argv, **_: (
+        subprocess.CompletedProcess(argv, 1, stream(*EVENTS[:2], ending), "")))
+    cmd = shlex.join(launch(tmp_path)[0])
+    assert run_bot.run_agent(cmd, "q", None, 10, workdir=tmp_path)[:2] == (ANSWER, 0.5)
+    for other in ({"errors": [fault, "Credit balance is too low"]}, {"result": ""}, {"errors": []}):
+        ending.update({"errors": [fault], "result": ANSWER, **other})
+        with pytest.raises(RuntimeError):
+            run_bot.run_agent(cmd, "q", None, 10, workdir=tmp_path)
+
+
+@pytest.mark.parametrize("code", [code_tools.NO_BOX, 127, 139])
 def test_a_box_that_will_not_start_costs_the_shell_not_the_forecast(
         monkeypatch, tmp_path: Path, capsys, code):
     monkeypatch.setattr(code_tools, "_unavailable", "")
@@ -227,7 +242,8 @@ def test_a_box_that_will_not_start_costs_the_shell_not_the_forecast(
     assert text == ANSWER and len(launched) == 2
     assert launched[1][0] == "claude" and "--permission-mode" not in launched[1]
     assert "Bash" not in launched[1][launched[1].index("--allowed-tools") + 1]
-    assert code_tools.unavailable()  # later runs in this process do not try again
+    # Later runs in this process do not try again, unless this one only crashed.
+    assert bool(code_tools._unavailable) == (code != 139)
     assert "ops alert" in capsys.readouterr().out
 
 

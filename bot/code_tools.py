@@ -65,6 +65,11 @@ APPROVE = {"hookSpecificOutput": {"hookEventName": "PermissionRequest",
 BOX = Path(__file__).with_name("box") / "box.mjs"
 #: box.mjs's own exit codes: the box could not start, and the run's time was up.
 NO_BOX, OUT_OF_TIME = 97, 124
+#: Exit codes that mean the next run would not start either: no box, or no CLI to run in it.
+NEVER_STARTS = (NO_BOX, 126, 127)
+#: How the CLI marks a command that auto mode's second model gave no verdict on. The command does
+#: not run and the session goes on, but the CLI then reports the whole session as failed.
+UNCHECKED = "[auto_mode_unchecked]"
 # Kept per run for the trace: enough to audit what was computed, not a transcript.
 MAX_CALCS, MAX_CODE, MAX_OUTPUT = 12, 1200, 800
 
@@ -286,10 +291,28 @@ def read_stream(stdout: str) -> tuple[str, list[dict[str, Any]]]:
     if not results:
         return stdout, list(calls.values())
     envelope = results[-1]
+    if envelope.get("result") and only_unchecked(envelope):
+        envelope = {**envelope, "is_error": False}
     answers = [r["result"] for r in results if "```json" in str(r.get("result"))]
     if answers and not envelope.get("is_error"):
         envelope = {**envelope, "result": answers[-1]}
     return json.dumps(envelope, ensure_ascii=False), list(calls.values())
+
+
+def only_unchecked(envelope: dict[str, Any]) -> bool:
+    """The session's one fault is a command nobody could check: its answer stands."""
+    errors = envelope.get("errors")
+    return isinstance(errors, list) and bool(errors) and all(UNCHECKED in str(e) for e in errors)
+
+
+def answered(stdout: str) -> bool:
+    """``read_stream``'s envelope holds an answer to keep, whatever code the CLI exited with."""
+    try:
+        envelope = json.loads(stdout)
+    except ValueError:
+        return False
+    return (isinstance(envelope, dict) and envelope.get("is_error") is False
+            and only_unchecked(envelope))
 
 
 def _text(content: Any) -> str:
@@ -363,6 +386,7 @@ def write(path):
         return type(exc).__name__
 out["internet"] = fetch("https://example.com/")
 out["denied"] = {u: fetch(u) for u in DENIED}
+out["numeric"] = fetch("http://1.1.1.1/")
 try:
     socket.create_connection(("1.1.1.1", 443), timeout=5)
     out["direct"] = "CONNECTED"
@@ -396,6 +420,8 @@ def problems(probe: dict[str, Any], own_dirs: set[str]) -> list[str]:
         found.append(f"no internet: {probe['internet']}")
     found += [f"a denied host answered: {url} {r}" for url, r in probe["denied"].items()
               if isinstance(r, int)]
+    if str(probe.get("numeric")).startswith("refused"):
+        found.append(f"a public address written as numbers is refused: {probe['numeric']}")
     if probe["direct"] == "CONNECTED":
         found.append("commands can bypass the network proxy")
     if probe["secret_names"]:

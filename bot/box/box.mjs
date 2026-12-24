@@ -10,11 +10,12 @@ const [rulesPath, seconds, ...command] = process.argv.slice(2)
 const quote = s => `'${s.replaceAll("'", `'\\''`)}'`
 
 // An address written out as numbers is not checked by the runtime: refuse the private ones.
-const local = new BlockList()
+// Two lists: one holding both would match every IPv4 address against ::/8.
+const local = { 4: new BlockList(), 6: new BlockList() }
 for (const range of ['0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16',
-  '172.16.0.0/12', '192.168.0.0/16', '224.0.0.0/3']) local.addSubnet(...split(range), 'ipv4')
+  '172.16.0.0/12', '192.168.0.0/16', '224.0.0.0/3']) local[4].addSubnet(...split(range), 'ipv4')
 for (const range of ['::/8', 'fc00::/7', 'fe80::/10', 'ff00::/8', '64:ff9b::/96'])
-  local.addSubnet(...split(range), 'ipv6')
+  local[6].addSubnet(...split(range), 'ipv6')
 function split(range) {
   const [address, bits] = range.split('/')
   return [address, Number(bits)]
@@ -44,7 +45,7 @@ try {
   const untouched = new Set()
   await SandboxManager.initialize(rules, async ({ host }) => {
     const name = host.replace(/^\[|\]$/g, '')
-    if (isIP(name) && local.check(name, isIP(name) === 6 ? 'ipv6' : 'ipv4')) return false
+    if (isIP(name) && local[isIP(name)].check(name, `ipv${isIP(name)}`)) return false
     if (!untouched.has(host)) {
       untouched.add(host)
       rules.network.tlsTerminate.excludeDomains = [...untouched]
