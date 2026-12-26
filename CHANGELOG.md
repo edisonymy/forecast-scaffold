@@ -31,6 +31,9 @@ and mirror `.claude-plugin/plugin.json`.
   and the runs' Python packages are locked by hash, and the bot's Python never loads the latter.
 
 ### Added
+- **A regular test for cliffs our code makes** (`bench/curve_shapes.py`). Every change puts known
+  shapes through the whole path from simulation to submission; every six hours the latest live
+  curves are compared with what their runs said, and a bent one raises an alert.
 - **Update intervals per tournament** (`--refresh-hours-for SLUG=HOURS`) and a list of questions to
   forecast once and leave standing (`--no-refresh`). Animal Futures goes from every two days to
   weekly, and its three unscored long questions are no longer updated.
