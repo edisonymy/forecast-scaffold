@@ -10,6 +10,7 @@ request whose description says what was found, what changed and what was left al
   finished MiniBench waves (`minibench-YYYY-MM-DD`; plain `minibench` is the wave in
   progress) and read the `Standing` step. CI holds the token.
 - **Health.** `python bench/depth.py` (work per research run; exit 1 means it moved),
+  `python bench/curve_shapes.py --days 14` (curves our code bent; exit 1 means some),
   `bot/journal/failures.jsonl`, open alert issues.
 - **Misses.** Read the traces of the fortnight's five worst-scored questions. Look for
   something that went wrong in the process, not for a forecast that was unlucky.
