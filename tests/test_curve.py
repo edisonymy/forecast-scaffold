@@ -14,9 +14,7 @@ import pytest
 import run_bot
 
 from forecast_scaffold.core import (
-    CURVE_LEVELS,
     curve_from_samples,
-    full_percentiles,
     main,
     percentiles_to_cdf,
     validate_cdf,
@@ -133,15 +131,12 @@ def test_unusable_samples_are_an_error(samples: list[float]) -> None:
         curve_from_samples(samples, 0.0, 100.0, upper_open=True)
 
 
-def test_full_percentiles_keeps_the_five_and_reads_the_rest_off_their_curve() -> None:
-    full = full_percentiles(FIVE, 0.0, 100.0)
-    assert len(full) == len(CURVE_LEVELS)
-    assert {k: full[k] for k in FIVE} == FIVE
-    assert validate_percentiles(full) == []
-    before = built({"percentiles": FIVE, "p_below_lower": 0.0, "p_above_upper": 0.0})
-    after = built({"percentiles": full, "p_below_lower": 0.0, "p_above_upper": 0.0})
-    assert max(abs(a - b) for a, b in zip(before, after, strict=True)) < 0.003
-    assert full_percentiles(full, 0.0, 100.0) == full
+def pooled(runs: list[dict[str, float]], question: dict[str, Any] | None = None,
+           escapes: list[list[float | None]] | None = None) -> list[float]:
+    cdf = run_bot.pool_curves(
+        runs, escapes or [[0.0, 0.0]] * len(runs), question or QUESTION)
+    assert validate_cdf(cdf, lower_open=True, upper_open=True, cdf_size=201) == []
+    return cdf
 
 
 def test_a_run_that_gave_fewer_points_puts_no_spikes_in_the_average() -> None:
@@ -149,23 +144,39 @@ def test_a_run_that_gave_fewer_points_puts_no_spikes_in_the_average() -> None:
     # average had a spike at 10%, 25% and 50%.
     whole = curve_from_samples(quantile_samples(NormalDist(75, 6).inv_cdf), 40.0, 100.0,
                                lower_open=True, upper_open=True)["percentiles"]
-    question = {**QUESTION, "scaling": {"range_min": 40.0, "range_max": 100.0}}
     fewer = {f"{p:g}": NormalDist(76, 6).inv_cdf(p / 100)
              for p in (1, 2.5, *range(5, 100, 5), 97.5, 99)}
-    pooled = run_bot.pool_runs_percentiles([whole, whole, fewer], question)
-    cdf = built({"percentiles": pooled, "p_below_lower": 0.0, "p_above_upper": 0.0}, 40.0)
+    cdf = pooled([whole, whole, fewer],
+                 {**QUESTION, "scaling": {"range_min": 40.0, "range_max": 100.0}})
     mass = [b - a for a, b in zip(cdf, cdf[1:], strict=False)]
-    top = max(mass)
     assert max(abs(a - 2 * b + c) for a, b, c in
-               zip(mass, mass[1:], mass[2:], strict=False)) < 0.04 * top
+               zip(mass, mass[1:], mass[2:], strict=False)) < 0.06 * max(mass)
     assert humps(cdf) == 1
 
 
-def test_a_very_narrow_run_is_read_exactly() -> None:
-    narrow = {k: 50 + v / 1e6 for k, v in FIVE.items()}
-    full = full_percentiles(narrow, 0.0, 100.0)
-    assert validate_percentiles(full) == []
-    assert narrow["25"] < full["37.5"] < narrow["50"]
+def test_peaks_the_runs_agree_on_stay_where_they_put_them() -> None:
+    # 45611, 2026-12-23: the figure is published to the nearest 0.1B, all three runs peaked
+    # there, and averaging their percentiles put the peaks in between.
+    def rounded(mean: float) -> dict[str, float]:
+        values = [10 * round(v / 10) + 0.2 * e for v in
+                  quantile_samples(NormalDist(mean, 12).inv_cdf, 4_000) for e in (-1, 0, 1)]
+        answer: dict[str, float] = curve_from_samples(
+            values, 0.0, 100.0, lower_open=True, upper_open=True)["percentiles"]
+        return answer
+
+    cdf = pooled([rounded(46), rounded(50), rounded(55)])
+    near = [cdf[2 * v + 2] - cdf[2 * v - 2] for v in (40, 50, 60)]
+    between = [cdf[2 * v + 2] - cdf[2 * v - 2] for v in (45, 55)]
+    assert min(near) > 3 * max(between)
+
+
+def test_a_run_silent_about_an_end_another_priced_counts_as_one_percent() -> None:
+    whole = curve_from_samples(quantile_samples(NormalDist(50, 10).inv_cdf), 0.0, 100.0,
+                               lower_open=True, upper_open=True)["percentiles"]
+    cdf = pooled([whole, whole], escapes=[[None, 0.09], [None, None]])
+    assert 1 - cdf[-1] == pytest.approx(0.05, abs=1e-6)
+    assert cdf[0] == pytest.approx(0.001, abs=1e-6)
+    assert pooled([whole, whole], escapes=[[None, 0.999], [0.5, None]])  # no rejected total
 
 
 def test_a_nearly_empty_open_end_gets_a_reminder(
@@ -192,26 +203,14 @@ QUESTION: dict[str, Any] = {
     "scaling": {"range_min": 0.0, "range_max": 100.0, "zero_point": None}}
 
 
-def test_runs_with_five_percentiles_are_averaged_exactly_as_before() -> None:
-    other = {k: v + 4 for k, v in FIVE.items()}
-    pooled = run_bot.pool_runs_percentiles([FIVE, other], QUESTION)
-    assert pooled == {k: v + 2 for k, v in FIVE.items()}
-
-
-def test_a_whole_curve_and_five_percentiles_average_as_whole_curves() -> None:
+def test_a_whole_curve_and_five_percentiles_average_as_curves() -> None:
     whole = curve_from_samples(quantile_samples(NormalDist(50, 10).inv_cdf), 0.0, 100.0,
-                               lower_open=True, upper_open=True)
-    pooled = run_bot.pool_runs_percentiles(
-        [whole["percentiles"], FIVE], QUESTION)
-    assert len(pooled) == len(CURVE_LEVELS)
-    assert pooled["50"] == pytest.approx(50.0, abs=0.05)
-    assert run_bot.validate_payload({"percentiles": pooled}, QUESTION) == []
-    shifted = {k: v + 10 for k, v in whole["percentiles"].items() if v + 10 < 100}
-    assert len(shifted) == len(CURVE_LEVELS)
-    average = run_bot.pool_runs_percentiles(
-        [whole["percentiles"], shifted], QUESTION)
-    assert humps(built({"percentiles": average, "p_below_lower": 0.0,
-                        "p_above_upper": 0.0})) == 1
+                               lower_open=True, upper_open=True)["percentiles"]
+    assert not run_bot.gave_whole_curve([FIVE, FIVE])
+    assert run_bot.gave_whole_curve([whole, FIVE])
+    cdf = pooled([whole, FIVE])
+    assert cdf[100] == pytest.approx(0.5, abs=0.01)
+    assert humps(cdf) == 1
 
 
 def test_command_prints_the_drawing_and_an_answer_the_bot_accepts(

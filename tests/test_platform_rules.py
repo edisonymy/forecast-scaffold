@@ -68,6 +68,7 @@ def send(question: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]
     state = types.SimpleNamespace(
         question=question, used_angles=["A", "B", "C"][:len(runs)], aggregation_note=None,
         pooled_so_far=lambda: len(runs), pool_phase1=None, spread_phase1=None,
+        pooled_cdf=None,
         run_probs=[r["probability"] for r in runs] if qtype == "binary" else [],
         run_probabilities=[{k: float(v) for k, v in r["probabilities"].items()} for r in runs]
         if qtype == "multiple_choice" else [],
@@ -78,7 +79,7 @@ def send(question: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]
     payload = dict(runs[0])
     run_bot.pool_runs(state, payload, 3)
     run_bot.normalize_for_platform(payload, question)
-    cdf, *_ = run_bot.build_submitted_cdf(payload, question)
+    cdf, *_ = run_bot.build_submitted_cdf(payload, question, state.pooled_cdf)
     client = Recorder(token="t")
     run_bot.submit_forecast(
         client, {"id": 1}, question, payload,

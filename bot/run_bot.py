@@ -54,19 +54,21 @@ from metaculus import IncompletePostList, MetaculusClient, MetaculusError
 
 from forecast_scaffold.core import (
     POOL_PERCENTILE_KEYS,
+    SILENT_ESCAPE_MASS,
     ForecastRecord,
     Journal,
     _utc_now,
     apply_recalibration,
     clamp,
-    full_percentiles,
     geo_mean_odds,
     load_config,
     load_recalibration,
+    percentiles_of_cdf,
     percentiles_to_cdf,
     pool_escape_mass,
     pool_mc,
     pool_percentiles,
+    validate_cdf,
     validate_escape_mass,
     validate_mc,
     validate_percentiles,
@@ -1977,6 +1979,8 @@ class QuestionRun:
     # question type's own shape with its spread, and the single-run counterfactuals.
     aggregation_note: str | None = None
     pool_phase1: float | dict[str, float] | None = None
+    # The curve to submit when runs gave whole curves (pool_curves); None otherwise.
+    pooled_cdf: list[float] | None = None
     spread_phase1: float | None = None
     percentiles_run1: dict[str, float] | None = None
     probabilities_run1: dict[str, float] | None = None
@@ -2426,21 +2430,38 @@ def skip_question(state: QuestionRun, journal: Journal, errors: list[str]) -> No
         )
 
 
-def pool_runs_percentiles(
-    runs: list[dict[str, float]], question: dict[str, Any],
-) -> dict[str, float]:
-    """The runs' average curve. Runs that all gave five percentiles are averaged at those five;
-    once one gave its whole curve, every run is read at all of the curve's points."""
-    scaling = question.get("scaling") or {}
-    zero_point = scaling.get("zero_point")
-    if all(len(run) <= len(POOL_PERCENTILE_KEYS) for run in runs):
-        return pool_percentiles(runs, zero_point=zero_point)
-    full = [
-        full_percentiles(run, float(scaling["range_min"]), float(scaling["range_max"]),
-                         zero_point=zero_point)
-        for run in runs
-    ]
-    return pool_percentiles(full, zero_point=zero_point, keys=tuple(full[0]))
+def gave_whole_curve(runs: list[dict[str, float]]) -> bool:
+    """Whether any run handed over its whole curve and not just the five percentiles."""
+    return any(len(run) > len(POOL_PERCENTILE_KEYS) for run in runs)
+
+
+def pool_curves(
+    runs: list[dict[str, float]], escapes: list[list[float | None]], question: dict[str, Any],
+) -> list[float]:
+    """The average of the curves the runs would each have submitted: at every value, the mean
+    of the probability they gave it.
+
+    Averaging percentiles instead slides probability sideways, to values between the runs'
+    own. Three runs that all expected a figure published to the nearest $0.1B, and all put
+    their peaks there, were pooled into peaks at other values (q45611, 2026-12-23). An average
+    of valid CDFs is itself valid: every platform rule is a bound on steps or endpoints."""
+    curves = []
+    for run, own in zip(runs, escapes, strict=True):
+        # A run silent about an open end that another run priced: see SILENT_ESCAPE_MASS.
+        below, above = (
+            SILENT_ESCAPE_MASS if mine is None and any(e[side] is not None for e in escapes)
+            else mine
+            for side, mine in enumerate(own)
+        )
+        total = (below or 0.0) + (above or 0.0)
+        if total > 1.0:
+            below = None if below is None else below / total
+            above = None if above is None else above / total
+        cdf, *_ = build_submitted_cdf(
+            {"percentiles": run, "p_below_lower": below, "p_above_upper": above}, question)
+        assert cdf is not None  # only continuous questions get here
+        curves.append(cdf)
+    return [round(sum(column) / len(curves), 10) for column in zip(*curves, strict=True)]
 
 
 def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
@@ -2497,24 +2518,39 @@ def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
     # run's own answer as the single-run counterfactual resolution scores this change against.
     if len(run_percentiles) > 1:
         state.percentiles_run1 = dict(run_percentiles[0])
-        pooled_pcts = pool_runs_percentiles(run_percentiles, question)
+        scaling = question.get("scaling") or {}
+        zero_point = scaling.get("zero_point")
         run_medians = [float(run["50"]) for run in run_percentiles]
-        state.pool_phase1 = dict(pooled_pcts)
         state.spread_phase1 = max(run_medians) - min(run_medians)
-        below = pool_escape_mass([pair[0] for pair in run_escapes])
-        above = pool_escape_mass([pair[1] for pair in run_escapes])
-        # A silent side counts as 0.01, so the two means can add to a hair over 1.
-        total_escape = (below or 0.0) + (above or 0.0)
-        if total_escape > 1.0:
-            below = None if below is None else below / total_escape
-            above = None if above is None else above / total_escape
+        below: float | None
+        above: float | None
+        if gave_whole_curve(run_percentiles):
+            method = "curve_mean"
+            state.pooled_cdf = pool_curves(run_percentiles, run_escapes, question)
+            pooled_pcts = percentiles_of_cdf(
+                state.pooled_cdf, float(scaling["range_min"]), float(scaling["range_max"]),
+                zero_point)
+            below = state.pooled_cdf[0] if any(e[0] is not None for e in run_escapes) else None
+            above = (1.0 - state.pooled_cdf[-1]
+                     if any(e[1] is not None for e in run_escapes) else None)
+        else:
+            method = "quantile_mean"
+            pooled_pcts = pool_percentiles(run_percentiles, zero_point=zero_point)
+            below = pool_escape_mass([pair[0] for pair in run_escapes])
+            above = pool_escape_mass([pair[1] for pair in run_escapes])
+            # A silent side counts as 0.01, so the two means can add to a hair over 1.
+            total_escape = (below or 0.0) + (above or 0.0)
+            if total_escape > 1.0:
+                below = None if below is None else below / total_escape
+                above = None if above is None else above / total_escape
+        state.pool_phase1 = dict(pooled_pcts)
         medians = "/".join(f"{run['50']:.4g}" for run in run_percentiles)
         print(f"  pooled {len(run_percentiles)} {pool_source}: medians {medians} -> "
               f"{pooled_pcts['50']:.4g}")
         payload["percentiles"] = pooled_pcts
         payload["p_below_lower"] = below
         payload["p_above_upper"] = above
-        state.aggregation_note = f"quantile_mean({pool_tag})"
+        state.aggregation_note = f"{method}({pool_tag})"
         payload["reasoning"] = (
             f"[pooled {len(run_percentiles)} {pool_source}: medians {medians} -> "
             f"{pooled_pcts['50']:.4g}; the narrative below is {pool_voice}]"
@@ -2583,7 +2619,7 @@ def normalize_for_platform(payload: dict[str, Any], question: dict[str, Any]) ->
 
 
 def build_submitted_cdf(
-    payload: dict[str, Any], question: dict[str, Any],
+    payload: dict[str, Any], question: dict[str, Any], pooled_cdf: list[float] | None = None,
 ) -> tuple[list[float] | None, dict[str, Any] | None, float | None, float | None]:
     """(submitted CDF, its scaling, declared p_below_lower, declared p_above_upper) for a
     continuous question; all None otherwise.
@@ -2592,7 +2628,8 @@ def build_submitted_cdf(
     exactly what the platform receives — percentiles alone can't be rebuilt into the
     ~201-pt object. The submit path sends this same CDF rather than rebuilding it, so the
     journal and the platform can never silently diverge (same rule as the binary clamp
-    and MC floor in normalize_for_platform)."""
+    and MC floor in normalize_for_platform). ``pooled_cdf`` (pool_curves) is submitted as it
+    stands, after the same check."""
     submitted_cdf: list[float] | None = None
     cdf_scaling: dict[str, Any] | None = None
     # Declared out-of-bound mass (v0.4.23): None unless the run priced an escape, in which
@@ -2619,6 +2656,13 @@ def build_submitted_cdf(
         }
         p_below_lower = _as_float(payload.get("p_below_lower"))
         p_above_upper = _as_float(payload.get("p_above_upper"))
+        if pooled_cdf is not None:
+            problems = validate_cdf(
+                pooled_cdf, lower_open=cdf_scaling["lower_open"],
+                upper_open=cdf_scaling["upper_open"], cdf_size=cdf_scaling["cdf_size"])
+            if problems:
+                raise ValueError("pooled curve failed validation: " + "; ".join(problems))
+            return pooled_cdf, cdf_scaling, p_below_lower, p_above_upper
         submitted_cdf = percentiles_to_cdf(
             {str(k): float(v) for k, v in payload["percentiles"].items()},
             cdf_scaling["range_min"],
@@ -2646,7 +2690,7 @@ def build_record(
         # Metaculus sometimes returns empty criteria; the title is the resolvable contract.
         criterion = f"(no criteria published) Resolves per the question as stated: {title}"
     submitted_cdf, cdf_scaling, p_below_lower, p_above_upper = build_submitted_cdf(
-        payload, question
+        payload, question, state.pooled_cdf
     )
     if submitted_cdf and (p_below_lower is not None or p_above_upper is not None):
         print(f"  declared escape mass: below {submitted_cdf[0]:.3f}, "

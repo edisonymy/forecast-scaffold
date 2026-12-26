@@ -128,8 +128,8 @@ A tier says how many independent runs a question gets: `low` one, `medium` three
 and `min_sources = 3` everywhere.
 
 Binaries pool with `geo_mean_odds`; numeric/discrete/date quantile-average their five
-percentiles (in log space when the question has a `zero_point`), averaging the declared
-escape masses over the runs that declared one; multiple choice takes a per-option geometric
+percentiles (in log space when the question has a `zero_point`) and the declared escape masses
+when every run gave just five, and otherwise average the runs' curves (`curve_mean`); multiple choice takes a per-option geometric
 mean, renormalized. Every pooled record also journals the per-run values (`raw_draws`,
 `run_percentiles` / `run_escapes`, `run_probabilities`) and the single-run counterfactual
 (`percentiles_run1` / `probabilities_run1`), so pooling stays a measurement:
