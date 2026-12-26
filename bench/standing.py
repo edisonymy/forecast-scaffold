@@ -41,6 +41,20 @@ from bot.metaculus import MetaculusClient, MetaculusError  # noqa: E402
 OVERLAY = ROOT / "bot" / "journal" / "resolutions.jsonl"
 BOT_TOURNAMENT_RE = re.compile(r"(?i)minibench|futureeval|market.?pulse")
 ALL_STATUSES = ["open", "closed", "resolved"]
+BOT_WORKFLOW = ROOT / ".github" / "workflows" / "bot.yml"
+
+
+def bot_entries(workflow: Path | None = None) -> list[str]:
+    """The tournaments bot.yml enters besides the main one (its EXTRA_TOURNAMENTS line).
+
+    Some have no slug and a name the bot-tournament filter does not match (Animal Futures,
+    id 33016), so without this the report silently leaves them out."""
+    try:
+        text = (workflow or BOT_WORKFLOW).read_text(encoding="utf-8")
+    except OSError:
+        return []
+    m = re.search(r"(?m)^\s*EXTRA_TOURNAMENTS:\s*[\"']?([^\"'#\n]*)", text)
+    return [s.strip() for s in m.group(1).split(",") if s.strip()] if m else []
 
 
 def summarize(leaderboard: dict[str, Any], username: str, *, top: int = 5) -> dict[str, Any]:
@@ -265,12 +279,15 @@ def main(argv: list[str] | None = None) -> int:
     username = (client._request("GET", "/users/me/") or {}).get("username", "")
     projects = client.tournaments()
     chosen = recent_bot_tournaments(projects, datetime.now(UTC), args.since_days)
-    for slug in (s.strip() for s in args.slugs.split(",")):
+    asked = [s.strip() for s in args.slugs.split(",")]
+    entered = bot_entries()
+    for slug in asked + entered:
         if slug and not any(slug in (p.get("slug"), str(p["id"])) for p in chosen):
             try:  # not every project is in the public list (MiniBench waves are not)
                 chosen.append(client._request("GET", f"/projects/tournaments/{slug}/"))
             except MetaculusError as exc:
-                print(f"slug {slug!r} not found: {exc}")
+                if slug in asked:  # a pre-entered round may not exist yet: say nothing
+                    print(f"slug {slug!r} not found: {exc}")
     print(f"account {username!r}; {len(chosen)} tournament(s): "
           + ", ".join(map(project_key, chosen)))
     overlay = load_overlay(args.overlay)

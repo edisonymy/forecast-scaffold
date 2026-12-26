@@ -38,6 +38,7 @@ def test_rosstat_explanation_prints_next_to_the_unchanged_split(monkeypatch, tmp
             return {"results": [{"question": q} for q in (question(1), late)]}
 
     monkeypatch.setattr(standing, "MetaculusClient", Client)
+    monkeypatch.setattr(standing, "bot_entries", lambda: [])
     path = tmp_path / "overlay.jsonl"
     path.write_text("".join(json.dumps({"question_id": i, "spot_peer_score": score}) + "\n"
                             for i, score in [(1, 2.5), (46616, 228.248)]), encoding="utf-8")
