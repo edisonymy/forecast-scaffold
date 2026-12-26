@@ -23,6 +23,7 @@ def test_manual_id_for_project_with_no_slug(monkeypatch, tmp_path, capsys):
             return {"results": [{"question": {"id": 1, "status": "open"}}]}
 
     monkeypatch.setattr(standing, "MetaculusClient", Client)
+    monkeypatch.setattr(standing, "bot_entries", lambda: [])
     assert standing.main(["--slugs", "33016,33016", "--overlay", str(tmp_path / "o")]) == 0
     output = capsys.readouterr().out
     assert "1 tournament(s): 33016" in output
