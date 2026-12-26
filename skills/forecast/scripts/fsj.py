@@ -1578,7 +1578,7 @@ def _unscale_location(
     return range_min + (range_max - range_min) * (math.pow(ratio, location) - 1) / (ratio - 1)
 
 
-def _percentiles_of(
+def percentiles_of_cdf(
     curve: list[float], range_min: float, range_max: float, zero_point: float | None
 ) -> dict[str, float]:
     """``CURVE_LEVELS`` percentiles, conditional on landing inside the range, of a CDF given
@@ -1634,7 +1634,7 @@ def curve_from_samples(
         curve.append(curve[-1] + count)
     # Each percentile keeps 1e-6 of the range (of its distance from the zero point on a log
     # scale): far finer than a bin, and short to write out.
-    exact = _percentiles_of(curve, range_min, range_max, zero_point)
+    exact = percentiles_of_cdf(curve, range_min, range_max, zero_point)
     rounded = {
         key: round(value, max(0, 6 - math.floor(math.log10(
             range_max - range_min if zero_point is None else abs(value - zero_point)))))
@@ -1647,35 +1647,6 @@ def curve_from_samples(
     if upper_open:
         answer["p_above_upper"] = round(above / total, 5)
     return answer
-
-
-def full_percentiles(
-    percentiles: dict[str, float],
-    range_min: float,
-    range_max: float,
-    *,
-    zero_point: float | None = None,
-) -> dict[str, float]:
-    """``percentiles`` at every one of ``CURVE_LEVELS``, read off the curve they stand for, so
-    runs that gave different ones can be averaged.
-
-    Read off the exact interpolant, not the submitted CDF: the platform's minimum step moves
-    every percentile a little, and stated values among moved ones put a spike at each."""
-    stated = sorted((float(key), value) for key, value in percentiles.items())
-    places = [0.0, *(_scale_location(v, range_min, range_max, zero_point) for _, v in stated), 1.0]
-    shares = [0.0, *(level / 100 for level, _ in stated), 1.0]
-    low, high = [0.0] * len(CURVE_LEVELS), [1.0] * len(CURVE_LEVELS)
-    for _ in range(60):  # bisect all levels at once
-        middle = [(a + b) / 2 for a, b in zip(low, high, strict=True)]
-        reached = _pchip_eval(places, shares, middle)
-        for k, level in enumerate(CURVE_LEVELS):
-            if reached[k] < level / 100:
-                low[k] = middle[k]
-            else:
-                high[k] = middle[k]
-    read = {f"{level:g}": _unscale_location(place, range_min, range_max, zero_point)
-            for level, place in zip(CURVE_LEVELS, high, strict=True)}
-    return {**read, **{f"{level:g}": value for level, value in stated if f"{level:g}" in read}}
 
 
 def draw_curve(cdf: list[float], range_min: float, range_max: float,

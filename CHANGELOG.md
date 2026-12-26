@@ -7,6 +7,10 @@ and mirror `.claude-plugin/plugin.json`.
 ## [Unreleased]
 
 ### Fixed
+- **Peaks the runs agree on stay where they put them.** Runs that give whole curves are now
+  averaged as curves (`curve_mean`), not percentile by percentile, which slid peaks to values no
+  run expected (q45611: a figure published to the nearest $0.1B). Runs that all give five
+  percentiles are averaged as before. On 46 resolved questions: +0.4 points each (90% -0.1 to +0.9).
 - **What a run writes can no longer cost a forecast or its record.** Half an emoji in an answer
   lost a finished forecast; a very long reply could stall the tick; a cost of `nan` switched the
   budget off; one run's near-zero on a multiple-choice option could outvote the other two.
