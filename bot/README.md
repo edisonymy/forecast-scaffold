@@ -76,7 +76,8 @@ carries one run in three before it carries all of them. `bench/canary.py` scores
 Use **WebSearch** to find sources and **`fetch_raw`** to open a URL. This one MCP tool
 returns JSON and CSV verbatim and HTML as visible text with tables kept. Use `links=true`
 on a report index to see download URLs, `find` for context around a figure, and the
-returned `offset` to continue a long response. WebFetch is available for summaries.
+returned `offset` to continue a long response or reach later matches. Menus and the
+footer come after the page's own text. WebFetch is available for summaries.
 
 For machine-readable sources, use `fetch_raw(url="feeds", find="inflation")` to search
 the local directory. Open a listed example such as `fetch_raw(url="feed:sofr")`

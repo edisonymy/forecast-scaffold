@@ -1,17 +1,17 @@
 gdp	World Bank • real GDP growth by country (US example)	https://api.worldbank.org/v2/country/USA/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=10
-inflation	Eurostat • euro area HICP annual inflation (EA21)	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=en&geo=EA21&coicop18=TOTAL&unit=RCH_A&lastTimePeriod=12
-eu	Eurostat • German monthly unemployment rate (seasonally adjusted)	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?geo=DE&sex=T&age=TOTAL&unit=PC_ACT&s_adj=SA&lastTimePeriod=12
-cpi	ONS • UK CPI annual inflation D7G7	https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data
-fred	FRED • US unemployment rate UNRATE monthly CSV	https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE
-bls	BLS • US CPI CUUR0000SA0	https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0
+inflation-euro	Eurostat • euro area HICP annual inflation (EA21)	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=en&geo=EA21&coicop18=TOTAL&unit=RCH_A&lastTimePeriod=12
+unemployment-germany	Eurostat • German monthly unemployment rate (seasonally adjusted)	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?geo=DE&sex=T&age=TOTAL&unit=PC_ACT&s_adj=SA&lastTimePeriod=12
+inflation-uk	ONS • UK CPI annual inflation D7G7	https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data
+unemployment-us	FRED • US unemployment rate UNRATE monthly CSV	https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE
+cpi-us	BLS • US CPI CUUR0000SA0	https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0
 labor	US DOL • news releases	https://www.dol.gov/rss/releases.xml
-brazil	IBGE • Brazil monthly inflation IPCA	https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/-12/variaveis/63?localidades=N1%5Ball%5D
+inflation-brazil	IBGE • Brazil monthly inflation IPCA	https://servicodados.ibge.gov.br/api/v3/agregados/7060/periodos/-12/variaveis/63?localidades=N1%5Ball%5D
 fx	ECB • euro foreign exchange reference rates	https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
 cad	Bank of Canada • daily US dollar exchange rate	https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=10
 sofr	New York Fed • US secured overnight financing rate	https://markets.newyorkfed.org/api/rates/secured/sofr/last/10.json
 fed	Federal Reserve • monetary policy releases	https://www.federalreserve.gov/feeds/press_monetary.xml
 debt	US Treasury • daily debt outstanding	https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?sort=-record_date&page%5Bsize%5D=10
-gas	EIA • US weekly regular gasoline price	https://www.eia.gov/petroleum/gasdiesel/includes/gas_diesel_rss.xml
+gasoline-us	EIA • US weekly regular gasoline price	https://www.eia.gov/petroleum/gasdiesel/includes/gas_diesel_rss.xml
 oil	EIA • energy analysis and releases	https://www.eia.gov/rss/todayinenergy.xml
 grid	Great Britain • electricity generation mix	https://api.carbonintensity.org.uk/generation
 climate	NOAA GML • Mauna Loa monthly atmospheric CO2	https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv
@@ -30,7 +30,7 @@ un	UN News • global headlines	https://news.un.org/feed/subscribe/en/news/all/r
 bbc	BBC • world headlines	https://feeds.bbci.co.uk/news/world/rss.xml
 trade	WTO • trade news	https://www.wto.org/library/rss/latest_news_e.xml
 parliament	UK Parliament • recent bills	https://bills-api.parliament.uk/api/v1/Bills?Take=10
-election	UK Parliament • Commons divisions	https://commonsvotes-api.parliament.uk/data/divisions.json/search?take=10
+commons-votes	UK Parliament • Commons divisions	https://commonsvotes-api.parliament.uk/data/divisions.json/search?take=10
 policy	GOV.UK • announcements	https://www.gov.uk/search/news-and-communications.atom
 disease	WHO • disease outbreak news	https://www.who.int/api/news/diseaseoutbreaknews?$top=5
 drugs	FDA • human drug recalls	https://api.fda.gov/drug/enforcement.json?limit=3
@@ -53,7 +53,7 @@ orders	Federal Register • presidential documents	https://www.federalregister.g
 bills	GovInfo • US Congress bill status (119 S4784)	https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s4784.xml
 sec	SEC • company filings (Apple)	https://data.sec.gov/submissions/CIK0000320193.json
 council	EU Council • press releases	https://www.consilium.europa.eu/en/rss/pressreleases.ashx
-prices	Yahoo Finance • futures daily price (gold)	https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF?range=1mo&interval=1d
+gold	Yahoo Finance • futures daily price (gold)	https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF?range=1mo&interval=1d
 kalshi	Kalshi • open prediction market events	https://api.elections.kalshi.com/trade-api/v2/events?status=open&limit=5
 polymarket	Polymarket • active open prediction markets	https://gamma-api.polymarket.com/markets?closed=false&active=true&limit=5
 manifold	Manifold • election prediction markets	https://api.manifold.markets/v0/search-markets?term=election&limit=5
@@ -110,12 +110,12 @@ ijforecast	Crossref • International Journal of Forecasting recent articles	htt
 arxiv-id	arXiv • metadata by paper ID (DeepAR)	https://export.arxiv.org/api/query?id_list=1704.04110
 socrata	Socrata • US public data catalog (housing)	https://api.us.socrata.com/api/catalog/v1?q=housing&limit=5
 usdi	FRED • broad US dollar index since 2024	https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS&cosd=2024-01-01
-gas-us	FRED • US Henry Hub natural gas prices since 2024	https://fred.stlouisfed.org/graph/fredgraph.csv?id=DHHNGSP&cosd=2024-01-01
+natural-gas-us	FRED • US Henry Hub natural gas prices since 2024	https://fred.stlouisfed.org/graph/fredgraph.csv?id=DHHNGSP&cosd=2024-01-01
 wb-sources	World Bank • economic database catalog	https://api.worldbank.org/v2/sources?format=json&per_page=10
-japan	World Bank • Japan annual consumer price inflation	https://api.worldbank.org/v2/country/JPN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10
+inflation-japan	World Bank • Japan annual consumer price inflation	https://api.worldbank.org/v2/country/JPN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10
 polls	Wikipedia • UK election polling page revision date	https://en.wikipedia.org/w/api.php?action=query&prop=revisions&titles=Opinion_polling_for_the_next_United_Kingdom_general_election&rvprop=timestamp&format=json&formatversion=2
-inflation-us	FRED • US five year breakeven inflation rate since 2024	https://fred.stlouisfed.org/graph/fredgraph.csv?id=T5YIE&cosd=2024-01-01
-eurocpi	Eurostat - German annual HICP inflation	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=en&geo=DE&coicop18=TOTAL&unit=RCH_A&lastTimePeriod=12
+breakeven-us	FRED • US five year breakeven inflation rate since 2024	https://fred.stlouisfed.org/graph/fredgraph.csv?id=T5YIE&cosd=2024-01-01
+inflation-germany	Eurostat - German annual HICP inflation	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=en&geo=DE&coicop18=TOTAL&unit=RCH_A&lastTimePeriod=12
 patent	EPO - European Patent Office news	https://www.epo.org/en/news-events/news/feed
 volcano	USGS - monitored volcanoes	https://volcanoes.usgs.gov/hans-public/api/volcano/getMonitoredVolcanoes
 volcanoes	USGS - latest Kilauea bulletin	https://volcanoes.usgs.gov/hans-public/api/volcano/newestForVolcano/hi3

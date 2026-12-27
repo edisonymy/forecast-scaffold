@@ -318,13 +318,16 @@ class _TextExtractor(HTMLParser):
     BLOCK = {"p", "div", "br", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article",
              "header", "footer", "ul", "ol", "table", "blockquote", "pre", "hr", "dt", "dd",
              "form", "nav", "main", "aside", "figure", "figcaption", "caption"}
+    MENU = {"nav", "footer"}  # kept, but after the page's own text
 
     def __init__(self, base: str = "") -> None:
         super().__init__(convert_charrefs=True)
         self.base = base
         self.links: dict[str, str] = {}
-        self.anchor: tuple[str, int] | None = None
-        self.out: list[str] = []
+        self.anchor: tuple[str, int, list[str]] | None = None
+        self.body: list[str] = []
+        self.menus: list[str] = []
+        self.out, self.menu_depth = self.body, 0
         self.title: list[str] = []
         self.skip: dict[str, int] = {}
         self.in_title, self.title_done, self.cell, self.in_cell = False, False, 0, False
@@ -355,7 +358,11 @@ class _TextExtractor(HTMLParser):
         elif self.skip:
             return
         elif tag == "a" and self.base:
-            self.anchor = ((dict(attrs).get("href") or "").strip(), len(self.out))
+            self.anchor = ((dict(attrs).get("href") or "").strip(), len(self.out), self.out)
+        elif tag in self.MENU:
+            self.menu_depth += 1
+            self.out = self.menus
+            self.out.append("\n")
         elif tag == "tr":
             self.out.append("\n")
             self.cell, self.in_cell = 0, False
@@ -367,9 +374,9 @@ class _TextExtractor(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "a" and self.anchor:
-            href, start = self.anchor
+            href, start, out = self.anchor
             self.anchor = None
-            self.add_link("".join(self.out[start:]), href)
+            self.add_link("".join(out[start:]), href)
         elif tag == "title" and self.in_title:
             self.in_title, self.title_done = False, True
         elif tag in self.skip:
@@ -378,6 +385,11 @@ class _TextExtractor(HTMLParser):
                 del self.skip[tag]
         elif tag in ("td", "th"):
             self.in_cell = False
+        elif not self.skip and tag in self.MENU:
+            self.menu_depth = max(0, self.menu_depth - 1)
+            if not self.menu_depth:
+                self.out = self.body
+                self.out.append("\n")
         elif not self.skip and tag in self.BLOCK:
             self.out.append(" " if self.in_cell else "\n")
 
@@ -389,36 +401,53 @@ class _TextExtractor(HTMLParser):
 
 
 def html_to_text(markup: str, links_from: str = "") -> str:
-    """Visible text; <title> as the first line; table cells tab-separated, rows per line."""
+    """Visible text; <title> as the first line; table cells tab-separated, rows per line.
+    Menus and the footer come last, so a short read starts with the page's own text."""
     parser = _TextExtractor(links_from)
     parser.feed(markup)
     parser.close()
     if links_from:
         return parser.listing()
-    lines = [re.sub(r" *\t *", "\t", re.sub(r" {2,}", " ", line)).strip(" ")
-             for line in "".join(parser.out).split("\n")]
-    body = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip("\n")
+    def tidy(parts: list[str]) -> str:
+        lines = [re.sub(r" *\t *", "\t", re.sub(r" {2,}", " ", line)).strip(" ")
+                 for line in "".join(parts).split("\n")]
+        return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip("\n")
+
+    body, menus = tidy(parser.body), tidy(parser.menus)
+    if body and menus:
+        body += f"\n\n[Menus and footer]\n{menus}"
+    body = body or menus
     title = " ".join("".join(parser.title).split())
     return f"{title}\n\n{body}" if title else body
 
 
-def _windows(text: str, needle: str) -> tuple[str, int]:
-    """Windows of ~WINDOW chars around the first MAX_MATCHES matches, merged on overlap."""
-    spans: list[list[int]] = []
-    hits = 0
-    for m in re.finditer(re.escape(needle), text, re.I):
-        hits += 1
-        if hits > MAX_MATCHES:
-            continue
-        start, end = max(0, m.start() - WINDOW), min(len(text), m.end() + WINDOW)
-        if spans and start <= spans[-1][1]:
-            spans[-1][1] = end
-        else:
-            spans.append([start, end])
-    if not hits:
+def _windows(text: str, needle: str, offset: int = 0, limit: int = HARD_CAP) -> tuple[str, int]:
+    """Windows of ~WINDOW chars around up to MAX_MATCHES matches from `offset` on, merged on
+    overlap. The first line says which matches these are and where the next ones start."""
+    found = [m.span() for m in re.finditer(re.escape(needle), text, re.I)]
+    if not found:
         return f"[find {needle!r}: no match]", 0
-    head = f"[find {needle!r}: {hits} match(es), windows around the first {MAX_MATCHES}]"
-    return "\n".join([head] + [f"\n[@{s}] {text[s:e]}" for s, e in spans]), hits
+    before = sum(start < offset for start, _ in found)
+    later = found[before:]
+    if not later:
+        return (f"[find {needle!r}: {len(found)} match(es), none from offset={offset} on]",
+                len(found))
+    count = min(MAX_MATCHES, len(later))
+    while True:
+        spans: list[list[int]] = []
+        for first, last in later[:count]:
+            start, end = max(0, first - WINDOW), min(len(text), last + WINDOW)
+            if spans and start <= spans[-1][1]:
+                spans[-1][1] = end
+            else:
+                spans.append([start, end])
+        more = f"; for later ones use offset={later[count][0]}" if count < len(later) else ""
+        head = (f"[find {needle!r}: {len(found)} match(es), showing {before + 1} to "
+                f"{before + count}{more}]")
+        out = "\n".join([head] + [f"\n[@{a}] {text[a:b]}" for a, b in spans])
+        if len(out) <= limit or count == 1:
+            return out, len(found)
+        count -= 1
 
 
 def find_windows(text: str, needle: str) -> str:
@@ -557,9 +586,9 @@ _RELATED = {
     "clinicaltrials.gov": "trials", "propublica.org": "org", "congress.gov": "bills",
     "federalregister.gov": "orders", "consilium.europa.eu": "council", "dol.gov": "labor",
     "bsky.app": "bluesky", "kalshi.com": "kalshi", "manifold.markets": "manifold",
-    "predictit.org": "predictit", "polymarket.com": "polymarket", "ibge.gov.br": "brazil",
+    "predictit.org": "predictit", "polymarket.com": "polymarket", "ibge.gov.br": "inflation-brazil",
     "nytimes.com": "nytimes", "ft.com": "ft", "bloomberg.com": "markets", "wsj.com": "wsj",
-    "finance.yahoo.com": "prices", "espn.com": "nfl", "arxiv.org": "arxiv",
+    "finance.yahoo.com": "gold", "espn.com": "nfl", "arxiv.org": "arxiv",
     "amazon.com": "books", "nasdaq.com": "markets-apple", "stooq.com": "markets-apple",
     "reuters.com": "reuters-headlines", "mlb.com": "mlb-scores", "nature.com": "nature-articles",
     "semanticscholar.org": "openalex", "dataverse.harvard.edu": "harvard-dois",
@@ -611,15 +640,16 @@ def _sharp_text(reader: Callable[[str, tuple[str, ...]], tuple[str, str] | Rende
 
 def _excerpt(source: str, text: str, find: str, offset: int, limit: int,
              metrics: dict[str, str]) -> str:
-    body, hits = _windows(text, str(find)) if find else (text, None)
-    if offset and offset >= len(body):
-        raise ToolError(f"offset past the end of {len(body)} characters")
+    if offset and offset >= len(text):
+        raise ToolError(f"offset past the end of {len(text)} characters")
+    body, hits = _windows(text, str(find), offset, limit) if find else (text, None)
     metrics["result"] = "empty" if not text.strip() else "no_match" if hits == 0 else "text"
-    end = offset + limit
-    part = body[offset:end]
+    begin = 0 if find else offset  # with find, the offset already chose the matches
+    end = begin + limit
+    part = body[begin:end]
     if end < len(body):
         part += (f"\n[truncated: showing {limit} of {len(body)} chars; "
-                 f"continue with offset={end} or use find]")
+                 + ("raise max_chars]" if find else f"continue with offset={end} or use find]"))
     return f"{source} | full text {len(text)} chars\n{part}"
 
 
@@ -653,7 +683,12 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
     if url.startswith("feed:"):
         entry = feeds(deny).get(url[5:])
         if not entry:
-            raise ToolError("Unknown or unavailable feed. Use url='feeds' for the directory.")
+            asked = url[5:].casefold()
+            near = [f"feed:{k} ({label})" for k, (label, _) in feeds(deny).items()
+                    if len(asked) > 1 and asked in f"{k} {label}".casefold()][:6]
+            raise ToolError("Unknown or unavailable feed. "
+                            + (f"Did you mean {', '.join(near)}? " if near else "")
+                            + "Use url='feeds' for the directory.")
         metrics["reader"] = "feed"
         url = entry[1]
     try:
@@ -803,7 +838,8 @@ TOOL_DEFS: list[dict[str, Any]] = [
                       "data file up to 20 MiB in the run's temporary directory"},
          "links": {"type": "boolean", "description": "list HTML links and their labels"},
          "offset": {"type": "integer", "minimum": 0,
-                    "description": "continue a truncated result at this character"},
+                    "description": "continue a truncated result at this character; with "
+                                   "find, show matches from this character on"},
          "find": {"type": "string",
                   "description": "case-insensitive substring; return only ~800-char windows "
                                  "around up to 8 matches"},

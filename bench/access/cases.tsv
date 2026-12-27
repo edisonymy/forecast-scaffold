@@ -1,17 +1,17 @@
 gdp	json	1.1.value	feed:gdp
-inflation	json	value.*	feed:inflation
-eu	json	value.*	feed:eu
-cpi	json	months.0.value	feed:cpi
-fred	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:fred
-bls	json	Results.series.0.data.0.value	feed:bls
+inflation-euro	json	value.*	feed:inflation-euro
+unemployment-germany	json	value.*	feed:unemployment-germany
+inflation-uk	json	months.0.value	feed:inflation-uk
+unemployment-us	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:unemployment-us
+cpi-us	json	Results.series.0.data.0.value	feed:cpi-us
 labor	xml	<item	feed:labor
-brazil	json	0.resultados.0.series.0.serie.*	feed:brazil
+inflation-brazil	json	0.resultados.0.series.0.serie.*	feed:inflation-brazil
 fx	text	^\s*<Cube\s+currency=['"]USD['"]\s+rate=['"][0-9.]+	feed:fx
 cad	json	observations.0.FXUSDCAD.v	feed:cad
 sofr	json	refRates.0.percentRate	feed:sofr
 fed	xml	<item	feed:fed
 debt	json	data.0.tot_pub_debt_out_amt	feed:debt
-gas	xml	<item	feed:gas
+gasoline-us	xml	<item	feed:gasoline-us
 oil	xml	<item	feed:oil
 grid	json	data.generationmix.0.perc	feed:grid
 climate	text	^\s*\d{4},\s*\d{1,2},[\d. ]+,\s*\d+\.\d+	feed:climate
@@ -30,7 +30,7 @@ un	xml	<item	feed:un
 bbc	xml	<item	feed:bbc
 trade	xml	<item	feed:trade
 parliament	json	items.0.shortTitle	feed:parliament
-election	json	0.DivisionId	feed:election
+commons-votes	json	0.DivisionId	feed:commons-votes
 policy	xml	<entry	feed:policy
 disease	json	value.0.Title	feed:disease
 drugs	json	results.0.recall_number	feed:drugs
@@ -53,7 +53,7 @@ orders	json	results.0.document_number	feed:orders
 bills	xml	<number>\d+</number>	feed:bills
 sec	json	filings.recent.accessionNumber.0	feed:sec
 council	xml	<item	feed:council
-prices	json	chart.result.0.indicators.quote.0.close.0	feed:prices
+gold	json	chart.result.0.indicators.quote.0.close.0	feed:gold
 kalshi	json	events.0.event_ticker	feed:kalshi
 polymarket	json	0.question	feed:polymarket
 manifold	json	0.question	feed:manifold
@@ -63,7 +63,7 @@ markets	xml	<item	feed:markets
 ft	xml	<item	feed:ft
 wsj	xml	<item	feed:wsj
 vix	text	^\d\d/\d\d/\d{4},[\d.,]+	feed:vix
-eurocpi	json	value.*	feed:eurocpi
+inflation-germany	json	value.*	feed:inflation-germany
 papers	xml	<item	https://rss.arxiv.org/rss/cs.AI
 canada	xml	<entry	https://www150.statcan.gc.ca/n1/rss/dai-quo/tdy-eng.atom
 nfl	json	events.0.name	feed:nfl
@@ -132,11 +132,11 @@ europe-oa	xml	<body\b[^>]*>[\s\S]*?<p\b[^>]*>[\s\S]{200}	https://www.ebi.ac.uk/e
 socrata	json	results.0.resource.name	feed:socrata
 philly	page	press release|media contact|news releases	https://www.philadelphiafed.org/about-us/newsroom
 usdi	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:usdi
-gas-us	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:gas-us
+natural-gas-us	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:natural-gas-us
 wb-sources	json	1.0.name	feed:wb-sources
-japan	json	1.1.value	feed:japan
+inflation-japan	json	1.1.value	feed:inflation-japan
 polls	json	query.pages.0.revisions.0.timestamp	feed:polls
-inflation-us	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:inflation-us
+breakeven-us	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:breakeven-us
 amazon	page	Tolkien	https://www.amazon.com/dp/054792822X
 space-posts	page	/comments/|upvotes	https://www.reddit.com/r/space/
 news-posts	page	/comments/|upvotes	https://www.reddit.com/r/news/
