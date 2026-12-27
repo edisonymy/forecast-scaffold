@@ -218,7 +218,8 @@ three exact labels in clicks, and optionally a final download label to save the 
 the run's temporary directory. If unavailable, check the plain text, links and suggested
 feeds. Verify the exact record and cite the source you actually used. Check the
 title, date and contents before citing a page. A verification screen is not evidence.
-Reserve WebFetch for a summary if useful. If a source is unavailable, try another source.
+Keep WebFetch as a fallback if the reader fails. Do not fetch a successful page twice
+just to summarize it. If a source is unavailable, try another source.
 """
 
 

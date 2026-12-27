@@ -376,10 +376,25 @@ def read_sharp(module: Any, url: str) -> dict[str, Any]:
     """Adapt the pinned upstream reader in a single-use child process."""
     module.ROUNDS = 0  # no execution of page scripts here
     module.REFUSALS = {202, 403, 405}  # stop on login or rate limit, even mid-fallback
-    load, fetch_in = module.load, module.fetch_in
+    load, fetch_in, check = module.load, module.fetch_in, module.check_blocked
+    terminal_status = 0
+
+    def check_status(status: int, body: bytes = b"") -> None:
+        # Upstream catches its own Unreadable during preview attempts. A login
+        # or rate limit must end the entire chain, even after an earlier 403.
+        nonlocal terminal_status
+        if status in (401, 429):
+            terminal_status = status
+        check(status, body)
 
     def bounded(*args: Any, **kwargs: Any) -> Any:
-        response = load(*args, **kwargs)
+        try:
+            response = load(*args, **kwargs)
+        except module.Unreadable as exc:
+            # load() wraps status callback errors before the fallback loop.
+            if terminal_status:
+                raise ToolError(f"Sharp stopped at HTTP {terminal_status}") from exc
+            raise
         if len(response[3]) >= module.MAX_BYTES:
             raise ToolError("Sharp reached its 2 MiB limit. Use a direct file URL.")
         return response
@@ -392,7 +407,7 @@ def read_sharp(module: Any, url: str) -> dict[str, Any]:
                         "Safari profile")
         return page, sparse
 
-    module.load, module.fetch_in = bounded, labelled
+    module.load, module.fetch_in, module.check_blocked = bounded, labelled, check_status
     return module.fetch(url)
 
 

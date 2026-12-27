@@ -274,12 +274,10 @@ jobs:
         run: |
           git config user.name "forecast-scaffold-bot"
           git config user.email "bot@users.noreply.github.com"
-          # Checkout ran with persist-credentials: false — authenticate only now, after the
-          # agent has exited.
-          git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git diff --cached --quiet; then exit 0; fi
           python scripts/check_journal_history.py
           git commit -m "bot: journal update $(date -u +%FT%TZ)"
+          source scripts/journal_git_auth.sh
           # Rebase-and-retry: a concurrent commit must not lose a submitted forecast's
           # journal line. The tree is clean after the commit, so autostash is unnecessary
           # and forbidden by the repository's feature-work safety rule.
