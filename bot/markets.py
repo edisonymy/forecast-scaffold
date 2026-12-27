@@ -28,6 +28,7 @@ are candidates. Blind runs never receive this section (the caller decides).
 from __future__ import annotations
 
 import json
+import math
 import re
 import urllib.error
 import urllib.parse
@@ -125,11 +126,11 @@ def search_polymarket(query: str, limit: int = 8) -> list[dict[str, Any]]:
             except (TypeError, ValueError):
                 prices, outcomes = [], []
             yes = None
-            if outcomes and prices and str(outcomes[0]).lower() == "yes":
-                try:
-                    yes = float(prices[0])
-                except (TypeError, ValueError):
-                    yes = None
+            if (isinstance(outcomes, list) and isinstance(prices, list)
+                    and len(outcomes) == len(prices) == 2):
+                labels = [str(label).strip().lower() for label in outcomes]
+                if set(labels) == {"yes", "no"}:
+                    yes = _probability(prices[labels.index("yes")])
             slug = m.get("slug") or event.get("slug") or ""
             out.append({
                 "venue": "Polymarket",
@@ -153,7 +154,7 @@ def search_manifold(query: str, limit: int = 8) -> list[dict[str, Any]]:
         out.append({
             "venue": "Manifold",
             "title": str(m.get("question") or ""),
-            "price": _num(m.get("probability")),
+            "price": _probability(m.get("probability")),
             "volume": _num(m.get("volume")),
             "close": _iso_from_ms(m.get("closeTime")),
             "url": str(m.get("url") or ""),
@@ -162,10 +163,18 @@ def search_manifold(query: str, limit: int = 8) -> list[dict[str, Any]]:
 
 
 def _num(v: Any) -> float | None:
-    try:
-        return float(v)
-    except (TypeError, ValueError):
+    if isinstance(v, bool):
         return None
+    try:
+        value = float(v)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def _probability(v: Any) -> float | None:
+    value = _num(v)
+    return value if value is not None and 0 <= value <= 1 else None
 
 
 VENUES = (search_polymarket, search_manifold)
@@ -233,7 +242,8 @@ def format_market_facts(candidates: list[dict[str, Any]]) -> str:
                  "judgment to make and state; a near-miss contract is evidence, not an anchor. "
                  "Record the ones you checked.")
     for m in candidates:
-        price = "n/a" if m.get("price") is None else f"{float(m['price']):.2f}"
+        # Rounding to cents turns live tail prices such as 0.0015 into certainty.
+        price = "n/a" if m.get("price") is None else str(m["price"])
         vol = "" if m.get("volume") is None else f", volume {float(m['volume']):,.0f}"
         close = f", closes {m['close']}" if m.get("close") else ""
         # priors.safe_title: a venue title is stranger-written text going straight into our

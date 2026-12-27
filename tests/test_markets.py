@@ -61,6 +61,24 @@ class TestVenueParsers:
         got = markets.search_manifold("bitcoin etf")
         assert len(got) == 1 and got[0]["price"] == 0.27 and got[0]["close"].startswith("2026")
 
+    def test_tail_prices_survive_into_the_brief_in_either_outcome_order(self, monkeypatch):
+        rows = [
+            {"outcomes": '["Yes","No"]', "outcomePrices": '["0.0015","0.9985"]'},
+            {"outcomes": '["No","Yes"]', "outcomePrices": '["0.0004","0.9996"]'},
+            {"outcomes": '["Up","Down"]', "outcomePrices": '["0.2","0.8"]'},
+            {"outcomes": '["Yes","No"]', "outcomePrices": '["NaN","0.5"]'},
+        ]
+        monkeypatch.setattr(markets, "_get_json", lambda url: {"events": [{"markets": rows}]})
+        brief = markets.format_market_facts(markets.search_polymarket("sample"))
+        assert "Yes price 0.0015" in brief and "Yes price 0.9996" in brief
+        assert brief.count("Yes price n/a") == 2
+
+    def test_invalid_prices_are_missing_and_real_endpoints_survive(self, monkeypatch):
+        rows = [{"probability": p} for p in (False, "inf", -1, 1.1, 0, 1)]
+        monkeypatch.setattr(markets, "_get_json", lambda url: rows)
+        prices = [m["price"] for m in markets.search_manifold("sample")]
+        assert prices == [None, None, None, None, 0, 1]
+
 
 class TestCandidates:
     def test_ranks_by_similarity_and_drops_unrelated(self, monkeypatch) -> None:
