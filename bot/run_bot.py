@@ -216,9 +216,8 @@ It tries available readers automatically. For a missing chart or script-built ta
 otherwise readable page, retry once with render=true. For public controls, pass up to
 three exact labels in clicks, and optionally a final download label to save the data in
 the run's temporary directory. If unavailable, check the plain text, links and suggested
-feeds. Verify key figures, units and observation periods in the original release.
-Check it was available by forecast time and cite the record you used. Search snippets
-and verification screens alone cannot establish a fact.
+feeds. Verify the exact record and cite the source you actually used. Check the
+title, date and contents before citing a page. A verification screen is not evidence.
 Keep WebFetch as a fallback if the reader fails. Do not fetch a successful page twice
 just to summarize it. If a source is unavailable, try another source.
 """

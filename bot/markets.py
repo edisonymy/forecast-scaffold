@@ -242,8 +242,11 @@ def format_market_facts(candidates: list[dict[str, Any]]) -> str:
                  "judgment to make and state; a near-miss contract is evidence, not an anchor. "
                  "Record the ones you checked.")
     for m in candidates:
-        # Rounding to cents turns live tail prices such as 0.0015 into certainty.
-        price = "n/a" if m.get("price") is None else str(m["price"])
+        # Keep small prices visible and never round an open question to certainty.
+        p = m.get("price")
+        price = "n/a" if p is None else f"{p:.4g}"
+        if price == "1" and p != 1:
+            price = str(p)
         vol = "" if m.get("volume") is None else f", volume {float(m['volume']):,.0f}"
         close = f", closes {m['close']}" if m.get("close") else ""
         # priors.safe_title: a venue title is stranger-written text going straight into our
