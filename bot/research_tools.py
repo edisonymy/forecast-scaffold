@@ -600,7 +600,7 @@ _RELATED = {
     "arena.ai": "arena", "lmarena.ai": "arena", "steamdb.info": "steam",
     "clinicaltrials.gov": "trials", "propublica.org": "org", "congress.gov": "bills",
     "federalregister.gov": "orders", "consilium.europa.eu": "council", "dol.gov": "labor",
-    "bsky.app": "bluesky", "kalshi.com": "kalshi", "manifold.markets": "manifold",
+    "bsky.app": "bluesky", "kalshi.com": "kalshi-series", "manifold.markets": "manifold",
     "predictit.org": "predictit", "polymarket.com": "polymarket", "ibge.gov.br": "inflation-brazil",
     "nytimes.com": "nytimes", "ft.com": "ft", "bloomberg.com": "markets", "wsj.com": "wsj",
     "finance.yahoo.com": "gold", "espn.com": "nfl", "arxiv.org": "arxiv",
@@ -612,7 +612,8 @@ _RELATED = {
 }
 
 
-# Old names that misled. They still open the same data, and the result says what it is.
+# Old names that misled. They open nothing now: the reply gives the new name and the others
+# that match, so nobody reads one country's figure for another's.
 _FORMER = {
     "inflation": "inflation-euro", "eurocpi": "inflation-germany", "cpi": "inflation-uk",
     "bls": "cpi-us", "brazil": "inflation-brazil", "japan": "inflation-japan",
@@ -620,6 +621,23 @@ _FORMER = {
     "prices": "gold", "election": "commons-votes", "gas": "gasoline-us",
     "gas-us": "natural-gas-us",
 }
+
+
+def _close_feeds(asked: str, deny: tuple[str, ...]) -> str:
+    """What an unknown feed name is called now, and the feeds sharing the most of its words."""
+    asked = asked.casefold()
+    known = feeds(deny)
+    words = [w for w in re.split(r"[^a-z0-9]+", asked) if len(w) > 1]
+    patterns = [re.compile(rf"\b{w}" + (r"\b" if len(w) == 2 else ""), re.I) for w in words]
+    score = {name: sum(bool(p.search(f"{name} {label}")) for p in patterns)
+             for name, (label, _) in known.items()}
+    best = max(score.values(), default=0)
+    new = _FORMER.get(asked, "")
+    near = [f"feed:{name} ({known[name][0]})" for name in score
+            if best and score[name] == best and name != new][:8]
+    renamed = f"It is now feed:{new} ({known[new][0]}). " if new in known else ""
+    return renamed + (f"{'Others that match' if renamed else 'Did you mean'}: "
+                      f"{', '.join(near)}. " if near else "")
 
 
 def _feed_hint(url: str, deny: tuple[str, ...]) -> str:
@@ -674,7 +692,10 @@ def _excerpt(source: str, text: str, find: str, offset: int, limit: int,
     part = body[begin:end]
     if end < len(body):
         part += (f"\n[truncated: showing {limit} of {len(body)} chars; "
-                 + ("raise max_chars]" if find else f"continue with offset={end} or use find]"))
+                 + ("raise max_chars]" if find else f"continue with offset={end}"
+                    # Many series run oldest first, so the newest figures are at the end.
+                    + (f", jump to the end with offset={len(body) - limit}"
+                       if end < len(body) - limit else "") + " or use find]"))
     return f"{source} | full text {len(text)} chars\n{part}"
 
 
@@ -709,15 +730,11 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
                         text or "No matching feeds", "", offset, limit, metrics)
     feed_note = ""
     if url.startswith("feed:"):
-        name = _FORMER.get(url[5:], url[5:])
+        name = url[5:]
         entry = feeds(deny).get(name)
         if not entry:
-            asked = url[5:].casefold()
-            near = [f"feed:{k} ({label})" for k, (label, _) in feeds(deny).items()
-                    if len(asked) > 1 and asked in f"{k} {label}".casefold()][:6]
-            raise ToolError("Unknown or unavailable feed. "
-                            + (f"Did you mean {', '.join(near)}? " if near else "")
-                            + "Use url='feeds' for the directory.")
+            raise ToolError(f"Unknown or unavailable feed. {_close_feeds(name, deny)}"
+                            "Use url='feeds' for the directory.")
         metrics["reader"] = "feed"
         feed_note, url = f" | feed:{name}, {entry[0]}", entry[1]
     try:
