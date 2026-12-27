@@ -73,7 +73,7 @@ def send(question: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]
         run_probabilities=[{k: float(v) for k, v in r["probabilities"].items()} for r in runs]
         if qtype == "multiple_choice" else [],
         run_percentiles=[{k: float(v) for k, v in r["percentiles"].items()} for r in runs]
-        if qtype == "numeric" else [],
+        if qtype in run_bot.CONTINUOUS else [],
         run_escapes=[run_bot.declared_escapes(r, question) for r in runs],
     )
     payload = dict(runs[0])
@@ -86,6 +86,23 @@ def send(question: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]
         types.SimpleNamespace(id="r", submitted_cdf=cdf, reasoning=""),
         types.SimpleNamespace(comment=False))
     return client.sent[0]
+
+
+def test_discrete_tail_clears_the_rounded_minimum() -> None:
+    n = 257
+    question = {"id": 1, "type": "discrete", "inbound_outcome_count": n,
+                "open_lower_bound": False, "open_upper_bound": True,
+                "scaling": {"range_min": -0.5, "range_max": 256.5}}
+    answer = curve_from_samples([256] + [257] * 9, -0.5, 256.5, upper_open=True, cdf_size=n + 1)
+    assert not run_bot.validate_payload(answer, question)
+    for count in (1, 3):
+        assert refusals(question, send(question, [answer] * count)) == []
+
+
+def test_rescaling_many_options_keeps_every_floor() -> None:
+    probs = {str(i): p for i, p in enumerate([0.0] * 20 + [0.001] * 24 + [0.976])}
+    question = {"id": 1, "type": "multiple_choice", "options": list(probs)}
+    assert refusals(question, send(question, [{"probabilities": probs}])) == []
 
 
 def random_question(rng: random.Random, qtype: str) -> dict[str, Any]:

@@ -98,15 +98,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
-from forecast_scaffold.core import percentiles_to_cdf, pool_escape_mass  # noqa: E402
+from forecast_scaffold.core import pool_escape_mass  # noqa: E402
 
 from bench.analysis.minibench_numeric_tails import boot_ci, score_row  # noqa: E402
 from bench.sync_resolutions import load_outcomes
+from bot.run_bot import build_submitted_cdf, pool_curves
 
 JOURNAL = ROOT / "bot" / "journal" / "forecasts.jsonl"
 OVERLAY = ROOT / "bot" / "journal" / "resolutions.jsonl"
 CONTINUOUS = ("numeric", "discrete", "date")
-QUANTILES = ("10", "25", "50", "75", "90")
 
 #: The supervisor's sample-size gate: two MiniBench waves.
 DECISION_N_BINARY = 40
@@ -178,20 +178,22 @@ def pooled_escapes(escapes: Any) -> tuple[float | None, float | None]:
 
 
 def build(pcts: dict[str, Any], scaling: dict[str, Any],
-          below: float | None, above: float | None) -> list[float] | None:
+          below: float | None, above: float | None, *,
+          pool: dict[str, Any] | None = None) -> list[float] | None:
     """Production CDF construction for one arm; None when the set is infeasible."""
     try:
-        return percentiles_to_cdf(
-            {str(k): float(v) for k, v in pcts.items() if str(k) in QUANTILES},
-            float(scaling["range_min"]), float(scaling["range_max"]),
-            lower_open=bool(scaling.get("lower_open")),
-            upper_open=bool(scaling.get("upper_open")),
-            zero_point=scaling.get("zero_point"),
-            cdf_size=int(scaling.get("cdf_size") or 201),
-            p_below_lower=below,
-            p_above_upper=above,
-            interpolation="pchip",
-        )
+        question = {"type": "numeric", "scaling": scaling,
+                    "open_lower_bound": scaling.get("lower_open"),
+                    "open_upper_bound": scaling.get("upper_open"),
+                    "inbound_outcome_count": int(scaling.get("cdf_size") or 201) - 1}
+        # A curve_mean record's percentiles only summarize the pool. Earlier dense
+        # quantile_mean records used the pooled percentiles themselves as anchors.
+        if pool and (pool.get("aggregation") or "").startswith("curve_mean"):
+            runs = pool["run_percentiles"]
+            escapes = pool.get("run_escapes") or [[None, None]] * len(runs)
+            return pool_curves(runs, escapes, question)
+        payload = {"percentiles": pcts, "p_below_lower": below, "p_above_upper": above}
+        return build_submitted_cdf(payload, question)[0]
     except (ValueError, KeyError, TypeError):
         return None
 
@@ -215,7 +217,7 @@ def continuous_arms(row: dict[str, Any]) -> dict[str, list[float]]:
     if row.get("run_escapes_phase1") is None:
         # No second round ran, so the row's own per-run escapes ARE phase 1's.
         below, above = pooled_escapes(row.get("run_escapes"))
-    cdf = build(row["pool_phase1"], scaling, below, above)
+    cdf = build(row["pool_phase1"], scaling, below, above, pool=row)
     if cdf is not None:
         arms["phase1"] = cdf
     if isinstance(row.get("pool_phase2"), dict):

@@ -38,7 +38,7 @@ scorer: MC rows journal ``probabilities_run1`` and pool the same way, but the pl
 score is not the continuous log-density formula implemented here, and the summer MC sample
 is far too small to power a rule. It needs its own script and its own preregistration.
 
-Both arms are rebuilt through the production ``percentiles_to_cdf`` with
+Both arms are rebuilt through the production CDF builder with
 ``interpolation="pchip"`` (what production submits since v0.4.25), honoring each row's own
 ``cdf_size`` and open/closed bounds. Rebuilding BOTH arms — rather than scoring the
 journaled ``submitted_cdf`` against a rebuilt counterfactual — keeps the comparison free of
@@ -70,20 +70,18 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
-from forecast_scaffold.core import percentiles_to_cdf  # noqa: E402
-
 from bench.analysis.minibench_numeric_tails import (  # noqa: E402
     boot_ci,
     cdf_at,
     location_of,
     score_row,
 )
+from bench.analysis.phase_pools import build
 from bench.sync_resolutions import load_outcomes
 
 JOURNAL = ROOT / "bot" / "journal" / "forecasts.jsonl"
 OVERLAY = ROOT / "bot" / "journal" / "resolutions.jsonl"
 CONTINUOUS = ("numeric", "discrete", "date")
-QUANTILES = ("10", "25", "50", "75", "90")
 
 #: The decision rule's sample-size gate: two MiniBench waves of continuous questions.
 DECISION_N = 60
@@ -143,27 +141,6 @@ def numeric_outcome(raw: Any, scaling: dict[str, Any]) -> float | None:
 
 
 # ------------------------------------------------------------------------------ rebuilds
-
-def build(pcts: dict[str, Any], scaling: dict[str, Any],
-          below: float | None, above: float | None) -> list[float] | None:
-    """Production CDF construction for one arm; None when the declared set is infeasible."""
-    try:
-        return percentiles_to_cdf(
-            {str(k): float(v) for k, v in pcts.items() if str(k) in QUANTILES},
-            float(scaling["range_min"]), float(scaling["range_max"]),
-            lower_open=bool(scaling.get("lower_open")),
-            upper_open=bool(scaling.get("upper_open")),
-            zero_point=scaling.get("zero_point"),
-            cdf_size=int(scaling.get("cdf_size") or 201),
-            p_below_lower=below,
-            p_above_upper=above,
-            # Both arms share one construction on purpose: this test is about the
-            # percentiles, not the interpolation (which has its own preregistration).
-            interpolation="pchip",
-        )
-    except ValueError:
-        return None
-
 
 def run1_escapes(row: dict[str, Any]) -> tuple[float | None, float | None]:
     """The research run's OWN declared escape masses (run_escapes[0]), falling back to the
@@ -264,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         below_1, above_1 = run1_escapes(row)
         pooled_cdf = build(row["percentiles"], scaling,
-                           row.get("p_below_lower"), row.get("p_above_upper"))
+                           row.get("p_below_lower"), row.get("p_above_upper"), pool=row)
         run1_cdf = build(row["percentiles_run1"], scaling, below_1, above_1)
         if pooled_cdf is None or run1_cdf is None:
             skipped.append((qid, "infeasible rebuild"))

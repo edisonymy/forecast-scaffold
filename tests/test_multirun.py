@@ -1397,6 +1397,18 @@ class TestPayloadValidation:
                  "open_lower_bound": True, "open_upper_bound": False}
     PCTS = {"percentiles": {"10": 10.0, "25": 25.0, "50": 50.0, "75": 75.0, "90": 90.0}}
 
+    @pytest.mark.parametrize("value", [True, False])
+    def test_booleans_are_repairable_number_errors(self, value: bool) -> None:
+        q = {**self.NUMERIC_Q, "open_upper_bound": True,
+             "scaling": {"range_min": -1.0, "range_max": 100.0}}
+        for name in ("p_below_lower", "p_above_upper"):
+            assert run_bot.validate_payload({**self.PCTS, name: value}, q)
+        pcts = {**self.PCTS["percentiles"], "10": value}
+        assert run_bot.validate_payload({"percentiles": pcts}, q)
+        probs = {"A": value, "B": 1 - int(value)}
+        assert run_bot.validate_payload({"probabilities": probs}, self.MC_Q)
+        assert run_bot.validate_payload({"probability": value}, {"type": "binary"})
+
     def test_escape_mass_on_an_open_bound_is_accepted(self) -> None:
         assert run_bot.validate_payload({**self.PCTS, "p_below_lower": 0.13},
                                         self.NUMERIC_Q) == []
