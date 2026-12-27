@@ -45,6 +45,12 @@ def test_real_reader_via_authenticated_proxy(monkeypatch, tmp_path):
     class Proxy(BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802
             seen.append((self.path, self.headers.get("Proxy-Authorization")))
+            if self.path.endswith(("/late401", "/late429")):
+                status = 403 if "Slackbot" not in self.headers.get("User-Agent", "") else int(
+                    self.path[-3:])
+                self.send_response(status)
+                self.end_headers()
+                return
             if (self.path.endswith(("/401", "/429", "/preview"))
                     and "Slackbot" not in self.headers.get("User-Agent", "")):
                 self.send_response(403 if self.path.endswith("/preview") else int(self.path[-3:]))
@@ -96,6 +102,10 @@ def test_real_reader_via_authenticated_proxy(monkeypatch, tmp_path):
             with pytest.raises(rt.ToolError):
                 rt._sharp_page(f"http://source.invalid/{code}", ())
             assert len(seen) == before + 1
+            before = len(seen)
+            with pytest.raises(rt.ToolError):
+                rt._sharp_page(f"http://source.invalid/late{code}", ())
+            assert len(seen) == before + 2
         with pytest.raises(rt.ToolError):
             rt._sharp_page("http://source.invalid/large", ())
         assert rt._sharp_page("http://source.invalid/preview", ()).note == "Slack link preview"

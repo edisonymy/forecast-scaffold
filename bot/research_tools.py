@@ -19,7 +19,9 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import csv
 import http.client
+import io
 import ipaddress
 import json
 import os
@@ -30,11 +32,12 @@ import subprocess
 import sys
 import tempfile
 import time
+import zlib
 from collections.abc import Callable
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, NamedTuple
-from urllib.parse import quote, unquote, urldefrag, urljoin, urlsplit
+from urllib.parse import parse_qsl, quote, unquote, urldefrag, urljoin, urlsplit
 
 DEFAULT_UA = "Mozilla/5.0 (compatible; research-fetch/1.0)"
 TIMEOUT, MAX_BYTES, MAX_REDIRECTS, HARD_CAP = 15.0, 3 * 1024 * 1024, 5, 60_000
@@ -158,15 +161,25 @@ def check_address(addr: str) -> None:
         raise ToolError(f"refused: unparseable address {addr!r}") from exc
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
         ip = ip.ipv4_mapped
-    if (ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved
+    # Transition mechanisms can carry another destination. No public source here
+    # needs a scoped IPv6 address, 6to4 or Teredo. Also exclude the Azure platform IP.
+    if (str(ip) == "168.63.129.16" or "%" in addr
+            or isinstance(ip, ipaddress.IPv6Address)
+            and (ip.sixtofour is not None or ip.teredo is not None or ip.is_site_local
+                 or ip in ipaddress.ip_network("64:ff9b::/96"))
+            or ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved
             or ip.is_multicast or ip.is_unspecified or not ip.is_global):
         raise ToolError(f"refused: {addr} is not a public address")
 
 
 def check_url(url: str, deny: tuple[str, ...]) -> tuple[str, str, int, str]:
     """Validate one hop's URL; return (scheme, host, port, request target)."""
+    # Reject syntax that urllib, curl and browser URL parsers interpret differently.
+    url = str(url).strip()
+    if "\\" in url.partition("?")[0] or re.search(r"[\x00-\x1f\x7f]", url):
+        raise ToolError("refused: malformed URL")
     try:
-        parts = urlsplit(str(url).strip())
+        parts = urlsplit(url)
         port = parts.port
     except ValueError as exc:
         raise ToolError("refused: malformed URL") from exc
@@ -175,12 +188,25 @@ def check_url(url: str, deny: tuple[str, ...]) -> tuple[str, str, int, str]:
         raise ToolError(f"refused: only http and https URLs are allowed, not {scheme or '?'!r}")
     if parts.username is not None or parts.password is not None or "@" in parts.netloc:
         raise ToolError("refused: credentials in URLs are not allowed")
+    if "%" in parts.netloc or port == 0 or any(c.isspace() for c in parts.netloc):
+        raise ToolError("refused: ambiguous hostname or port")
     try:
         host = (parts.hostname or "").encode("idna").decode("ascii").rstrip(".")
     except UnicodeError as exc:
         raise ToolError("refused: invalid hostname") from exc
     if not host:
         raise ToolError("refused: URL has no host")
+    # Check literals even when a proxy handles DNS. Reject legacy numeric spellings
+    # accepted as IPv4 by some clients but treated as ordinary hostnames by others.
+    try:
+        literal = ipaddress.ip_address(host)
+    except ValueError:
+        if (host == "localhost" or host.endswith(".localhost")
+                or re.fullmatch(r"(?:0x[0-9a-f]+|[0-9]+)(?:\.(?:0x[0-9a-f]+|[0-9]+))*",
+                                host, re.I)):
+            raise ToolError("refused: not a public address") from None
+    else:
+        check_address(str(literal))
     if host_denied(host, deny):
         raise ToolError(f"denied: {host} is on this run's deny-list")
     target = quote(parts.path or "/", safe=SAFE_PATH)
@@ -192,7 +218,10 @@ def check_url(url: str, deny: tuple[str, ...]) -> tuple[str, str, int, str]:
 def safe_get(url: str, deny: tuple[str, ...], net: Net) -> Response:
     """GET with every safety check applied to each redirect hop."""
     for _ in range(MAX_REDIRECTS + 1):
+        url = url.strip()
         scheme, host, port, target = check_url(url, deny)
+        if "\\" in url:
+            url = url.replace("\\", "%5C")
         try:
             addrs = net.resolve(host, port) if net.resolve else [""]
         except OSError as exc:
@@ -213,9 +242,26 @@ def safe_get(url: str, deny: tuple[str, ...], net: Net) -> Response:
             raise ToolError("request refused by the sandbox proxy")
         location = hdrs.get("location")
         if status in (301, 302, 303, 307, 308) and location:
+            if re.search(r"[\x00-\x1f\x7f]", location):
+                raise ToolError("refused: malformed URL in redirect")
             url = urljoin(url, location)
             continue
         raw_type = hdrs.get("content-type", "")
+        # Some official RSS endpoints return gzip despite Accept-Encoding: identity.
+        # Bound both wire bytes and expanded output. Never treat a partial stream as text.
+        coding = hdrs.get("content-encoding", "").lower().strip()
+        if coding in ("gzip", "x-gzip") or body.startswith(b"\x1f\x8b\x08"):
+            if len(body) > MAX_BYTES:
+                raise ToolError("compressed response exceeds the download limit")
+            decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            try:
+                body = decoder.decompress(body, MAX_BYTES + 1)
+            except zlib.error as exc:
+                raise ToolError("invalid gzip response") from exc
+            if len(body) > MAX_BYTES or not decoder.eof or decoder.unused_data:
+                raise ToolError("oversized or incomplete gzip response")
+        elif coding and coding != "identity":
+            raise ToolError("unsupported content encoding")
         m = re.search(r"charset=\"?([\w.:-]+)", raw_type, re.I)
         return Response(url, status, raw_type.split(";")[0].strip().lower(),
                         m.group(1) if m else "", body[:MAX_BYTES], len(body) > MAX_BYTES)
@@ -234,6 +280,37 @@ def is_text_type(ctype: str, body: bytes) -> bool:
         return b"\x00" not in body[:1024]
     return (ctype.startswith("text/") or ctype in TEXT_TYPES
             or ctype.endswith(("+json", "+xml")))
+
+
+def _delimited_download(resp: Response) -> str | None:
+    """Some publishers serve CSV with a generic binary MIME type. Read only verified text."""
+    if resp.ctype != "application/octet-stream" or resp.status != 200:
+        return None
+    parts = urlsplit(resp.url)
+    fmt = parts.path.rsplit(".", 1)[-1].lower()
+    if fmt not in ("csv", "tsv") and parts.query.count("&") < 100:
+        fmt = next((v.lower() for k, v in parse_qsl(parts.query, max_num_fields=100)
+                    if k.lower() == "format"), "")
+    if fmt not in ("csv", "tsv") or resp.clipped:
+        return None
+    try:
+        text = resp.body.decode("utf-8-sig")
+        if (text.lstrip().startswith(("<", "{", "[", "%PDF-", "MZ", "#!"))
+                or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", text)):
+            return None
+        rows = csv.reader(io.StringIO(text, newline=""),
+                          delimiter="," if fmt == "csv" else "\t", strict=True)
+        count = width = 0
+        for row in rows:
+            if not row:
+                continue
+            width = width or len(row)
+            if not 2 <= width <= 4096 or len(row) != width:
+                return None
+            count += 1
+        return text if count >= 2 else None
+    except (UnicodeError, csv.Error):
+        return None
 
 
 class _TextExtractor(HTMLParser):
@@ -352,10 +429,25 @@ def read_sharp(module: Any, url: str) -> dict[str, Any]:
     """Adapt the pinned upstream reader in a single-use child process."""
     module.ROUNDS = 0  # no execution of page scripts here
     module.REFUSALS = {202, 403, 405}  # stop on login or rate limit, even mid-fallback
-    load, fetch_in = module.load, module.fetch_in
+    load, fetch_in, check = module.load, module.fetch_in, module.check_blocked
+    terminal_status = 0
+
+    def check_status(status: int, body: bytes = b"") -> None:
+        # Upstream catches its own Unreadable during preview attempts. A login
+        # or rate limit must end the entire chain, even after an earlier 403.
+        nonlocal terminal_status
+        if status in (401, 429):
+            terminal_status = status
+        check(status, body)
 
     def bounded(*args: Any, **kwargs: Any) -> Any:
-        response = load(*args, **kwargs)
+        try:
+            response = load(*args, **kwargs)
+        except module.Unreadable as exc:
+            # load() wraps status callback errors before the fallback loop.
+            if terminal_status:
+                raise ToolError(f"Sharp stopped at HTTP {terminal_status}") from exc
+            raise
         if len(response[3]) >= module.MAX_BYTES:
             raise ToolError("Sharp reached its 2 MiB limit. Use a direct file URL.")
         return response
@@ -368,7 +460,7 @@ def read_sharp(module: Any, url: str) -> dict[str, Any]:
                         "Safari profile")
         return page, sparse
 
-    module.load, module.fetch_in = bounded, labelled
+    module.load, module.fetch_in, module.check_blocked = bounded, labelled, check_status
     return module.fetch(url)
 
 
@@ -430,9 +522,11 @@ def _pdf_text(data: bytes) -> str:
 
 def _blocked(text: str) -> bool:
     """A short interstitial can be HTTP 200. Avoid treating it as source material."""
+    if len(text) < 4000 and "has been identified as a social crawler" in text.casefold():
+        return True
     return len(text) < 4000 and bool(re.search(
         r"(?im)^(?:just a moment\.{2,}|verify (?:that )?you are human|robot check|"
-        r"enable javascript and cookies to continue|you.ve been blocked by network security|"
+        r"enable javascript and cookies to continue|you.ve been blocked by network security\.?|"
         r"checking your browser (?:before accessing .*|- recaptcha)|access denied|"
         r"attention required!?\s*\|\s*cloudflare|pardon our interruption|"
         r"please (?:verify|confirm) (?:that )?you(?:'re| are) (?:a )?human[.!]?|"
@@ -502,6 +596,8 @@ def _sharp_text(reader: Callable[[str, tuple[str, ...]], tuple[str, str] | Rende
     view = reader(url, deny)
     final, text = view[:2]
     check_url(final, deny)
+    if _blocked(text):
+        raise ToolError("verification page, no source text")
     if links:
         listing = _TextExtractor(final)
         # Match the complete destination, including paired parentheses in paths.
@@ -584,6 +680,9 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
                             "or find the publisher's HTML version.") from exc
         metrics["reader"] = "pdf"
         source += " | PDF text"
+    elif (data := _delimited_download(resp)) is not None:
+        text = data
+        source += " | validated delimited text"
     elif is_text_type(resp.ctype, resp.body):
         text = decode(resp.body, resp.charset)
         if html:
@@ -639,6 +738,12 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
                     source += f" | {note}"
         elif render:
             source += " | rendering unavailable, showing plain response"
+    thread = (host_denied(urlsplit(resp.url).hostname or "", ("reddit.com",))
+              and "/comments/" in urlsplit(resp.url).path)
+    if not recovered and thread and (blocked or empty or resp.status in (401, 403, 429)):
+        metrics["reader"] = "blocked"
+        raise ToolError(f"{source} | Reddit thread unavailable. No discussion text. "
+                        "Use an authorized Reddit data source. Do not summarize the notice.")
     if not recovered and net.sharp and (resp.status in (403, 406, 503)
             or (resp.status == 202 and empty)
             or (resp.status == 200 and (blocked or (empty and not render)))):
