@@ -87,13 +87,12 @@ On some failed pages the tool suggests a related example without opening it. Ada
 the example to the question and check the returned record before using it.
 See the [access panel](../bench/access/README.md) for recent measurements.
 
-The tournament and practice workflows install the optional PDF and Chromium readers.
-The Sharp adapter is inactive unless installed separately. `fetch_raw` chooses an available
-reader automatically.
+The tournament and practice workflows install three optional readers inside the research
+environment. `fetch_raw` chooses a reader automatically.
 
 - A complete PDF of up to 3 MiB goes to `pdftotext -layout`. For larger reports download
   the file in the shell. Scans without a text layer may need a different source.
-- With Sharp installed, for an empty HTML body, a recognized verification screen, or HTTP 403, 406 or 503, the
+- For an empty HTML body, a recognized verification screen, or HTTP 403, 406 or 503, the
   server tries the [Sharp Search page reader](https://github.com/Belluxx/sharp-search/blob/0bd65502f6e06bb12c970aaa6b9a1a4e610f26a0/src/fetch.py)
   once. An empty HTML response with status 202 is also eligible. The response labels
   the Sharp reading and the original HTTP status.
