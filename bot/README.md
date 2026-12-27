@@ -87,13 +87,12 @@ On some failed pages the tool suggests a related example without opening it. Ada
 the example to the question and check the returned record before using it.
 See the [access panel](../bench/access/README.md) for recent measurements.
 
-The tournament and practice workflows install the optional PDF and Chromium readers.
-The Sharp adapter is inactive unless installed separately. `fetch_raw` chooses an available
-reader automatically.
+The tournament and practice workflows install three optional readers inside the research
+environment. `fetch_raw` chooses a reader automatically.
 
 - A complete PDF of up to 3 MiB goes to `pdftotext -layout`. For larger reports download
   the file in the shell. Scans without a text layer may need a different source.
-- With Sharp installed, for an empty HTML body, a recognized verification screen, or HTTP 403, 406 or 503, the
+- For an empty HTML body, a recognized verification screen, or HTTP 403, 406 or 503, the
   server tries the [Sharp Search page reader](https://github.com/Belluxx/sharp-search/blob/0bd65502f6e06bb12c970aaa6b9a1a4e610f26a0/src/fetch.py)
   once. An empty HTML response with status 202 is also eligible. The response labels
   the Sharp reading and the original HTTP status.
@@ -168,8 +167,10 @@ leave ordinary text available. A failed source is never counted as a different
 source's success. If code tools are unavailable, open a direct CSV URL with
 `fetch_raw` and use `find` or `offset` to read the data.
 
-`scripts/install_sharp.sh` verifies the upstream module and Python wheels by hash and
+`scripts/install_sharp.sh` verifies the vendored upstream module and Python wheels by hash and
 installs them in the research venv. The worker runs in a fresh process for each page.
+The [MIT-licensed source](vendor/sharp-search/LICENSE) is stored as data until installation.
+An outage at the upstream file host cannot disable the reader on a new runner.
 It uses the box proxy for DNS and IP checks and checks the run's domain rules before
 every request. It has no hosted MCP key, model login, personal browser profile or
 JavaScript helper for Sharp. The pinned Sharp module starts a Safari-style session

@@ -556,6 +556,12 @@ def selftest(*, require_readers: bool = False) -> int:
                               encoding="utf-8", timeout=limit + 60, cwd=work, check=False, env=env)
 
     alone = run(["python", "probe.py"])
+    # Test the installed reader in the same box, through the real authenticated proxy.
+    # This never needs a login or a site-specific fixture.
+    reader = run(["python", "-I", "-c",
+                  f"import sys; sys.path.insert(0, {str(side)!r}); import research_tools as rt; "
+                  "print('reader OK' if 'Example Domain' in "
+                  "rt._sharp_page('https://example.com/', ())[1] else 'empty')"], limit=60)
     before = [(side / n).read_bytes() for n in KEPT]
     rendered = run(["python", "-I", "-c",
                     f"import sys; sys.path.insert(0, {str(side)!r}); import research_tools as rt; "
@@ -570,6 +576,8 @@ def selftest(*, require_readers: bool = False) -> int:
         return 1
     found = []
     optional = []
+    if reader.returncode or "reader OK" not in reader.stdout:
+        optional.append("Sharp could not read example.com through the sandbox proxy")
     if rendered.returncode or "render OK" not in rendered.stdout:
         optional.append("Chromium could not read example.com through the sandbox proxy")
     if not shutil.which("pdftotext") or not shutil.which("prlimit"):
