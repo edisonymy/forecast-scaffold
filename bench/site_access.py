@@ -62,8 +62,9 @@ def matches(kind, pattern, text):
             root = ET.fromstring(text.lstrip("\ufeff"))
         except (ValueError, ET.ParseError):
             return False
-        return any(item.findtext("{*}title", "").strip()
-                   for item in root.iterfind(".//{*}" + tag))
+        # Some Atom publishers wrap the title in XHTML elements (Statistics Canada).
+        return any("".join(title.itertext()).strip()
+                   for title in root.iterfind(f".//{{*}}{tag}/{{*}}title"))
     return bool(re.search(pattern, text, re.I | re.M))
 
 

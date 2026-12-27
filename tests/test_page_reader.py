@@ -17,6 +17,69 @@ from bot import research_tools as rt
 VENV = Path(os.environ.get("RUNNER_TOOL_CACHE", "/opt")) / "forecast-research"
 
 
+def test_direct_save_through_proxy(monkeypatch, tmp_path):
+    seen = []
+    data = b"date,value\n" + b"2026-01-01,3.5\n" * 220_000
+    assert len(data) > rt.MAX_BYTES
+
+    class Proxy(BaseHTTPRequestHandler):
+        def do_GET(self):
+            route = self.path.rsplit("/", 1)[-1]
+            seen.append(route)
+            if route in ("redirect", "denied"):
+                self.send_response(302)
+                self.send_header("Location", "http://d.invalid/file.csv" if route == "redirect"
+                                 else "http://private.invalid/secret.csv")
+                self.end_headers()
+                return
+            body = {"short.csv": b"partial", "wrong.csv": b"<html>check</html>",
+                    "empty.csv": b"", "big.csv": b"", "file.csv": data}.get(route, b"denied")
+            self.send_response(403 if route == "403.csv" else 200)
+            length = {"short.csv": 100, "big.csv": rt.FILE_LIMIT + 1}.get(route, len(body))
+            self.send_header("Content-Type", "text/csv")
+            self.send_header("Content-Length", str(length))
+            self.end_headers()
+            self.wfile.write(body)
+
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    with ThreadingHTTPServer(("127.0.0.1", 0), Proxy) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        monkeypatch.setenv("HTTPS_PROXY", f"http://srt:pass@127.0.0.1:{server.server_port}")
+        monkeypatch.setenv("SANDBOX_RUNTIME", "1")
+        try:
+            config = rt.Server(("private.invalid",), tmp_path / "log", rt.runtime_net())
+            for name in ("denied", "empty.csv", "wrong.csv", "short.csv", "big.csv", "403.csv"):
+                args = {"url": "http://d.invalid/" + name, "save": True}
+                error, ok = rt.call_tool("fetch_raw", args, config)
+                assert not ok and "saved " not in error
+                assert not list(tmp_path.glob("data-*"))
+            assert "secret.csv" not in seen
+            for dest in ("file.csv", "redirect"):
+                result, ok = rt.call_tool("fetch_raw", {"url": "http://d.invalid/" + dest,
+                                                        "save": True}, config)
+                assert ok and "http://d.invalid/file.csv" in result
+                saved, = tmp_path.glob("data-*")
+                assert saved.read_bytes() == data and str(saved) in result
+                saved.unlink()
+            log = (tmp_path / "log").read_text().splitlines()
+            assert json.loads(log[-1])["download"] == "saved" and "data-" not in log[-1]
+        finally:
+            server.shutdown()
+
+
+def test_data_file_size_and_format(monkeypatch, tmp_path):
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setattr(rt, "FILE_LIMIT", 8)
+    for suffix, sample in [(".csv", b"012345678"), (".zip", b"fake"), (".exe", b"x"),
+                           (".pdf", b"plain"), (".xlsx", b"notzip"), (".txt", b"a\x00b")]:
+        with pytest.raises(rt.ToolError), rt.data_file(suffix) as out:
+            out.write(sample)
+        assert not list(tmp_path.iterdir())
+    with rt.data_file(".csv") as out:
+        out.write(b"01234567")
+    assert Path(out.name).read_bytes() == b"01234567"
+
+
 @pytest.mark.skipif(not all(map(shutil.which, ("pdftotext", "prlimit"))), reason="Linux PDF tools")
 def test_real_pdf_table_cell():
     # Generate a one-page fixture without depending on a PDF library or a public server.
