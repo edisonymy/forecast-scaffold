@@ -383,6 +383,17 @@ def test_open_question_count_follows_pagination(monkeypatch: pytest.MonkeyPatch)
     assert offsets == ["0", "100"]
 
 
+def test_an_empty_last_page_is_the_end_not_a_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    # 2026-12-27: Metaculus links a next page from every page. That raised a false alarm.
+    def fake_urlopen(request: object, timeout: float = 30) -> _FakeResponse:
+        first = "offset=0&" in request.full_url  # type: ignore[attr-defined]
+        posts = [{"question": {"status": "open"}}] if first else []
+        return _FakeResponse({"results": posts, "next": "another page"})
+
+    monkeypatch.setattr(alarm.urllib.request, "urlopen", fake_urlopen)
+    assert alarm.open_question_count(["season"], skip=set()) == 1
+
+
 def test_open_question_count_ignores_banned_posts(monkeypatch: pytest.MonkeyPatch) -> None:
     payload = {"results": [
         {"id": 45516, "question": {"id": 1, "status": "open"}},  # banned post

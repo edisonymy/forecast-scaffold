@@ -182,9 +182,10 @@ def open_question_count(
                              or (_closes_in_minutes(q, post, now) < imminent_minutes
                                  and _opened_minutes_ago(q, now) > MIN_AGE_MINUTES))
                     )
-                if not payload.get("next"):
+                # Metaculus links a next page even from the last one, which is then empty.
+                if not results or not payload.get("next"):
                     break
-                if not results or page + 1 == MAX_PAGES:
+                if page + 1 == MAX_PAGES:
                     raise ValueError("incomplete pagination")
         except urllib.error.HTTPError as exc:
             print(f"could not check tournament {slug!r} (HTTP {exc.code})")
