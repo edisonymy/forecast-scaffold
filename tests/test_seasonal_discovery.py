@@ -24,6 +24,22 @@ import run_bot  # noqa: E402
 class TestDiscoverSeasonalSlugs:
     NOW = datetime(2026, 9, 3, tzinfo=UTC)
 
+    def test_spring_2027_opens_even_with_a_placeholder_end(self) -> None:
+        spring = {
+            "id": 33232, "slug": "spring-futureeval-2027",
+            "name": "Spring 2027 FutureEval Bot Tournament",
+            "start_date": "2027-01-25", "close_date": "2027-01-25",
+        }
+        discover = run_bot.discover_seasonal_slugs
+        assert discover([spring], datetime(2027, 1, 24, tzinfo=UTC)) == []
+        for day in (25, 26):
+            now = datetime(2027, 1, day, 12, tzinfo=UTC)
+            assert discover([spring], now) == ["spring-futureeval-2027"]
+            placeholder = dict(spring, forecasting_end_date="2027-01-25T00:00:00Z")
+            assert discover([placeholder], now) == ["spring-futureeval-2027"]
+        assert discover([dict(spring, forecasting_end_date="2027-01-26")], now) == []
+        assert discover([spring], datetime(2027, 6, 1, tzinfo=UTC)) == []
+
     def test_selects_only_the_active_seasonal_tournament(self) -> None:
         projects: list[dict[str, Any]] = [
             {  # active: started, still forecastable -> the one we want

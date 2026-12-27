@@ -8,7 +8,7 @@ second, independent tripwire, run on its own hourly schedule rather than piggyba
 ``bot.yml``'s own dispatches, so it keeps checking even while the bot workflow is the
 thing that's broken.
 
-Two tripwires, either one raises the alarm:
+Any of these raises the alarm:
 
   (a) no *successful* run of the tournament workflow within ``run_gap_hours`` — catches
       a broken workflow (expired token, dependency break, the external kicker going
@@ -20,6 +20,7 @@ Two tripwires, either one raises the alarm:
       [CHANGED 2026-09-22] This used to be "open questions + journal silent for N hours",
       which never fired (anonymous reads 403 -> "unknown") and, once authenticated,
       would have fired all day: standing forecasts make journal quiet normal.
+  (c) discovery or a tournament listing failed, so coverage cannot be verified.
 
 Everything here is read-only: no network write, no journal write, no git action. The CLI
 prints its reason and exits 1 to alarm, 0 otherwise, so a workflow step can gate an issue
@@ -32,10 +33,12 @@ Usage: python scripts/journal_alarm.py --journal bot/journal/forecasts.jsonl \
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -43,6 +46,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "bot"))
+
+import run_bot  # noqa: E402
+from metaculus import MetaculusClient  # noqa: E402
+
 DEFAULT_JOURNAL = ROOT / "bot" / "journal" / "forecasts.jsonl"
 BASE_URL = "https://www.metaculus.com/api"
 USER_AGENT = "forecast-scaffold-journal-alarm/0.1 (+https://github.com/edisonymy/forecast-scaffold)"
@@ -89,7 +97,22 @@ def newest_forecast_at(journal_path: str | Path) -> datetime | None:
 AUTH_REJECTED = -2
 PAGE_SIZE = 100
 MIN_AGE_MINUTES = 15.0  # an unforecast question younger than this is not yet a miss
+RETRY_DELAY_S = 10.0
 MAX_PAGES = 10  # 1000 open posts per slug: far past any season's open set
+
+
+def _read(request: urllib.request.Request) -> dict:
+    """One JSON page. A single slow or broken reply must not raise a false alarm."""
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except (OSError, http.client.HTTPException, ValueError) as exc:
+            refused = isinstance(exc, urllib.error.HTTPError) and 400 <= exc.code < 500
+            if attempt == 2 or (refused and exc.code != 429):
+                raise
+            time.sleep(RETRY_DELAY_S)
+    raise AssertionError("unreachable")
 
 
 def open_question_count(
@@ -107,9 +130,8 @@ def open_question_count(
     Needs the bot's ``METACULUS_TOKEN`` (Metaculus 403s anonymous ``/posts/`` reads) and
     ``with_cp=true`` — without it the API omits ``my_forecasts`` and EVERY question would
     look unforecast. A question with no parsable ``open_time`` counts as old (fail loud).
-    Each slug is isolated: a slug that does not exist yet (HTTP 400/404, e.g. a
-    pre-entered next-quarter round) is skipped; any other failure makes that slug
-    unknown. Returns -1 ("unknown") only when no slug could be read at all.
+    Report unreadable slugs and keep checking the others. If the count would be zero
+    but coverage is unknown, return -1 instead.
     """
     now = now or datetime.now(UTC)
     token = os.environ.get("METACULUS_TOKEN", "")
@@ -117,12 +139,12 @@ def open_question_count(
         skip = {t.strip() for t in os.environ.get("SKIP_POSTS", "").split(",") if t.strip()}
     total = 0
     read_any = False
+    incomplete = False
     for raw_slug in slugs:
         slug = raw_slug.strip()
         if not slug:
             continue
         try:
-            count = 0
             # [ADDED 2026-09-26] Follow pagination (bounded): a season with more than 100
             # open posts used to hide every question past the first page from the alarm.
             for page in range(MAX_PAGES):
@@ -134,9 +156,10 @@ def open_question_count(
                 request.add_header("User-Agent", USER_AGENT)
                 if token:
                     request.add_header("Authorization", f"Token {token}")
-                with urllib.request.urlopen(request, timeout=30) as response:
-                    payload = json.loads(response.read().decode("utf-8"))
-                results = payload.get("results") or []
+                payload = _read(request)
+                results = payload["results"]
+                if not isinstance(results, list):
+                    raise ValueError("missing results list")
                 for post in results:
                     # The bot's --skip-posts ban list (bot.yml SKIP_POSTS): a banned post is
                     # never forecast by design, so it must not read as a coverage failure.
@@ -147,11 +170,11 @@ def open_question_count(
                     else:
                         group = post.get("group_of_questions") or {}
                         questions = group.get("questions") or []
-                    count += sum(
+                    total += sum(
                         1 for q in questions
                         if isinstance(q, dict) and q.get("status") == "open"
                         and str(q.get("id")) not in skip
-                        and not (q.get("my_forecasts") or {}).get("latest")
+                        and not MetaculusClient.already_forecasted(q)
                         and (_opened_minutes_ago(q, now) > grace_minutes
                              # [2026-09-26] Fall windows are as short as 90 min, so "closes
                              # within 90" alone fired the moment a question opened; give
@@ -159,20 +182,24 @@ def open_question_count(
                              or (_closes_in_minutes(q, post, now) < imminent_minutes
                                  and _opened_minutes_ago(q, now) > MIN_AGE_MINUTES))
                     )
-                if not results or not payload.get("next"):
+                if not payload.get("next"):
                     break
+                if not results or page + 1 == MAX_PAGES:
+                    raise ValueError("incomplete pagination")
         except urllib.error.HTTPError as exc:
+            print(f"could not check tournament {slug!r} (HTTP {exc.code})")
             if exc.code in (401, 403):
                 return AUTH_REJECTED  # a dead token blinds the bot too: alarm, never "unknown"
+            # As in the bot: a next-quarter round may be entered before Metaculus creates it.
+            incomplete |= exc.code not in (400, 404) or slug.lower() == "minibench"
             continue
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError,
-                TypeError, AttributeError):
-            # HTTPError included: a 400/404 slug that does not exist yet has nothing to
-            # cover, and any other failure leaves just this slug unknown.
+        except (OSError, http.client.HTTPException, ValueError, KeyError,
+                TypeError, AttributeError) as exc:
+            print(f"could not check tournament {slug!r} ({type(exc).__name__})")
+            incomplete = True
             continue
         read_any = True
-        total += count
-    return total if read_any else -1
+    return total if total or (read_any and not incomplete) else -1
 
 
 def _closes_in_minutes(question: dict, post: dict, now: datetime) -> float:
@@ -264,23 +291,22 @@ def evaluate(
     kept for the report line only; coverage is judged by ``open_count`` (see
     open_question_count).
 
-    ``open_count == -1`` means the Metaculus check itself failed ("unknown") — in that
-    case only the run-age tripwire (a) can raise the alarm; a failed API probe must
-    never be treated as "zero open questions, all quiet".
+    A recent successful run cannot rule out a coverage failure when the probe failed.
     """
     if run_age_h is not None and run_age_h > run_gap_hours:
         return True, f"no successful bot run for {run_age_h:.1f}h"
 
     if open_count == AUTH_REJECTED:
         return True, "Metaculus rejects METACULUS_TOKEN (401/403): the bot cannot see questions"
-    if open_count != -1 and open_count > 0:
+    if open_count == -1:
+        return True, "tournament coverage unknown: could not complete the Metaculus check"
+    if open_count > 0:
         # open_count already means "open, never forecast, past the grace window" — any
         # such question is a coverage failure whatever the journal says.
         return True, f"{open_count} open question(s) still have no forecast from the bot"
 
     run_desc = "unknown" if run_age_h is None else f"{run_age_h:.1f}h ago"
-    open_desc = "unknown" if open_count == -1 else str(open_count)
-    return False, f"ok: last successful run {run_desc}, {open_desc} open question(s)"
+    return False, f"ok: last successful run {run_desc}, {open_count} open question(s)"
 
 
 def _default_tournaments() -> list[str]:
@@ -301,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--tournaments",
         default=None,
-        help="Comma-separated slugs (default: $TOURNAMENT_ID,$EXTRA_TOURNAMENTS plus minibench)",
+        help="Comma-separated slugs (default: configured, MiniBench and discovered tournaments)",
     )
     parser.add_argument("--workflow", default="bot.yml")
     parser.add_argument("--silence-hours", type=float, default=3.0)
@@ -310,16 +336,33 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-gap-hours", type=float, default=3.0)
     args = parser.parse_args(argv)
 
-    slugs = (
-        [s.strip() for s in args.tournaments.split(",") if s.strip()]
-        if args.tournaments is not None
-        else _default_tournaments()
-    )
+    discovery_failed = False
+    if args.tournaments is not None:
+        slugs = args.tournaments.split(",")
+    else:
+        slugs = _default_tournaments()
+        now = datetime.now(UTC)
+        try:
+            projects = MetaculusClient().tournaments()
+            valid = [p for p in projects if isinstance(p, dict)]
+            if not valid or len(valid) != len(projects):
+                print("tournament discovery returned an empty or malformed list")
+                discovery_failed = True
+            discovered = run_bot.discover_seasonal_slugs(valid, now)
+            if cup_from := os.environ.get("CUP_FROM"):
+                start = datetime.fromisoformat(cup_from).replace(tzinfo=UTC)
+                discovered += run_bot.discover_cup_slugs(valid, now, start)
+            slugs = run_bot.merged_tournament_slugs(",".join(slugs), discovered).split(",")
+        except Exception as exc:  # discovery must never stop the configured checks
+            print(f"tournament discovery failed ({type(exc).__name__})")
+            discovery_failed = True
 
     newest_at = newest_forecast_at(args.journal)
     open_count = open_question_count(
         slugs, grace_minutes=args.grace_minutes, imminent_minutes=args.imminent_minutes
     )
+    if discovery_failed and open_count == 0:
+        open_count = -1
     run_age_h = last_successful_run_age_hours(args.workflow)
 
     alarm, reason = evaluate(

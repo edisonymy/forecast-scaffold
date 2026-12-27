@@ -299,6 +299,8 @@ def sync(journal: Path, overlay: Path, *, sleep: float, limit: int, verbose: boo
                           f"{entry['status']} -> {entry['resolution_raw']!r}", flush=True)
     summary = ", ".join(f"{k}: {v}" for k, v in sorted(tally.items())) or "nothing to do"
     print(f"wrote {written} overlay row(s) to {overlay} ({summary})", flush=True)
+    if todo and tally["fetch failed"] == len(todo):
+        return -1  # distinguish a total outage from a successful sync with no changes
     return written
 
 
@@ -390,12 +392,13 @@ def main() -> int:
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
     journal, overlay = Path(args.journal), Path(args.overlay)
+    written = 0
     if not args.no_sync:
-        sync(journal, overlay, sleep=args.sleep, limit=args.limit, verbose=args.verbose,
-             recheck_all=args.recheck_all)
+        written = sync(journal, overlay, sleep=args.sleep, limit=args.limit, verbose=args.verbose,
+                       recheck_all=args.recheck_all)
     if args.readout:
         readout(journal, overlay, since=args.since)
-    return 0
+    return 1 if written < 0 else 0
 
 
 if __name__ == "__main__":

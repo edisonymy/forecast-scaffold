@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
-# own_journal_files.sh DEST [BASE]: copy to DEST the journal files that this job wrote or changed.
-#
-# Stored files may count toward the account's 500 MB; the whole journal is 14 MB zipped and grows.
-# BASE is the published commit to compare with (default: where this checkout left origin/main).
-# If the comparison itself fails, everything is copied: too much beats a lost record.
+# After the credential scan, prepare the same checked journal for commit and recovery.
 set -euo pipefail
-mkdir -p "$1"
-dest=$(cd "$1" && pwd)
-cd "$(dirname "$0")/../bot/journal"
-list=$(mktemp)
-if base=${2:-$(git merge-base HEAD origin/main)} &&
-   git diff --name-only --relative --no-renames --diff-filter=d -z "$base" -- . > "$list" &&
-   git ls-files --others -z . >> "$list"; then
-  xargs -0r cp --parents -t "$dest" < "$list"
-else
-  cp -R . "$dest/"
-fi
+git add -A bot/journal/
+# Status 1 leaves protected fields for quarantine. A scanner error must stop here.
+status=0
+python scripts/journal_leak_guard.py --redact-model-output bot/journal/ || status=$?
+if [ "$status" -gt 1 ]; then exit "$status"; fi
+git add -A bot/journal/
+python scripts/journal_leak_guard.py --quarantine bot/journal/
+git add -A bot/journal/
+python scripts/journal_leak_guard.py bot/journal/
+
+# Export only checked files, before a failed rebase can change the working tree.
+mkdir "$1"
+git diff --cached --name-only --no-renames --diff-filter=d -z -- bot/journal/ |
+  git checkout-index --stdin -z --prefix="$1/"

@@ -3,9 +3,7 @@
 Covers the three pure/network-adjacent pieces directly: ``newest_forecast_at`` against a
 temp journal with a malformed line, ``evaluate``'s full decision matrix, and
 ``open_question_count`` with ``urllib.request.urlopen`` monkeypatched so no test touches
-the network. ``last_successful_run_age_hours`` shells out to the ``gh`` CLI and the CLI
-wiring in ``main`` are exercised only indirectly through those three, matching what the
-task asked to unit-test.
+the network. The workflow history and tournament list are stubbed in CLI tests.
 """
 
 from __future__ import annotations
@@ -105,11 +103,11 @@ def test_evaluate_ok_when_no_open_questions_even_if_journal_silent() -> None:
     assert reason.startswith("ok:")
 
 
-def test_evaluate_skips_silence_check_when_open_count_unknown() -> None:
+def test_evaluate_alarms_when_open_count_unknown() -> None:
     # open_count == -1 ("couldn't reach Metaculus") must never be treated as "0 open".
     alarmed, reason = alarm.evaluate(None, -1, 0.5, NOW, run_gap_hours=2.0)
 
-    assert not alarmed
+    assert alarmed
     assert "unknown" in reason
 
 
@@ -121,6 +119,11 @@ def test_evaluate_ok_when_run_age_unknown_and_everything_forecast() -> None:
 
 
 # -- open_question_count -------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def no_waiting(monkeypatch):
+    monkeypatch.setattr(alarm, "RETRY_DELAY_S", 0)
 
 
 class _FakeResponse:
@@ -135,6 +138,78 @@ class _FakeResponse:
 
     def __exit__(self, *exc: object) -> None:
         return None
+
+
+def test_alarm_checks_discovered_season_and_cup_for_expired_forecasts(
+    monkeypatch, tmp_path, capsys,
+):
+    start = (datetime.now(UTC) - timedelta(days=1)).date().isoformat()
+    projects = [
+        {"name": name, "slug": slug, "start_date": start, "close_date": "2099-01-01"}
+        for name, slug in [("Spring FutureEval Bot Tournament", "spring"), ("Metaculus Cup", "cup")]
+    ]
+    monkeypatch.setenv("CUP_FROM", start)
+    monkeypatch.setenv("TOURNAMENT_ID", "configured")
+    monkeypatch.setenv("EXTRA_TOURNAMENTS", "33016,minibench")
+    monkeypatch.setattr(alarm, "last_successful_run_age_hours", lambda _: 0.1)
+    seen = []
+
+    def serve(request, timeout):
+        if "/projects/" in request.full_url:
+            return _FakeResponse({"results": projects})
+        slug = request.full_url.split("tournaments=")[1].split("&")[0]
+        seen.append(slug)
+        end = 1 if slug in ("spring", "cup") else None
+        question = {"status": "open", "my_forecasts": {"latest": {"end_time": end}}}
+        return _FakeResponse({"results": [{"question": question}]})
+
+    monkeypatch.setattr(alarm.urllib.request, "urlopen", serve)
+    assert alarm.main(["--journal", str(tmp_path / "empty")]) == 1
+    assert seen == ["configured", "33016", "minibench", "spring", "cup"]
+    assert "2 open question(s)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("broken", ["discovery", "minibench", "season"])
+def test_alarm_reports_partial_blindness(monkeypatch, tmp_path, capsys, broken):
+    monkeypatch.setenv("TOURNAMENT_ID", "season")
+    monkeypatch.setenv("EXTRA_TOURNAMENTS", "")
+    monkeypatch.setattr(alarm, "last_successful_run_age_hours", lambda _: 0.1)
+    seen = []
+
+    def serve(request, timeout):
+        url = request.full_url
+        if "/projects/" in url:
+            if broken == "discovery":
+                raise urllib.error.HTTPError(url, 400, "bad request", {}, None)
+            return _FakeResponse({"results": [{"name": "another tournament"}]})
+        slug = url.split("tournaments=")[1].split("&")[0]
+        seen.append(slug)
+        if slug == broken:
+            code = 400 if slug == "minibench" else 500
+            raise urllib.error.HTTPError(url, code, "broken", {}, None)
+        return _FakeResponse({"results": []})
+
+    monkeypatch.setattr(alarm.urllib.request, "urlopen", serve)
+    assert alarm.main(["--journal", str(tmp_path / "empty")]) == 1
+    assert list(dict.fromkeys(seen)) == ["season", "minibench"]
+    out = capsys.readouterr().out
+    assert broken in out and "ok:" not in out
+
+
+def test_one_bad_reply_or_a_round_not_created_yet_raises_no_alarm(monkeypatch):
+    calls = []
+
+    def serve(request, timeout):
+        calls.append(request.full_url)
+        if "next-quarter" in request.full_url:
+            raise urllib.error.HTTPError(request.full_url, 404, "not found", {}, None)
+        if len(calls) < 3:
+            raise TimeoutError
+        return _FakeResponse({"results": []})
+
+    monkeypatch.setattr(alarm.urllib.request, "urlopen", serve)
+    assert alarm.open_question_count(["minibench", "next-quarter"]) == 0
+    assert len(calls) == 4
 
 
 def test_open_question_count_sums_direct_and_group_questions(

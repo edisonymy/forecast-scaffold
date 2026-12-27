@@ -1,13 +1,15 @@
 """Stored files: a job keeps what it wrote, not the whole growing journal."""
 
+import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-needs_bash = pytest.mark.skipif(not shutil.which("xargs"), reason="a Linux runner's tools")
+needs_bash = pytest.mark.skipif(not shutil.which("bash"), reason="needs bash")
 
 
 def git(repo: Path, *args: str) -> None:
@@ -16,34 +18,43 @@ def git(repo: Path, *args: str) -> None:
 
 
 @needs_bash
-@pytest.mark.parametrize("state", ["uncommitted", "staged", "committed", "no-origin"])
-def test_only_this_jobs_files_are_kept(tmp_path: Path, state: str):
+@pytest.mark.parametrize("backtest", [False, True])
+def test_only_this_jobs_files_are_kept(tmp_path: Path, backtest: bool):
     repo, journal = tmp_path / "repo", tmp_path / "repo" / "bot" / "journal"
     (journal / "traces").mkdir(parents=True)
     (repo / "scripts").mkdir()
     shutil.copy(ROOT / "scripts" / "own_journal_files.sh", repo / "scripts")
+    shutil.copy(ROOT / "scripts" / "journal_leak_guard.py", repo / "scripts")
     for name in ("forecasts.jsonl", "old.jsonl", "traces/old.json", "traces/gone.json"):
         (journal / name).write_text("{}\n", encoding="utf-8")
     (repo / ".gitignore").write_text("backtests.jsonl\n", encoding="utf-8")
     git(repo, "init", "-q")
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "published")
-    if state != "no-origin":
-        git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
-    (journal / "forecasts.jsonl").write_text("{}\n{}\n", encoding="utf-8")
+    blocked = '{"id":"2027-01-25-abcd1234","source":{"question_id":91},"probability":0.37,"url":"blocked"}\n'
+    (journal / "forecasts.jsonl").write_text("{}\n{}\n" + blocked, encoding="utf-8")
     (journal / "traces" / "a new one.json").write_text("{}", encoding="utf-8")
     (journal / "traces" / "gone.json").unlink()
-    (journal / "backtests.jsonl").write_text("{}", encoding="utf-8")
-    if state in ("staged", "committed"):
-        git(repo, "add", "-A")
-    if state == "committed":
-        git(repo, "commit", "-qm", "not pushed")
-    subprocess.run([shutil.which("bash"), "scripts/own_journal_files.sh", "../kept"], cwd=repo,
-                   check=True)
-    kept = {p.relative_to(tmp_path / "kept").as_posix()
-            for p in (tmp_path / "kept").rglob("*") if p.is_file()}
-    own = {"forecasts.jsonl", "traces/a new one.json", "backtests.jsonl"}
-    assert kept == (own | {"old.jsonl", "traces/old.json"} if state == "no-origin" else own)
+    (journal / "backtests.jsonl").write_text("{}\n" + blocked, encoding="utf-8")
+    if backtest:
+        git(repo, "add", "-f", "bot/journal/backtests.jsonl")
+    alerts = tmp_path / "alerts"
+    env = {**os.environ, "LEAK_PATTERNS": "blocked", "OPS_ALERTS_FILE": str(alerts),
+           "PYTHONUTF8": "1",
+           "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"]}
+    done = subprocess.run([shutil.which("bash"), "scripts/own_journal_files.sh", "../kept"],
+                          cwd=repo, env=env, capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    for text in (done.stdout, alerts.read_text(encoding="utf-8")):
+        assert "2027-01-25-abcd1234" in text and "91" in text and "blocked" not in text
+    assert "forecast numbers [0.37]" in done.stdout
+    git(repo, "commit", "-qm", "not pushed")
+    (journal / "forecasts.jsonl").write_text(blocked, encoding="utf-8")
+    dest = tmp_path / "kept" / "bot" / "journal"
+    kept = {p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}
+    own = {"forecasts.jsonl", "traces/a new one.json"}
+    assert kept == (own | {"backtests.jsonl"} if backtest else own)
+    assert all("blocked" not in (dest / name).read_text(encoding="utf-8") for name in kept)
 
 
 def test_no_journal_file_is_near_githubs_limit():

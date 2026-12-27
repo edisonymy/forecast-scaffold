@@ -1521,6 +1521,23 @@ def _open_post(pid: int, close: str = "2030-01-01T00:00:00Z") -> dict[str, Any]:
 class TestMainOpsExits:
     """Exit paths added after the 2026-09-21 outage audits."""
 
+    def test_minibench_400_reports_failure_after_forecasting_other_questions(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        def listing(self, tournament, *, limit):
+            if tournament == "minibench":
+                raise run_bot.MetaculusError("GET /posts/ -> HTTP 400: bad parameter")
+            return self._posts
+
+        monkeypatch.setattr(ListClient, "open_posts", listing)
+        code, forecasted = run_main(monkeypatch, tmp_path, [_open_post(1)],
+                                    ["--tournament", "minibench,season", "--no-discover"])
+        assert code == 1 and forecasted == [10]
+
+    def test_bad_discovery_entry_does_not_stop_configured_questions(self, monkeypatch, tmp_path):
+        monkeypatch.setattr(ListClient, "tournaments", lambda self: [None], raising=False)
+        assert run_main(monkeypatch, tmp_path, [_open_post(1)]) == (0, [10])
+
     def test_rejected_token_is_not_a_green_empty_tick(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:

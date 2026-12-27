@@ -141,31 +141,43 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python scripts/scan_for_secrets.py bot/journal -- METACULUS_TOKEN CLAUDE_CODE_OAUTH_TOKEN OPENROUTER_API_KEY
 
-      - name: Show journal
+      - name: Guard journal and prepare checked files
+        id: guard
         if: ${{ always() && steps.scan.outcome == 'success' }}
+        env:
+          LEAK_PATTERNS: ${{ secrets.LEAK_PATTERNS }}
         run: |
-          quiet=$(openssl rand -hex 16); echo "::stop-commands::$quiet"; trap 'echo "::$quiet::"' EXIT
-          git diff --unified=0 -- bot/journal/forecasts.jsonl | grep '^+{' || true
+          # Backtests are gitignored. Stage them only in this read-only job for the guard.
+          if [ -f bot/journal/backtests.jsonl ]; then git add -f bot/journal/backtests.jsonl; fi
+          bash scripts/own_journal_files.sh "$RUNNER_TEMP/run-journal"
 
-      - name: Pick out what this run wrote
-        if: ${{ always() && steps.scan.outcome == 'success' }}
-        run: bash scripts/own_journal_files.sh "$RUNNER_TEMP/run-journal" HEAD
+      - name: Report forecasts withheld by a failed check
+        if: ${{ always() && steps.guard.outcome != 'success' }}
+        run: python -c "from scripts import journal_leak_guard as guard; guard.report_unpublished()"
+
+      - name: Show journal
+        if: ${{ always() && steps.scan.outcome == 'success' && steps.guard.outcome == 'success' }}
+        run: |
+          quiet=$(openssl rand -hex 16)
+          echo "::stop-commands::$quiet"; trap 'echo "::$quiet::"' EXIT
+          git diff --cached --unified=0 -- bot/journal/forecasts.jsonl | grep '^+{' || true
 
       - name: Upload journal and traces
         # A provider failure exits 75 and would otherwise hide the traces of the runs that
         # did complete — which is exactly what a provider-parity test needs to see.
-        if: ${{ always() && steps.scan.outcome == 'success' }}
+        if: ${{ always() && steps.scan.outcome == 'success' && steps.guard.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: bot-test-journal
-          path: ${{ runner.temp }}/run-journal/
+          path: ${{ runner.temp }}/run-journal/bot/journal/
           retention-days: 14
 
       - name: Show backtest rows and per-call usage
-        if: ${{ always() && steps.scan.outcome == 'success' }}
+        if: ${{ always() && steps.scan.outcome == 'success' && steps.guard.outcome == 'success' }}
         # --post backtests write to the gitignored backtests journal; print what they cost
         # and why (traces carry per-call token usage).
         run: |
+          cd "$RUNNER_TEMP/run-journal"
           quiet=$(openssl rand -hex 16); echo "::stop-commands::$quiet"; trap 'echo "::$quiet::"' EXIT
           tail -n 3 bot/journal/backtests.jsonl 2>/dev/null || true
           python - <<'PY'

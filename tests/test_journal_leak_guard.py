@@ -327,10 +327,6 @@ def test_raw_currency_and_zero_width_pattern_fail_closed(
 
 
 def test_workflows_use_content_free_scanner_and_tournament_publish_safely() -> None:
-    for name in ("bot.yml", "manifold.yml"):
-        text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
-        assert "scripts/journal_leak_guard.py" in text
-        assert "grep -niIE" not in text
     bot = (ROOT / ".github" / "workflows" / "bot.yml").read_text(encoding="utf-8")
     manifold = (ROOT / ".github" / "workflows" / "manifold.yml").read_text(
         encoding="utf-8"
@@ -348,25 +344,22 @@ def test_workflows_use_content_free_scanner_and_tournament_publish_safely() -> N
     assert "forecast-bot-kicker" in bot
     assert manifold.count("scripts/journal_leak_guard.py") == 3
     assert "--redact-model-output" in manifold
-    # [ADDED 2026-09-09] quarantine: a protected-field hit withholds the row, never the run;
-    # the snapshot is taken BEFORE the guard touches the tree and uploaded when it fired.
-    for text in (bot, manifold):
-        assert "--quarantine" in text
-        assert text.index("journal-snapshot") < text.index("--redact-model-output")
-        assert "steps.commit.outputs.quarantined == 'true'" in text
-        assert "id: commit" in text
-    # [ADDED 2026-09-09] the tournament bot publishes trace files too; its commit step must
-    # run the same redact-then-strict recovery flow, or a pound sign in a dossier blocks the
-    # whole run's journal (run 34091868152, 2026-09-07).
-    assert bot.count("scripts/journal_leak_guard.py") == 3
-    assert "--redact-model-output" in bot
+    assert "--quarantine" in manifold
+    assert manifold.index("journal-snapshot") < manifold.index("--redact-model-output")
+    assert "steps.commit.outputs.quarantined == 'true'" in manifold
+    assert "id: commit" in bot and "id: commit" in manifold
+    helper = (ROOT / "scripts" / "own_journal_files.sh").read_text(encoding="utf-8")
+    assert "grep -niIE" not in manifold + bot + helper
+    assert helper.index("--redact-model-output") < helper.index("--quarantine")
+    strict = helper.index("python scripts/journal_leak_guard.py bot/journal/")
+    assert helper.index("--quarantine") < strict < helper.index("git checkout-index")
 
 
 def test_nothing_is_published_or_uploaded_before_the_credential_scan() -> None:
     """The scan step runs no bot, so any secret in its env exists only to be searched for. One
     exposed there but not scanned has cost and no benefit; one the bot holds but the scan does
     not know could be published. An artifact of a public repository is public too."""
-    for name, publishes in (("bot.yml", 4), ("bot-test.yml", 4)):
+    for name, publishes in (("bot.yml", 3), ("bot-test.yml", 4)):
         text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
         before, after = text.split("- name: Scan for credentials")
         step, *later = after.split("- name:")
@@ -382,7 +375,14 @@ def test_nothing_is_published_or_uploaded_before_the_credential_scan() -> None:
         assert "upload-artifact" not in before
         gated = [s for s in later if "steps.scan.outcome == 'success'" in s]
         assert len(gated) == publishes
-        assert all(s in gated for s in later if "upload-artifact" in s or "git push" in s)
+        assert "journal-snapshot" not in text and "withheld-journal" not in text
+        assert "id: guard" in gated[0] and "scripts/own_journal_files.sh" in gated[0]
+        assert "steps.guard.outcome != 'success'" in after and "report_unpublished" in after
+        for s in later:
+            if "upload-artifact" in s or "git push" in s or "Show " in s:
+                assert s in gated and "steps.guard.outcome == 'success'" in s
+            if "upload-artifact" in s:
+                assert "path: ${{ runner.temp }}/run-journal/bot/journal/" in s
 
 
 def test_no_job_that_holds_a_key_builds_a_package() -> None:
@@ -583,7 +583,7 @@ def test_cli_quarantine_withholds_only_the_blocked_row_and_trace(
     traces.mkdir(parents=True)
     private_marker = "private" + "-marker-739"
     clean_row = json.dumps(record(question="Clean question"))
-    bad_row = json.dumps(record(question=f"Question about {private_marker}"))
+    bad_row = json.dumps(record(id="2026-09-09-cccc0000", question=f"About {private_marker}"))
     (journal / "forecasts.jsonl").write_text(
         clean_row + "\n" + bad_row + "\n" + clean_row + "\n", encoding="utf-8"
     )
@@ -597,11 +597,16 @@ def test_cli_quarantine_withholds_only_the_blocked_row_and_trace(
     monkeypatch.setenv("LEAK_PATTERNS", private_marker)
     output = tmp_path / "gh-output"
     monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    alerts = tmp_path / "alerts"
+    monkeypatch.setenv("OPS_ALERTS_FILE", str(alerts))
 
     assert guard.main(["--root", str(tmp_path), "--quarantine", "bot/journal/"]) == 0
     out = capsys.readouterr()
     assert "quarantined 1 added line(s) and 1 new trace file(s)" in out.out
     assert "::warning::" in out.out
+    for text in (out.out, alerts.read_text(encoding="utf-8")):
+        assert "2026-09-09-cccc0000" in text and "2026-09-09-bbbb0000" in text
+        assert "2026-09-09-aaaa0000" not in text and private_marker not in text
     assert private_marker not in out.out + out.err
     assert output.read_text(encoding="utf-8") == "quarantined=true\n"
     expected = clean_row + "\n" + clean_row + "\n"
@@ -611,6 +616,19 @@ def test_cli_quarantine_withholds_only_the_blocked_row_and_trace(
     subprocess.run(["git", "add", "-A", "--", "bot/journal/"], cwd=tmp_path, check=True)
     assert guard.main(["--root", str(tmp_path), "bot/journal/"]) == 0
     assert "clean" in capsys.readouterr().out
+
+
+def test_failed_check_reports_only_new_ids_and_numbers(monkeypatch, tmp_path, capsys):
+    row = record(id="2027-01-25-abcd1234", probability=0.25, reasoning="sensitive")
+    patch = "@@ -1,0 +2,2 @@\n+{broken\n+" + json.dumps(row) + "\n"
+    monkeypatch.setattr(subprocess, "check_output", lambda *args, **kwargs: patch)
+    alerts = tmp_path / "alerts"
+    monkeypatch.setenv("OPS_ALERTS_FILE", str(alerts))
+    guard.report_unpublished()
+    log = capsys.readouterr().out
+    for text in (log, alerts.read_text(encoding="utf-8")):
+        assert row["id"] in text and "sensitive" not in text and "broken" not in text
+    assert "0.25" in log
 
 
 def test_quarantine_is_a_no_op_when_nothing_is_blocked(
