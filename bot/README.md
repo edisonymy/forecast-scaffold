@@ -167,8 +167,10 @@ leave ordinary text available. A failed source is never counted as a different
 source's success. If code tools are unavailable, open a direct CSV URL with
 `fetch_raw` and use `find` or `offset` to read the data.
 
-`scripts/install_sharp.sh` verifies the upstream module and Python wheels by hash and
+`scripts/install_sharp.sh` verifies the vendored upstream module and Python wheels by hash and
 installs them in the research venv. The worker runs in a fresh process for each page.
+The [MIT-licensed source](vendor/sharp-search/LICENSE) is stored as data until installation.
+An outage at the upstream file host cannot disable the reader on a new runner.
 It uses the box proxy for DNS and IP checks and checks the run's domain rules before
 every request. It has no hosted MCP key, model login, personal browser profile or
 JavaScript helper for Sharp. The pinned Sharp module starts a Safari-style session
