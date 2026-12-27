@@ -199,7 +199,8 @@ def test_nothing_after_the_first_answers_can_lose_them(monkeypatch, tmp_path, fa
 
 
 def test_numeric_answers_replace_every_number_of_the_draft(monkeypatch, tmp_path):
-    first = [draft(i, percentiles=points(m), p_above_upper=0.2, expected_value=m)
+    first = [draft(i, percentiles=points(m), p_above_upper=0.2, expected_value=m,
+                   dispersion_90_10=20.0, dispersion_basis="DRAFT-SPREAD")
              for i, m in enumerate((40.0, 50.0, 60.0))]
     second = [final(0, percentiles=points(48.0)), final(1, percentiles=points(50.0)),
               final(2, percentiles=points(52.0))]
@@ -211,6 +212,7 @@ def test_numeric_answers_replace_every_number_of_the_draft(monkeypatch, tmp_path
     assert record["run_escapes_phase1"] == [[None, 0.2]] * 3
     assert record["percentiles_run1"]["50"] == 40.0  # what one independent run would have sent
     assert "expected_value" not in record
+    assert "DRAFT-SPREAD" not in json.dumps(record)
     assert (record["spread_phase1"], record["spread_phase2"]) == (20.0, 4.0)
     assert trace["pools"]["phase1"]["50"] == pytest.approx(50.0)
 

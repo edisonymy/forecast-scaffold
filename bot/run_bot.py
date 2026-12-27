@@ -2603,7 +2603,8 @@ def facts_of(candidate: dict[str, Any]) -> str:
 
 #: Fields that state a forecast: a second answer replaces all of them, given again or not.
 ESTIMATE_FIELDS = ("probability", "raw_draws", "probabilities", "percentiles", "p_below_lower",
-                   "p_above_upper", "expected_value", "first_answer")
+                   "p_above_upper", "expected_value", "first_answer", "dispersion_90_10",
+                   "dispersion_basis")
 
 
 def share_evidence(
