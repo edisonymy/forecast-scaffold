@@ -310,11 +310,17 @@ class TestFetchRaw:
     @pytest.mark.parametrize("notice", [
         "Vercel Security Checkpoint\n\nWe're verifying your browser\n\nWebsite owner?",
         "# Verifying your browser\n\nThis takes a few seconds.", "**Just a moment...**",
+        "Making sure you're not a bot!\n\nLoading...\nAnubis could not load its JavaScript.",
     ])
     def test_a_browser_check_is_never_source_text(self, notice):
         assert rt._blocked(notice)
         assert not rt._blocked("How sites go about verifying your browser, explained")
+        assert not rt._blocked("Making sure you're not a bot! A guide to web verification.")
         url = "https://ex.com/records"
+        html = "".join(f"<p>{line}</p>" for line in notice.splitlines())
+        initial = FakeNet({url: (202, {"content-type": "text/html"}, html.encode())})
+        with pytest.raises(rt.ToolError, match="verification page"):
+            rt.fetch_raw(url, net=initial.net())
         net = FakeNet({url: (403, {"content-type": "application/json"}, b"{}")}).net(
             sharp=lambda address, deny: (address, notice))
         with pytest.raises(rt.ToolError, match="HTTP 403"):
@@ -461,6 +467,12 @@ def test_mirrors_are_related_suggestions_only():
     assert not rt._feed_hint("https://gml.noaa.gov/unrelated", ())
     for feed in ("gdacs", "earth"):
         assert "feed:disasters" in rt._feed_hint(rt.feeds()[feed][1], ())
+    spx = "https://www.investing.com/indices/us-spx-500"
+    assert "feed:sp500" in rt._feed_hint(spx, ())
+    assert not rt._feed_hint(spx, ("stlouisfed.org",))
+    assert not rt._feed_hint("https://www.investing.com/indices/other", ())
+    assert "feed:wastewater-flu-us" in rt._feed_hint("https://data.wastewaterscan.org/", ())
+    assert "feed:politico-headlines" in rt._feed_hint("https://www.politico.com/", ())
 
 
 def test_feed_directory_works_offline_and_filters_denied_hosts():
