@@ -30,7 +30,6 @@ BINARY_Q = {
     "type": "binary",
     "title": "Will X happen?",
     "resolution_criteria": "Resolves YES per source S.",
-    "scheduled_close_time": "2026-12-01T00:00:00Z",
     "scheduled_resolve_time": "2026-12-15T00:00:00Z",
 }
 MC_Q = {
@@ -39,7 +38,6 @@ MC_Q = {
     "title": "Which of A/B?",
     "options": ["A", "B"],
     "resolution_criteria": "Resolves to the winner.",
-    "scheduled_close_time": "2026-12-01T00:00:00Z",
     "scheduled_resolve_time": "2026-12-15T00:00:00Z",
 }
 
@@ -112,7 +110,6 @@ NUMERIC_Q = {
     "title": "How many filings?",
     "scaling": {"range_min": 0, "range_max": 100},
     "resolution_criteria": "Resolves to the count.",
-    "scheduled_close_time": "2026-12-01T00:00:00Z",
     "scheduled_resolve_time": "2026-12-15T00:00:00Z",
 }
 RESEARCHED_NUMERIC = {

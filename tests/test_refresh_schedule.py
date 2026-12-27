@@ -47,6 +47,28 @@ def test_schedule(monkeypatch, tmp_path, age, extra, expected):
     assert forecasted == [4]
 
 
+def test_refresh_an_expiring_choice_missing_a_current_option(monkeypatch, tmp_path):
+    now = time.time()
+    grace = now + 300
+    labels = ["A", "B", "Other"]
+    old = dict(start_time=now - 3600, end_time=grace, forecast_values=[0.6, None, 0.4])
+    ready = dict(start_time=grace, end_time=None, forecast_values=[0.6, 0.3, 0.1])
+    posts = []
+    for i, latest in enumerate([old, ready, old, old], 1):
+        options = ["A", "Other"] if i == 3 else labels
+        q = dict(id=i, type="multiple_choice", options=options, all_options_ever=labels,
+                 my_forecasts={"latest": latest})
+        posts.append({"id": i + 10, "question": q})
+    calls = []
+    monkeypatch.setattr(run_bot.MetaculusClient, "open_posts", lambda *a, **k: posts)
+    monkeypatch.setattr(run_bot, "forecast_question",
+                        lambda _c, _p, q, *_: calls.append(q["id"]) or True)
+    assert run_bot.main(["--dry-run", "--no-discover", "--tournament", "t",
+                         "--refresh-hours", "48", "--no-refresh", "4",
+                         "--journal", str(tmp_path / "j")]) == 0
+    assert calls == [1]
+
+
 @pytest.mark.parametrize("bad", ["33016", "33016=", "33016=0", "33016=-5", "=5", "33016=x"])
 def test_a_malformed_interval_is_refused(bad):
     with pytest.raises(SystemExit):
