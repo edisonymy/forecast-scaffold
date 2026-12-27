@@ -1,9 +1,14 @@
 # research.md — hunt the evidence that would change the number
 
 Retrieval quality is the largest single scaffold gain measured; multi-source research is the
-strongest correlate of tournament performance. Use whatever search and fetch tools the host agent
-has — native web search beats bespoke retrieval pipelines. This file is about *how* to hunt, not
-which tool.
+strongest correlate of tournament performance.
+
+Use the host's search to find a source and its page reader to inspect it. Where available,
+use `fetch_raw` for URLs. It can find a figure with `find` or show download targets with
+`links=true`. The tournament harness handles alternate readers automatically. On other
+hosts with Sharp Search connected, `sharp_fetch` can help when an ordinary read returns a
+blank or verification page. Use a browser for a dashboard that needs interaction. Always
+check that the result contains the actual data. Two reads of the same URL count as one source.
 
 ## Hunt for the RIGHT information
 

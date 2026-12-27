@@ -6,6 +6,19 @@ and mirror `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Research access and records
+
+- `fetch_raw` can list download links, continue long results and, in the research sandbox,
+  read PDFs or retry empty and blocked pages with Sharp Search. Reader outcomes appear in
+  the traces and `bench/depth.py`.
+- Parallel OpenRouter calls now reserve their share of the budget before starting. A crash
+  with an unknown bill cannot silently launch a second paid process on the same cap.
+- Read-only retries use a clean copy of the skill and drop unavailable shell instructions.
+  The package check no longer imports the research environment beside the bot credentials.
+- Publication checks for changed historical records. The guard checks a new trace against
+  the staged copy before withholding it and reports redaction counts. A missing trace
+  raises an alert. Trace size reductions and skipped calculation entries are visible.
+
 ### Fixed
 - **Peaks the runs agree on stay where they put them.** Runs that give whole curves are now
   averaged as curves (`curve_mean`), not percentile by percentile, which slid peaks to values no

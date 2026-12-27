@@ -73,15 +73,32 @@ carries one run in three before it carries all of them. `bench/canary.py` scores
 
 ## Research tools
 
-Each research run has the CLI's WebSearch and WebFetch, plus `fetch_raw` from
-`bot/research_tools.py` (a stdio MCP server, stdlib only). It returns a page's text
-unsummarised — JSON and CSV verbatim, HTML as visible text with tables kept — because
-WebFetch hands every page to a helper model and returns a summary, so exact figures and
-tables never reached the forecaster.
+Use **WebSearch** to find sources and **`fetch_raw`** to open a URL. This one MCP tool
+returns JSON and CSV verbatim and HTML as visible text with tables kept. Use `links=true`
+on a report index to see download URLs, `find` for context around a figure, and the
+returned `offset` to continue a long response. WebFetch is available for summaries.
+
+The tournament and practice workflows install two optional readers inside the research
+environment. `fetch_raw` chooses between them without a second tool call.
+
+- A complete PDF of up to 3 MiB goes to `pdftotext -layout`. For larger reports download
+  the file in the shell. Scans without a text layer may need a different source.
+- For an empty HTML body, a recognized verification screen, or HTTP 403, 406 or 503, the
+  server tries the [Sharp Search page reader](https://github.com/Belluxx/sharp-search/blob/0bd65502f6e06bb12c970aaa6b9a1a4e610f26a0/src/fetch.py)
+  once. A successful recovery is marked Sharp Markdown with the original HTTP status.
+  Login requests, rate limits and denied addresses do not trigger this fallback.
+
+`scripts/install_sharp.sh` verifies the upstream module and Python wheels by hash and
+installs them in the research venv. The worker runs in a fresh process for each page.
+It uses the box proxy for DNS and IP checks and checks the run's domain rules before
+every request. It has no hosted MCP key, model login, personal browser profile or
+JavaScript helper. Outside the box the original standard-library reader works on its own.
 
 The server refuses anything that is not a public http(s) address, re-checks every redirect,
 and takes its domain deny-list as a launch argument: the sites a blind run may not WebFetch
-it may not fetch raw either. Each call is counted in the trace (`usage.fetch_raw`).
+it may not fetch raw either. Each call counts once in `usage.fetch_raw` or
+`usage.fetch_raw_failed`. The counters `fetch_raw_sharp`, `fetch_raw_pdf` and their
+`_failed` variants explain which readers were used. `python bench/depth.py` totals them.
 
 ### The shell (`--code-tools`)
 
@@ -155,11 +172,12 @@ estimate (the run's OWN number, type-shaped) / reasoning / sources
 validation_errors_first_attempt (only when a repair retry happened)
 ```
 
-plus the pool, its spread, and what was finally submitted. Text fields are capped at 6 KB
-and the whole file at ~60 KB — these are committed on every run. Writing happens **after**
-the journal append and is fail-open: a trace that cannot be written prints a warning and
-never costs a forecast. Since `bot.yml` stages `bot/journal/` wholesale, traces are
-committed with the journal and pass through the same leak guard.
+plus the pool, its spread, and what was finally submitted. Reasoning starts at a maximum of
+6,000 characters. If the file needs to shrink to target 60 KB, `trace_text_cap` reports
+the reduced limit. `calculations_omitted` counts calculation entries beyond the first 12.
+A failed trace write raises an ops alert and leaves the journaled forecast intact.
+The two automated publishing jobs check that existing traces and previous ledger entries
+are unchanged. The privacy guard reports model-text redaction counts in the job summary.
 
 ## Workflows
 

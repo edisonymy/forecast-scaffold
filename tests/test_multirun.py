@@ -467,6 +467,29 @@ class TestFailureRecovery:
         assert agent.final_spent == pytest.approx(0.0)
         assert agent.final_reserved == pytest.approx(1.0)
 
+    def test_in_flight_caps_are_not_available_to_sibling_runs(self):
+        state = run_bot.QuestionRun(QUESTION, argparse.Namespace(),
+                                    {"usd": 1.0, "reserved_usd": 2.0}, None,
+                                    budget=11, hard_cap_openrouter=True)
+        # Deterministic interleaving: slot 1 is still spending its $6 when slot 2 starts.
+        state.call_caps[-1] = 6
+        assert run_bot.metered_cmd(state, "claude") == "claude --max-budget-usd 2"
+        run_bot.fail_closed_metered(state)
+        run_bot.fail_closed_metered(state)
+        assert state.reserved == 2 and state.call_caps == {-1: 6}
+        assert run_bot.metered_cmd(state, "claude") is None
+
+    def test_parallel_slots_reuse_unused_credit_after_actual_cost_arrives(
+        self, monkeypatch, tmp_path
+    ):
+        agent, record, ok = run(monkeypatch, tmp_path, [fenced(RESEARCH)] * 3,
+                                provider="openrouter", budget=1, parallel_runs=3)
+        assert ok and record and len(agent.calls) == 3
+        caps = [shlex.split(c["cmd"]) for c in agent.calls]
+        assert [float(t[t.index("--max-budget-usd") + 1]) for t in caps] == pytest.approx(
+            [1, 0.95, 0.90])
+        assert agent.final_spent == pytest.approx(0.15) and not agent.final_reserved
+
     def test_openrouter_failure_reserves_one_call_cap_not_the_tick(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:

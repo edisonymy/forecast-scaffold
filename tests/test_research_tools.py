@@ -95,6 +95,80 @@ class TestFind:
 
 
 class TestFetchRaw:
+    def test_links_resolve_on_final_page_and_results_can_be_paged(self) -> None:
+        page = ('<head><base href="/reports/"></head><a href="x.csv"><b>GDP</b> file</a>'
+                '<a href="x.csv">again</a><a href="#more">here</a>'
+                '<a href="javascript:void()">go</a><a href="https://u:p@bad.net">bad</a>'
+                '<a href="//data.org/s?a=1&amp;b=2">series</a>')
+        url = "https://e.org/start"
+        net = FakeNet({url: redirect("https://f.org/index"), "https://f.org/index": ok(page)}).net()
+        links = rt.fetch_raw(url, links=True, net=net).split("\n", 1)[1]
+        assert links == "GDP file\thttps://f.org/reports/x.csv\nseries\thttps://data.org/s?a=1&b=2"
+        assert "offset=10" in rt.fetch_raw(url, links=True, max_chars=10, net=net)
+        assert rt.fetch_raw(url, links=True, offset=10, net=net).endswith(links[10:])
+        with pytest.raises(rt.ToolError, match="offset"):
+            rt.fetch_raw(url, offset=-1, net=net)
+
+    @pytest.mark.parametrize("response", [
+        (403, {}, b""), ok("<script>show()</script>"),
+        ok("<title>Reddit</title><body><app-root></app-root></body>"),
+        ok("<title>Shop</title><p>Click the button below to continue shopping</p>"),
+        ok("<h1>Just a moment...</h1><p>Enable JavaScript and cookies to continue</p>"),
+    ])
+    def test_automatic_second_reader_keeps_one_tool_and_one_result(self, response) -> None:
+        url, final = "https://example.org/", "https://example.org/item"
+        fake = FakeNet({url: redirect("/item"), final: response})
+        attempts = []
+
+        def sharp(address, deny):
+            attempts.append((address, deny))
+            return final, "Report\nMeasure 3.14"
+
+        metrics = {}
+        text = rt.fetch_raw(url, find="measure", deny=("x.org",), net=fake.net(sharp=sharp),
+                            _metrics=metrics)
+        assert "Sharp" in text and "3.14" in text
+        assert attempts == [(final, ("x.org",))]
+        assert metrics == {"result": "text", "reader": "sharp"}
+
+    def test_never_retries_denials_rate_limits_or_ordinary_responses(self) -> None:
+        url = "https://e.org/"
+        fake = FakeNet({url: [ok("fine"), ok("{}", "application/json"), redirect("https://x.org"),
+                              (404, {}, b"gone"), (401, {}, b"login"), (429, {}, b"busy")]})
+        net = fake.net(sharp=lambda *_: pytest.fail("unexpected second request"))
+        assert rt.fetch_raw(url, net=net).endswith("fine")
+        assert "no match" in rt.fetch_raw(url, find="abc", net=net)
+        for error in ("deny-list", "404", "401", "429"):
+            with pytest.raises(rt.ToolError, match=error):
+                rt.fetch_raw(url, deny=("x.org",), net=net)
+
+    def test_unavailable_second_reader_keeps_failure_visible(self) -> None:
+        url = "https://e.org/"
+        fake = FakeNet({url: (403, {}, b"missing")})
+        metrics = {}
+        net = fake.net(sharp=lambda *_: ("https://sub.x.org/", "unwanted"))
+        with pytest.raises(rt.ToolError, match="HTTP 403"):
+            rt.fetch_raw(url, net=net, deny=("x.org",), _metrics=metrics)
+        assert metrics == {"reader": "sharp_failed", "result": "http_other"}
+
+    def test_links_on_recovered_page_resolve_relative_to_its_final_url(self) -> None:
+        url = "https://e.org/"
+        fake = FakeNet({url: (403, {}, b"")})
+        net = fake.net(sharp=lambda *_: ("https://f.org/dir/list", "[series](file.csv)"))
+        result = rt.fetch_raw(url, links=True, net=net)
+        assert result.endswith("series\thttps://f.org/dir/file.csv")
+
+    def test_pdf_only_when_installed_and_never_parse_partial_downloads(self) -> None:
+        url = "https://e.org/report"
+        fake = FakeNet({url: [ok(b"%PDF-1.6", "application/pdf"),
+                              ok(b"%PDF-" + b"x" * rt.MAX_BYTES, "application/pdf")]})
+        net = fake.net(pdf=lambda _: "January    18%")
+        metrics = {}
+        assert "18%" in rt.fetch_raw(url, find="january", net=net, _metrics=metrics)
+        assert metrics == {"reader": "pdf", "result": "text"}
+        with pytest.raises(rt.ToolError, match="exceeds"):
+            rt.fetch_raw(url, net=net)
+
     def test_html_with_header_and_truncation_note(self) -> None:
         fake = FakeNet({"https://example.org/": ok(PAGE)})
         out = rt.fetch_raw("https://example.org/", max_chars=30, net=fake.net())

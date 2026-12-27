@@ -576,7 +576,7 @@ def quarantine_staged_additions(
     """
     per_line, documents = split_additions(_iter_patch_additions(patch))
     line_removals: dict[str, dict[int, str]] = {}
-    file_removals: list[str] = []
+    file_removals: dict[str, str] = {}
     for addition in per_line:
         findings, _allowed = scan_added_line(
             pattern, addition.path, addition.ordinal, addition.text
@@ -591,7 +591,7 @@ def quarantine_staged_additions(
             pattern, document.path, document.first_ordinal, document.text
         )
         if findings:
-            file_removals.append(document.path)
+            file_removals[document.path] = document.text
 
     root = root.resolve()
     prepared: list[tuple[Path, str | None]] = []
@@ -602,6 +602,9 @@ def quarantine_staged_additions(
         except ValueError as exc:
             raise GuardError("a staged journal path escapes the repository") from exc
         if relative in file_removals:
+            actual = target.read_text(encoding="utf-8", errors="surrogateescape")
+            if _lines(actual) != file_removals[relative].split("\n"):
+                raise GuardError("the working trace no longer matches the staged diff")
             prepared.append((target, None))
             continue
         original = target.read_text(encoding="utf-8", errors="surrogateescape")
@@ -678,9 +681,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             if redacted is not None:
                 print(
-                    f"redacted {redacted} model-output field(s); "
+                    f"::warning::journal leak guard redacted {redacted} model-output field(s); "
                     "re-stage and run the guard again"
                 )
+                summary = os.environ.get("GITHUB_STEP_SUMMARY")
+                if summary:
+                    with open(summary, "a", encoding="utf-8") as handle:
+                        handle.write(f"\nJournal privacy guard redacted {redacted} "
+                                     "model-output field(s) before publication.\n")
                 return 0
         if findings and args.quarantine:
             lines, files = quarantine_staged_additions(

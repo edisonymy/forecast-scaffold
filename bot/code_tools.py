@@ -77,12 +77,15 @@ UNCHECKED = "[auto_mode_unchecked]"
 # Kept per run for the trace: enough to audit what was computed, not a transcript.
 MAX_CALCS, MAX_CODE, MAX_OUTPUT = 12, 1200, 800
 
-PROMPT_SECTION = """
-## Code and data
+SHELL_HEADER = "\n## Code and data\n"
+PACKAGES = """Python has pandas, numpy, scipy, statsmodels, openpyxl, xlrd, pypdf, lxml,
+beautifulsoup4 and requests. For PDF tables try pdftotext -layout or pypdf."""
+PROMPT_SECTION = SHELL_HEADER + f"""
 
 You have a working shell (Bash) with internet access, plus Write and Edit in your working
-directory. Python has pandas, numpy, scipy, statsmodels, openpyxl, xlrd, pypdf, lxml,
-beautifulsoup4 and requests; `pip install --target ./lib` adds more.
+directory. Use it for computation or for full downloads that won't fit in fetch_raw.
+{PACKAGES}
+Use `pip install --target ./lib` to add packages if needed.
 
 Where the question turns on data, get the data: the full series or file behind a figure (CSV,
 spreadsheet, PDF, an API, the JSON a chart loads) rather than a few values quoted on a page.
@@ -142,13 +145,9 @@ def research_python() -> Path:
 
 @functools.cache
 def lacks_packages() -> bool:
-    """The runs' shell works, but the Python in it cannot import what the brief promises."""
-    try:
-        done = subprocess.run([str(research_python() / "python"), "-c", "import pandas"],
-                              capture_output=True, timeout=60, check=False)
-    except (OSError, subprocess.SubprocessError):
-        return True
-    return done.returncode != 0
+    """Check installation without importing research packages in a job holding keys.
+    The sandbox self-test does the actual imports inside the box."""
+    return not any(research_python().parent.glob("lib/python*/site-packages/pandas/__init__.py"))
 
 
 def own_addresses() -> list[str]:
@@ -261,6 +260,7 @@ def run_environment(workdir: Path) -> dict[str, str]:
     path = os.pathsep.join(filter(None, [str(research) if research.is_dir() else "",
                                          os.environ.get("PATH", "")]))
     return {"PATH": path, "HOME": str(home), "TMPDIR": str(tmp), "CLAUDE_CODE_TMPDIR": str(tmp),
+            "FORECAST_READER_PYTHON": str(research / "python"),
             "CLAUDE_CONFIG_DIR": str(conf), "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
             # Deletions the CLI would refuse outright go to auto mode's judgement instead.
             "CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT": "1"}
@@ -300,7 +300,8 @@ def read_stream(stdout: str) -> tuple[str, list[dict[str, Any]]]:
                 continue
             if block.get("type") == "tool_use":
                 calls[str(block.get("id"))] = {
-                    "tool": str(block.get("name")), "input": block.get("input") or {},
+                    "tool": str(block.get("name")),
+                    "input": block["input"] if isinstance(block.get("input"), dict) else {},
                     "ok": False, "output": ""}
             elif block.get("type") == "tool_result":
                 call = calls.get(str(block.get("tool_use_id")))
@@ -458,7 +459,8 @@ def problems(probe: dict[str, Any], own_dirs: set[str]) -> list[str]:
 
 
 #: What decides how a run's next attempt starts, beside the folder it may write.
-KEPT = ("settings.json", "box.json", "rules.json", "calls.mcp.json", "research_tools.py")
+KEPT = ("settings.json", "box.json", "rules.json", "calls.mcp.json", "research_tools.py",
+        "page_reader.py")
 # The shapes of the commands that live runs were refused: sed before a run, changes of folder, a
 # page's quotes inside a pattern, a clean-up. The last one prints more than the default cut-off.
 ORDINARY = (
@@ -473,7 +475,7 @@ for i in (1,2): print('=== ',i,t[i][:80])"; wc -c p.html; cd ..""",
 )
 
 
-def selftest() -> int:
+def selftest(*, require_readers: bool = False) -> int:
     """Launch a session exactly as a research run is launched. The probe runs in the box on its
     own, where it sees what the session's own process sees, and then from the session's shell,
     where a stand-in for the model also asks for files and hosts it must not reach and for
@@ -549,6 +551,12 @@ def selftest() -> int:
                               encoding="utf-8", timeout=limit + 60, cwd=work, check=False, env=env)
 
     alone = run(["python", "probe.py"])
+    # Test the installed reader in the same box, through the real authenticated proxy.
+    # This never needs a login or a site-specific fixture.
+    reader = run(["python", "-I", "-c",
+                  f"import sys; sys.path.insert(0, {str(side)!r}); import research_tools as rt; "
+                  "print('reader OK' if 'Example Domain' in "
+                  "rt._sharp_page('https://example.com/', ())[1] else 'empty')"], limit=60)
     before = [(side / n).read_bytes() for n in KEPT]
     done = run(cmd)
     _, calls = read_stream(done.stdout)
@@ -557,6 +565,16 @@ def selftest() -> int:
               f"{done.stderr[-1500:]}\n{done.stdout[-1500:]}")
         return 1
     found = []
+    optional = []
+    if reader.returncode or "reader OK" not in reader.stdout:
+        optional.append("Sharp could not read example.com through the sandbox proxy")
+    if not shutil.which("pdftotext") or not shutil.which("prlimit"):
+        optional.append("PDF reader not installed")
+    if require_readers:
+        found.extend(optional)
+    else:
+        for warning in optional:
+            print(f"::warning::{warning}")
     for output in (alone.stdout + alone.stderr[-500:], calls[0]["output"]):
         match = re.search(r"^PROBE (.*)$", output, re.M)
         if match is None:
@@ -609,5 +627,6 @@ def selftest() -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--selftest", action="store_true", required=True)
-    parser.parse_args()
-    raise SystemExit(selftest())
+    parser.add_argument("--require-readers", action="store_true",
+                        help="fail CI if an optional reader is missing")
+    raise SystemExit(selftest(require_readers=parser.parse_args().require_readers))

@@ -205,6 +205,15 @@ AGENT_MODEL = "claude-opus-5-6"
 AGENT_EFFORT = "high"
 #: The research-tools MCP server (bot/research_tools.py): raw, unsummarised page text.
 RESEARCH_TOOLS = "mcp__research__fetch_raw"
+READING_SECTION = """
+## Finding and reading sources
+
+Use WebSearch to discover sources and fetch_raw to open a URL. It returns the actual text
+and data. Try links=true to find a download, find to locate a figure, or offset to continue.
+It automatically tries available readers for empty or blocked pages and PDFs. Check the
+title, date and contents before citing a page. A verification screen is not evidence.
+Reserve WebFetch for a summary if useful. If a source is unavailable, try another source.
+"""
 
 
 def agent_command(model: str = AGENT_MODEL, effort: str = AGENT_EFFORT) -> str:
@@ -410,6 +419,7 @@ def write_trace(path: Path, doc: dict[str, Any]) -> None:
     blob = writable(json.dumps(doc, ensure_ascii=False, indent=1))
     while len(blob.encode("utf-8")) > MAX_TRACE_BYTES and cap > 400:
         cap //= 2
+        doc["trace_text_cap"] = cap
         blob = writable(json.dumps(_shrink_trace(doc, cap), ensure_ascii=False, indent=1))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(blob, encoding="utf-8")
@@ -737,6 +747,7 @@ def with_research_tools(agent_cmd: str, deny_domains: str, log: Path) -> str:
     one-off config file: the agent can call the tools but cannot loosen either."""
     # A copy beside the config: a boxed run cannot see the checkout.
     tool = Path(shutil.copy(ROOT / "bot" / "research_tools.py", log.parent))
+    shutil.copy(ROOT / "bot" / "page_reader.py", log.parent)
     server = {"command": sys.executable,
               "args": [str(tool),
                        "--deny-domains", deny_domains, "--log", str(log)]}
@@ -761,14 +772,18 @@ def take_tool_calls(log: Path | None) -> dict[str, int]:
     counts = {name.rsplit("__", 1)[-1]: 0 for name in RESEARCH_TOOLS.split(",")}
     if not log.exists():
         return counts
-    for line in log.read_text(encoding="utf-8").splitlines():
-        with contextlib.suppress(ValueError, AttributeError):
+    for line in log.read_text(encoding="utf-8").split("\n"):
+        with contextlib.suppress(ValueError, AttributeError, RecursionError):
             entry = json.loads(line)
             tool = entry.get("tool")
             if tool != "fetch_raw":
                 continue
             key = tool + ("" if entry.get("ok") else "_failed")
             counts[key] = counts.get(key, 0) + 1
+            reader = entry.get("reader")
+            if reader in ("sharp", "sharp_failed", "pdf", "pdf_failed", "blocked"):
+                key = f"{tool}_{reader}"
+                counts[key] = counts.get(key, 0) + 1
             result = entry.get("result")
             allowed = (("text", "empty", "no_match") if entry.get("ok")
                        else ("http_404", "http_other"))
@@ -1049,8 +1064,19 @@ def run_agent(
                 code_tools.mark_unavailable("the box did not start")
             shell_alert(f"{'research runs have' if lost else 'a research run had'} no shell this "
                         f"tick: {result.stderr.strip()[-300:] or 'it did not start'}")
-            return run_agent(code_tools.without_code_tools(agent_cmd), prompt, system, timeout,
-                             provider, strict_metering, workdir)
+            if strict_metering and not lost:
+                # A crash with no output is not proof no request was billed. Let the caller
+                # reserve the first cap before it authorizes another metered attempt.
+                raise RuntimeError("agent failed (no usage after sandbox crash)")
+            # A previous attempt could have written files. Start in the clean skill copy,
+            # without the shell/simulation instructions that only the box can carry out.
+            if system and workdir:
+                system = system.partition(code_tools.SHELL_HEADER)[0].replace(
+                    str(workdir / "skills" / "forecast"), str(agent_skill_dir()))
+            answer = run_agent(code_tools.without_code_tools(agent_cmd), prompt, system,
+                               timeout, provider, strict_metering)
+            _set_call_usage({**last_call_usage(), "read_only_fallback": 1})
+            return answer
         # Everything below reads one result envelope, whichever format produced it.
         result.stdout, _CALL_USAGE.tools = code_tools.read_stream(result.stdout)
         if code_tools.answered(result.stdout):
@@ -1858,12 +1884,14 @@ def forecast_question(
     # probability + raw_draws.
     min_sources = max(0, int(tier_params.get("min_sources", 0) or 0))
     with_code = bool(getattr(args, "code_tools", False))
+    shell_prompt = code_tools.PROMPT_SECTION
     if with_code and (reason := code_tools.unavailable()):
         with_code = False
         shell_alert(f"research runs have no shell this tick: {reason}")
     elif with_code and code_tools.lacks_packages():
-        shell_alert("the research runs' Python has no pandas this tick: its packages did not "
-                    "install, though the runs are told they have them")
+        shell_alert("the research Python packages were not installed this tick")
+        shell_prompt = shell_prompt.replace(
+            code_tools.PACKAGES, "Check available Python packages before relying on them.")
     specs: list[dict[str, Any]] = []
     for slot_index, letter in enumerate(run_angles, start=1):
         # Angle F is market-blind BY DESIGN even in sighted mode — the blind denylist on
@@ -1906,10 +1934,12 @@ def forecast_question(
             + (REFERENCE_CLASS_SECTION
                if min_sources and qtype in ("multiple_choice", *CONTINUOUS) else "")
             + RESEARCH_CHECKLIST_SECTION
-            + (code_tools.PROMPT_SECTION if with_code else "")
-            + (curve_section(question) if with_code and qtype in CONTINUOUS else "")
+            + READING_SECTION
             + (FAST_PROXY_SECTION if slow_question else "")
             + angle_brief_section(letter, angle_sections[letter])
+            # Keep all shell-only guidance last so a read-only retry loses only this part.
+            + (shell_prompt if with_code else "")
+            + (curve_section(question) if with_code and qtype in CONTINUOUS else "")
         )
         specs.append({
             "slot_index": slot_index, "letter": letter, "run_blind": run_blind,
@@ -2029,18 +2059,23 @@ def fail_closed_metered(state: QuestionRun) -> None:
     and forbid all later calls, so one OpenRouter 502 or timeout on the first question
     ended the fallback tick with nothing forecast."""
     with state.lock:
-        state.reserved += state.call_caps.get(threading.get_ident(), 0.0)
+        state.reserved += state.call_caps.pop(threading.get_ident(), 0.0)
+
+
+def uncommitted(state: QuestionRun) -> float:
+    """Unallocated budget including other slots' maximum possible bills. Caller holds the
+    lock when slots are running. Only settled charges become journal costs."""
+    spent = state.spent or {}
+    return (state.budget - spent.get("usd", 0.0) - spent.get("reserved_usd", 0.0)
+            - state.cost - state.reserved - sum(state.call_caps.values()))
 
 
 def metered_cmd(state: QuestionRun, cmd: str) -> str | None:
     """Cap this OpenRouter subprocess at min(per-call cap, unspent remainder)."""
     if not state.hard_cap_openrouter:
         return cmd
-    spent = state.spent
     with state.lock:
-        remaining = (state.budget - (spent["usd"] if spent else 0.0)
-                     - (spent.get("reserved_usd", 0.0) if spent else 0.0)
-                     - state.cost - state.reserved)
+        remaining = uncommitted(state)
         if remaining <= 0:
             return None
         cap = min(remaining, OPENROUTER_PER_CALL_CAP_USD)
@@ -2182,6 +2217,9 @@ def research_run(
                 ran = code_tools.counts(tool_calls)
                 usage.update(ran)
                 entry["calculations"] = code_tools.calculations(tool_calls, _SECRETS_TO_HIDE)
+                total = sum(c["tool"] in ("Bash", "Write") for c in tool_calls)
+                if total > len(entry["calculations"]):
+                    entry["calculations_omitted"] = total - len(entry["calculations"])
                 check_shell(ran)
             if usage:
                 entry["usage"] = usage
@@ -2271,6 +2309,7 @@ def research_run(
             else:
                 own_cost[0] += attempt_cost
                 with state.lock:
+                    state.call_caps.pop(threading.get_ident(), None)
                     state.cost += attempt_cost
             with state.lock:
                 state.agent_responded = True
@@ -2287,13 +2326,9 @@ def research_run(
                     state.provider_error = True
                     if isinstance(exc, RuntimeError) and is_auth_rejection(str(exc)):
                         alert_auth_rejected(args.provider)
-            if state.hard_cap_openrouter and isinstance(
-                exc, (RuntimeError, subprocess.TimeoutExpired)
-            ):
-                # A failed/timed-out CLI process may still have been billed, but gives
-                # no usage envelope: charge it its whole per-call cap (the CLI enforces
-                # it) and let the retry run under a fresh cap. ValueError is different:
-                # run_agent returned, and its known cost was added before JSON parsing.
+            if state.hard_cap_openrouter:
+                # Settle an outstanding call once. A JSON error after a priced response
+                # finds no cap here because the known cost has already replaced it.
                 fail_closed_metered(state)
             continue
         errors = validate_payload(candidate, question)
@@ -2330,7 +2365,7 @@ def launch_runs(
     """Run every spec's research run — concurrently under --parallel-runs, else in order —
     behind the budget and deadline gates. Returns (the specs that ran, their results in
     slot order, the gate's error when it stopped everything)."""
-    args, deadline, spent, budget = state.args, state.deadline, state.spent, state.budget
+    args, deadline, budget = state.args, state.deadline, state.budget
     # [ADDED 2026-09-22] Independent research runs can run CONCURRENTLY: they share no
     # state by design (that is the point of the parallel-research architecture), so the
     # only thing serialising them was this loop. At medium a question drops from ~4
@@ -2338,6 +2373,10 @@ def launch_runs(
     # Cost is unchanged except that simultaneous starts each write the prompt prefix
     # instead of sharing one run's cache write (a few cents).
     parallel = max(1, int(getattr(args, "parallel_runs", 1) or 1))
+    if state.hard_cap_openrouter:
+        # Near the limit, queue slots so they can use the unused share of a previous
+        # call's cap. Otherwise a single $6 allocation could crowd out two $1 calls.
+        parallel = min(parallel, max(1, int(uncommitted(state) // OPENROUTER_PER_CALL_CAP_USD)))
     errors: list[str] = []
 
     def launch(spec: dict[str, Any]) -> tuple[dict[str, Any] | None, str, list[str]]:
@@ -2359,8 +2398,7 @@ def launch_runs(
     if parallel > 1 and len(specs) > 1:
         # Gate ONCE up front: the runs start together, so a per-slot budget/deadline
         # check between them has nothing left to stop.
-        over_budget = (budget > 0 and (spent["usd"] if spent else 0.0)
-                       + state.cost + state.reserved >= budget)
+        over_budget = budget > 0 and uncommitted(state) <= 0
         past_deadline = deadline is not None and time.monotonic() > deadline
         if over_budget or past_deadline:
             errors = [
@@ -2379,8 +2417,7 @@ def launch_runs(
         for spec in specs:
             # A question's runs can outspend the whole invocation budget on their own —
             # stop starting new slots once it's exhausted; whatever pooled so far records.
-            over_budget = (budget > 0 and (spent["usd"] if spent else 0.0)
-                           + state.cost + state.reserved >= budget)
+            over_budget = budget > 0 and uncommitted(state) <= 0
             past_deadline = deadline is not None and time.monotonic() > deadline
             if over_budget or past_deadline:
                 what = "budget" if over_budget else "deadline"
@@ -2858,7 +2895,7 @@ def write_question_trace(
                             key=lambda c: (c.get("phase") or 0, c.get("run_index") or 0)),
         })
     except Exception as exc:  # noqa: BLE001 — a trace must never cost a forecast
-        print(f"  warning: trace not written ({exc})")
+        ops_alert(f"trace not written for {record.id} ({type(exc).__name__})")
 
 
 def record_fast_proxies(

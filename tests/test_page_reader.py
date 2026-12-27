@@ -1,0 +1,93 @@
+"""Exercise the actual optional reader against a fake sandbox HTTP proxy, offline."""
+
+import base64
+import json
+import os
+import shutil
+import subprocess
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+from bot import research_tools as rt
+
+VENV = Path(os.environ.get("RUNNER_TOOL_CACHE", "/opt")) / "forecast-research"
+
+
+@pytest.mark.skipif(not all(map(shutil.which, ("pdftotext", "prlimit"))), reason="Linux PDF tools")
+def test_real_pdf_table_cell():
+    # Generate a one-page fixture without depending on a PDF library or a public server.
+    stream = b"BT /F1 14 Tf 50 700 Td (March 17.4%) Tj ET"
+    parts = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+        b"/Resources << /Font << /F1 5 0 R >> >> >>",
+        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    pdf = b"%PDF-1.4\n"
+    table = b"xref\n0 6\n0000000000 65535 f \n"
+    for i, body in enumerate(parts, 1):
+        table += b"%010d 00000 n \n" % len(pdf)
+        pdf += b"%d 0 obj\n%s\nendobj\n" % (i, body)
+    pdf += table + b"trailer << /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % len(pdf)
+    assert "March 17.4%" in rt._pdf_text(pdf)
+
+
+@pytest.mark.skipif(not (VENV / "sharp_fetch.py").exists(), reason="optional Linux reader")
+def test_real_reader_via_authenticated_proxy(monkeypatch, tmp_path):
+    seen = []
+
+    class Proxy(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            seen.append((self.path, self.headers.get("Proxy-Authorization")))
+            if "research-fetch" in self.headers.get("User-Agent", ""):
+                self.send_response(403)
+                self.end_headers()
+                return
+            if self.path.endswith("/redirect"):
+                self.send_response(302)
+                self.send_header("Location", "http://www.denied.invalid/final")
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(b"<title>Release</title><p>Employment 8.2%</p>")
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Proxy)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    monkeypatch.setenv("FORECAST_READER_PYTHON", str(VENV / "bin/python"))
+    monkeypatch.setenv("HTTPS_PROXY", f"http://srt:pass%2F@127.0.0.1:{httpd.server_port}")
+    monkeypatch.setenv("SANDBOX_RUNTIME", "1")
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "sharp_fetch.py").write_text("raise RuntimeError('imported a run file')")
+    url = "http://source.invalid/release"
+    try:
+        # Use the same stdio tool the model sees. The initial fetch fails and the
+        # authenticated sandbox proxy must see the retry, even for an unresolvable name.
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                   "params": {"name": "fetch_raw", "arguments": {"url": url}}}
+        log = tmp_path / "calls.jsonl"
+        out = subprocess.run([sys.executable, "-I", rt.__file__, "--log", str(log)],
+                             input=json.dumps(request) + "\n", text=True, capture_output=True,
+                             timeout=20, check=True)
+        result = json.loads(out.stdout)["result"]
+        text = result["content"][0]["text"]
+        assert not result["isError"] and "Sharp Markdown" in text and "Employment 8.2%" in text
+        assert json.loads(log.read_text())["reader"] == "sharp"
+        assert seen[0][0].endswith("/release") and len(seen) >= 2
+        with pytest.raises(rt.ToolError):
+            rt._sharp_page("http://source.invalid/redirect", ("denied.invalid",))
+        assert not any("denied.invalid" in path for path, _ in seen)
+        assert {auth for _, auth in seen} == {"Basic " + base64.b64encode(b"srt:pass/").decode()}
+        monkeypatch.delenv("SANDBOX_RUNTIME")
+        with pytest.raises(rt.ToolError):
+            rt._sharp_page(url, ())
+    finally:
+        httpd.shutdown()
+        httpd.server_close()

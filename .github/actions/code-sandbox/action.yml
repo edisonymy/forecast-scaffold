@@ -45,3 +45,8 @@ runs:
         python -m venv "$RUNNER_TOOL_CACHE/forecast-research"
         "$RUNNER_TOOL_CACHE/forecast-research/bin/pip" install --quiet --only-binary=:all: \
           --require-hashes -r "$GITHUB_ACTION_PATH/../../../bot/code-requirements.txt"
+    # Optional readers come last. A failed install must leave the shell and raw reads intact.
+    - shell: bash
+      run: |
+        sudo apt-get install -y -qq --no-install-recommends poppler-utils >/dev/null || echo "::warning::PDF reader unavailable"
+        bash "$GITHUB_ACTION_PATH/../../../scripts/install_sharp.sh" || echo "::warning::Sharp reader unavailable"

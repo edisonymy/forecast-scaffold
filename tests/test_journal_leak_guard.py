@@ -162,6 +162,8 @@ def test_cli_reads_staged_diff_and_never_logs_matched_content(
 def test_cli_can_redact_only_matching_model_output_fields(
     tmp_path: Path, monkeypatch, capsys
 ) -> None:
+    summary = tmp_path / "summary"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     target = tmp_path / "bot" / "journal" / "manifold.jsonl"
     target.parent.mkdir(parents=True)
@@ -215,6 +217,8 @@ def test_cli_can_redact_only_matching_model_output_fields(
     )
     redaction_output = capsys.readouterr()
     assert "redacted 2 model-output field(s)" in redaction_output.out
+    assert "redacted 2 model-output field(s)" in summary.read_text(encoding="utf-8")
+    assert private_marker not in summary.read_text(encoding="utf-8")
     assert private_marker not in redaction_output.out + redaction_output.err
 
     lines = target.read_text(encoding="utf-8").splitlines()
@@ -600,6 +604,13 @@ def test_cli_quarantine_withholds_only_the_blocked_row_and_trace(
     alerts = tmp_path / "alerts"
     monkeypatch.setenv("OPS_ALERTS_FILE", str(alerts))
 
+    # A new trace edited after staging used to be unlinked without checking the new text.
+    original = bad_trace.read_bytes()
+    bad_trace.write_bytes(b'{"changed":true}')
+    assert guard.main(["--root", str(tmp_path), "--quarantine", "bot/journal/"]) == 2
+    assert bad_trace.read_bytes() == b'{"changed":true}'
+    assert bad_row in (journal / "forecasts.jsonl").read_text(encoding="utf-8")
+    bad_trace.write_bytes(original)
     assert guard.main(["--root", str(tmp_path), "--quarantine", "bot/journal/"]) == 0
     out = capsys.readouterr()
     assert "quarantined 1 added line(s) and 1 new trace file(s)" in out.out

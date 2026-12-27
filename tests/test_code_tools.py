@@ -233,18 +233,45 @@ def test_a_box_that_will_not_start_costs_the_shell_not_the_forecast(
         if "stream-json" in cmd:
             return subprocess.CompletedProcess(
                 cmd, code, stdout="", stderr="the box could not start: no bwrap")
+        assert kwargs["cwd"] != tmp_path
+        system = cmd[cmd.index("--append-system-prompt") + 1]
+        assert system == f"angle {run_bot.agent_skill_dir()}"
         return subprocess.CompletedProcess(
             cmd, 0, stdout=json.dumps({"result": ANSWER, "total_cost_usd": 0.3}), stderr="")
 
     monkeypatch.setattr(run_bot.subprocess, "run", fake)
+    prompt = f"angle {tmp_path / 'skills' / 'forecast'}" + code_tools.PROMPT_SECTION + "draw"
     text, _, _ = run_bot.run_agent(
-        shlex.join(launch(tmp_path)[0]), "q", None, 10, workdir=tmp_path)
+        shlex.join(launch(tmp_path)[0]), "q", prompt, 10, workdir=tmp_path)
+    assert run_bot.last_call_usage()["read_only_fallback"] == 1
     assert text == ANSWER and len(launched) == 2
     assert launched[1][0] == "claude" and "--permission-mode" not in launched[1]
     assert "Bash" not in launched[1][launched[1].index("--allowed-tools") + 1]
     # Later runs in this process do not try again, unless this one only crashed.
     assert bool(code_tools._unavailable) == (code != 139)
     assert "ops alert" in capsys.readouterr().out
+
+
+def test_unknown_metered_crash_does_not_spend_a_second_cap(monkeypatch, tmp_path):
+    seen = []
+
+    def crash(cmd, **kwargs):
+        seen.append(cmd)
+        return subprocess.CompletedProcess(cmd, 139, stdout="", stderr="")
+
+    monkeypatch.setattr(run_bot.subprocess, "run", crash)
+    with pytest.raises(RuntimeError, match="no usage"):
+        run_bot.run_agent(shlex.join(launch(tmp_path)[0]), "q", None, 10,
+                          strict_metering=True, workdir=tmp_path)
+    assert len(seen) == 1
+
+
+def test_bad_tool_input_cannot_discard_the_answer():
+    broken = use("bad", "Bash")
+    broken["message"]["content"][0]["input"] = "not an object"
+    result, calls = code_tools.read_stream(stream(broken, EVENTS[-1]))
+    assert json.loads(result)["result"] == ANSWER
+    assert code_tools.calculations(calls, ())[0]["code"] == ""
 
 
 def test_each_run_gets_its_own_directory_with_the_skill():
@@ -287,6 +314,7 @@ def test_large_calculations_are_shrunk_to_fit_the_trace(tmp_path: Path):
                      for _ in range(3)]}
     run_bot.write_trace(tmp_path / "t.json", doc)
     assert (tmp_path / "t.json").stat().st_size <= run_bot.MAX_TRACE_BYTES
+    assert json.loads((tmp_path / "t.json").read_text())["trace_text_cap"] < 6000
 
 
 def test_forecasting_sites_are_denied_with_their_subdomains():
