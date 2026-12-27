@@ -39,7 +39,7 @@ on:
         default: high
       parallel_runs:
         description: "Research runs per question to run concurrently (1 = sequential)"
-        default: "1"
+        default: "3"
       code_tools:
         description: "Give the research runs the sandboxed shell (bot/code_tools.py)"
         type: boolean
@@ -125,7 +125,7 @@ jobs:
             --model "${INPUT_MODEL:-claude-opus-5-6}" \
             --model-effort "${INPUT_MODEL_EFFORT:-high}" \
             --budget 12 \
-            --parallel-runs "${INPUT_PARALLEL_RUNS:-1}" \
+            --parallel-runs "${INPUT_PARALLEL_RUNS:-3}" \
             ${{ inputs.code_tools && '--code-tools' || '' }} \
             ${{ inputs.dry_run && '--dry-run' || '' }} \
             ${{ inputs.blind && '--blind' || '' }} \
