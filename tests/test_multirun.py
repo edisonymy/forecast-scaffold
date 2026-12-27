@@ -52,7 +52,6 @@ QUESTION = {
     "type": "binary",
     "title": "Will X happen?",
     "resolution_criteria": "Resolves YES per source S.",
-    "scheduled_close_time": "2026-12-01T00:00:00Z",
     "scheduled_resolve_time": "2026-12-15T00:00:00Z",
 }
 
@@ -94,12 +93,14 @@ class ScriptedAgent:
     def __call__(self, cmd: str, prompt: str, system: str | None, timeout: int,
                  provider: str = "subscription",
                  strict_metering: bool = False) -> tuple[str, float, str]:
-        self.calls.append({"cmd": cmd, "prompt": prompt, "system": system})
+        self.calls.append({"cmd": cmd, "prompt": prompt, "system": system, "timeout": timeout})
         if not self.outputs:
             raise RuntimeError("script exhausted")
         out = self.outputs.pop(0)
         if out == "AGENT_FAILURE":
             raise RuntimeError("agent failed (1): boom")
+        if out == "AUTH_FAILURE":
+            raise RuntimeError("agent failed (1): API Error: 401")
         if out == "AGENT_TIMEOUT":
             raise run_bot.subprocess.TimeoutExpired(cmd, timeout)
         if out == "UNPRICED_VALID":
@@ -332,6 +333,38 @@ class TestHarnessNeverBlends:
 
 
 class TestFailureRecovery:
+    def test_close_leaves_room_to_submit_instead_of_repairing(self, monkeypatch, tmp_path):
+        close = datetime.now(UTC) + timedelta(seconds=45)
+        agent, record, ok = run(
+            monkeypatch, tmp_path, [fenced(RESEARCH), fenced(RESEARCH), "invalid"],
+            question=dict(QUESTION, scheduled_close_time=close.isoformat()),
+            deadline=time.monotonic() + 3600,
+        )
+        assert ok and record["raw_draws"] == [0.3, 0.3]
+        assert len(agent.calls) == 3 and all(0 < c["timeout"] < 45 for c in agent.calls)
+
+    def test_a_short_window_without_an_answer_still_gets_a_repair(self, monkeypatch, tmp_path):
+        close = datetime.now(UTC) + timedelta(seconds=8)
+        agent, _, ok = run(
+            monkeypatch, tmp_path, ["invalid", fenced(RESEARCH)],
+            question=dict(QUESTION, scheduled_close_time=close.isoformat()),
+            config=config_with_tiers({"medium": {"runs": 1}}),
+        )
+        assert ok and len(agent.calls) == 2 and all(0 < c["timeout"] < 8 for c in agent.calls)
+
+    def test_one_run_overflows_but_its_peers_still_submit(self, monkeypatch, tmp_path):
+        client = SubmitCaptureClient()
+        agent, record, ok = run(
+            monkeypatch, tmp_path,
+            [fenced(RESEARCH), fenced({"probability": 10**310}), fenced(RESEARCH)],
+            parallel_runs=3, dry_run=False, client=client,
+        )
+        assert ok and record["raw_draws"] == [0.3, 0.3] and len(client.submitted) == 1
+        trace = json.loads((tmp_path / record["trace_path"]).read_text(encoding="utf-8"))
+        failed, = [c for c in trace["calls"] if not c["ok"]]
+        assert "OverflowError" in failed["errors"][0]
+        assert agent.final_spent == pytest.approx(0.15)
+
     def test_a_failed_first_run_drops_out_and_the_rest_pool(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
@@ -1102,6 +1135,22 @@ class TestFailureLedger:
     infra failures (auth outage, session limit) must not poison the ledger."""
 
     LOW = {"low": {"draws": 1, "searches": 1, "runs": 1}}
+
+    @pytest.mark.parametrize("provider_first", [True, False])
+    def test_mixed_failures_fall_back_in_either_order(self, monkeypatch, tmp_path, provider_first):
+        bad, down = ["invalid"] * 4, ["AGENT_FAILURE"] * 2
+        agent, _, ok = run(monkeypatch, tmp_path, down + bad if provider_first else bad + down)
+        assert not ok and agent.final_infra == 1
+        assert not (tmp_path / "failures.jsonl").exists()
+
+    def test_rejected_login_alerts_even_when_a_run_survives(self, monkeypatch, tmp_path):
+        alerts = []
+        monkeypatch.setattr(run_bot, "_AUTH_ALERTED", set())
+        monkeypatch.setattr(run_bot, "ops_alert", alerts.append)
+        agent, _, ok = run(monkeypatch, tmp_path, [fenced(RESEARCH)] + ["AUTH_FAILURE"] * 4,
+                           parallel_runs=3)
+        assert ok and agent.final_infra == 0
+        assert len(alerts) == 1 and "401" in alerts[0]
 
     def test_invalid_payload_after_agent_reply_is_ledgered(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path

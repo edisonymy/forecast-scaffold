@@ -47,6 +47,7 @@ class MetaculusClient:
         *,
         params: dict[str, Any] | None = None,
         body: Any | None = None,
+        deadline: float | None = None,
     ) -> Any:
         url = f"{self.base_url}{path}"
         if params:
@@ -68,10 +69,22 @@ class MetaculusClient:
         # duplicating a public comment is worse than dropping a private one.
         retriable = method == "GET" or path == "/questions/forecast/"
         attempts = 3 if retriable else 1
+
+        def bounded(seconds: float) -> float:
+            if deadline is None:
+                return seconds
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise MetaculusError(f"{method} {path} -> listing deadline reached")
+            return min(seconds, left)
+
         payload = b""
         for attempt in range(attempts):
             try:
-                with urllib.request.urlopen(request, timeout=60) as response:
+                with urllib.request.urlopen(request, timeout=bounded(60)) as response:
+                    # Neither write uses the response body. A lost body must not replay a POST.
+                    if method == "POST" and getattr(response, "status", None) in range(200, 300):
+                        return None
                     payload = response.read()
                 break
             except urllib.error.HTTPError as exc:
@@ -86,12 +99,12 @@ class MetaculusClient:
                         # an hourly cron would rather fail than sleep for minutes.
                         with contextlib.suppress(ValueError):
                             delay = min(float(retry_after), 30.0)
-                    time.sleep(delay)
+                    time.sleep(bounded(delay))
                     continue
                 raise MetaculusError(f"{method} {path} -> HTTP {exc.code}: {detail}") from exc
             except urllib.error.URLError as exc:
                 if attempt + 1 < attempts:
-                    time.sleep(2 * (attempt + 1))
+                    time.sleep(bounded(2 * (attempt + 1)))
                     continue
                 raise MetaculusError(f"{method} {path} -> {exc.reason}") from exc
             except (TimeoutError, ConnectionError, http.client.HTTPException) as exc:
@@ -100,7 +113,7 @@ class MetaculusClient:
                 # Metaculus response on 2026-09-26 dropped the whole Fall tournament from a
                 # tick. Same for a reset connection or a truncated body.
                 if attempt + 1 < attempts:
-                    time.sleep(2 * (attempt + 1))
+                    time.sleep(bounded(2 * (attempt + 1)))
                     continue
                 raise MetaculusError(f"{method} {path} -> {exc or type(exc).__name__}") from exc
         try:
@@ -111,7 +124,8 @@ class MetaculusClient:
             raise MetaculusError(f"{method} {path} -> invalid JSON response") from exc
 
     # -- reads -------------------------------------------------------------
-    def open_posts(self, tournament: str | int, *, limit: int = 100) -> list[dict[str, Any]]:
+    def open_posts(self, tournament: str | int, *, limit: int = 100,
+                   deadline: float | None = None) -> list[dict[str, Any]]:
         """Open posts in a tournament, with their nested question payloads.
 
         Follows pagination up to ``limit`` total: the already-forecasted filter runs
@@ -132,6 +146,7 @@ class MetaculusClient:
                         "offset": offset,
                         "with_cp": "true",
                     },
+                    **({"deadline": deadline} if deadline is not None else {}),
                 )
             except (MetaculusError, ValueError) as exc:
                 if not results:
@@ -205,6 +220,25 @@ class MetaculusClient:
             return float(latest.get("end_time")) > time.time()
         except (TypeError, ValueError):  # null: it stands until replaced
             return True
+
+    @staticmethod
+    def missing_new_option(question: dict[str, Any]) -> bool:
+        """During grace, the expiring forecast has a null for the newly added option."""
+        latest = (question.get("my_forecasts") or {}).get("latest") or {}
+        values = latest.get("forecast_values")
+        labels = question.get("all_options_ever")
+        options = question.get("options")
+        if not (isinstance(labels, list) and isinstance(options, list)
+                and isinstance(values, list) and len(labels) == len(values)):
+            return False
+        try:
+            expires = float(latest.get("end_time"))
+        except (TypeError, ValueError, OverflowError):
+            return False
+        # A retired option can also have a null. Only current options need coverage.
+        return time.time() < expires < float("inf") and any(
+            value is None and label in options for label, value in zip(labels, values, strict=True)
+        )
 
     @staticmethod
     def my_forecast_age_hours(

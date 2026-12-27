@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import json
 import sys
 import urllib.error
 from pathlib import Path
@@ -63,6 +64,30 @@ class TestOpenPostsPagination:
 class TestCollectOpenPosts:
     """--tournament may be a comma-separated list (season + MiniBench); the union must
     dedupe cross-listed posts and leave single-slug behaviour unchanged."""
+
+    def test_mid_tick_listings_share_the_remaining_time(self, monkeypatch, tmp_path):
+        elapsed = 0.0
+        limits = []
+
+        def advance(seconds):
+            nonlocal elapsed
+            elapsed += seconds
+
+        def listing(request, timeout):
+            limits.append(timeout)
+            if elapsed:
+                advance(timeout)
+                raise TimeoutError
+            posts = [{"id": i, "question": {"id": i}} for i in (1, 2)]
+            return io.BytesIO(json.dumps({"results": posts}).encode())
+
+        monkeypatch.setattr(metaculus.urllib.request, "urlopen", listing)
+        monkeypatch.setattr(metaculus.time, "sleep", advance)
+        monkeypatch.setattr(metaculus.time, "monotonic", lambda: elapsed)
+        monkeypatch.setattr(run_bot, "forecast_question", lambda *args: advance(330) or True)
+        assert run_bot.main(["--dry-run", "--no-discover", "--tournament", "one,two,three",
+                             "--deadline-minutes", "6", "--journal", str(tmp_path / "j")]) == 0
+        assert limits == [60, 60, 60, 30] and elapsed == 360
 
     @staticmethod
     def _client(by_slug: dict[str, list[dict[str, Any]]]) -> MetaculusClient:
@@ -202,6 +227,24 @@ class TestCollectOpenPosts:
 
 
 class TestTransientRetry:
+    def test_post_accepted_before_a_body_timeout_is_not_repeated(self, monkeypatch):
+        calls = []
+
+        class Accepted(io.BytesIO):
+            status = 201
+
+            def read(self, *args):
+                raise TimeoutError
+
+        def reply(request, timeout):
+            calls.append(request.get_method())
+            return Accepted() if len(calls) == 1 else io.BytesIO()
+
+        monkeypatch.setattr(metaculus.urllib.request, "urlopen", reply)
+        monkeypatch.setattr(metaculus.time, "sleep", lambda _: None)
+        MetaculusClient(token="t").submit_binary(123, 0.4)
+        assert calls == ["POST"]
+
     @pytest.mark.parametrize("payload", [b'{"partial":', b'\xff', b"<html>busy</html>"])
     def test_invalid_reply_is_a_platform_error_without_reposting(
         self, monkeypatch: pytest.MonkeyPatch, payload: bytes,

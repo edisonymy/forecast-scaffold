@@ -1409,12 +1409,12 @@ def close_time_key(pair: tuple[dict[str, Any], dict[str, Any]]) -> str:
 
 def newly_opened_close_keys(
     client: MetaculusClient, tournament: str, limit: int, seen_qids: set[Any],
-    banned: set[str],
+    banned: set[str], deadline: float | None = None,
 ) -> list[str]:
     """Close-time keys of forecastable open questions absent from ``seen_qids`` (the
     tick's starting snapshot). Best-effort: any failure reads as "nothing new"."""
     try:
-        posts = collect_open_posts(client, tournament, limit)
+        posts = collect_open_posts(client, tournament, limit, deadline=deadline)
     except Exception as exc:  # noqa: BLE001 — a failed re-poll must never stop the tick
         print(f"  mid-tick re-poll failed ({exc}); carrying on")
         return []
@@ -1435,6 +1435,7 @@ def newly_opened_close_keys(
 def collect_open_posts(
     client: MetaculusClient, tournament: str, limit: int,
     errors: list[str] | None = None, origins: dict[Any, set[str]] | None = None,
+    deadline: float | None = None,
 ) -> list[dict[str, Any]]:
     """Open posts across one or more comma-separated tournament slugs, deduped by post id.
 
@@ -1454,6 +1455,8 @@ def collect_open_posts(
     queue = [(slug, True) for slug in slugs]
     partial: dict[str, dict[Any, dict[str, Any]]] = {}
     while queue:
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         slug, retry_left = queue.pop(0)
         # Per-slug fault isolation [ADDED 2026-08-19]: the roster can name a tournament
         # before Metaculus creates it (a pre-entered next-quarter round arms itself on the
@@ -1465,7 +1468,10 @@ def collect_open_posts(
             # already-forecasted filter, so with more open posts than the limit a NEW
             # question could never be fetched. main() now applies --limit to the work
             # queue after both.
-            fetched = client.open_posts(slug, limit=max(limit, OPEN_POSTS_FETCH_CAP))
+            fetched = client.open_posts(
+                slug, limit=max(limit, OPEN_POSTS_FETCH_CAP),
+                **({"deadline": deadline} if deadline is not None else {}),
+            )
         except Exception as exc:  # noqa: BLE001 — isolate the failure to this slug
             # Only "this tournament does not exist (yet)" is benign. A dead token (401/403)
             # or a Metaculus outage skipped silently here made a green tick with zero
@@ -1478,7 +1484,8 @@ def collect_open_posts(
             benign = slug not in partial and bool(re.search(r"-> HTTP (400|404):", str(exc)))
             # A 4xx other than 429 (dead token, bad slug) will not heal in ten seconds.
             permanent = bool(re.search(r"-> HTTP 4(?!29)\d\d:", str(exc)))
-            if not benign and not permanent and retry_left:
+            can_retry = deadline is None or deadline - time.monotonic() > OPEN_POSTS_RETRY_DELAY_S
+            if not benign and not permanent and retry_left and can_retry:
                 print(f"tournament {slug!r} unavailable ({exc}) — retrying once")
                 time.sleep(OPEN_POSTS_RETRY_DELAY_S)
                 queue.append((slug, False))
@@ -1949,7 +1956,7 @@ class QuestionRun:
     """Per-question state shared by the independent research runs of one question.
 
     The spend ledger the runs charge (guarded by ``lock``: with --parallel-runs several
-    research runs share it), the trace entries they write, how the latest agent call ended,
+    research runs share it), the trace entries they write, how the agent calls ended,
     the per-run values the pool is built from, and what the pool produced."""
 
     question: dict[str, Any]
@@ -1969,7 +1976,8 @@ class QuestionRun:
     lock: threading.Lock = dataclasses.field(default_factory=threading.Lock)
     # One entry per forecasting agent call, in the order they ran — see write_trace.
     trace_calls: list[dict[str, Any]] = dataclasses.field(default_factory=list)
-    provider_error: bool = False  # the latest agent call died on the provider (quota/auth/rate)
+    has_answer: threading.Event = dataclasses.field(default_factory=threading.Event)
+    provider_error: bool = False  # any call died on the provider (quota/auth/rate)
     agent_responded: bool = False  # any successful agent reply — separates question-content
     # failures (ledger-worthy: hourly retries won't converge) from infra failures
     # (auth outage, session limit: the QUESTION is fine, back off nothing).
@@ -2095,6 +2103,14 @@ def prior_facts_brief(
     return prior_facts
 
 
+def _research_deadline(deadline: float | None, close: Any) -> float | None:
+    closes = _parse_iso_z(close)
+    if closes is None:
+        return deadline
+    end = time.monotonic() + (closes - datetime.now(UTC)).total_seconds()
+    return end if deadline is None else min(end, deadline)
+
+
 def research_run(
     state: QuestionRun, cmd: str, run_prompt: str, run_system: str, timeout: int,
     min_sources: int = 0, trace_meta: dict[str, Any] | None = None,
@@ -2112,6 +2128,14 @@ def research_run(
     thin: tuple[dict[str, Any], str] | None = None  # a usable first answer, short of sources
     model = ""
     started = time.monotonic()
+    if not getattr(args, "post", None):  # backtests can target closed questions
+        deadline = _research_deadline(deadline, question.get("scheduled_close_time"))
+    if deadline is not None:
+        # Leave 15s to submit. run_agent also gives a boxed process 30s to shut down.
+        reserve = 15.0 + (30.0 if workdir is not None else 0.0)
+        if not state.has_answer.is_set():  # even a very short window gets a first try
+            reserve = min(reserve, max(0.0, deadline - started) / 2)
+        deadline -= reserve
     # This run's own spend: state.cost is shared, and with --parallel-runs a delta on it
     # would book the sibling runs' calls to this one.
     own_cost = [0.0]
@@ -2197,11 +2221,13 @@ def research_run(
         return cand
 
     for attempt in range(2):
-        if attempt and deadline is not None and time.monotonic() > deadline:
-            # The repair retry can add a whole agent-call to a run already past the
-            # wall clock; the CI job timeout is sized for at most one overrun call.
-            errors.append("deadline reached before the repair retry")
-            break
+        effective_timeout = timeout
+        if deadline is not None:
+            left = deadline - time.monotonic()
+            if left <= 0 or (attempt and state.has_answer.is_set() and left < timeout):
+                errors.append("insufficient time before the deadline")
+                break
+            effective_timeout = min(timeout, left)
         prompt = run_prompt if attempt == 0 else (
             run_prompt + "\n\nYour previous output was invalid: "
             + "; ".join(errors) + "\nEmit a corrected fenced json block."
@@ -2213,17 +2239,6 @@ def research_run(
             # to a clean first attempt.
             first_error = errors[0] if errors else None
             attempt0_errors = list(errors)
-        # Every call is bounded by the WALL CLOCK as well as by --timeout [ADDED
-        # 2026-09-03]: --timeout is per call, so with 3-7 calls per question a single
-        # hung subprocess could burn the whole 85-minute tick while the deadline checks
-        # (which only run BETWEEN calls) never got a turn. The 60 s floor keeps a
-        # just-past-deadline call from being killed instantly with nothing to show; the
-        # deadline gates above still refuse to START work once the clock is spent.
-        effective_timeout = timeout
-        if deadline is not None:
-            effective_timeout = int(min(
-                timeout, max(60.0, deadline - time.monotonic())
-            ))
         try:
             call_cmd = metered_cmd(state, cmd)
             if call_cmd is None:
@@ -2249,23 +2264,21 @@ def research_run(
                 own_cost[0] += attempt_cost
                 with state.lock:
                     state.cost += attempt_cost
-            state.agent_responded = True
-            state.provider_error = False
+            with state.lock:
+                state.agent_responded = True
             candidate = extract_json(output)
         except (RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
             errors = [str(exc)]
-            # The LATEST call's outcome decides infra-vs-question: quota running out
-            # mid-question (after an earlier reply) is still the provider's fault.
-            # A timeout counts too: a hanging provider must fall back, not burn every
-            # 85-minute tick on stalled calls (audit, 2026-09-22).
-            state.provider_error = isinstance(exc, subprocess.TimeoutExpired) or (
-                isinstance(exc, RuntimeError) and str(exc).startswith("agent failed"))
-            if is_call_budget_stop(exc):
-                # The call ran and spent its whole per-call cap: the QUESTION is too
-                # expensive, not the provider down. Ledger it (backoff) instead of
-                # re-spending the cap on the fallback every tick.
-                state.provider_error = False
-                state.agent_responded = True
+            # A later reply from another slot cannot clear a provider failure.
+            with state.lock:
+                if is_call_budget_stop(exc):
+                    state.agent_responded = True  # too expensive, provider is up
+                elif isinstance(exc, subprocess.TimeoutExpired) or (
+                    isinstance(exc, RuntimeError) and str(exc).startswith("agent failed")
+                ):
+                    state.provider_error = True
+                    if isinstance(exc, RuntimeError) and is_auth_rejection(str(exc)):
+                        alert_auth_rejected(args.provider)
             if state.hard_cap_openrouter and isinstance(
                 exc, (RuntimeError, subprocess.TimeoutExpired)
             ):
@@ -2278,6 +2291,7 @@ def research_run(
         errors = validate_payload(candidate, question)
         if errors:
             continue
+        state.has_answer.set()  # even a thin answer is kept if there is no time to repair
         found = distinct_source_count(candidate)
         if attempt == 0 and found < min_sources:
             thin = candidate, model
@@ -2319,14 +2333,19 @@ def launch_runs(
     errors: list[str] = []
 
     def launch(spec: dict[str, Any]) -> tuple[dict[str, Any] | None, str, list[str]]:
-        return research_run(
-            state, spec["cmd"], spec["prompt"], spec["system"], args.timeout,
-            min_sources=min_sources,
-            trace_meta={"phase": 1, "stage": "angle_research", "mode": "research",
-                        "run_index": spec["slot_index"], "angle": spec["letter"],
-                        "blind": spec["run_blind"]},
-            tools_log=spec["tools_log"], workdir=spec["workdir"],
-        )
+        meta = {"phase": 1, "stage": "angle_research", "mode": "research",
+                "run_index": spec["slot_index"], "angle": spec["letter"],
+                "blind": spec["run_blind"]}
+        try:
+            return research_run(
+                state, spec["cmd"], spec["prompt"], spec["system"], args.timeout,
+                min_sources=min_sources, trace_meta=meta,
+                tools_log=spec["tools_log"], workdir=spec["workdir"],
+            )
+        except Exception as exc:  # one broken run must not discard the other answers
+            failure = f"{type(exc).__name__}: {exc}"[:300]
+            state.trace_calls.append({**meta, "ok": False, "errors": [failure]})
+            return None, "", [failure]
 
     results: list[tuple[dict[str, Any] | None, str, list[str]]] = []
     if parallel > 1 and len(specs) > 1:
@@ -2419,13 +2438,9 @@ def skip_question(state: QuestionRun, journal: Journal, errors: list[str]) -> No
     """No run produced a valid payload: say so, and decide whose fault it was."""
     spent = state.spent
     print(f"  SKIP (invalid after retry): {errors}")
-    if state.provider_error and spent is not None:
-        # The last call errored on the provider (quota, auth, rate limit), even if an
-        # earlier one answered: not the question's fault. main() exits
-        # EXIT_PROVIDER_FAILURE so bot.yml reruns the remainder on OpenRouter.
-        spent["infra_failures"] = spent.get("infra_failures", 0) + 1
-        if is_auth_rejection("; ".join(errors)):
-            alert_auth_rejected(state.args.provider)
+    if state.provider_error:
+        if spent is not None:
+            spent["infra_failures"] = spent.get("infra_failures", 0) + 1
     elif state.agent_responded:
         # The model answered and still couldn't produce a valid payload — that's a
         # question-content failure the backoff ledger should count. Pure infra
@@ -3153,7 +3168,9 @@ def main(argv: list[str] | None = None) -> int:
                 due = min((refresh_every.get(slug, args.refresh_hours)
                            for slug in origins.get(post.get("id"), ())),
                           default=args.refresh_hours)
-                if age is not None and age >= due:
+                if (age is not None and age >= due) or (
+                    qtype == "multiple_choice" and client.missing_new_option(question)
+                ):
                     refresh.append((post, question))
     # Soonest-closing first: those forecasts lock in scoring coverage a batch cannot
     # recover later, while far-out questions can wait for the next budget window.
@@ -3172,8 +3189,7 @@ def main(argv: list[str] | None = None) -> int:
               f"all {new_count} new question(s) kept")
         refresh = refresh[:refresh_slots]
     if refresh:
-        print(f"{len(refresh)} standing forecast(s) older than {args.refresh_hours:.0f}h "
-              "queued for refresh after new questions")
+        print(f"{len(refresh)} standing forecast(s) queued for refresh after new questions")
         pending.extend(refresh)
     refresh_budget = args.refresh_budget if args.refresh_budget > 0 else args.budget
     done = failed = 0
@@ -3188,10 +3204,7 @@ def main(argv: list[str] | None = None) -> int:
     # re-read; if a newcomer would have been queued ahead of the next item (or the tick is
     # only refreshing), this tick ends and the already-queued next dispatch (the kicker
     # fires every 10 min) starts with it at the head of its close-time order.
-    # A group can list its next window weeks before it opens. It was visible but
-    # could not have been queued. Let newly open windows preempt refreshes without
-    # interrupting the original batch of never-forecast questions.
-    seen_qids = {q.get("id") for post in posts for q in client.questions_of(post)}
+    # A group can list a window weeks before it opens and becomes eligible for the queue.
     open_qids = {q.get("id") for post in posts for q in client.questions_of(post)
                  if (q.get("status") or "open") == "open"}
     last_poll = time.monotonic()
@@ -3200,8 +3213,7 @@ def main(argv: list[str] | None = None) -> int:
                 and time.monotonic() - last_poll >= MIDTICK_POLL_S):
             last_poll = time.monotonic()
             arrived = newly_opened_close_keys(client, args.tournament, args.limit,
-                                              open_qids if index >= new_count else seen_qids,
-                                              banned)
+                                              open_qids, banned, deadline)
             if arrived and (index >= new_count
                             or min(arrived) < close_time_key((post, question))):
                 print(f"{len(arrived)} question(s) opened mid-tick and outrank the queue — "
@@ -3236,7 +3248,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"refresh budget ${refresh_budget:.2f} reached; "
                   f"{len(pending) - index} refresh(es) left for a later run")
             break
-        if deadline is not None and time.monotonic() > deadline:
+        if deadline is not None and time.monotonic() >= deadline:
             print(f"deadline reached after {args.deadline_minutes:.0f} min; "
                   f"{len(pending) - done - failed} question(s) left for the next run")
             break
@@ -3251,8 +3263,11 @@ def main(argv: list[str] | None = None) -> int:
         before = spent["usd"]
         infra_before = spent.get("infra_failures", 0)
         try:
+            # Include the time spent looking up markets before the research runs start.
+            end = deadline if single else _research_deadline(
+                deadline, question.get("scheduled_close_time") or post.get("scheduled_close_time"))
             ok = forecast_question(
-                client, post, question, question_args, config, journal, spent, deadline
+                client, post, question, question_args, config, journal, spent, end
             )
             if (cost := spent["usd"] - before) > PER_QUESTION_ALERT_USD:
                 ops_alert(f"question {question.get('id')} cost ${cost:.2f} "
@@ -3312,7 +3327,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.provider == "openrouter":
         report_search_shim(or_proxy.stats())
     if infra := spent.get("infra_failures", 0):
-        print(f"provider failure: every agent call errored on {infra} question(s) — "
+        print(f"provider failure: no usable answer on {infra} question(s) — "
               f"exit {EXIT_PROVIDER_FAILURE} so the workflow reruns on its fallback provider")
         return EXIT_PROVIDER_FAILURE
     if fetch_errors:

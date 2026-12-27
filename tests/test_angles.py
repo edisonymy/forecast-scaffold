@@ -36,7 +36,6 @@ QUESTION = {
     "type": "binary",
     "title": "Will X happen?",
     "resolution_criteria": "Resolves YES per source S.",
-    "scheduled_close_time": "2026-12-01T00:00:00Z",
     "scheduled_resolve_time": "2026-12-15T00:00:00Z",
 }
 
@@ -768,16 +767,14 @@ class TestEveryCallIsBoundedByTheWallClock:
         assert ok and record is not None
         assert {call["timeout"] for call in agent.calls} == {3600}
 
-    def test_the_floor_keeps_an_almost_spent_clock_from_killing_a_call_instantly(
+    def test_a_short_clock_still_allows_a_bounded_attempt(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        # 10 s left: the slot is still allowed to start (the deadline has not passed), and
-        # the call gets the 60 s floor rather than a 10 s — or negative — timeout.
         agent, record, ok = run(monkeypatch, tmp_path, [
             fenced(angle_run(0.30, 1)), fenced(angle_run(0.50, 2)), fenced(angle_run(0.40, 3)),
         ], config=config_parallel(), deadline=time.monotonic() + 10.0, timeout=3600)
         assert ok and record is not None
-        assert agent.calls and {call["timeout"] for call in agent.calls} == {60}
+        assert agent.calls and all(0 < call["timeout"] < 10 for call in agent.calls)
 
     def test_a_spent_clock_starts_no_run_at_all(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
