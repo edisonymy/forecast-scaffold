@@ -80,7 +80,7 @@ def raw_results(calls: list[dict[str, Any]]) -> str:
     ok, failed = total(""), total("_failed")
     text, empty, miss = total("_text"), total("_empty"), total("_no_match")
     details = []
-    for key, label in (("sharp", "Sharp"), ("pdf", "PDF")):
+    for key, label in (("sharp", "Sharp"), ("pdf", "PDF"), ("browser", "Chromium")):
         if total("_" + key) or total("_" + key + "_failed"):
             details.append(f"{label} {total('_' + key)} OK, {total('_' + key + '_failed')} failed")
     return (f"raw totals across {len(uses)} measured runs: {ok} OK "

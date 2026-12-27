@@ -1,5 +1,8 @@
 # Internal benchmark: effort-tier distillation
 
+See the [source access benchmark](access/README.md) for the page and feed inventory,
+comparison with the headless browser, and a model-free way to retest coverage.
+
 The scaffold's cheap tiers should approximate its expensive one. Treat `high` and the
 human crowd as **teachers**, and `low` / `medium` / `auto` as **students**: run every tier
 on the same frozen question set, blind, and measure how close each student's probability

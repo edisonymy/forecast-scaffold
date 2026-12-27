@@ -261,6 +261,8 @@ def run_environment(workdir: Path) -> dict[str, str]:
                                          os.environ.get("PATH", "")]))
     return {"PATH": path, "HOME": str(home), "TMPDIR": str(tmp), "CLAUDE_CODE_TMPDIR": str(tmp),
             "FORECAST_READER_PYTHON": str(research / "python"),
+            "PLAYWRIGHT_BROWSERS_PATH": str(research.parents[1] / "forecast-browser"),
+            "BROWSER_IN_SANDBOX": "1",
             "CLAUDE_CONFIG_DIR": str(conf), "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
             # Deletions the CLI would refuse outright go to auto mode's judgement instead.
             "CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT": "1"}
@@ -460,7 +462,7 @@ def problems(probe: dict[str, Any], own_dirs: set[str]) -> list[str]:
 
 #: What decides how a run's next attempt starts, beside the folder it may write.
 KEPT = ("settings.json", "box.json", "rules.json", "calls.mcp.json", "research_tools.py",
-        "page_reader.py")
+        "page_reader.py", "browse.py", "feeds.tsv")
 # The shapes of the commands that live runs were refused: sed before a run, changes of folder, a
 # page's quotes inside a pattern, a clean-up. The last one prints more than the default cut-off.
 ORDINARY = (
@@ -558,6 +560,11 @@ def selftest(*, require_readers: bool = False) -> int:
                   "print('reader OK' if 'Example Domain' in "
                   "rt._sharp_page('https://example.com/', ())[1] else 'empty')"], limit=60)
     before = [(side / n).read_bytes() for n in KEPT]
+    rendered = run(["python", "-I", "-c",
+                    f"import sys; sys.path.insert(0, {str(side)!r}); import research_tools as rt; "
+                    "print('render OK' if 'Example Domain' in "
+                    "rt._browser_page('https://example.com/', (), False)[1] else 'empty')"],
+                   limit=60)
     done = run(cmd)
     _, calls = read_stream(done.stdout)
     if len(calls) != len(steps):
@@ -568,6 +575,8 @@ def selftest(*, require_readers: bool = False) -> int:
     optional = []
     if reader.returncode or "reader OK" not in reader.stdout:
         optional.append("Sharp could not read example.com through the sandbox proxy")
+    if rendered.returncode or "render OK" not in rendered.stdout:
+        optional.append("Chromium could not read example.com through the sandbox proxy")
     if not shutil.which("pdftotext") or not shutil.which("prlimit"):
         optional.append("PDF reader not installed")
     if require_readers:

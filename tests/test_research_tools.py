@@ -292,6 +292,87 @@ class TestAddressAndUrlChecks:
             rt.check_url("https://x.polymarket.com/markets", deny)
 
 
+def test_feed_directory_works_offline_and_filters_denied_hosts():
+    fake = FakeNet({})
+    result = rt.fetch_raw("feeds", find="overnight", net=fake.net())
+    assert "feed:sofr" in result and "feed:fred" not in result
+    deny = ("newyorkfed.org",)
+    assert "feed:sofr" not in rt.fetch_raw("feeds", deny=deny, net=fake.net())
+    for bad in ("feed:sofr", "feed:sofr?extra", "feed:../secrets"):
+        with pytest.raises(rt.ToolError, match="unavailable feed"):
+            rt.fetch_raw(bad, deny=deny, net=fake.net())
+    assert not fake.sent
+
+
+def test_named_feed_returns_citable_url_and_checks_redirects():
+    url = rt.feeds()["sofr"][1]
+    fake = FakeNet({url: [ok('{"percentRate":2.55}', "application/json"),
+                          redirect("https://denied.test/data")]})
+    metrics = {}
+    result = rt.fetch_raw("feed:sofr", find="percentRate", net=fake.net(), _metrics=metrics)
+    assert result.startswith(url) and "2.55" in result
+    assert metrics == {"result": "text", "reader": "feed"}
+    with pytest.raises(rt.ToolError, match="deny-list"):
+        rt.fetch_raw("feed:sofr", net=fake.net(), deny=("denied.test",))
+    assert len(fake.sent) == 2
+
+
+def test_related_feed_is_a_suggestion_and_never_fetches_a_different_record():
+    url = "https://www.congress.gov/bill/119th-congress/senate-bill/99"
+    fake = FakeNet({url: (403, {}, b"")})
+    with pytest.raises(rt.ToolError, match="Related example feed:bills"):
+        rt.fetch_raw(url, net=fake.net())
+    with pytest.raises(rt.ToolError, match="HTTP 403") as denied:
+        rt.fetch_raw(url, net=fake.net(), deny=("govinfo.gov",))
+    assert "feed:bills" not in str(denied.value)
+    assert [r[3] for r in fake.sent] == ["www.congress.gov"] * 2
+
+
+def test_script_shell_renders_and_plain_match_is_preserved():
+    url = "https://dashboard.test/"
+    fake = FakeNet({url: ok("<title>Series</title><p>Chart</p><script>start()</script>")})
+    calls = []
+
+    def render(address, deny, links):
+        calls.append((address, deny, links))
+        return "https://dashboard.test/view", "Series\nChart\nLatest reading 76.2"
+
+    net = fake.net(browser=render)
+    metrics = {}
+    assert "Chart" in rt.fetch_raw(url, net=net, find="chart")
+    assert not calls
+    result = rt.fetch_raw(url, net=net, deny=("denied.test",), find="reading", _metrics=metrics)
+    assert result.startswith("https://dashboard.test/view") and "76.2" in result
+    assert calls == [(url, ("denied.test",), False)]
+    assert metrics == {"reader": "browser", "result": "text"}
+
+
+def test_browser_never_receives_denials_interstitials_json_or_login_responses():
+    url = "https://dashboard.test/"
+    fake = FakeNet({url: [ok("{}", "application/json"), ok("Checking your browser - reCAPTCHA"),
+                          (429, {}, b""), (401, {}, b""), (404, {}, b""),
+                          redirect("https://denied.test")]})
+    net = fake.net(browser=lambda *_: pytest.fail("unexpected render"))
+    assert rt.fetch_raw(url, net=net, render=True).endswith("{}")
+    for error in ("verification", "429", "401", "404", "deny-list"):
+        with pytest.raises(rt.ToolError, match=error):
+            rt.fetch_raw(url, deny=("denied.test",), net=net, render=True)
+    with pytest.raises(rt.ToolError, match="render must be boolean"):
+        rt.fetch_raw(url, net=net, render=1)
+
+
+def test_render_is_explicit_for_long_pages_and_fails_back_to_the_plain_text():
+    url = "https://dashboard.test/"
+    html = "Chart" * 200 + "<script>draw()</script>"
+    fake = FakeNet({url: ok(html)})
+    net = fake.net(browser=lambda *_: ("https://denied.test/", "wrong"))
+    assert "rendering" not in rt.fetch_raw(url, net=net)
+    result = rt.fetch_raw(url, render=True, net=net, deny=("denied.test",))
+    assert "rendering failed" in result and "Chart" in result and "wrong" not in result
+    net = fake.net(browser=lambda *_: (url, "Data point 10"))
+    assert rt.fetch_raw(url, render=True, net=net).endswith("Data point 10")
+
+
 class TestJsonRpc:
     def server(self, fake: FakeNet, log: Path | None = None) -> rt.Server:
         return rt.Server(("polymarket.com",), log, fake.net())

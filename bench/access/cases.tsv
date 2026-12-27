@@ -1,0 +1,200 @@
+gdp	json	1.1.value	feed:gdp
+inflation	json	value.*	feed:inflation
+eu	json	value.*	feed:eu
+cpi	json	months.0.value	feed:cpi
+fred	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:fred
+bls	json	Results.series.0.data.0.value	feed:bls
+labor	xml	<item	feed:labor
+brazil	json	0.resultados.0.series.0.serie.*	feed:brazil
+fx	text	^\s*<Cube\s+currency=['"]USD['"]\s+rate=['"][0-9.]+	feed:fx
+cad	json	observations.0.FXUSDCAD.v	feed:cad
+sofr	json	refRates.0.percentRate	feed:sofr
+fed	xml	<item	feed:fed
+debt	json	data.0.tot_pub_debt_out_amt	feed:debt
+gas	xml	<item	feed:gas
+oil	xml	<item	feed:oil
+grid	json	data.generationmix.0.perc	feed:grid
+climate	text	^\s*\d{4},\s*\d{1,2},[\d. ]+,\s*\d+\.\d+	feed:climate
+enso	text	^\s*[A-Z]{3}\s+20\d\d\s+[\d.]+\s+-?[\d.]+	feed:enso
+metar	json	0.rawOb	feed:metar
+forecast	json	daily.temperature_2m_max.0	feed:forecast
+hurricane	xml	<item	feed:hurricane
+alerts	json	features.0.properties.event	feed:alerts
+nws	json	features.0.properties.event	feed:nws
+flood	json	items.0.severity	feed:flood
+quake	json	features.0.properties.mag	feed:quake
+solar	json	0.ssn	feed:solar
+launch	json	results.0.net	feed:launch
+space	xml	<item	feed:space
+un	xml	<item	feed:un
+bbc	xml	<item	feed:bbc
+trade	xml	<item	feed:trade
+parliament	json	items.0.shortTitle	feed:parliament
+election	json	0.DivisionId	feed:election
+policy	xml	<entry	feed:policy
+disease	json	value.0.Title	feed:disease
+drugs	json	results.0.recall_number	feed:drugs
+studies	json	resultList.result.0.title	feed:studies
+trials	json	protocolSection.identificationModule.briefTitle	feed:trials
+org	json	organization.name	feed:org
+ai	json	0.downloads	feed:ai
+releases	json	tag_name	feed:releases
+papersai	xml	<entry	feed:papersai
+hacker	json	hits.0.title	feed:hacker
+arena	json	rows.0.row.*	feed:arena
+steam	json	response.player_count	feed:steam
+bluesky	json	feed.0.post.uri	feed:bluesky
+crypto	json	price	feed:crypto
+sentiment	json	data.0.value	feed:sentiment
+bitcoin	json	bitcoin.usd	feed:bitcoin
+baseball	json	seasons.0.seasonId	feed:baseball
+nhl	json	games.0.id	feed:nhl
+orders	json	results.0.document_number	feed:orders
+bills	xml	<number>\d+</number>	feed:bills
+sec	json	filings.recent.accessionNumber.0	feed:sec
+council	xml	<item	feed:council
+prices	json	chart.result.0.indicators.quote.0.close.0	feed:prices
+kalshi	json	events.0.event_ticker	feed:kalshi
+polymarket	json	0.question	feed:polymarket
+manifold	json	0.question	feed:manifold
+predictit	json	markets.0.name	feed:predictit
+nytimes	xml	<item	feed:nytimes
+markets	xml	<item	feed:markets
+ft	xml	<item	feed:ft
+wsj	xml	<item	feed:wsj
+vix	text	^\d\d/\d\d/\d{4},[\d.,]+	feed:vix
+euro	json	value.*	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr?lang=en&geo=EA20&coicop=CP00&lastTimePeriod=12
+eurocpi	json	value.*	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr?lang=en&geo=DE&coicop=CP00&lastTimePeriod=12
+papers	xml	<item	https://rss.arxiv.org/rss/cs.AI
+canada	xml	<entry	https://www150.statcan.gc.ca/n1/rss/dai-quo/tdy-eng.atom
+conflict	xml	<item	https://reliefweb.int/updates/rss.xml
+nfl	json	events.0.name	feed:nfl
+football	json	events.0.name	https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?limit=20
+volcano	json	0.volcanoName	https://volcanoes.usgs.gov/hans-public/api/volcanoes
+volcanoes	json	0.volcanoName	https://volcanoes.usgs.gov/hans-public/api/notice/getNewest
+weather	json	features.0.properties.event	https://api.weather.gov/alerts/active?limit=10
+ngo	json	data.0.id	https://api.reliefweb.int/v1/reports?appname=forecast-scaffold&limit=5
+canfx	json	object.cubeTitleEn	https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata/14100287
+cannews	xml	<entry	https://www.statcan.gc.ca/en/rss/dai-quo/tdy-eng.atom
+feednfl	xml	<item	https://www.espn.com/espn/rss/nfl/news
+reddit	xml	<entry	https://www.reddit.com/r/news/.rss
+treasury	json	data.0.cusip	feed:treasury
+oilprice	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:oilprice
+fedfunds	json	refRates.0.percentRate	feed:fedfunds
+mortgage	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:mortgage
+gdelt	text	^\d+ [a-z0-9]+ https?://data\.gdeltproject\.org/gdeltv2/\d+\.export\.CSV\.zip	feed:gdelt
+wiki-top	json	items.0.articles.0.views	feed:wiki-top
+vnews	json	0.volcanoName	https://volcanoes.usgs.gov/hans-public/api/volcanoes/getElevatedVolcanoes
+swpc	json	0.Kp	feed:swpc
+cyclones	json	activeStorms.0.name	https://www.nhc.noaa.gov/CurrentStorms.json
+unicef	xml	<item	https://www.unicef.org/press-releases/rss.xml
+canbank	json	observations.0.V39079.v	feed:canbank
+electiondata	json	items.0.value.nameDisplayAs	feed:electiondata
+nflnews	xml	<item	feed:nflnews
+trends	xml	<item	feed:trends
+weatherobs	json	daily.temperature_2m_max.0	feed:weatherobs
+wiki-tech	json	items.0.views	feed:wiki-tech
+crossref	json	message.items.0.DOI	feed:crossref
+retractions	json	message.items.0.update-to.0.DOI	feed:retractions
+datacite	json	data.0.attributes.titles.0.title	https://api.datacite.org/dois?query=electricity%20demand&resource-type-id=dataset&page%5Bsize%5D=5
+openalex	json	results.0.cited_by_count	feed:openalex
+semanticscholar	json	data.0.title	https://api.semanticscholar.org/graph/v1/paper/search?query=probabilistic%20forecasting&limit=5&fields=title,year,citationCount
+citations	json	citationList.citation.0.title	feed:citations
+abstracts	json	resultList.result.0.abstractText	feed:abstracts
+fulltext	xml	<body\b[^>]*>[\s\S]*?<p\b[^>]*>[\s\S]{200}	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3257301/fullTextXML
+pubmed	json	esearchresult.idlist.0	feed:pubmed
+arxiv	xml	<entry	feed:arxiv
+biorxiv	json	collection.0.doi	feed:biorxiv
+medrxiv	json	collection.0.doi	feed:medrxiv
+osf	json	data.0.attributes.title	feed:osf
+zenodo	json	hits.hits.0.metadata.title	feed:zenodo
+dataverse	json	data.items.0.name	https://dataverse.harvard.edu/api/search?q=election&type=dataset&per_page=5
+openreview	json	notes.0.id	https://api2.openreview.net/notes?content.venueid=ICLR.cc%2F2025%2FConference&limit=5
+nber	xml	<item	feed:nber
+plos	json	response.docs.0.id	feed:plos
+doaj	json	results.0.bibjson.title	feed:doaj
+nature	xml	<item	https://www.nature.com/nature.rss
+hf-papers	json	0.paper.id	feed:hf-papers
+papers-open	json	response.results.result.0.header	https://api.openaire.eu/search/datasets?keywords=forecasting&format=json&size=5
+owid	text	^[^\n]+,[A-Z]{3},20\d\d,[\d.]+	feed:owid
+imf	json	values.NGDP_RPCH.USA.*	feed:imf
+wb-pop	json	1.1.value	feed:wb-pop
+wto	json	0.code	https://api.wto.org/timeseries/v1/indicators
+dc	json	result.results.0.title	https://catalog.data.gov/api/3/action/package_search?q=energy&rows=5
+uk-data	json	result.results.0.title	feed:uk-data
+eu-data	json	result.results.0.title.*	feed:eu-data
+wb-projects	json	projects.*	feed:wb-projects
+gdacs	xml	<item	feed:gdacs
+earth	json	events.0.title	feed:earth
+power	json	properties.parameter.T2M.20261201	feed:power
+uk-housing	json	result.primaryTopic.*	https://landregistry.data.gov.uk/data/ukhpi/region/united-kingdom/month/2025-01.json
+wikidata	json	entities.Q145.claims.P31.0.id	feed:wikidata
+patent	xml	<item	https://www.epo.org/en/news-events/news/rss.xml
+full-forecast	xml	<body\b[^>]*>[\s\S]*?<p\b[^>]*>[\s\S]{200}	feed:full-forecast
+doi	json	data.attributes.titles.0.title	feed:doi
+m4	json	files.0.key	feed:m4
+openalex-paper	json	cited_by_count	feed:openalex-paper
+ijforecast	json	message.items.0.DOI	feed:ijforecast
+arxiv-id	xml	<entry	feed:arxiv-id
+europe-oa	xml	<body\b[^>]*>[\s\S]*?<p\b[^>]*>[\s\S]{200}	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13882702/fullTextXML
+nber-recent	xml	<item	https://ideas.repec.org/s/nbr/nberwo.rss
+socrata	json	results.0.resource.name	feed:socrata
+philly	xml	<item	https://www.philadelphiafed.org/rss-feed
+usdi	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:usdi
+gas-us	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:gas-us
+wb-sources	json	1.0.name	feed:wb-sources
+japan	json	1.1.value	feed:japan
+polls	json	query.pages.0.revisions.0.timestamp	feed:polls
+inflation-us	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:inflation-us
+amazon	page	Tolkien	https://www.amazon.com/dp/054792822X
+space-posts	page	/comments/|upvotes	https://www.reddit.com/r/space/
+news-posts	page	/comments/|upvotes	https://www.reddit.com/r/news/
+reddit-old	page	/comments/|upvotes	https://old.reddit.com/r/news/
+fed-register	page	Executive Order \d+	https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2026
+economic-releases	page	Unemployment Insurance Weekly Claims|[A-Z][a-z]+ \d+, 2026	https://www.dol.gov/newsroom/releases/eta
+clinical	page	Eligibility Criteria	https://clinicaltrials.gov/study/NCT07842107
+charity	page	Wild Animal Initiative	https://projects.propublica.org/nonprofits/organizations/822281466
+market	page	\d+%	https://manifold.markets/home
+kalshi-web	page	\d+%	https://kalshi.com/markets
+poly-web	page	\d+%	https://polymarket.com/
+predictit-web	page	\d+¢|[0-9] Yes	https://www.predictit.org/
+media	page	followers	https://bsky.app/profile/bsky.app
+app	page	players (?:right now|in-game)|24-hour peak	https://steamdb.info/app/753/charts/
+steam-web	page	Counter-Strike	https://steamdb.info/charts/
+law	page	\d+(?:st|nd|rd|th) Congress	https://www.govinfo.gov/app/collection/plaw
+bill	page	Sponsor:|Introduced in Senate	https://www.congress.gov/bill/119th-congress/senate-bill/4784
+football-web	page	Packers|Chiefs|Ravens|Cowboys	https://www.espn.com/nfl/scoreboard
+baseball-web	page	Yankees|Dodgers|Padres	https://www.mlb.com/scores
+nasa	page	Artemis	https://www.nasa.gov/
+weather-web	page	National Weather Service	https://www.weather.gov/
+stat-japan	page	指数|総合|令和	https://www.stat.go.jp/data/cpi/sokuhou/tsuki/pdf/kubu.pdf
+reuters	page	\d+ (?:hours|mins?|minutes) ago	https://www.reuters.com/world/
+nyt	page	\d+ min read	https://www.nytimes.com/
+bloomberg	page	S&P 500	https://www.bloomberg.com/markets
+ft-web	page	Markets|Financial Times Weekend	https://www.ft.com/
+journal	page	\d+ min read|S&P 500	https://www.wsj.com/
+politico	page	\d+/\d+/2026	https://www.politico.com/
+ap	page	Associated Press	https://apnews.com/
+ai-web	page	Anthropic|OpenAI	https://arena.ai/leaderboard/chat/text?rankBy=labs
+lm-web	page	Anthropic|OpenAI	https://lmarena.ai/leaderboard/chat/text
+wastewater	page	Influenza|Norovirus	https://data.wastewaterscan.org/
+agri	page	Commodity|Commodities	https://apps.fas.usda.gov/psdonline/app/index.html#/app/advQuery
+solar-web	page	Sunspot	https://www.swpc.noaa.gov/products/solar-cycle-progression
+cme	page	FOMC	https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html
+nasdaq	page	Close/Last	https://www.nasdaq.com/market-activity/stocks/aapl/historical
+hans	page	K.lauea	https://volcanoes.usgs.gov/hans-public/volcano/hi3
+eu-web	page	Main results|Conclusions	https://www.consilium.europa.eu/en/meetings/european-council/2026/11/26-27/
+fifa	page	World Cup	https://www.fifa.com/en/home
+stooq	page	2026-12-\d\d|Dec 2\d, 2026	https://stooq.com/q/d/?s=aapl.us
+nse	page	Bhavcopy	https://www.nseindia.com/all-reports
+yahoo	page	Dec \d+, 2026	https://finance.yahoo.com/quote/AAPL/history/
+spx	page	Previous Close|Prev\. Close	https://www.investing.com/indices/us-spx-500
+wikipedia	page	Pacific Ocean	https://en.wikipedia.org/wiki/El_Ni%C3%B1o%E2%80%93Southern_Oscillation
+python	page	json\.dumps	https://docs.python.org/3/library/json.html
+more-books	page	Roald Dahl	https://www.amazon.com/dp/0140328726
+space-agency	page	European Space Agency	https://www.esa.int/
+weather-uk	page	Weather warnings	https://www.metoffice.gov.uk/
+deepar-pdf	page	autoregressive recurrent networks	https://arxiv.org/pdf/1704.04110
+deepar-web	page	probabilistic forecasts	https://arxiv.org/abs/1704.04110
+methods	page	rolling forecasting origin|time series cross-validation	https://otexts.com/fpp3/tscv.html
+m4-page	page	M4 Daily Dataset	https://zenodo.org/records/4656548

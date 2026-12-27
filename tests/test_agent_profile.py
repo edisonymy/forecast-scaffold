@@ -43,6 +43,8 @@ def test_with_research_tools_writes_a_config_the_agent_cannot_loosen(tmp_path: P
     args = config["mcpServers"]["research"]["args"]
     assert args[0].endswith("research_tools.py") and Path(args[0]).is_file()
     assert (tmp_path / "page_reader.py").is_file()
+    assert (tmp_path / "browse.py").is_file()
+    assert (tmp_path / "feeds.tsv").read_bytes() == (run_bot.ROOT / "bot/feeds.tsv").read_bytes()
     assert args[args.index("--deny-domains") + 1] == "metaculus.com,polymarket.com"
     assert args[args.index("--log") + 1] == str(log)
 

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Forecast research · Source access</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f2;color:#182f33;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1180px;padding:38px 28px;margin:auto}
+header,nav,form,.metrics{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;font-size:12px;letter-spacing:1.6px;font-weight:650}
+h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.05em;line-height:1.1;margin:24px 0}
+nav{border-bottom:1px solid #c9d4d1;gap:24px}
+button,select,input{font:inherit;color:inherit;padding:10px 12px;border:1px solid #c9d4d1;
+ border-radius:7px;background:white;max-width:100%}
+button,select{cursor:pointer}
+button{border:none;background:none;border-radius:0;padding:10px 1px;border-bottom:3px solid transparent}
+button[aria-pressed=true]{color:#056454;border-color:#067e65;font-weight:650}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0 16px}
+.metrics div{background:#e5ebe8;padding:18px;border-radius:9px}
+.metrics div:nth-child(3){background:#11564e;color:#fff}
+strong{display:block;font-size:33px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+p{color:#415e61;max-width:95ch}
+form{margin:26px 0 15px}
+input{flex:1;min-width:210px}
+output{color:#456865;font-variant-numeric:tabular-nums;min-width:82px;text-align:right}
+.wrap{overflow:auto;background:white;border:1px solid #d5dfdc;border-radius:10px;max-height:68vh}
+table{width:100%;border-spacing:0;text-align:left;font-size:14px}
+td,th{padding:12px 14px;border-bottom:1px solid #e6eceb}
+th{position:sticky;top:0;background:#e8eeed;white-space:nowrap;z-index:1}
+td:first-child{min-width:220px;width:42%;max-width:390px}
+a{color:#164d60;text-underline-offset:3px;text-decoration-color:#adc8cf;overflow-wrap:anywhere}
+small{display:block;color:#546969;overflow-wrap:anywhere;margin-top:3px}
+code{white-space:nowrap;font-size:13px;color:#093e66}
+tr:hover{background:#f4faf8}
+.yes{color:#096746;font-weight:600}.no{color:#93490b}
+footer{font-size:13px;margin:18px 0;color:#52666b}
+@media(max-width:670px){main{padding:20px 14px}.metrics{grid-template-columns:repeat(2,1fr)}
+.metrics div{padding:12px}nav{gap:15px}th,td{padding:10px}.wrap{max-height:72vh}
+input{flex-basis:100%}select{flex:1}}
+</style>
+<main>
+<header><span>FORECAST SCAFFOLD</span><span>RESEARCH &nbsp; / &nbsp; <span id="date"></span></span></header>
+<h1>Source access</h1>
+<nav aria-label="Test panel">
+  <button type="button" aria-pressed="true">Unified reader</button>
+  <button type="button" aria-pressed="false">Runner comparison</button>
+</nav>
+<div class="metrics" id="metrics"></div>
+<p id="note"></p>
+<form role="search">
+  <input type="search" aria-label="Filter sources" placeholder="Search a topic, domain, URL or feed name">
+  <select aria-label="Result filter"></select><output aria-live="polite"></output>
+</form>
+<div class="wrap" tabindex="0">
+<table><thead><tr></tr></thead><tbody></tbody></table>
+</div>
+<footer>Source links open externally. Timings are in seconds. A match confirms a marker in the response.
+Check the source, period, units and publication date before citing it.</footer>
+</main>
+<script>
+"use strict";
+const panels = /*DATA*/;
+const $ = s => document.querySelector(s);
+const buttons = [...document.querySelectorAll("button")];
+const count = (rows, fn) => rows.filter(fn).length;
+const gain = r => r.plain !== "match" && r.unified === "match";
+const add = (parent, tag, text="", cls="") => {
+  const n = document.createElement(tag);
+  n.textContent = text; n.className = cls; parent.append(n); return n;
+};
+let current = 0, filters;
+function choose(index){
+  current = index;
+  const rows = panels[index];
+  buttons.forEach((b,i) => b.setAttribute("aria-pressed", i === index));
+  const figures = index ? [
+    ["Measured pairs", count(rows,r=>r.route!=="unmeasured")],
+    ["Plain passed",count(rows,r=>r.raw==="ok")],
+    ["Either passed",count(rows,r=>["both","browser","raw"].includes(r.route))],
+    ["Browser only",count(rows,r=>r.route==="browser")]
+  ] : [["URLs tested", rows.length],["Plain matches",count(rows,r=>r.plain==="match")],
+       ["Unified matches",count(rows,r=>r.unified==="match")],["Added matches",count(rows,gain)]];
+  $("#metrics").replaceChildren();
+  for (const [label, value] of figures) add(add($("#metrics"),"div",label),"strong",value);
+  $("#note").textContent = index ?
+    "GitHub Actions · 27 Dec 2026. A pass required at least 600 characters and no detected short verification page. Small feeds can fail this test. Missing log entries are unmeasured." :
+    "Each page has a content marker. Feeds must contain the expected record or field. In the bot, open an alias with fetch_raw(url=\"feed:sofr\") or list the directory with url=\"feeds\".";
+  filters = index ? {"All results":()=>true,"Browser only":r=>r.route==="browser",
+    "Plain only":r=>r.route==="raw","Neither passed":r=>r.route==="neither",
+    "Both passed":r=>r.route==="both","Unmeasured":r=>r.route==="unmeasured"} :
+    {"All results":()=>true,"Feed directory":r=>r.alias,"All feed checks":r=>r.kind!=="page",
+     "Pages and PDFs":r=>r.kind==="page","Added matches":gain,
+     "Needs review":r=>r.unified!=="match","Lost matches":r=>r.plain==="match"&&r.unified!=="match"};
+  $("select").replaceChildren(...Object.keys(filters).map(label=>new Option(label,label)));
+  $("thead tr").replaceChildren();
+  const headings = index ? ["Source","Plain","Browser","Route","Plain / browser (s)"] :
+    ["Source","Feed shortcut","Plain","Unified","Reader","Time (s)"];
+  headings.forEach(t=>add($("thead tr"),"th",t));
+  draw();
+}
+function draw(){
+  const terms=$("input").value.trim().toLowerCase().split(/\s+/);
+  const rows=panels[current].filter(r=>filters[$("select").value](r) &&
+    terms.every(t=>Object.values(r).join(" ").toLowerCase().includes(t.replace(/^feed:/,""))));
+  $("output").textContent=rows.length+" results";
+  $("tbody").replaceChildren(); $(".wrap").scrollTop=0;
+  for(const r of rows){
+    const tr=add($("tbody"),"tr"), first=add(tr,"td");
+    const a=add(first,"a",current?r.host:r.label);
+    if(/^https?:\/\//i.test(r.url)){a.href=r.url;a.target="_blank";a.rel="noopener noreferrer"}
+    add(first,"small",current?r.url.slice(r.url.indexOf(r.host)+r.host.length):r.host+" · "+r.kind);
+    const status=v=>add(tr,"td",v||"—",["ok","match"].includes(v)?"yes":"no");
+    if(current){
+      status(r.raw);status(r.browser);add(tr,"td",r.route);
+      add(tr,"td",r.raw_s?r.raw_s+" / "+r.browser_s:"—");
+    }else{
+      add(add(tr,"td"),"code",r.alias?"feed:"+r.alias:"—");
+      status(r.plain);status(r.unified);add(tr,"td",r.reader.replace("_"," "));add(tr,"td",r.seconds);
+    }
+  }
+}
+$("input").oninput=draw; $("select").onchange=draw;
+$("form").onsubmit=e=>e.preventDefault();
+buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+$("#date").textContent="/*DATE*/";
+choose(0);
+</script>
+</html>

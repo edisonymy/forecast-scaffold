@@ -8,9 +8,11 @@ and mirror `.claude-plugin/plugin.json`.
 
 ### Research access and records
 
-- `fetch_raw` can list download links, continue long results and, in the research sandbox,
-  read PDFs or retry empty and blocked pages with Sharp Search. Reader outcomes appear in
-  the traces and `bench/depth.py`.
+- `fetch_raw` can list download links, continue long results and open 117 tested public
+  feeds. In the research sandbox, it can read PDFs, retry empty and blocked pages with
+  Sharp Search and render script-built tables with Chromium. Reader outcomes appear in
+  the traces and `bench/depth.py`. The [access panel](bench/access/README.md) records
+  the comparison and provides an offline inventory.
 - Parallel OpenRouter calls now reserve their share of the budget before starting. A crash
   with an unknown bill cannot silently launch a second paid process on the same cap.
 - Read-only retries use a clean copy of the skill and drop unavailable shell instructions.

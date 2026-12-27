@@ -78,15 +78,30 @@ returns JSON and CSV verbatim and HTML as visible text with tables kept. Use `li
 on a report index to see download URLs, `find` for context around a figure, and the
 returned `offset` to continue a long response. WebFetch is available for summaries.
 
-The tournament and practice workflows install two optional readers inside the research
-environment. `fetch_raw` chooses between them without a second tool call.
+For machine-readable sources, use `fetch_raw(url="feeds", find="inflation")` to search
+the local directory. Open a listed example such as `fetch_raw(url="feed:sofr")`
+or pass its URL with the desired series, geography and dates. The first line gives
+the actual address to cite. Verify the series, observation period and units. A feed
+can include forecasts, revisions, old observations or only an example record.
+On some failed pages the tool suggests a related example without opening it. Adapt
+the example to the question and check the returned record before using it.
+See the [access panel](../bench/access/README.md) for recent measurements.
+
+The tournament and practice workflows install three optional readers inside the research
+environment. `fetch_raw` chooses a reader automatically.
 
 - A complete PDF of up to 3 MiB goes to `pdftotext -layout`. For larger reports download
   the file in the shell. Scans without a text layer may need a different source.
 - For an empty HTML body, a recognized verification screen, or HTTP 403, 406 or 503, the
   server tries the [Sharp Search page reader](https://github.com/Belluxx/sharp-search/blob/0bd65502f6e06bb12c970aaa6b9a1a4e610f26a0/src/fetch.py)
-  once. A successful recovery is marked Sharp Markdown with the original HTTP status.
+  once. An empty HTML response with status 202 is also eligible. The response labels
+  the Sharp reading and the original HTTP status.
   Login requests, rate limits and denied addresses do not trigger this fallback.
+- Chromium can fill in short script-built pages. If the page has text but the table
+  is missing, use `render=true`. The reader uses a new browser context, blocks writes
+  from the page and saves no downloads. For a table behind a button or the JSON files
+  a chart loads, use `python3 skills/forecast/scripts/browse.py URL --click LABEL` in
+  the shell. That interactive helper writes page data in the working directory.
 
 `scripts/install_sharp.sh` verifies the upstream module and Python wheels by hash and
 installs them in the research venv. The worker runs in a fresh process for each page.
@@ -97,8 +112,10 @@ JavaScript helper. Outside the box the original standard-library reader works on
 The server refuses anything that is not a public http(s) address, re-checks every redirect,
 and takes its domain deny-list as a launch argument: the sites a blind run may not WebFetch
 it may not fetch raw either. Each call counts once in `usage.fetch_raw` or
-`usage.fetch_raw_failed`. The counters `fetch_raw_sharp`, `fetch_raw_pdf` and their
-`_failed` variants explain which readers were used. `python bench/depth.py` totals them.
+`usage.fetch_raw_failed`. Directory lookups count separately as `feed_lookups`.
+The counters `fetch_raw_sharp`, `fetch_raw_browser`, `fetch_raw_pdf` and their
+`_failed` variants record the last optional reader attempted per call.
+`python bench/depth.py` totals them.
 
 ### The shell (`--code-tools`)
 

@@ -50,3 +50,9 @@ runs:
       run: |
         sudo apt-get install -y -qq --no-install-recommends poppler-utils >/dev/null || echo "::warning::PDF reader unavailable"
         bash "$GITHUB_ACTION_PATH/../../../scripts/install_sharp.sh" || echo "::warning::Sharp reader unavailable"
+    - shell: bash
+      run: |
+        export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TOOL_CACHE/forecast-browser"
+        sudo apt-get install -y -qq --no-install-recommends libatomic1 >/dev/null || echo "::warning::libatomic unavailable"
+        timeout 90 "$RUNNER_TOOL_CACHE/forecast-research/bin/playwright" install --only-shell chromium \
+          > /dev/null || echo "::warning::no headless browser for the research runs"

@@ -49,8 +49,12 @@ returned HTTP 200 with only a title or a shopping prompt. With the new routing, 
 `fetch_raw` calls returned the subreddit feed and the book listing. These are two
 examples on one network. Site responses may differ on the tournament runner.
 
-The reader reuses the Sharp Search fetch module. Browser interaction for JavaScript
-dashboards is separate work. There is no second search engine to choose or a hosted
+The [expanded access panel](../bench/access/README.md) subsequently confirmed the Reddit
+result. On that run the proxy refused a non-public address for Amazon. Both book
+URLs are recorded as failures. Site coverage depends on the network and time.
+
+The reader reuses the Sharp Search fetch module and the browser launcher from the
+concurrent Claude worktree. There is no second search engine to choose or a hosted
 connector credential to provision. To verify the boxed route after installation, run
 `python bot/code_tools.py --selftest --require-readers` on the Linux runner.
 Use `python bench/depth.py` to see how often Sharp or PDF extraction helped.

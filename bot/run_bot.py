@@ -210,7 +210,10 @@ READING_SECTION = """
 
 Use WebSearch to discover sources and fetch_raw to open a URL. It returns the actual text
 and data. Try links=true to find a download, find to locate a figure, or offset to continue.
-It automatically tries available readers for empty or blocked pages and PDFs. Check the
+For data, fetch_raw(url="feeds") lists tested feeds. Use find to filter by topic, then
+open a feed by name (e.g. url="feed:sofr") or adapt its URL. Cite the returned source URL.
+It tries available readers automatically. For a missing chart or script-built table on an
+otherwise readable page, retry once with render=true. Check the
 title, date and contents before citing a page. A verification screen is not evidence.
 Reserve WebFetch for a summary if useful. If a source is unavailable, try another source.
 """
@@ -748,6 +751,8 @@ def with_research_tools(agent_cmd: str, deny_domains: str, log: Path) -> str:
     # A copy beside the config: a boxed run cannot see the checkout.
     tool = Path(shutil.copy(ROOT / "bot" / "research_tools.py", log.parent))
     shutil.copy(ROOT / "bot" / "page_reader.py", log.parent)
+    shutil.copy(ROOT / "bot" / "feeds.tsv", log.parent)
+    shutil.copy(SKILL / "scripts" / "browse.py", log.parent)
     server = {"command": sys.executable,
               "args": [str(tool),
                        "--deny-domains", deny_domains, "--log", str(log)]}
@@ -778,10 +783,14 @@ def take_tool_calls(log: Path | None) -> dict[str, int]:
             tool = entry.get("tool")
             if tool != "fetch_raw":
                 continue
+            if entry.get("reader") == "catalog":
+                counts["feed_lookups"] = counts.get("feed_lookups", 0) + 1
+                continue
             key = tool + ("" if entry.get("ok") else "_failed")
             counts[key] = counts.get(key, 0) + 1
             reader = entry.get("reader")
-            if reader in ("sharp", "sharp_failed", "pdf", "pdf_failed", "blocked"):
+            if reader in ("sharp", "sharp_failed", "pdf", "pdf_failed", "blocked",
+                          "browser", "browser_failed", "feed"):
                 key = f"{tool}_{reader}"
                 counts[key] = counts.get(key, 0) + 1
             result = entry.get("result")

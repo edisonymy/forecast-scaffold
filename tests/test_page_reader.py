@@ -91,3 +91,48 @@ def test_real_reader_via_authenticated_proxy(monkeypatch, tmp_path):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+@pytest.mark.skipif(not (VENV.parent / "forecast-browser").exists(), reason="optional Chromium")
+def test_real_browser_renders_a_script_but_blocks_writes_and_denied_hosts(monkeypatch, tmp_path):
+    seen = []
+    auth = "Basic " + base64.b64encode(b"srt:pass/").decode()
+
+    class Proxy(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.headers.get("Proxy-Authorization") != auth:
+                self.send_response(407)
+                self.send_header("Proxy-Authenticate", 'Basic realm="test"')
+                self.end_headers()
+                return
+            seen.append(self.path)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(b"""<title>Dashboard</title><body>Loading<script>
+                document.body.innerText = 'Monthly index ' + (17 + 3);
+                fetch('http://denied.invalid/hidden');
+                fetch('/write', {method:'POST'});
+            </script></body>""")
+
+        def do_POST(self):
+            seen.append("POST")
+            self.send_error(403)
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Proxy) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        monkeypatch.setenv("FORECAST_READER_PYTHON", str(VENV / "bin/python"))
+        monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(VENV.parent / "forecast-browser"))
+        monkeypatch.setenv("HTTPS_PROXY", f"http://srt:pass%2F@127.0.0.1:{server.server_port}")
+        monkeypatch.setenv("SANDBOX_RUNTIME", "1")
+        monkeypatch.chdir(tmp_path)
+        (tmp_path / "browse.py").write_text("raise RuntimeError('untrusted module')")
+        try:
+            result = rt.fetch_raw("http://dashboard.invalid/headline", net=rt.runtime_net(),
+                                  deny=("denied.invalid",))
+            assert "Chromium" in result and "Monthly index 20" in result
+            assert [url.replace(":80/", "/") for url in seen] == [
+                "http://dashboard.invalid/headline"] * 2
+            assert all("denied.invalid" not in path and "POST" not in path for path in seen)
+        finally:
+            server.shutdown()

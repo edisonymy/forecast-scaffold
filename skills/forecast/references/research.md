@@ -3,12 +3,13 @@
 Retrieval quality is the largest single scaffold gain measured; multi-source research is the
 strongest correlate of tournament performance.
 
-Use the host's search to find a source and its page reader to inspect it. Where available,
-use `fetch_raw` for URLs. It can find a figure with `find` or show download targets with
-`links=true`. The tournament harness handles alternate readers automatically. On other
-hosts with Sharp Search connected, `sharp_fetch` can help when an ordinary read returns a
-blank or verification page. Use a browser for a dashboard that needs interaction. Always
-check that the result contains the actual data. Two reads of the same URL count as one source.
+Use the host's search to discover sources. In the bot, open URLs with `fetch_raw`.
+It chooses the reader. Try `links=true` to find downloads, `find` to locate a figure
+or `render=true` for a missing script-built table. Use `fetch_raw(url="feeds", find="GDP")`
+to locate a data feed. Adapt example URLs to the question's geography, dates and IDs.
+For a chart behind a button, the shell's `scripts/browse.py` can click a label and
+save the data files. On hosts without `fetch_raw`, use the available page reader.
+Verify the actual record and cite its URL. Two reads of one URL count as one source.
 
 ## Hunt for the RIGHT information
 
