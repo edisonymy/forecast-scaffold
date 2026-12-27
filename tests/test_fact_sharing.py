@@ -122,6 +122,8 @@ def test_second_answers_are_pooled_and_both_rounds_recorded(monkeypatch, tmp_pat
     assert "after sharing facts" in record["reasoning"]
     # ...and what the run researched stays its own.
     assert record["research"]["sources"] == ["https://example.com/0"]
+    assert set(record["research"]["other_run_sources"]) == {
+        "https://example.com/1", "https://example.com/2"}
     assert record["reference_class"] == "class 0"
     assert [(c["phase"], c["run_index"]) for c in trace["calls"]] == [
         (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3)]
@@ -148,9 +150,20 @@ def test_a_run_sees_the_others_facts_and_nothing_else_of_theirs(monkeypatch, tmp
         assert call["timeout"] <= run_bot.SHARE_TIMEOUT_S
 
 
+def test_other_sources_are_distinct_and_separate_from_search_usage():
+    calls = [
+        {"phase": 1, "ok": True, "sources": [" b ", "a", "b"], "usage": {"web_search": 0}},
+        {"phase": 2, "ok": True, "sources": ["c"], "usage": {"web_search": 0}},
+        {"phase": 1, "ok": False, "sources": ["d"], "usage": {"web_search": 0}},
+    ]
+    assert run_bot.research_digest({"sources": ["a"]}, calls) == {
+        "sources": ["a"], "other_run_sources": ["b"], "n_searches": 0}
+
+
 def test_cost_and_searches_of_a_continued_session_are_booked_once(monkeypatch, tmp_path):
     record, trace = forecast(monkeypatch, tmp_path, three(FINALS))
     assert record["cost_usd"] == pytest.approx(3.3)
+    assert record["research"]["n_searches"] == 21
     assert [c["cost_usd"] for c in trace["calls"]] == pytest.approx([1.0] * 3 + [0.1] * 3)
     assert [c["usage"]["web_search"] for c in trace["calls"]] == [7] * 3 + [0] * 3
     assert trace["calls"][3]["usage"]["cost_usd_envelope"] == pytest.approx(0.1)

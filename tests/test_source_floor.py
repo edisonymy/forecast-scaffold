@@ -141,7 +141,8 @@ class TestFloorOnResearchRun:
                                 [fenced(THIN_MC), fenced(RESEARCHED_MC)],
                                 tiers(min_sources=3), MC_Q)
         assert ok and record is not None
-        assert record["research"]["n_searches"] == 3
+        assert record["research"]["sources"] == RESEARCHED_MC["sources"]
+        assert record["research"]["n_searches"] is None  # The fake CLI gave no usage.
         retry = agent.calls[1]["prompt"]
         assert "0 distinct source(s)" in retry and "at least 3" in retry
 
