@@ -1319,7 +1319,7 @@ def _pchip_slopes(xs: list[float], ys: list[float]) -> list[float]:
         m[0] = m[1] = delta[0]
     else:
         m[0] = endpoint(h[0], h[1], delta[0], delta[1])
-        m[-1] = endpoint(h[-2], h[-3] if n > 3 else h[-2], delta[-1], delta[-2])
+        m[-1] = endpoint(h[-1], h[-2], delta[-1], delta[-2])
     return m
 
 
@@ -1356,6 +1356,7 @@ def percentiles_to_cdf(
     p_below_lower: float | None = None,
     p_above_upper: float | None = None,
     interpolation: str = "linear",
+    _defer_cap: bool = False,
 ) -> list[float]:
     """Declared percentiles -> a platform-valid CDF evaluated at ``cdf_size`` equally spaced
     locations: monotone, min step, capped per-bin mass, correct open/closed-bound tails.
@@ -1499,22 +1500,36 @@ def percentiles_to_cdf(
     else:
         cdf = [0.99 * r + 0.01 * x for r, x in zip(rescaled, locations, strict=True)]
 
-    # Cap per-bin mass and rebuild the CDF from the fixed endpoints. Build 1% UNDER the
-    # platform cap: a step sitting exactly at it (0.6557377049 on a 61-outcome discrete
-    # question, 2026-09-21) was rejected three times as over it — the platform's own
-    # comparison is stricter than ours, and a question lost at submit is lost for good.
-    cap = min(1.0, MAX_PMF_VALUE * (200.0 / (cdf_size - 1))) * CDF_CAP_MARGIN
-    pmf = [b - a for a, b in zip(cdf, cdf[1:], strict=False)]
-    pmf = _cap_pmf(pmf, cap, cdf[-1] - cdf[0])
-    out = [cdf[0]]
-    for p in pmf:
-        out.append(out[-1] + p)
-    out = [round(v, 10) for v in out]
-
+    if _defer_cap:  # Only the mean of the runs will be submitted.
+        return [round(v, 10) for v in cdf]
+    out = _cap_cdf(cdf)
     problems = validate_cdf(out, lower_open=lower_open, upper_open=upper_open, cdf_size=cdf_size)
     if problems:  # pragma: no cover - construction guarantees validity
         raise ValueError("constructed CDF failed validation: " + "; ".join(problems))
     return out
+
+
+def _cap_cdf(cdf: list[float]) -> list[float]:
+    # Cap per-bin mass and rebuild the CDF from the fixed endpoints. Build 1% UNDER the
+    # platform cap: a step sitting exactly at it (0.6557377049 on a 61-outcome discrete
+    # question, 2026-09-21) was rejected three times as over it — the platform's own
+    # comparison is stricter than ours, and a question lost at submit is lost for good.
+    bins = len(cdf) - 1
+    cap = min(1.0, MAX_PMF_VALUE * (200.0 / bins)) * CDF_CAP_MARGIN
+    pmf = [b - a for a, b in zip(cdf, cdf[1:], strict=False)]
+    pmf = _cap_pmf(pmf, cap, cdf[-1] - cdf[0])
+    # The server rounds points to 10 places, then steps to 9. A step can lose 1e-10
+    # before the second rounding. Mix toward uniform only when that margin is missing.
+    average = (cdf[-1] - cdf[0]) / bins
+    floor = min(CDF_UNIFORM_MIX / bins + 2e-10, average)
+    smallest = min(pmf)
+    if smallest < floor:
+        mix = (floor - smallest) / (average - smallest)
+        pmf = [p + mix * (average - p) for p in pmf]
+    out = [cdf[0]]
+    for p in pmf:
+        out.append(out[-1] + p)
+    return [round(v, 10) for v in out]
 
 
 def validate_cdf(

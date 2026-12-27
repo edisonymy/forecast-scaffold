@@ -19,6 +19,7 @@ from forecast_scaffold.core import (
     MAX_TOTAL_ESCAPE_MASS,
     MIN_CDF_STEP,
     ForecastRecord,
+    _pchip_slopes,
     _scale_location,
     main,
     percentiles_to_cdf,
@@ -435,6 +436,15 @@ def test_default_interpolation_is_still_linear() -> None:
     assert percentiles_to_cdf(BELL, 0.0, 100.0) != percentiles_to_cdf(
         BELL, 0.0, 100.0, interpolation="pchip"
     )
+
+
+def test_pchip_slopes_match_scipy_on_uneven_intervals() -> None:
+    scipy = pytest.importorskip("scipy.interpolate")
+    xs, ys = [0.0, 1.0, 4.0, 6.0], [0.0, 0.2, 0.5, 1.0]
+    for start in (0, 1):
+        x, y = xs[start:], ys[start:]
+        expected = scipy.PchipInterpolator(x, y).derivative()(x)
+        assert _pchip_slopes(x, y) == pytest.approx(expected, abs=1e-12)
 
 
 def test_pchip_preserves_the_declared_quantiles() -> None:

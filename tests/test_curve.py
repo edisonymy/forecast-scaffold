@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 import run_bot
 
+from forecast_scaffold import core
 from forecast_scaffold.core import (
     curve_from_samples,
     main,
@@ -137,6 +138,19 @@ def pooled(runs: list[dict[str, float]], question: dict[str, Any] | None = None,
         runs, escapes or [[0.0, 0.0]] * len(runs), question or QUESTION)
     assert validate_cdf(cdf, lower_open=True, upper_open=True, cdf_size=201) == []
     return cdf
+
+
+def test_only_the_average_has_to_fit_under_the_cap(monkeypatch: pytest.MonkeyPatch) -> None:
+    spike = {"10": 25.0, "25": 50.1, "40": 50.2, "50": 50.25, "75": 50.4, "90": 75.0}
+    flat = {key: float(key) for key in spike}
+    with monkeypatch.context() as m:
+        m.setattr(core, "MAX_PMF_VALUE", 1.0)
+        uncut = pooled([spike, flat, flat])
+    assert 0.15 < uncut[101] - uncut[100] < 0.198
+    assert pooled([spike, flat, flat]) == uncut
+    capped = pooled([spike, spike, flat])
+    assert capped[101] - capped[100] == pytest.approx(0.198)
+    assert pooled([spike]) == built({"percentiles": spike, "p_below_lower": 0.0})
 
 
 def test_a_run_that_gave_fewer_points_puts_no_spikes_in_the_average() -> None:

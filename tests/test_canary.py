@@ -4,7 +4,12 @@ import json
 import math
 from pathlib import Path
 
+import run_bot
+
+from bench.analysis import phase_pools, pooled_vs_single
+from bench.analysis.minibench_numeric_tails import score_row
 from bench.canary import main, paired_deltas, run_models, run_scores
+from forecast_scaffold.core import curve_from_samples, percentiles_of_cdf, pool_percentiles
 
 
 def _call(index: int, model: str, ok: bool = True) -> dict:
@@ -38,6 +43,27 @@ def test_run_scores_binary_and_multiple_choice_are_log_scores_in_points():
               "run_probabilities": [{"A": 0.7, "B": 0.3}, {"A": 0.0, "B": 1.0}]}
     assert run_scores(choice, "A") == [100 * math.log(0.7), 100 * math.log(0.001)]
     assert run_scores({"question_type": "numeric"}, 3.0) is None  # no scaling: unscorable
+
+
+def test_dense_runs_and_both_recorded_pooling_methods_match_production():
+    question = {"type": "numeric", "scaling": {"range_min": 0, "range_max": 100},
+                "open_upper_bound": True}
+    runs = [curve_from_samples([x, x, x + 10, 110], 0, 100, upper_open=True) for x in (20, 60)]
+    first, scaling, *_ = run_bot.build_submitted_cdf(runs[0], question)
+    pcts = [r["percentiles"] for r in runs]
+    row = {"question_type": "numeric", "scaling": scaling, "run_percentiles": pcts,
+           "run_escapes": [[None, 0.25]] * 2}
+    assert run_scores(row, 19)[0] == score_row(first, 19, scaling)
+    assert pooled_vs_single.build(pcts[0], scaling, None, 0.25) == first
+
+    means = pool_percentiles(pcts, keys=tuple(pcts[0]))
+    old, *_ = run_bot.build_submitted_cdf({**runs[0], "percentiles": means}, question)
+    row.update(aggregation="quantile_mean(angles=A,B)", pool_phase1=means)
+    assert phase_pools.continuous_arms(row)["phase1"] == old
+    pool = run_bot.pool_curves(pcts, row["run_escapes"], question)
+    row.update(aggregation="curve_mean(angles=A,B)", pool_phase1=percentiles_of_cdf(
+        pool, 0, 100, None))
+    assert phase_pools.continuous_arms(row)["phase1"] == pool
 
 
 def test_paired_deltas_compare_the_candidate_with_run_one_and_skip_misaligned(tmp_path: Path):

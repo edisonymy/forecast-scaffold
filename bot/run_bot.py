@@ -57,6 +57,7 @@ from forecast_scaffold.core import (
     SILENT_ESCAPE_MASS,
     ForecastRecord,
     Journal,
+    _cap_cdf,
     _utc_now,
     apply_recalibration,
     clamp,
@@ -1132,10 +1133,10 @@ def mc_within_api_bounds(probs: dict[str, float]) -> dict[str, float]:
     if total <= 0:  # degenerate all-zero payload: uniform is the only honest reading
         return {k: 1.0 / len(values) for k in values}
     values = {k: v / total for k, v in values.items()}
-    for _ in range(10):  # rescaling can push new values under the floor; converges fast
-        low = {k for k, v in values.items() if v < floor}
-        if not low:
-            break
+    # A later rescale must leave every option already pinned to the floor alone.
+    low: set[str] = set()
+    while under := {k for k, v in values.items() if v < floor}:
+        low.update(under)
         rest = sum(v for k, v in values.items() if k not in low) or 1.0
         scale = (1.0 - floor * len(low)) / rest
         values = {k: (floor if k in low else v * scale) for k, v in values.items()}
@@ -1154,6 +1155,11 @@ def distinct_source_count(payload: dict[str, Any]) -> int:
 
 
 def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[str]:
+    def number(value: Any) -> float:
+        if isinstance(value, bool):  # float(True) would silently price an event at 100%.
+            raise ValueError
+        return float(value)
+
     qtype = question.get("type", "binary")
     if qtype == "binary":
         p = payload.get("probability")
@@ -1174,7 +1180,7 @@ def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[
             # mass from the real options, and 400 at the API after the run is paid for.
             return [f"unknown options (use the exact labels given): {extra}"]
         try:
-            mc_values = [float(v) for v in probs.values()]
+            mc_values = [number(v) for v in probs.values()]
         except (TypeError, ValueError):
             # Must come back as an error, not an exception: an exception here skips the
             # repair retry and fails the question outright on a fixable payload.
@@ -1185,7 +1191,7 @@ def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[
         if not isinstance(pct, dict):
             return [f"{qtype} needs a percentiles object"]
         try:
-            values = {str(k): float(v) for k, v in pct.items()}
+            values = {str(k): number(v) for k, v in pct.items()}
         except (TypeError, ValueError):
             return ["every percentile value must be a number"]
         errors = validate_percentiles(values)
@@ -1209,7 +1215,7 @@ def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[
                 escape[name] = None
                 continue
             try:
-                escape[name] = float(payload[name])
+                escape[name] = number(payload[name])
             except (TypeError, ValueError):
                 errors.append(f"{name} must be a number, got {payload[name]!r}")
                 escape[name] = None
@@ -2438,13 +2444,11 @@ def gave_whole_curve(runs: list[dict[str, float]]) -> bool:
 def pool_curves(
     runs: list[dict[str, float]], escapes: list[list[float | None]], question: dict[str, Any],
 ) -> list[float]:
-    """The average of the curves the runs would each have submitted: at every value, the mean
-    of the probability they gave it.
+    """Average the runs' curves before capping. A peak in one run can fit in the mean.
 
     Averaging percentiles instead slides probability sideways, to values between the runs'
     own. Three runs that all expected a figure published to the nearest $0.1B, and all put
-    their peaks there, were pooled into peaks at other values (q45611, 2026-12-23). An average
-    of valid CDFs is itself valid: every platform rule is a bound on steps or endpoints."""
+    their peaks there, were pooled into peaks at other values (q45611, 2026-12-23)."""
     curves = []
     for run, own in zip(runs, escapes, strict=True):
         # A run silent about an open end that another run priced: see SILENT_ESCAPE_MASS.
@@ -2458,10 +2462,13 @@ def pool_curves(
             below = None if below is None else below / total
             above = None if above is None else above / total
         cdf, *_ = build_submitted_cdf(
-            {"percentiles": run, "p_below_lower": below, "p_above_upper": above}, question)
+            {"percentiles": run, "p_below_lower": below, "p_above_upper": above}, question,
+            _defer_cap=len(runs) > 1)
         assert cdf is not None  # only continuous questions get here
         curves.append(cdf)
-    return [round(sum(column) / len(curves), 10) for column in zip(*curves, strict=True)]
+    if len(curves) == 1:
+        return curves[0]
+    return _cap_cdf([sum(column) / len(curves) for column in zip(*curves, strict=True)])
 
 
 def pool_runs(state: QuestionRun, payload: dict[str, Any], n_runs: int) -> None:
@@ -2620,6 +2627,7 @@ def normalize_for_platform(payload: dict[str, Any], question: dict[str, Any]) ->
 
 def build_submitted_cdf(
     payload: dict[str, Any], question: dict[str, Any], pooled_cdf: list[float] | None = None,
+    *, _defer_cap: bool = False,
 ) -> tuple[list[float] | None, dict[str, Any] | None, float | None, float | None]:
     """(submitted CDF, its scaling, declared p_below_lower, declared p_above_upper) for a
     continuous question; all None otherwise.
@@ -2674,6 +2682,7 @@ def build_submitted_cdf(
             p_below_lower=p_below_lower,
             p_above_upper=p_above_upper,
             interpolation=cdf_scaling["interpolation"],
+            _defer_cap=_defer_cap,
         )
     return submitted_cdf, cdf_scaling, p_below_lower, p_above_upper
 
