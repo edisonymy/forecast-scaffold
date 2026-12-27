@@ -172,7 +172,7 @@ def _webfetch_deny(*domains: str) -> str:
 TEST_DISALLOWED = _webfetch_deny("metaculus.com")
 BLIND_DISALLOWED = _webfetch_deny(
     "metaculus.com", "manifold.markets", "polymarket.com", "kalshi.com",
-    "goodjudgment.io", "gjopen.com", "metaforecast.org")
+    "goodjudgment.io", "gjopen.com", "metaforecast.org", "predictit.org")
 
 
 def denied_domains(disallowed: str) -> list[str]:
@@ -1026,6 +1026,19 @@ def agent_skill_dir() -> Path:
     return agent_workdir() / "skills" / "forecast"
 
 
+class SandboxCrash(RuntimeError):
+    """The CLI exited silently and the caller must account for the original cap."""
+
+
+def read_only_system(system: str | None, workdir: Path | None) -> str | None:
+    if not system:
+        return system
+    clean = system.partition(code_tools.SHELL_HEADER)[0]
+    if workdir:
+        clean = clean.replace(str(workdir / "skills" / "forecast"), str(agent_skill_dir()))
+    return clean
+
+
 def run_agent(
     agent_cmd: str, prompt: str, system: str | None, timeout: int,
     provider: str = "subscription", strict_metering: bool = False,
@@ -1085,12 +1098,10 @@ def run_agent(
             if strict_metering and not lost:
                 # A crash with no output is not proof no request was billed. Let the caller
                 # reserve the first cap before it authorizes another metered attempt.
-                raise RuntimeError("agent failed (no usage after sandbox crash)")
+                raise SandboxCrash("agent failed (no usage after sandbox crash)")
             # A previous attempt could have written files. Start in the clean skill copy,
             # without the shell/simulation instructions that only the box can carry out.
-            if system and workdir:
-                system = system.partition(code_tools.SHELL_HEADER)[0].replace(
-                    str(workdir / "skills" / "forecast"), str(agent_skill_dir()))
+            system = read_only_system(system, workdir)
             answer = run_agent(code_tools.without_code_tools(agent_cmd), prompt, system,
                                timeout, provider, strict_metering)
             _set_call_usage({**last_call_usage(), "read_only_fallback": 1})
@@ -2284,6 +2295,7 @@ def research_run(
         add_trace(True, cand, [])
         return cand
 
+    retry_read_only = False
     for attempt in range(2):
         effective_timeout = timeout
         if deadline is not None:
@@ -2292,7 +2304,7 @@ def research_run(
                 errors.append("insufficient time before the deadline")
                 break
             effective_timeout = min(timeout, left)
-        prompt = run_prompt if attempt == 0 else (
+        prompt = run_prompt if attempt == 0 or retry_read_only else (
             run_prompt + "\n\nYour previous output was invalid: "
             + "; ".join(errors) + "\nEmit a corrected fenced json block."
         )
@@ -2304,7 +2316,10 @@ def research_run(
             first_error = errors[0] if errors else None
             attempt0_errors = list(errors)
         try:
-            call_cmd = metered_cmd(state, cmd)
+            # A silent crash already consumed the first reservation. Use only a newly
+            # authorized cap for the remaining attempt and start with a clean directory.
+            call_cmd = metered_cmd(state, code_tools.without_code_tools(cmd)
+                                   if retry_read_only else cmd)
             if call_cmd is None:
                 errors = ["budget exhausted before agent call"]
                 break
@@ -2313,15 +2328,18 @@ def research_run(
             options: dict[str, Any] = {}
             if state.hard_cap_openrouter:
                 options["strict_metering"] = True
-            if workdir is not None:
+            if workdir is not None and not retry_read_only:
                 options["workdir"] = workdir
             try:
+                system = read_only_system(run_system, workdir) if retry_read_only else run_system
                 output, attempt_cost, model = run_agent(
-                    call_cmd, prompt, run_system, effective_timeout, args.provider, **options)
+                    call_cmd, prompt, system, effective_timeout, args.provider, **options)
             finally:
                 if workdir is not None:
                     tool_calls += last_call_tools()
             attempts[-1] = last_call_usage()
+            if retry_read_only:
+                attempts[-1] = {**attempts[-1], "read_only_fallback": 1}
             if attempt_cost == UNKNOWN_METERED_COST:
                 fail_closed_metered(state)
             else:
@@ -2344,11 +2362,13 @@ def research_run(
                     state.provider_error = True
                     if isinstance(exc, RuntimeError) and is_auth_rejection(str(exc)):
                         alert_auth_rejected(args.provider)
-            if state.hard_cap_openrouter:
-                # Settle an outstanding call once. A JSON error after a priced response
-                # finds no cap here because the known cost has already replaced it.
-                fail_closed_metered(state)
+            retry_read_only = isinstance(exc, SandboxCrash)
             continue
+        finally:
+            if state.hard_cap_openrouter:
+                # Even unexpected exceptions settle the cap on the owning thread.
+                # A known cost or an already reserved cap leaves nothing to pop.
+                fail_closed_metered(state)
         errors = validate_payload(candidate, question)
         if errors:
             continue

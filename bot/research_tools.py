@@ -128,7 +128,7 @@ class Net(NamedTuple):
     resolve: Resolver | None = _resolve  # None: whoever sends also resolves and checks
     send: Sender = _send
     user_agent: str = DEFAULT_UA
-    sharp: Callable[[str, tuple[str, ...]], tuple[str, str]] | None = None
+    sharp: Callable[[str, tuple[str, ...]], tuple[str, str] | Rendered] | None = None
     pdf: Callable[[bytes], str] | None = None
     browser: Callable[..., tuple[str, str] | Rendered] | None = None
 
@@ -348,9 +348,32 @@ def find_windows(text: str, needle: str) -> str:
     return _windows(text, needle)[0]
 
 
-def _sharp_page(url: str, deny: tuple[str, ...]) -> tuple[str, str]:
-    result = _worker(url, deny, browser=False, links=False)
-    return result.url, result.text
+def read_sharp(module: Any, url: str) -> dict[str, Any]:
+    """Adapt the pinned upstream reader in a single-use child process."""
+    module.ROUNDS = 0  # no execution of page scripts here
+    module.REFUSALS = {202, 403, 405}  # stop on login or rate limit, even mid-fallback
+    load, fetch_in = module.load, module.fetch_in
+
+    def bounded(*args: Any, **kwargs: Any) -> Any:
+        response = load(*args, **kwargs)
+        if len(response[3]) >= module.MAX_BYTES:
+            raise ToolError("Sharp reached its 2 MiB limit. Use a direct file URL.")
+        return response
+
+    def labelled(session: Any, *args: Any) -> Any:
+        page, sparse = fetch_in(session, *args)
+        agent = session.headers.get("user-agent", "")
+        page["note"] = ("Slack link preview" if "Slackbot" in agent else
+                        "social link preview" if "facebookexternalhit" in agent else
+                        "Safari profile")
+        return page, sparse
+
+    module.load, module.fetch_in = bounded, labelled
+    return module.fetch(url)
+
+
+def _sharp_page(url: str, deny: tuple[str, ...]) -> Rendered:
+    return _worker(url, deny, browser=False, links=False)
 
 
 def _browser_page(url: str, deny: tuple[str, ...], links: bool,
@@ -378,9 +401,10 @@ def _worker(url: str, deny: tuple[str, ...], browser: bool, links: bool,
         check_url(final, deny)
         body = page["text"].strip()
         text = (page["title"] + "\n\n" + body).strip()
-        note = page.get("note", "") if browser else ""
-        if note or (body and not _blocked(text) and body.casefold() != "skip to main content"
-                    and body != page["title"].strip()):
+        note = page.get("note", "")
+        if (browser and note) or (body and not _blocked(text)
+                                  and body.casefold() != "skip to main content"
+                                  and body != page["title"].strip()):
             return Rendered(final, text, note)
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError):
         pass
@@ -410,6 +434,10 @@ def _blocked(text: str) -> bool:
         r"(?im)^(?:just a moment\.{2,}|verify (?:that )?you are human|robot check|"
         r"enable javascript and cookies to continue|you.ve been blocked by network security|"
         r"checking your browser (?:before accessing .*|- recaptcha)|access denied|"
+        r"attention required!?\s*\|\s*cloudflare|pardon our interruption|"
+        r"please (?:verify|confirm) (?:that )?you(?:'re| are) (?:a )?human[.!]?|"
+        r"checking if (?:the site connection is secure|you are human)[.…]*|"
+        r"please enable javascript and (?:disable (?:any )?ad blocker|cookies to continue)[.!]?|"
         r"click the button below to continue shopping|"
         r"enter the characters you see below)\s*$", text))
 
@@ -469,16 +497,20 @@ def _feed_hint(url: str, deny: tuple[str, ...]) -> str:
     return ""
 
 
-def _sharp_text(reader: Callable[[str, tuple[str, ...]], tuple[str, str]], url: str,
-                deny: tuple[str, ...], links: bool) -> tuple[str, str]:
-    final, text = reader(url, deny)
+def _sharp_text(reader: Callable[[str, tuple[str, ...]], tuple[str, str] | Rendered], url: str,
+                deny: tuple[str, ...], links: bool) -> Rendered:
+    view = reader(url, deny)
+    final, text = view[:2]
     check_url(final, deny)
     if links:
         listing = _TextExtractor(final)
-        for label, href in re.findall(r"\[([^\]\n]{0,300})\]\(([^)\n]{1,500})\)", text):
+        # Match the complete destination, including paired parentheses in paths.
+        for label, href in re.findall(
+            r"\[([^\]\n]{0,300})\]\(((?:[^()\s]|\([^()\s]{0,500}\)){1,500})\)", text
+        ):
             listing.add_link(label, href)
         text = listing.listing()
-    return final, text
+    return Rendered(final, text, view.note if isinstance(view, Rendered) else "")
 
 
 def _excerpt(source: str, text: str, find: str, offset: int, limit: int,
@@ -572,20 +604,7 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
     scripted = (html and resp.status == 200 and not blocked and len(text.strip()) < 600
                 and b"<script" in resp.body.lower() and not links
                 and not (find and str(find).casefold() in text.casefold()))
-    if net.sharp and (resp.status in (403, 406, 503)
-                      or (resp.status == 202 and empty)
-                      or (resp.status == 200 and (blocked or (empty and not render)))):
-        metrics["reader"] = "sharp_failed"
-        try:
-            final, alternate = _sharp_text(net.sharp, resp.url, deny, links)
-        except (ToolError, OSError, RuntimeError, ValueError, subprocess.SubprocessError):
-            source += " | Sharp unavailable"
-        else:
-            kind = "JSON" if alternate.startswith(("{", "[{", "[[")) else "Markdown"
-            text, source = alternate, f"{final} | Sharp {kind} (initial HTTP {resp.status})"
-            metrics["reader"] = "sharp"
-            recovered = True
-    if not recovered and html and resp.status == 200 and not blocked and (render or scripted):
+    if html and resp.status == 200 and not blocked and (render or scripted):
         if net.browser:
             metrics["reader"] = "browser_failed"
             try:
@@ -620,6 +639,21 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
                     source += f" | {note}"
         elif render:
             source += " | rendering unavailable, showing plain response"
+    if not recovered and net.sharp and (resp.status in (403, 406, 503)
+            or (resp.status == 202 and empty)
+            or (resp.status == 200 and (blocked or (empty and not render)))):
+        metrics["reader"] = "sharp_failed"
+        try:
+            final, alternate, profile = _sharp_text(net.sharp, resp.url, deny, links)
+        except (ToolError, OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            source += " | Sharp unavailable"
+        else:
+            kind = "JSON" if alternate.startswith(("{", "[{", "[[")) else "Markdown"
+            text, source = alternate, f"{final} | Sharp {kind} (initial HTTP {resp.status})"
+            if profile:
+                source += f" | {profile}"
+            metrics["reader"] = "sharp"
+            recovered = True
     if actions and metrics.get("reader") not in ("browser", "browser_failed"):
         source += " | browser actions unavailable on this response"
     if not recovered:

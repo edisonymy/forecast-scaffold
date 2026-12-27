@@ -45,6 +45,17 @@ def test_real_reader_via_authenticated_proxy(monkeypatch, tmp_path):
     class Proxy(BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802
             seen.append((self.path, self.headers.get("Proxy-Authorization")))
+            if (self.path.endswith(("/401", "/429", "/preview"))
+                    and "Slackbot" not in self.headers.get("User-Agent", "")):
+                self.send_response(403 if self.path.endswith("/preview") else int(self.path[-3:]))
+                self.end_headers()
+                return
+            if self.path.endswith("/large"):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv")
+                self.end_headers()
+                self.wfile.write(b"x" * (2 << 20))
+                return
             if "research-fetch" in self.headers.get("User-Agent", ""):
                 self.send_response(403)
                 self.end_headers()
@@ -79,6 +90,15 @@ def test_real_reader_via_authenticated_proxy(monkeypatch, tmp_path):
         result = json.loads(out.stdout)["result"]
         text = result["content"][0]["text"]
         assert not result["isError"] and "Sharp Markdown" in text and "Employment 8.2%" in text
+        assert "Safari profile" in text
+        for code in (401, 429):
+            before = len(seen)
+            with pytest.raises(rt.ToolError):
+                rt._sharp_page(f"http://source.invalid/{code}", ())
+            assert len(seen) == before + 1
+        with pytest.raises(rt.ToolError):
+            rt._sharp_page("http://source.invalid/large", ())
+        assert rt._sharp_page("http://source.invalid/preview", ()).note == "Slack link preview"
         assert json.loads(log.read_text())["reader"] == "sharp"
         assert seen[0][0].endswith("/release") and len(seen) >= 2
         with pytest.raises(rt.ToolError):

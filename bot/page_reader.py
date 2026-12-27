@@ -157,10 +157,9 @@ def main() -> None:
                                 sharp_fetch.CurlOpt.NOPROXY: b""}
 
     sharp_fetch.pin = via_box
-    sharp_fetch.ROUNDS = 0  # no execution of page scripts here
     if os.environ.get("FORECAST_NO_PREVIEW_AGENTS") == "1":
         sharp_fetch.AGENTS = ()
-    page = sharp_fetch.fetch(request["url"])
+    page = research_tools.read_sharp(sharp_fetch, request["url"])
     research_tools.check_url(page["url"], deny)
     json.dump(page, sys.stdout)
 

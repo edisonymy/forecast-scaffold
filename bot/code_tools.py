@@ -85,6 +85,9 @@ PROMPT_SECTION = SHELL_HEADER + f"""
 You have a working shell (Bash) with internet access, plus Write and Edit in your working
 directory. Use it for computation or for full downloads that won't fit in fetch_raw.
 {PACKAGES}
+For several steps on a public dashboard, one Python Playwright script can use
+`from skills.forecast.scripts.browse import launch` with `sync_playwright()` if installed.
+Keep TLS verification on. If a site fails, use another official endpoint or source.
 Use `pip install --target ./lib` to add packages if needed.
 
 Where the question turns on data, get the data: the full series or file behind a figure (CSV,

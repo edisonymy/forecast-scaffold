@@ -154,9 +154,9 @@ class TestFetchRaw:
     def test_links_on_recovered_page_resolve_relative_to_its_final_url(self) -> None:
         url = "https://e.org/"
         fake = FakeNet({url: (403, {}, b"")})
-        net = fake.net(sharp=lambda *_: ("https://f.org/dir/list", "[series](file.csv)"))
+        net = fake.net(sharp=lambda *_: ("https://f.org/dir/list", "[series](a_(final)_v2.csv)"))
         result = rt.fetch_raw(url, links=True, net=net)
-        assert result.endswith("series\thttps://f.org/dir/file.csv")
+        assert result.endswith("series\thttps://f.org/dir/a_(final)_v2.csv")
 
     def test_pdf_only_when_installed_and_never_parse_partial_downloads(self) -> None:
         url = "https://e.org/report"
@@ -376,12 +376,18 @@ def test_render_is_explicit_for_long_pages_and_fails_back_to_the_plain_text():
 def test_optional_readers_degrade_independently():
     url = "https://example.org/"
     fake = FakeNet({url: ok("<title>only title</title><script>start()</script>")})
+    net = fake.net(sharp=lambda *_: pytest.fail("preview preempted the browser"),
+                   browser=lambda *_: (url, "Rendered series 3.14"))
+    assert "Rendered series 3.14" in rt.fetch_raw(url, net=net)
 
     def broken(*args):
         raise OSError("worker missing")
 
     net = fake.net(sharp=broken, browser=lambda *_: (url, "Usable rendered data"))
     assert "Usable rendered data" in rt.fetch_raw(url, net=net)
+    net = fake.net(browser=broken,
+                   sharp=lambda *_: rt.Rendered(url, "Alternative", "Safari profile"))
+    assert "Safari profile" in rt.fetch_raw(url, net=net)
     fake = FakeNet({url: ok("<p>Real figure 7.5</p>")})
     for fallback in (broken, None):
         result = rt.fetch_raw(url, clicks=["Series"], download="CSV",
