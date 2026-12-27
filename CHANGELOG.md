@@ -11,10 +11,15 @@ and mirror `.claude-plugin/plugin.json`.
 - **Runs share their facts and answer once more.** Each run lists what it found with sources. When
   all are done, each session is continued with the others' facts, never their forecasts, and the
   second answers are pooled. On 162 resolved questions: +1.4 points each (90% 0.6 to 2.4), about
-  $0.22 more a question. The first answers are kept in the record and used whenever the step fails.
+  $0.22 more a question ($0.26 to $0.50 in three practice runs). The first answers are kept in the record and used whenever the step fails.
 
 ### Research access and records
 
+- Page text now starts with the page itself. Menus and footers follow at the end, with nothing
+  dropped. `find` says which matches it shows and reaches the later ones with `offset`. Feeds whose
+  names misled are renamed by subject and country (`inflation` was the euro area, `inflation-us` a
+  breakeven rate). Old names still open the same data, every feed result says what it holds, and an
+  unknown name lists the close ones.
 - `fetch_raw` can list download links, continue long results and open 133 tested public
   feeds. In the research sandbox, it can read PDFs, retry empty and blocked pages with
   Sharp Search, navigate public controls and download files with Chromium. An optional

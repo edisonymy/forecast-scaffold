@@ -6,6 +6,7 @@ import base64
 import contextlib
 import gzip
 import json
+import re
 import subprocess
 import sys
 import threading
@@ -93,6 +94,46 @@ class TestFind:
         many = ("x" * 1000 + "hit") * 20
         out = rt.find_windows(many, "hit")
         assert "20 match(es)" in out and out.count("[@") == rt.MAX_MATCHES
+
+    def test_later_matches_are_reachable_by_offset(self) -> None:
+        many = "".join("x" * 1000 + f"hit{i:02d}" for i in range(20))
+        first = rt.find_windows(many, "hit")
+        assert "showing 1 to 8; for later ones use offset=" in first and "hit08" not in first
+        seen, offset = set(re.findall(r"hit(\d\d)", first)), 0
+        while more := re.search(r"use offset=(\d+)", first):
+            assert int(more[1]) > offset
+            offset = int(more[1])
+            first = rt._windows(many, "hit", offset)[0]
+            seen |= set(re.findall(r"hit(\d\d)", first))
+        assert len(seen) == 20 and "showing 17 to 20]" in first
+        assert "none from offset" in rt._windows(many, "hit", len(many) - 1)[0]
+
+    def test_a_small_limit_shows_fewer_matches_and_skips_none(self) -> None:
+        many = "".join("x" * 1000 + f"hit{i:02d}" for i in range(6))
+        out, hits = rt._windows(many, "hit", 0, 2000)
+        assert hits == 6 and len(out) <= 2000 and "showing 1 to 2" in out
+        assert "hit02" in rt._windows(many, "hit", int(re.search(r"offset=(\d+)", out)[1]), 2000)[0]
+
+
+class TestMenusComeLast:
+    def test_a_short_read_starts_with_the_page_itself(self) -> None:
+        menu = "<nav><ul>" + "<li><a href='/m'>Menu item</a></li>" * 200 + "</ul></nav>"
+        page = (f"<title>Rate</title><body><header>{menu}</header><main><h1>Bank Rate</h1>"
+                "<p>Current Bank Rate 4%</p></main><footer>Contact us</footer>")
+        text = rt.html_to_text(page)
+        assert text.startswith("Rate\n\nBank Rate\n\nCurrent Bank Rate 4%")
+        assert text.index("[Menus and footer]") < text.index("Menu item") < text.index("Contact us")
+        assert text.count("Menu item") == 200  # moved, never dropped
+        assert "Menu item\thttps://e.org/m" in rt.html_to_text(page, "https://e.org/")
+
+    @pytest.mark.parametrize("page", [
+        "<nav>Menu<p>Figure 3.6</p>", "</footer><p>Figure 3.6</p>",
+        "<nav><nav>Menu</nav></nav></nav><p>Figure 3.6</p>",
+        "<table><tr><td><nav>Menu</nav>Figure 3.6</td></tr></table>",
+        "<p>Intro</p><svg><nav></svg><p>Figure 3.6</p>",
+    ])
+    def test_broken_markup_loses_no_text(self, page: str) -> None:
+        assert "Figure 3.6" in rt.html_to_text(page)
 
 
 class TestFetchRaw:
@@ -372,13 +413,38 @@ class TestAddressAndUrlChecks:
 def test_feed_directory_works_offline_and_filters_denied_hosts():
     fake = FakeNet({})
     result = rt.fetch_raw("feeds", find="overnight", net=fake.net())
-    assert "feed:sofr" in result and "feed:fred" not in result
+    assert "feed:sofr" in result and "feed:unemployment-us" not in result
     deny = ("newyorkfed.org",)
     assert "feed:sofr" not in rt.fetch_raw("feeds", deny=deny, net=fake.net())
     for bad in ("feed:sofr", "feed:sofr?extra", "feed:../secrets"):
         with pytest.raises(rt.ToolError, match="unavailable feed"):
             rt.fetch_raw(bad, deny=deny, net=fake.net())
     assert not fake.sent
+
+
+def test_unknown_feed_names_the_close_ones_and_no_denied_ones():
+    fake = FakeNet({})
+    with pytest.raises(rt.ToolError, match=r"feed:inflation-uk \(ONS"):
+        rt.fetch_raw("feed:inflatio", net=fake.net())
+    with pytest.raises(rt.ToolError) as denied:
+        rt.fetch_raw("feed:inflatio", net=fake.net(), deny=("ons.gov.uk",))
+    assert "inflation-uk" not in str(denied.value) and "inflation-euro" in str(denied.value)
+
+
+def test_related_and_former_feed_names_lead_to_real_feeds():
+    names = set(rt.feeds())
+    assert set(rt._RELATED.values()) <= names and set(rt._FORMER.values()) <= names
+    assert not set(rt._FORMER) & names  # a name never means two things
+
+
+def test_former_feed_name_opens_the_same_data_and_says_what_it_is():
+    label, url = rt.feeds()["breakeven-us"]
+    fake = FakeNet({url.split("?")[0]: ok("observation_date,T5YIE", "text/csv")})
+    first = rt.fetch_raw("feed:inflation-us", net=fake.net()).splitlines()[0]
+    assert first.startswith(url) and f"feed:breakeven-us, {label}" in first
+    assert "feed:inflation-germany" in rt.fetch_raw("feeds", find="EuroCPI", net=fake.net())
+    with pytest.raises(rt.ToolError, match="unavailable feed"):
+        rt.fetch_raw("feed:inflation-us", net=fake.net(), deny=("stlouisfed.org",))
 
 
 def test_named_feed_returns_citable_url_and_checks_redirects():
