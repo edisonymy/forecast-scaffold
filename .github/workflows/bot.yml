@@ -120,24 +120,37 @@ jobs:
         uses: ./.github/actions/code-sandbox
 
       - name: OpenRouter key credit
-        # [ADDED 2026-09-21] The fallback is only as good as the credit behind it. Reads THIS
-        # key's own limit/usage (GET /api/v1/key — not the account balance), prints numbers
-        # only, and warns under $50 so a drained backup is visible before it is needed.
+        # [ADDED 2026-09-21] The fallback is only as good as the credit behind it. Reads this
+        # key's limit and the account's credit, prints numbers only, and warns when the smaller
+        # one is under $50, so a drained backup is visible before it is needed. [2026-12-27]
+        # The key's limit alone said $543 when the account held $334.
         # Never fails the job.
         continue-on-error: true
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           if [ -z "$OPENROUTER_API_KEY" ]; then echo "::warning::OPENROUTER_API_KEY unset — no fallback"; exit 0; fi
-          curl -sS -4 --max-time 20 -H "Authorization: Bearer $OPENROUTER_API_KEY" \
-            https://openrouter.ai/api/v1/key > "$RUNNER_TEMP/or-key.json" || { echo "::warning::OpenRouter key check failed"; exit 0; }
-          python - "$RUNNER_TEMP/or-key.json" <<'PY'
+          for what in key credits; do
+            curl -sS -4 --max-time 20 -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+              "https://openrouter.ai/api/v1/$what" > "$RUNNER_TEMP/or-$what.json" || echo "::warning::OpenRouter $what check failed"
+          done
+          python - "$RUNNER_TEMP" <<'PY'
           import json, sys
-          d = (json.load(open(sys.argv[1])) or {}).get("data") or {}
-          limit, usage, left = d.get("limit"), d.get("usage"), d.get("limit_remaining")
-          print(f"OpenRouter key: limit={limit} usage={usage} remaining={left}")
-          if left is not None and float(left) < 50:
-              msg = f"OpenRouter fallback key has only ${float(left):.2f} left (top it up)"
+          def read(what):
+              try:
+                  return json.load(open(f"{sys.argv[1]}/or-{what}.json")).get("data") or {}
+              except (OSError, ValueError, AttributeError):
+                  return {}
+          key, account = read("key"), read("credits")
+          on_key, bought, used = key.get("limit_remaining"), account.get("total_credits"), account.get("total_usage")
+          in_account = None if bought is None or used is None else float(bought) - float(used)
+          known = [float(x) for x in (on_key, in_account) if x is not None]
+          left = min(known) if known else None
+          print(f"OpenRouter: key limit left={on_key} account credit left={in_account}")
+          if left is None:
+              print("::warning::OpenRouter credit unknown")
+          elif left < 50:
+              msg = f"OpenRouter fallback has only ${left:.2f} left (top it up)"
               print(f"::warning::{msg}")
               # [ADDED 2026-09-26] An annotation nobody reads is not an alert. Once a day
               # (the tick in 08:00-08:09 UTC) it also goes to the ops-alert issue.

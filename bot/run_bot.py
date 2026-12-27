@@ -1294,6 +1294,34 @@ def validate_payload(payload: dict[str, Any], question: dict[str, Any]) -> list[
     return [f"unsupported question type {qtype!r}"]
 
 
+def unit_slip(payload: dict[str, Any], question: dict[str, Any]) -> str | None:
+    """A valid answer that looks given in the wrong unit: 83 for 83,000 jobs, or None.
+
+    Such an answer sits inside the range, so nothing else catches it, and averaging it in puts
+    that run's whole weight on a wrong spot. The sign is a spread narrower than one step of the
+    question's own scale, at a value that fits the range once multiplied up."""
+    scaling, points = question.get("scaling") or {}, payload.get("percentiles")
+    if (question.get("type") not in CONTINUOUS or not isinstance(points, dict)
+            or scaling.get("zero_point") is not None):
+        return None
+    try:
+        lo, hi = float(scaling["range_min"]), float(scaling["range_max"])
+        values = [float(v) for v in points.values()]
+        middle = float(points["50"])
+        step = (hi - lo) / int(question.get("inbound_outcome_count") or 200)
+    except (KeyError, TypeError, ValueError, OverflowError, ZeroDivisionError):
+        return None
+    if not 0 < max(values) - min(values) < step:
+        return None
+    for factor in (1_000, 1_000_000, 1_000_000_000, 100):
+        if abs(middle) * factor >= step and lo < middle * factor < hi:
+            return (f"your percentiles run from {min(values):g} to {max(values):g}, less than one "
+                    f"step ({step:g}) of this question's scale ({lo:g} to {hi:g}). Check the unit: "
+                    f"a median of {middle * factor:g} would also fit. If the numbers are what you "
+                    "mean, give them again")
+    return None
+
+
 def _as_float(value: Any) -> float | None:
     """Optional numeric fields arrive from the agent; a stray string must degrade to
     None (field omitted), not crash record creation after the forecast is already made."""
@@ -2370,6 +2398,8 @@ def research_run(
                 # A known cost or an already reserved cap leaves nothing to pop.
                 fail_closed_metered(state)
         errors = validate_payload(candidate, question)
+        if not errors and attempt == 0 and (slip := unit_slip(candidate, question)):
+            errors = [slip]  # asked once: the same numbers a second time are accepted
         if errors:
             continue
         state.has_answer.set()  # even a thin answer is kept if there is no time to repair
