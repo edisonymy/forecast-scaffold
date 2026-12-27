@@ -589,6 +589,7 @@ def _blocked(text: str) -> bool:
         return True
     return len(text) < 4000 and bool(re.search(
         r"(?im)^[#* \t]*(?:just a moment\.{2,}|vercel security checkpoint|"
+        r"making sure you['’]re not a bot!|"
         r"(?:we.re )?verifying (?:that )?your browser[.…]*|"
         r"verify (?:that )?you are human|robot check|"
         r"enable javascript and cookies to continue|you.ve been blocked by network security\.?|"
@@ -632,6 +633,7 @@ _RELATED = {
     "api.crossref.org": "openalex", "api.datacite.org": "zenodo",
     "gdacs.org": "disasters", "eonet.gsfc.nasa.gov": "disasters",
     "gml.noaa.gov": "climate-mirror", "statcan.gc.ca": "canada",
+    "politico.com": "politico-headlines", "data.wastewaterscan.org": "wastewater-flu-us",
 }
 
 
@@ -677,6 +679,9 @@ def _feed_hint(url: str, deny: tuple[str, ...]) -> str:
         name = "nflnews"
     if host == "steamdb.info" and parsed.path == "/charts/":
         name = "steam-ranks"
+    if (host in ("www.investing.com", "investing.com")
+            and parsed.path.rstrip("/") == "/indices/us-spx-500"):
+        name = "sp500"
     if name == "climate-mirror" and not parsed.path.endswith("/co2_mm_mlo.csv"):
         return ""
     if name:
