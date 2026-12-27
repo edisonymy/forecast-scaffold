@@ -66,8 +66,11 @@ def rendered(url, deny, links, clicks, download):
         # The box's proxy also checks each connection, including redirected requests.
         route.continue_()
 
-    with tempfile.TemporaryDirectory() as home, sync_playwright() as play:
+    # The driver looks up HOME during startup, even before launching Chromium.
+    with contextlib.ExitStack() as stack:
+        home = stack.enter_context(tempfile.TemporaryDirectory())
         os.environ.update(HOME=home, BROWSER_IN_SANDBOX="1")
+        play = stack.enter_context(sync_playwright())
         browser = browse.launch(play)
         try:
             context = browser.new_context(service_workers="block", accept_downloads=bool(download))
