@@ -222,6 +222,8 @@ class TestAddressAndUrlChecks:
         "169.254.169.254", "0.0.0.0", "100.64.0.1", "224.0.0.1", "240.0.0.1",
         "::1", "::", "fe80::1", "fc00::1", "ff02::1", "::ffff:127.0.0.1", "::ffff:10.0.0.1",
         "not-an-ip",
+        "168.63.129.16", "fec0::1", "2002:0808:0808::1", "2606:4700:4700::1111%eth0",
+        "64:ff9b::a00:1",
     ])
     def test_non_public_refused(self, addr: str) -> None:
         with pytest.raises(rt.ToolError, match="refused"):
@@ -262,6 +264,28 @@ class TestAddressAndUrlChecks:
         assert out.startswith("https://www.e.org/final | HTTP 200") and out.endswith("done")
         with pytest.raises(rt.ToolError, match="deny-list"):
             rt.fetch_raw("https://e.org/old", deny=("www.e.org",), net=fake.net())
+
+    @pytest.mark.parametrize("target", [
+        "http://127.0.0.1/", "http://[::1]/", "http://[::ffff:127.0.0.1]/",
+        "https://127.1/", "http://localhost./", "http://0x7f000001/",
+        "https://e.org:0/", "http://foo%2etest/", "https://e.org\\path",
+        "https://bad host/", "https://e.org/\nnext", "http://168.63.129.16/",
+    ])
+    def test_refused_before_proxy_on_followup(self, target: str) -> None:
+        sent = []
+
+        def send(*args):
+            sent.append(args)
+            return redirect(target)
+
+        with pytest.raises(rt.ToolError, match="refused"):
+            rt.safe_get("https://e.org/start", (), rt.Net(None, send))
+        assert len(sent) == 1
+
+    def test_public_urls_still_work(self) -> None:
+        for url in ("https://8.8.8.8/", "https://[2606:4700:4700::1111]/",
+                    "https://e.org:8443/path%20here?q=%25", "https://bücher.example/"):
+            assert rt.check_url(url, ())[0] == "https"
 
     def test_too_many_redirects(self) -> None:
         fake = FakeNet({"https://e.org/loop": redirect("/loop")})

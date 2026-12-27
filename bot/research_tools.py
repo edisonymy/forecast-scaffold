@@ -158,13 +158,22 @@ def check_address(addr: str) -> None:
         raise ToolError(f"refused: unparseable address {addr!r}") from exc
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
         ip = ip.ipv4_mapped
-    if (ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved
+    # Transition mechanisms can carry another destination. No public source here
+    # needs a scoped IPv6 address, 6to4 or Teredo. Also exclude the Azure platform IP.
+    if (str(ip) == "168.63.129.16" or "%" in addr
+            or isinstance(ip, ipaddress.IPv6Address)
+            and (ip.sixtofour is not None or ip.teredo is not None or ip.is_site_local
+                 or ip in ipaddress.ip_network("64:ff9b::/96"))
+            or ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved
             or ip.is_multicast or ip.is_unspecified or not ip.is_global):
         raise ToolError(f"refused: {addr} is not a public address")
 
 
 def check_url(url: str, deny: tuple[str, ...]) -> tuple[str, str, int, str]:
     """Validate one hop's URL; return (scheme, host, port, request target)."""
+    # Reject syntax that urllib, curl and browser URL parsers interpret differently.
+    if "\\" in url or re.search(r"[\x00-\x1f\x7f]", url):
+        raise ToolError("refused: malformed URL")
     try:
         parts = urlsplit(str(url).strip())
         port = parts.port
@@ -175,12 +184,25 @@ def check_url(url: str, deny: tuple[str, ...]) -> tuple[str, str, int, str]:
         raise ToolError(f"refused: only http and https URLs are allowed, not {scheme or '?'!r}")
     if parts.username is not None or parts.password is not None or "@" in parts.netloc:
         raise ToolError("refused: credentials in URLs are not allowed")
+    if "%" in parts.netloc or port == 0 or any(c.isspace() for c in parts.netloc):
+        raise ToolError("refused: ambiguous hostname or port")
     try:
         host = (parts.hostname or "").encode("idna").decode("ascii").rstrip(".")
     except UnicodeError as exc:
         raise ToolError("refused: invalid hostname") from exc
     if not host:
         raise ToolError("refused: URL has no host")
+    # Check literals even when a proxy handles DNS. Reject legacy numeric spellings
+    # accepted as IPv4 by some clients but treated as ordinary hostnames by others.
+    try:
+        literal = ipaddress.ip_address(host)
+    except ValueError:
+        if (host == "localhost" or host.endswith(".localhost")
+                or re.fullmatch(r"(?:0x[0-9a-f]+|[0-9]+)(?:\.(?:0x[0-9a-f]+|[0-9]+))*",
+                                host, re.I)):
+            raise ToolError("refused: not a public address") from None
+    else:
+        check_address(str(literal))
     if host_denied(host, deny):
         raise ToolError(f"denied: {host} is on this run's deny-list")
     target = quote(parts.path or "/", safe=SAFE_PATH)
@@ -213,6 +235,8 @@ def safe_get(url: str, deny: tuple[str, ...], net: Net) -> Response:
             raise ToolError("request refused by the sandbox proxy")
         location = hdrs.get("location")
         if status in (301, 302, 303, 307, 308) and location:
+            if re.search(r"[\x00-\x1f\x7f]", location):
+                raise ToolError("refused: malformed URL in redirect")
             url = urljoin(url, location)
             continue
         raw_type = hdrs.get("content-type", "")
