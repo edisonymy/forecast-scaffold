@@ -24,6 +24,7 @@ outside view *before* the current pass can anchor you on today's headlines.
 - **Primary first.** For a claim about an organization's product, policy, numbers: its own
   publication outranks news, which outranks aggregators, which outrank forums, which outrank model
   memory. Fetch the actual page when the claim is decisive; don't trust snippets.
+  If it refuses you or shows no numbers, `data-sources.md` has other ways in.
 - **Date-stamp everything.** Note each source's publication date; flag anything undatable. A true
   fact from before the last relevant change is a false fact now.
 - **Never invent a base rate.** Search for published rates; if none exist, count instances yourself

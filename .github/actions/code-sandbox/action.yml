@@ -2,7 +2,7 @@ name: Code sandbox
 description: >-
   What bot/code_tools.py needs on an Ubuntu runner: Anthropic's sandbox runtime with
   bubblewrap, socat and ripgrep, permission for bubblewrap to create user namespaces, and
-  the runs' Python packages. Callers set continue-on-error: without it the bot forecasts with its read-only tools.
+  the runs' Python packages and headless browser. Callers set continue-on-error: without it the bot forecasts with its read-only tools.
 runs:
   using: composite
   steps:
@@ -45,3 +45,10 @@ runs:
         python -m venv "$RUNNER_TOOL_CACHE/forecast-research"
         "$RUNNER_TOOL_CACHE/forecast-research/bin/pip" install --quiet --only-binary=:all: \
           --require-hashes -r "$GITHUB_ACTION_PATH/../../../bot/code-requirements.txt"
+    - shell: bash
+      # The headless browser, for the runs only. The small build: the box forbids the kind of
+      # socket the full Chrome needs. Without it a run still has everything else.
+      run: |
+        export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TOOL_CACHE/forecast-browser"
+        timeout 90 "$RUNNER_TOOL_CACHE/forecast-research/bin/playwright" install --only-shell chromium \
+          > /dev/null || echo "::warning::no headless browser for the research runs"

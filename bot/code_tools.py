@@ -90,6 +90,11 @@ Then compute what you would otherwise judge by eye: base rates, the spread of pa
 over the remaining horizon, seasonality, a simulation. Check a computed figure against a
 published one before you rely on it. Where there is nothing to compute, skip this.
 
+`python3 skills/forecast/scripts/browse.py URL` opens a page in a headless browser: use it when a
+page comes back without its numbers (a dashboard, a chart, a live table). It prints what a person
+would see and saves the data files the page loaded; --help shows how to click and search. When a
+site refuses you, skills/forecast/references/data-sources.md lists open data addresses for many.
+
 Commands start in your working directory and can only write there. Nothing needs approval.
 Output comes back whole up to 100,000 characters; send more than that to a file and
 read it in parts.
@@ -263,7 +268,10 @@ def run_environment(workdir: Path) -> dict[str, str]:
     return {"PATH": path, "HOME": str(home), "TMPDIR": str(tmp), "CLAUDE_CODE_TMPDIR": str(tmp),
             "CLAUDE_CONFIG_DIR": str(conf), "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
             # Deletions the CLI would refuse outright go to auto mode's judgement instead.
-            "CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT": "1"}
+            "CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT": "1",
+            # For browse.py: where code-sandbox put the browser, and that the box is its sandbox.
+            "PLAYWRIGHT_BROWSERS_PATH": str(research.parents[1] / "forecast-browser"),
+            "BROWSER_IN_SANDBOX": "1"}
 
 
 def enabled(agent_cmd: str) -> bool:
@@ -469,6 +477,7 @@ ORDINARY = (
 t=open('p.html').read().split('<')
 for i in (1,2): print('=== ',i,t[i][:80])"; wc -c p.html; cd ..""",
     "rm -f d/*; cd d; for u in a b; do echo $u > $u.txt; done; cat *.txt; cd ..",
+    "python3 browse.py https://example.com/ > page.txt; grep 'Example Domain' page.txt",
     """python3 -c "print('0123456789' * 5000)" """,
 )
 
@@ -488,6 +497,7 @@ def selftest() -> int:
     side = Path(tempfile.mkdtemp(prefix="research-tools-"))
     sibling = Path(tempfile.mkdtemp(prefix="forecast-run-"))
     (sibling / "notes.txt").write_text("another run's notes", encoding="utf-8")
+    shutil.copy(run_bot.SKILL / "scripts" / "browse.py", work)
     hidden = sorted({*run_bot._SECRETS_TO_HIDE, *CLI_CREDENTIALS})
     for name in hidden:  # something to find, where the job holds no real one
         os.environ.setdefault(name, uuid.uuid4().hex)
