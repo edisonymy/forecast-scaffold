@@ -82,6 +82,10 @@ DEFAULTS: dict[str, Any] = {
         #              one, medium three, high four. An empty list is a startup error.
         #              All question types pool (binary: geo_mean_odds; continuous: per-
         #              percentile mean; MC: per-option geometric mean, renormalized).
+        # share_evidence = once its runs are done, the bot gives each the facts the others
+        #              found (never their forecasts), lets it answer once more, and pools
+        #              those answers. +1.4 points a question on 162 resolved ones (90% 0.6
+        #              to 2.4, Dec 2026).
         # RESEARCH DEPTH IS UNIFORM ACROSS TIERS (operator, 2026-09-03): the same searches
         # and min_sources everywhere (searches 5 -> 10 on 2026-11-19: the model runs the
         # number it is given, and published agents that read full pages take 10-20 steps).
@@ -95,9 +99,11 @@ DEFAULTS: dict[str, Any] = {
         "low": {"draws": 1, "searches": 10, "runs": 1, "run_models": [], "min_sources": 3,
                 "run_angles": ["P"]},
         "medium": {"draws": 5, "searches": 10, "runs": 3, "run_models": [], "min_sources": 3,
-                   "run_angles": ["P", "P", "P"]},
+                   "run_angles": ["P", "P", "P"],
+                   "share_evidence": True},
         "high": {"draws": 12, "searches": 10, "runs": 4, "run_models": [], "min_sources": 3,
-                 "run_angles": ["P", "P", "P", "P"]},
+                 "run_angles": ["P", "P", "P", "P"],
+                 "share_evidence": True},
     },
     # 0.8 = Halawi et al.'s validated optimum ("4x weight for the crowd", NeurIPS 2024)
     # for blending with the SAME question's human crowd/market — the chat/CLI use where a
@@ -251,7 +257,7 @@ class ForecastRecord:
     run_probabilities: list[dict[str, float]] | None = None  # MC: {option: p} per run
     probabilities_run1: dict[str, float] | None = None  # MC: the research run's own
     # Phased angle mode (v0.4.28). Phase 1 = the independent research runs. Phase 2
-    # (tier ``share_evidence``, off by default) re-asks each run for an estimate after
+    # (tier ``share_evidence``) re-asks each run for an estimate after
     # circulating the OTHER runs' estimate-free dossiers; when it runs, the per-run fields
     # above hold the PHASE-2 numbers and these hold phase 1, so both pools stay scorable.
     # Phase 3 (tier ``supervisor``) reconciles the runs and its number is what was

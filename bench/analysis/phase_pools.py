@@ -9,8 +9,8 @@ THE THREE ARMS, all on the same question, at the same time, from the same resear
   * ``pool_phase1``  the pool of the N independent research runs (arm: PHASE 1)
   * ``pool_phase2``  the pool of the SECOND round, taken after each run saw the others'
                      estimate-free dossiers — shared evidence, independent judgment
-                     (arm: PHASE 2; present only where the tier had ``share_evidence`` on,
-                     which is OFF in production: this arm accumulates only under experiment)
+                     (arm: PHASE 2; present only where the tier had ``share_evidence`` on:
+                     live since 2026-12-27, off before that)
   * ``supervisor``   one reconciler that saw every dossier and every estimate WITH its
                      reasoning, classified the disagreements FACTUAL vs JUDGMENT, settled
                      the factual ones (with searches when the runs disagreed enough to buy
@@ -468,7 +468,7 @@ def main(argv: list[str] | None = None) -> int:
             ))
     if not phase2_means or not phase2_n:
         print("    no phase-2 rows have resolved yet "
-              "(share_evidence is off in production by operator decision)")
+              "(share_evidence is live since 2026-12-27)")
     print("  supervisor:")
     n_supervisor = binary_out.get("supervisor_n", 0) + continuous_out.get("supervisor_n", 0)
     for label, out in (("binary", binary_out), ("continuous", continuous_out)):

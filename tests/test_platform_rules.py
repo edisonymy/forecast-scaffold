@@ -65,7 +65,7 @@ class Recorder(MetaculusClient):
 def send(question: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]:
     """The request body the bot would post for these accepted runs."""
     qtype = question["type"]
-    state = types.SimpleNamespace(
+    state = types.SimpleNamespace(first=None, 
         question=question, used_angles=["A", "B", "C"][:len(runs)], aggregation_note=None,
         pooled_so_far=lambda: len(runs), pool_phase1=None, spread_phase1=None,
         pooled_cdf=None,

@@ -106,7 +106,8 @@ default at medium+ tier, not an upgrade**: spawn the tier's `runs` as parallel s
 doing its OWN Step 2 research and Step 3 reasoning from the operationalized question — its own
 searches, its own reference class, its own probability — never seeing each other's evidence or
 numbers — and pool. Research and reasoning both happen independently k times; that is where the
-disagreement worth pooling comes from. Where k research passes are unaffordable, the fallback is
+disagreement worth pooling comes from. Then give each the facts the others found, never their
+numbers, let it answer once more, and pool those second answers. Where k research passes are unaffordable, the fallback is
 one research pass written up as an estimate-free dossier and k reasoning-only subagents under
 lenses. After pooling, the default final step is one more subagent as a **reconciler** — it
 sees every run's evidence and number, classifies the disagreements factual vs judgment, settles

@@ -465,9 +465,9 @@ class TestNoPhaseMachinery:
         assert [DEFAULTS["tiers"][t]["runs"] for t in ("low", "medium", "high")] == [1, 3, 4]
 
     def test_defaults_carry_no_phase_keys(self) -> None:
-        """The shared-evidence and supervisor switches are gone from every tier."""
+        """The supervisor switches are gone from every tier."""
         for tier in ("low", "medium", "high"):
-            for key in ("share_evidence", "supervisor", "supervisor_search_spread",
+            for key in ("supervisor", "supervisor_search_spread",
                         "supervisor_search_spread_iqr"):
                 assert key not in DEFAULTS["tiers"][tier]
 

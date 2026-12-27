@@ -73,15 +73,15 @@ winner reported it as a failure, and the general literature documents confidentl
 pulling correct ones into agreement. If the runs already agree closely, skip the searches and
 let the reconciler work from what it has — there is no factual dispute to settle.
 
-**Optional (experimental): circulate evidence, never numbers.** Between the runs and the
-reconciler you may add one round where each run is re-asked with the *other* runs' dossiers —
-their facts, with no probability, no lean and no reasoning attached — and pool those second
-estimates instead. Sharing facts is nearly free; seeing another forecaster's estimate is the
-correlation that kills an ensemble. **This is off by default in the harness and should stay an
-experiment until measured**, because the failure mode is invisible from the inside: showing a
-group each other's views reliably shrinks its disagreement *without* improving its accuracy
-(Lorenz et al. 2011, PNAS). If you run it, record both pools and both spreads, and treat a
-collapse in spread with no accuracy gain as evidence against the round, not for it.
+**Circulate evidence, never numbers.** Once the runs are done, continue each one with the *other*
+runs' facts — sourced and dated, with no probability, no lean and no reasoning attached — ask for
+its final answer, and pool those second answers. Tell it the conclusions were left out on purpose
+and that it should keep its answer if nothing new should move it. On 162 resolved questions this
+beat pooling the first answers by 1.4 points a question (90% 0.6 to 2.4), and the same runs
+re-reading only their own facts gained almost nothing. Never pass on an estimate: showing a group
+each other's views shrinks its disagreement *without* improving its accuracy (Lorenz et al. 2011,
+PNAS). Record both pools. If your surface cannot continue a subagent, give a fresh one the run's
+own facts and draft answer along with the others' facts.
 
 1. **Write the dossier** from your Step 2 research: 5–15 terse evidence bullets each with source
    and date, the status-quo outcome, base rates found (with source **and the class each is

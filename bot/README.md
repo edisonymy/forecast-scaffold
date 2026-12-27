@@ -239,11 +239,19 @@ mean, renormalized. Every pooled record also journals the per-run values (`raw_d
 (`percentiles_run1` / `probabilities_run1`), so pooling stays a measurement:
 `bench/analysis/pooled_vs_single.py` rebuilds both arms at resolution.
 
+**Fact sharing** (`share_evidence`, on for `medium` and `high`): each run also writes a list of
+sourced facts. Once all are done, each session is continued (`claude --resume`) with the facts the
+others found, never their forecasts or reasoning, and answers once more. The second answers are
+pooled as above. On 162 resolved questions this gained 1.4 points a question over pooling the first
+answers (90% 0.6 to 2.4), for about $0.22 more each. A run whose second answer fails keeps its first;
+if none works, the first pool is sent. The step is skipped near the deadline, over budget, or while
+a new question behind this one would close first. A market-blind run is given no facts. Both rounds
+are journaled (`*_phase1`, `pool_phase2`), and `bench/analysis/phase_pools.py` scores them.
+
 Removed in v0.6.0, with the evidence: the reconciler that read every run and issued its own
 number (no measurable gain over the pool on 136 binary and 187 continuous questions —
 `bench/analysis/phase_pools.py`, which still scores the historical rows), the triage call
-(229 of 232 scored questions landed on `medium` anyway), the shared-evidence second round
-(never run in production) and the older shared-dossier path.
+(229 of 232 scored questions landed on `medium` anyway) and the older shared-dossier path.
 
 ## Traces: what each run actually thought
 
