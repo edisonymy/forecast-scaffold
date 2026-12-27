@@ -79,10 +79,15 @@ def raw_results(calls: list[dict[str, Any]]) -> str:
 
     ok, failed = total(""), total("_failed")
     text, empty, miss = total("_text"), total("_empty"), total("_no_match")
+    details = []
+    for key, label in (("sharp", "Sharp"), ("pdf", "PDF"), ("browser", "Chromium")):
+        if total("_" + key) or total("_" + key + "_failed"):
+            details.append(f"{label} {total('_' + key)} OK, {total('_' + key + '_failed')} failed")
     return (f"raw totals across {len(uses)} measured runs: {ok} OK "
             f"({text} text, {empty} empty, {miss} no match, {ok - text - empty - miss} unknown), "
             f"{failed} failed ({total('_http_404')} HTTP 404, {total('_http_other')} other HTTP, "
-            f"{failed - total('_http_404') - total('_http_other')} unclassified)")
+            f"{failed - total('_http_404') - total('_http_other')} unclassified)"
+            + "".join(f" | {detail}" for detail in details))
 
 
 def drift(recent: dict[str, float], baseline: dict[str, float],

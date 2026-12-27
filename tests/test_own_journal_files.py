@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from scripts.check_journal_history import verify
+
 ROOT = Path(__file__).resolve().parents[1]
 needs_bash = pytest.mark.skipif(not shutil.which("bash"), reason="needs bash")
 
@@ -64,3 +66,26 @@ def test_no_journal_file_is_near_githubs_limit():
     big = {p.name: p.stat().st_size // 10**6 for p in (ROOT / "bot" / "journal").glob("*")
            if p.stat().st_size > 60 * 10**6}
     assert not big
+
+
+def test_autopublish_preserves_existing_history(tmp_path):
+    root = tmp_path / "bot/journal"
+    (root / "traces").mkdir(parents=True)
+    git(tmp_path, "init", "-q")
+    trace = root / "traces/old.json"
+    ledger = root / "forecasts.jsonl"
+    ledger.write_bytes(b'{"id":1}\n')
+    trace.write_bytes(b"{}")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-qm", "originals")
+    ledger.write_bytes(b'{"id":1}\n{"id":2}\n')
+    (root / "traces/new.json").write_bytes(b"{}")
+    git(tmp_path, "add", "-A")
+    assert verify(tmp_path)
+    ledger.write_bytes(b'{"id":2}\n')
+    git(tmp_path, "add", "-A")
+    assert not verify(tmp_path)
+    ledger.write_bytes(b'{"id":1}\n')
+    trace.unlink()
+    git(tmp_path, "add", "-A")
+    assert not verify(tmp_path)

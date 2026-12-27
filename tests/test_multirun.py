@@ -467,6 +467,69 @@ class TestFailureRecovery:
         assert agent.final_spent == pytest.approx(0.0)
         assert agent.final_reserved == pytest.approx(1.0)
 
+    def test_in_flight_caps_are_not_available_to_sibling_runs(self):
+        state = run_bot.QuestionRun(QUESTION, argparse.Namespace(),
+                                    {"usd": 1.0, "reserved_usd": 2.0}, None,
+                                    budget=11, hard_cap_openrouter=True)
+        # Deterministic interleaving: slot 1 is still spending its $6 when slot 2 starts.
+        state.call_caps[-1] = 6
+        assert run_bot.metered_cmd(state, "claude") == "claude --max-budget-usd 2"
+        run_bot.fail_closed_metered(state)
+        run_bot.fail_closed_metered(state)
+        assert state.reserved == 2 and state.call_caps == {-1: 6}
+        assert run_bot.metered_cmd(state, "claude") is None
+
+    def test_crashed_box_uses_only_remaining_budget_for_clean_read_only_attempt(
+        self, monkeypatch, tmp_path
+    ):
+        state = run_bot.QuestionRun(QUESTION, argparse.Namespace(provider="openrouter"),
+                                    {"usd": 0.0}, None, budget=8, hard_cap_openrouter=True)
+        calls = []
+
+        def fake(cmd, prompt, system, timeout, provider, **opts):
+            calls.append((shlex.split(cmd), prompt, system, opts.get("workdir")))
+            if len(calls) == 1:
+                raise run_bot.SandboxCrash("agent failed (no usage after sandbox crash)")
+            return fenced(RESEARCH), 0.5, "model"
+
+        monkeypatch.setattr(run_bot, "run_agent", fake)
+        shell = run_bot.code_tools
+        cmd = shell.with_code_tools(run_bot.agent_command(), [], [], tmp_path / "settings.json")
+        payload, _, errors = run_bot.research_run(
+            state, cmd, "original", "base" + shell.PROMPT_SECTION, 30,
+            trace_meta={"stage": "angle_research"}, workdir=tmp_path)
+        assert payload and not errors and len(calls) == 2
+        assert calls[1][1:] == ("original", "base", None)
+        assert "stream-json" in calls[0][0] and "stream-json" not in calls[1][0]
+        assert [float(tokens[tokens.index("--max-budget-usd") + 1])
+                for tokens, *_ in calls] == [6, 2]
+        assert state.reserved == 6 and state.cost == 0.5 and not state.call_caps
+        assert state.trace_calls[0]["usage"]["read_only_fallback"] == 1
+
+    def test_unexpected_error_preserves_the_unknown_charge(self, monkeypatch):
+        state = run_bot.QuestionRun(QUESTION, argparse.Namespace(provider="openrouter"),
+                                    {"usd": 0.0}, None, budget=9, hard_cap_openrouter=True)
+
+        def broken(*args, **kwargs):
+            raise OSError("pipe failed")
+
+        monkeypatch.setattr(run_bot, "run_agent", broken)
+        with pytest.raises(OSError):
+            run_bot.research_run(state, "claude", "q", "system", 30)
+        run_bot.settle_question_spend(state)
+        assert not state.call_caps and state.spent == {"usd": 0.0, "reserved_usd": 6.0}
+
+    def test_parallel_slots_reuse_unused_credit_after_actual_cost_arrives(
+        self, monkeypatch, tmp_path
+    ):
+        agent, record, ok = run(monkeypatch, tmp_path, [fenced(RESEARCH)] * 3,
+                                provider="openrouter", budget=1, parallel_runs=3)
+        assert ok and record and len(agent.calls) == 3
+        caps = [shlex.split(c["cmd"]) for c in agent.calls]
+        assert [float(t[t.index("--max-budget-usd") + 1]) for t in caps] == pytest.approx(
+            [1, 0.95, 0.90])
+        assert agent.final_spent == pytest.approx(0.15) and not agent.final_reserved
+
     def test_openrouter_failure_reserves_one_call_cap_not_the_tick(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:

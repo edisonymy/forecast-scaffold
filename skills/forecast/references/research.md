@@ -1,9 +1,16 @@
 # research.md — hunt the evidence that would change the number
 
 Retrieval quality is the largest single scaffold gain measured; multi-source research is the
-strongest correlate of tournament performance. Use whatever search and fetch tools the host agent
-has — native web search beats bespoke retrieval pipelines. This file is about *how* to hunt, not
-which tool.
+strongest correlate of tournament performance.
+
+Use the host's search to discover sources. In the bot, open URLs with `fetch_raw`.
+It chooses the reader. Try `links=true` to find downloads, `find` to locate a figure
+or `render=true` for a missing script-built table. Use `fetch_raw(url="feeds", find="GDP")`
+to locate a data feed. Adapt example URLs to the question's geography, dates and IDs.
+Use `clicks` for up to three exact public navigation labels and `download` for the
+final data button. When unavailable, use `links=true` or look for a publisher feed.
+On hosts without `fetch_raw`, use the available page reader.
+Verify the actual record and cite its URL. Two reads of one URL count as one source.
 
 ## Hunt for the RIGHT information
 

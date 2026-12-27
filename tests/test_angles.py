@@ -624,7 +624,7 @@ class TestTraces:
             fenced(angle_run(0.30, 1)), fenced(angle_run(0.50, 2)), fenced(angle_run(0.40, 3)),
         ], config=config_parallel())
         assert ok and record is not None  # the forecast is recorded regardless
-        assert "trace not written" in capsys.readouterr().out
+        assert "ops alert: trace not written" in capsys.readouterr().out
 
 
 # ------------------------------------------------- review fixes, 2026-09-03 (two reviewers)

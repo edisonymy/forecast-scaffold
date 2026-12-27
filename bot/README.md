@@ -73,15 +73,118 @@ carries one run in three before it carries all of them. `bench/canary.py` scores
 
 ## Research tools
 
-Each research run has the CLI's WebSearch and WebFetch, plus `fetch_raw` from
-`bot/research_tools.py` (a stdio MCP server, stdlib only). It returns a page's text
-unsummarised — JSON and CSV verbatim, HTML as visible text with tables kept — because
-WebFetch hands every page to a helper model and returns a summary, so exact figures and
-tables never reached the forecaster.
+Use **WebSearch** to find sources and **`fetch_raw`** to open a URL. This one MCP tool
+returns JSON and CSV verbatim and HTML as visible text with tables kept. Use `links=true`
+on a report index to see download URLs, `find` for context around a figure, and the
+returned `offset` to continue a long response. WebFetch is available for summaries.
+
+For machine-readable sources, use `fetch_raw(url="feeds", find="inflation")` to search
+the local directory. Open a listed example such as `fetch_raw(url="feed:sofr")`
+or pass its URL with the desired series, geography and dates. The first line gives
+the actual address to cite. Verify the series, observation period and units. A feed
+can include forecasts, revisions, old observations or only an example record.
+On some failed pages the tool suggests a related example without opening it. Adapt
+the example to the question and check the returned record before using it.
+See the [access panel](../bench/access/README.md) for recent measurements.
+
+The tournament and practice workflows install the optional PDF and Chromium readers.
+The Sharp adapter is inactive unless installed separately. `fetch_raw` chooses an available
+reader automatically.
+
+- A complete PDF of up to 3 MiB goes to `pdftotext -layout`. For larger reports download
+  the file in the shell. Scans without a text layer may need a different source.
+- With Sharp installed, for an empty HTML body, a recognized verification screen, or HTTP 403, 406 or 503, the
+  server tries the [Sharp Search page reader](https://github.com/Belluxx/sharp-search/blob/0bd65502f6e06bb12c970aaa6b9a1a4e610f26a0/src/fetch.py)
+  once. An empty HTML response with status 202 is also eligible. The response labels
+  the Sharp reading and the original HTTP status.
+  Login requests, rate limits and denied addresses do not trigger this fallback.
+- Chromium can fill in short script-built pages. If the page has text but the table
+  is missing, use `render=true`. For navigation, pass up to three exact public
+  control labels as `clicks`. Use `download` for one final data button. Each call
+  opens a fresh context. Keep the whole sequence in one call. The browser only
+  permits GET, HEAD and OPTIONS requests through the box proxy. Forms requiring
+  POST, sign-ins, CAPTCHAs and multi-window flows may be unavailable.
+
+The GitHub Actions runner gives each research run a temporary working directory.
+The reader can save a requested CSV, TSV, JSON, JSONL, XML, TXT, XLSX or PDF there
+under a generated name, up to 20 MiB. The result header includes the path. Pass
+it to Python in that run. Use the source URL for citations. Do not execute downloads.
+The run directory is removed during cleanup. Other runs cannot rely on its files.
+
+```python
+# MCP tool call
+fetch_raw(url="https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23",
+          download="Download CPI ANNUAL RATE 00: ALL ITEMS 2015=100 as csv")
+```
+
+In the shell, pass the saved path as the first argument to a script such as this.
+This example averages the last twelve reported annual rates in the ONS file.
+
+```python
+import csv, re, statistics, sys
+
+with open(sys.argv[1], encoding="utf-8-sig", newline="") as stream:
+    rows = list(csv.reader(stream))
+assert any("D7G7" in row for row in rows)
+monthly = [(r[0], float(r[1])) for r in rows if len(r) > 1
+           and re.fullmatch(r"[0-9]{4} [A-Z]{3}", r[0]) and r[1].strip()]
+assert len(monthly) >= 12
+print(monthly[-1], statistics.mean(v for _, v in monthly[-12:]))
+```
+
+To repeat a public export over multiple series, one shell command can run a
+Python script using the skill's browser launcher. This example uses one browser
+and verifies that the two downloaded files identify the requested series.
+Keep processing inside the run. Use the ordinary reader or publisher feeds if
+the browser is unavailable. The shell still uses the sandbox network proxy.
+
+```python
+import csv, re
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from skills.forecast.scripts.browse import launch
+
+with sync_playwright() as pw:
+    browser = launch(pw)
+    try:
+        page = browser.new_page(service_workers="block", accept_downloads=True)
+        page.route("**/*", lambda r: r.continue_() if r.request.method == "GET" else r.abort())
+        for series in ("d7g7", "d7bt"):
+            page.goto("https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/"
+                      + series + "/mm23", wait_until="domcontentloaded", timeout=20000)
+            with page.expect_download(timeout=12000) as export:
+                page.get_by_role("link", name=re.compile("Download .* as csv$", re.I)).first.click()
+            path = Path(series + ".csv")
+            export.value.save_as(path)
+            with path.open(encoding="utf-8-sig", newline="") as stream:
+                assert any(series.upper() in row for row in csv.reader(stream))
+    finally:
+        browser.close()
+```
+
+If a control is missing, later clicks stop and the response says which action
+failed. Look for an ordinary link or a publisher feed. Optional reader failures
+leave ordinary text available. A failed source is never counted as a different
+source's success. If code tools are unavailable, open a direct CSV URL with
+`fetch_raw` and use `find` or `offset` to read the data.
+
+`scripts/install_sharp.sh` verifies the upstream module and Python wheels by hash and
+installs them in the research venv. The worker runs in a fresh process for each page.
+It uses the box proxy for DNS and IP checks and checks the run's domain rules before
+every request. It has no hosted MCP key, model login, personal browser profile or
+JavaScript helper for Sharp. The pinned Sharp module starts a Safari-style session
+and can retry a sparse or refused response using link-preview user agents. To measure
+coverage without the preview requests, use the benchmark's `--no-preview-agents`.
+The shared production setting was not changed by the measurement. Outside the box
+the original standard-library reader works on its own.
 
 The server refuses anything that is not a public http(s) address, re-checks every redirect,
 and takes its domain deny-list as a launch argument: the sites a blind run may not WebFetch
-it may not fetch raw either. Each call is counted in the trace (`usage.fetch_raw`).
+it may not fetch raw either. Each call counts once in `usage.fetch_raw` or
+`usage.fetch_raw_failed`. Directory lookups count separately as `feed_lookups`.
+The counters `fetch_raw_sharp`, `fetch_raw_browser`, `fetch_raw_pdf` and their
+`_failed` variants record the last optional reader attempted per call.
+`python bench/depth.py` totals them.
 
 ### The shell (`--code-tools`)
 
@@ -155,11 +258,12 @@ estimate (the run's OWN number, type-shaped) / reasoning / sources
 validation_errors_first_attempt (only when a repair retry happened)
 ```
 
-plus the pool, its spread, and what was finally submitted. Text fields are capped at 6 KB
-and the whole file at ~60 KB — these are committed on every run. Writing happens **after**
-the journal append and is fail-open: a trace that cannot be written prints a warning and
-never costs a forecast. Since `bot.yml` stages `bot/journal/` wholesale, traces are
-committed with the journal and pass through the same leak guard.
+plus the pool, its spread, and what was finally submitted. Reasoning starts at a maximum of
+6,000 characters. If the file needs to shrink to target 60 KB, `trace_text_cap` reports
+the reduced limit. `calculations_omitted` counts calculation entries beyond the first 12.
+A failed trace write raises an ops alert and leaves the journaled forecast intact.
+The two automated publishing jobs check that existing traces and previous ledger entries
+are unchanged. The privacy guard reports model-text redaction counts in the job summary.
 
 ## Workflows
 

@@ -45,3 +45,18 @@ runs:
         python -m venv "$RUNNER_TOOL_CACHE/forecast-research"
         "$RUNNER_TOOL_CACHE/forecast-research/bin/pip" install --quiet --only-binary=:all: \
           --require-hashes -r "$GITHUB_ACTION_PATH/../../../bot/code-requirements.txt"
+    # Optional readers come last. A failed install must leave the shell and raw reads intact.
+    - shell: bash
+      run: |
+        sudo apt-get install -y -qq --no-install-recommends poppler-utils >/dev/null || echo "::warning::PDF reader unavailable"
+    - shell: bash
+      run: |
+        export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TOOL_CACHE/forecast-browser"
+        if ! "$RUNNER_TOOL_CACHE/forecast-research/bin/pip" install --quiet --only-binary=:all: \
+          --require-hashes -r "$GITHUB_ACTION_PATH/../../../bot/browser-requirements.txt"; then
+          echo "::warning::Playwright unavailable. Keeping the other readers."
+          exit 0
+        fi
+        sudo apt-get install -y -qq --no-install-recommends libatomic1 >/dev/null || echo "::warning::libatomic unavailable"
+        timeout 90 "$RUNNER_TOOL_CACHE/forecast-research/bin/playwright" install --only-shell chromium \
+          > /dev/null || echo "::warning::no headless browser for the research runs"

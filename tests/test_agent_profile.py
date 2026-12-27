@@ -42,6 +42,9 @@ def test_with_research_tools_writes_a_config_the_agent_cannot_loosen(tmp_path: P
     config = json.loads(Path(cmd[cmd.index("--mcp-config") + 1]).read_text(encoding="utf-8"))
     args = config["mcpServers"]["research"]["args"]
     assert args[0].endswith("research_tools.py") and Path(args[0]).is_file()
+    assert (tmp_path / "page_reader.py").is_file()
+    assert (tmp_path / "browse.py").is_file()
+    assert (tmp_path / "feeds.tsv").read_bytes() == (run_bot.ROOT / "bot/feeds.tsv").read_bytes()
     assert args[args.index("--deny-domains") + 1] == "metaculus.com,polymarket.com"
     assert args[args.index("--log") + 1] == str(log)
 
@@ -61,11 +64,36 @@ def test_take_tool_calls_counts_by_outcome_and_clears(tmp_path: Path):
     assert run_bot.take_tool_calls(log) == {"fetch_raw": 0}  # cleared
 
 
+def test_second_reader_results_do_not_double_count_pages(tmp_path: Path):
+    log = tmp_path / "tools"
+    log.write_text("\n".join(json.dumps({"tool": "fetch_raw", "ok": ok, "reader": reader})
+                             for ok, reader in [(True, "sharp"), (False, "sharp_failed"),
+                                                (True, "pdf"), (True, "untrusted")]))
+    assert run_bot.take_tool_calls(log) == {
+        "fetch_raw": 3, "fetch_raw_failed": 1, "fetch_raw_sharp": 1,
+        "fetch_raw_sharp_failed": 1, "fetch_raw_pdf": 1,
+    }
+
+
+def test_requested_controls_and_confirmed_files_are_distinct(tmp_path: Path):
+    log = tmp_path / "tools"
+    log.write_text("\n".join(json.dumps({"tool": "fetch_raw", "ok": True, **fields})
+                             for fields in [{"reader": "browser"}, {"render_requested": True},
+                                            {"clicks_requested": True, "download_requested": True},
+                                            {"download_requested": True, "download": "saved"},
+                                            {"download": "saved", "render_requested": "no"}]))
+    assert run_bot.take_tool_calls(log) == {
+        "fetch_raw": 5, "fetch_raw_browser": 1, "fetch_raw_render_requested": 1,
+        "fetch_raw_clicks_requested": 1, "fetch_raw_download_requested": 2, "fetch_raw_saved": 1,
+    }
+
+
 def test_blind_runs_carry_the_forecasting_sites_into_the_tool_deny_list():
     import re
     domains = re.findall(r"domain:([^)]+)", run_bot.ALWAYS_DISALLOWED + ","
                          + run_bot.BLIND_DISALLOWED)
-    assert {"metaculus.com", "polymarket.com", "manifold.markets", "kalshi.com"} <= set(domains)
+    assert {"metaculus.com", "polymarket.com", "manifold.markets", "kalshi.com",
+            "predictit.org"} <= set(domains)
     assert re.findall(r"domain:([^)]+)", run_bot.ALWAYS_DISALLOWED) == []
 
 

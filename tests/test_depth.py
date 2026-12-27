@@ -31,6 +31,13 @@ def test_raw_results_distinguish_unknown_old_successes_and_failures():
     assert "3 failed (1 HTTP 404, 1 other HTTP, 1 unclassified)" in report
 
 
+def test_reader_counts_explain_raw_totals_without_adding_extra_requests():
+    report = raw_results([{"usage": {"fetch_raw": 3, "fetch_raw_failed": 1,
+                                     "fetch_raw_sharp": 2, "fetch_raw_sharp_failed": 1,
+                                     "fetch_raw_pdf": 1}}])
+    assert "3 OK" in report and "Sharp 2 OK, 1 failed" in report and "PDF 1 OK" in report
+
+
 def test_drift_flags_both_directions_and_ignores_missing_measures():
     baseline = {"seconds": 300.0, "sources": 9.0, "turns": 18.0}
     assert drift({"seconds": 290.0, "sources": 8.0}, baseline, 1.5) == {}
