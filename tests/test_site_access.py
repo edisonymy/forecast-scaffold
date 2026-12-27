@@ -44,6 +44,17 @@ def test_marker_checks_distinguish_tiny_feeds_and_false_successes():
     assert not access.matches("json", "value", '{"value":false}')
 
 
+def test_page_markers_require_the_record_or_a_loaded_market_list():
+    patterns = {name: marker for name, kind, marker, *_ in access.cases() if kind == "page"}
+    glossary = "Show glossary\nEligibility criteria\nStudy Record\nTypeError: Failed to fetch"
+    assert access.assess("page", patterns["clinical"], glossary) == "unconfirmed"
+    study = "ClinicalTrials.gov ID NCT07842107\nParticipation Criteria\nInclusion Criteria:"
+    assert access.assess("page", patterns["clinical"], study) == "match"
+    sidebar = "Home\nMarkets failed to load. Try again in a moment.\nClosing soon\n53%"
+    assert access.assess("page", patterns["market"], sidebar) == "unconfirmed"
+    assert access.assess("page", patterns["market"], "Markets\nQuestion\n53%") == "match"
+
+
 def test_broken_probe_cannot_cancel_its_neighbors(monkeypatch):
     a, b = list(access.cases())[:2]
 
