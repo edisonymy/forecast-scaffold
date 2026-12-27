@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import gzip
 import json
 import subprocess
 import sys
@@ -199,6 +200,57 @@ class TestFetchRaw:
         with pytest.raises(rt.ToolError, match="not text"):
             rt.fetch_raw("https://e.org/f", net=fake.net())
 
+    @pytest.mark.parametrize(("path", "delimiter"), [
+        ("rates.csv", ","), ("rates.tsv", "\t"), ("generator?format=csv&uri=/rates", ","),
+    ])
+    def test_generic_mime_with_real_table(self, path, delimiter):
+        body = 'date,value\r\n"2026 NOV",3.6\r\n'.replace(",", delimiter)
+        url = "https://e.org/" + path
+        net = FakeNet({url.split("?")[0]: ok(body.encode("utf-8-sig"),
+                                             "application/octet-stream")}).net()
+        assert rt.fetch_raw(url, net=net).endswith(body)
+        assert "2026 NOV" in rt.fetch_raw(url, net=net, find="NOV")
+
+    @pytest.mark.parametrize("body", [
+        b"PK\x03\x04\x00,x\na,b", b"no,data\nhtml", b"x,y\na,b\x00", b"a,b\nc,\xff",
+        b"<html>login,here\na,b", b"a,b\nc,d,e", b"data", b"'a',b\n\"unfinished,b",
+    ])
+    def test_generic_download_does_not_turn_binary_or_error_into_csv(self, body):
+        url = "https://e.org/file.csv"
+        with pytest.raises(rt.ToolError, match="not text"):
+            rt.fetch_raw(url, net=FakeNet({url: ok(body, "application/octet-stream")}).net())
+
+    def test_compressed_feeds_are_bounded(self, monkeypatch):
+        monkeypatch.setattr(rt, "MAX_BYTES", 512)
+        url = "https://e.org/feed"
+
+        def read(payload):
+            return rt.fetch_raw(url, net=FakeNet({url: ok(payload, "application/rss+xml")}).net())
+
+        news = b"<rss><channel><item><title>News</title></item></channel></rss>"
+        assert read(gzip.compress(news)).endswith(news.decode())
+        for data in (gzip.compress(news)[:-4], gzip.compress(b"x"*513),
+                     gzip.compress(news) + b"trailing", b"\x1f\x8b\x08invalid"):
+            with pytest.raises(rt.ToolError, match="gzip"):
+                read(data)
+
+    def test_reddit_thread_requires_discussion_text(self):
+        url = "https://www.reddit.com/r/example/comments/fixture/title/"
+        msg = "Your user agent has been identified as a social crawler. Submit a bug report."
+        for reply in [ok(msg), (403, {"content-type": "text/html"}, b"unavailable")]:
+            net = FakeNet({url: reply}).net(sharp=lambda *_: pytest.fail("no preview for refusal"))
+            with pytest.raises(rt.ToolError, match="No discussion text"):
+                rt.fetch_raw(url, net=net)
+        assert rt._blocked(msg)
+        assert not rt._blocked("A discussion of interest rates and loan terms.")
+
+    def test_preview_block_is_not_evidence(self):
+        url = "https://e.org/source"
+        msg = "Your user agent has been identified as a social crawler."
+        net = FakeNet({url: (403, {}, b"")}).net(sharp=lambda *_: (url, msg))
+        with pytest.raises(rt.ToolError, match="HTTP 403"):
+            rt.fetch_raw(url, net=net)
+
     def test_http_error_is_tool_error(self) -> None:
         fake = FakeNet({"https://e.org/x": (404, {"content-type": "text/plain"}, b"nope")})
         with pytest.raises(rt.ToolError, match="HTTP 404"):
@@ -283,6 +335,7 @@ class TestAddressAndUrlChecks:
         assert len(sent) == 1
 
     def test_public_urls_still_work(self) -> None:
+        assert rt.check_url("\thttps://e.org/a?q=x\\y\n", ())[3] == "/a?q=x%5Cy"
         for url in ("https://8.8.8.8/", "https://[2606:4700:4700::1111]/",
                     "https://e.org:8443/path%20here?q=%25", "https://bücher.example/"):
             assert rt.check_url(url, ())[0] == "https"
