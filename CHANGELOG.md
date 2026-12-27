@@ -21,7 +21,7 @@ and mirror `.claude-plugin/plugin.json`.
   breakeven rate). An old or unknown name opens nothing and lists the feeds
   that match, every feed result says what it holds, and a cut-off series says where its newest end
   starts. Kalshi's web pages refuse automated readers, so two feeds now read its open data.
-- `fetch_raw` can list download links, continue long results and open 133 tested public
+- `fetch_raw` can list download links, continue long results and open 135 tested public
   feeds. In the research sandbox, it can read PDFs, retry empty and blocked pages with
   Sharp Search, navigate public controls and download files with Chromium. An optional
   reader failure leaves ordinary reads available. Reader outcomes appear in

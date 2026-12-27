@@ -41,8 +41,11 @@ def matches(kind, pattern, text):
     """Markers are maintained with the panel. Never execute expressions from a response."""
     if kind == "json":
         try:
-            node = json.loads(text.lstrip("\ufeff"))
-            for key in pattern.split("."):
+            node, keys = json.loads(text.lstrip("\ufeff")), pattern.split(".")
+            for i, key in enumerate(keys):
+                if key == "*" and isinstance(node, list):  # any row, as rows can differ in type
+                    rest = ".".join(keys[i + 1:])
+                    return any(matches(kind, rest, json.dumps(row)) for row in node)
                 if key == "*":
                     return isinstance(node, dict) and any(
                         v is not None and v != "" for v in node.values())

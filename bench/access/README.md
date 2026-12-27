@@ -2,8 +2,9 @@
 
 ## Current public registry
 
-Use the [205 active checks](cases.tsv) for public, read-only research without an
-account. The [cleaned panel](public-2026-12-27.csv) covers 143 hosts. Its 181 unchanged
+Use the [active checks](cases.tsv) for public, read-only research without an account.
+Some were added after the panel below was measured. That
+[cleaned panel](public-2026-12-27.csv) of 205 covers 143 hosts. Its 181 unchanged
 URLs, ten replacements and fourteen additions are documented separately from the
 original panel. The [change log](changes-2026-12-27.tsv) lists all nine removals and
 ten replacements. The old results remain available.
@@ -16,8 +17,8 @@ ten replacements. The old results remain available.
 
 This run disabled Sharp's two extra link-preview identities. It retained the first
 Sharp request and the browser. Eight additional matches came from Sharp, five
-from Chromium and two from PDF extraction. Among the 133 curated feed shortcuts,
-131 matched. The NOAA CO2 series and the Europe PMC hospital paper timed out.
+from Chromium and two from PDF extraction. Among the 133 feed shortcuts at
+that time, 131 matched. The NOAA CO2 series and the Europe PMC hospital paper timed out.
 Both returned records in the earlier panel. A valid RSS channel without items
 and an empty active storm list were classified separately. Neither counts as an
 article or a named storm. Performance and source availability vary by network.
@@ -69,10 +70,10 @@ forecasts, general web coverage, or the percentage of sources accessible in prod
 ## What to use
 
 Use WebSearch to discover sources. Open pages, files and feeds with the single
-`fetch_raw` tool. Search the [133 tested shortcuts](../../bot/feeds.tsv) with
+`fetch_raw` tool. Search the [tested shortcuts](../../bot/feeds.tsv) with
 `fetch_raw(url="feeds", find="forecasting")`. Open a shortcut directly or adjust
 its example URL. When a named source fails, record which source you actually used.
-The first directory contained 117 shortcuts. The current directory includes 16 more,
+The first directory contained 117 shortcuts. Later ones were
 each checked against a specific record or value.
 
 | Research question | Examples to open | What to check |
@@ -81,7 +82,7 @@ each checked against a specific record or value.
 | Can I read the paper? | `feed:abstracts`, `feed:full-forecast`, `feed:arxiv`, `feed:arxiv-id` | The first returns abstracts. The second returned article body XML. arXiv feeds contain metadata and links. The [DeepAR PDF](https://arxiv.org/pdf/1704.04110) also yielded text. |
 | Can I reproduce the estimate? | `feed:m4`, `feed:doi`, `feed:zenodo`, `feed:osf` | Check the version and license. These provide metadata or links. No full dataset download was counted as verified. |
 | Was a paper corrected or retracted? | `feed:retractions`, `feed:citations` | Check the original DOI, the notice and its date. The sample contains recent notices and cannot clear an arbitrary paper. |
-| What moved in the economy? | `feed:sofr`, `feed:fedfunds`, `feed:debt`, `feed:inflation`, `feed:oilprice`, `feed:imf` | Check release dates, revisions, seasonal adjustment and whether a value is a projection. |
+| What moved in the economy? | `feed:sofr`, `feed:fedfunds`, `feed:debt`, `feed:inflation-euro`, `feed:oilprice`, `feed:imf` | Check release dates, revisions, seasonal adjustment and whether a value is a projection. |
 | Is there a current event signal? | `feed:quake`, `feed:gdacs`, `feed:metar`, `feed:swpc`, `feed:launch` | Use the observation or event time. An empty alert feed can reflect no qualifying events. |
 | What if the dashboard is blocked? | `feed:trials`, `feed:bills`, `feed:arena`, `feed:steam`, `feed:kalshi`, `feed:bluesky` | Replace sample IDs, match the exact record and follow the question's source rules. Blind runs still filter denied hosts. |
 

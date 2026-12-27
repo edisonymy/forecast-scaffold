@@ -24,6 +24,9 @@ def test_cases_are_unique_and_cover_every_catalog_entry():
 def test_marker_checks_distinguish_tiny_feeds_and_false_successes():
     assert access.matches("json", "bitcoin.usd", '{"bitcoin":{"usd":0}}')
     assert not access.matches("json", "value.*", '{"value":{}}')
+    assert access.matches("json", "*.p", '[{"type":"many"},{"p":0.4}]')
+    assert not access.matches("json", "*.p", '[{"type":"many"},{"p":null}]')
+    assert not access.matches("json", "*.p", "[]")
     assert not access.matches("json", "events.0.title", '{"events":[]}')
     assert not access.matches("json", "events.0.title", '{"error":"not found"}')
     assert not access.matches("xml", "<item", "<rss><title>Channel</title></rss>")

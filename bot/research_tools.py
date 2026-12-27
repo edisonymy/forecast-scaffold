@@ -569,7 +569,9 @@ def _blocked(text: str) -> bool:
     if len(text) < 4000 and "has been identified as a social crawler" in text.casefold():
         return True
     return len(text) < 4000 and bool(re.search(
-        r"(?im)^(?:just a moment\.{2,}|verify (?:that )?you are human|robot check|"
+        r"(?im)^[#* \t]*(?:just a moment\.{2,}|vercel security checkpoint|"
+        r"(?:we.re )?verifying (?:that )?your browser[.…]*|"
+        r"verify (?:that )?you are human|robot check|"
         r"enable javascript and cookies to continue|you.ve been blocked by network security\.?|"
         r"checking your browser (?:before accessing .*|- recaptcha)|access denied|"
         r"attention required!?\s*\|\s*cloudflare|pardon our interruption|"
@@ -577,7 +579,7 @@ def _blocked(text: str) -> bool:
         r"checking if (?:the site connection is secure|you are human)[.…]*|"
         r"please enable javascript and (?:disable (?:any )?ad blocker|cookies to continue)[.!]?|"
         r"click the button below to continue shopping|"
-        r"enter the characters you see below)\s*$", text))
+        r"enter the characters you see below)[*\s]*$", text))
 
 
 def feeds(deny: tuple[str, ...] = ()) -> dict[str, tuple[str, str]]:
