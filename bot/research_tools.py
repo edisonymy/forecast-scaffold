@@ -597,6 +597,16 @@ _RELATED = {
 }
 
 
+# Old names that misled. They still open the same data, and the result says what it is.
+_FORMER = {
+    "inflation": "inflation-euro", "eurocpi": "inflation-germany", "cpi": "inflation-uk",
+    "bls": "cpi-us", "brazil": "inflation-brazil", "japan": "inflation-japan",
+    "inflation-us": "breakeven-us", "eu": "unemployment-germany", "fred": "unemployment-us",
+    "prices": "gold", "election": "commons-votes", "gas": "gasoline-us",
+    "gas-us": "natural-gas-us",
+}
+
+
 def _feed_hint(url: str, deny: tuple[str, ...]) -> str:
     """Offer an example the agent can adapt. Never silently substitute a different source."""
     parsed = urlsplit(url)
@@ -677,11 +687,15 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
     if url == "feeds":
         metrics["reader"] = "catalog"
         lines = [f"feed:{k}\t{label}\t{address}" for k, (label, address) in feeds(deny).items()]
-        text = "\n".join(line for line in lines if str(find).casefold() in line.casefold())
+        term = str(find).casefold()
+        text = "\n".join(line for line in lines if term in line.casefold()
+                         or line.startswith(f"feed:{_FORMER.get(term)}\t"))
         return _excerpt("Feed directory (local). Open a feed:name or edit its example URL",
                         text or "No matching feeds", "", offset, limit, metrics)
+    feed_note = ""
     if url.startswith("feed:"):
-        entry = feeds(deny).get(url[5:])
+        name = _FORMER.get(url[5:], url[5:])
+        entry = feeds(deny).get(name)
         if not entry:
             asked = url[5:].casefold()
             near = [f"feed:{k} ({label})" for k, (label, _) in feeds(deny).items()
@@ -690,7 +704,7 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
                             + (f"Did you mean {', '.join(near)}? " if near else "")
                             + "Use url='feeds' for the directory.")
         metrics["reader"] = "feed"
-        url = entry[1]
+        feed_note, url = f" | feed:{name}, {entry[0]}", entry[1]
     try:
         resp = safe_get(url, deny, net)
     except ToolError as exc:
@@ -810,7 +824,7 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
             text = html_to_text(decode(resp.body, resp.charset), resp.url)
     if resp.clipped and not recovered:
         source += " (download stopped at 3 MB)"
-    return _excerpt(source, text, find, offset, limit, metrics)
+    return _excerpt(source + feed_note, text, find, offset, limit, metrics)
 
 
 TOOLS: dict[str, Callable[..., str]] = {"fetch_raw": fetch_raw}

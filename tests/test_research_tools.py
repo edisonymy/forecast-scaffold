@@ -425,14 +425,26 @@ def test_feed_directory_works_offline_and_filters_denied_hosts():
 def test_unknown_feed_names_the_close_ones_and_no_denied_ones():
     fake = FakeNet({})
     with pytest.raises(rt.ToolError, match=r"feed:inflation-uk \(ONS"):
-        rt.fetch_raw("feed:inflation", net=fake.net())
+        rt.fetch_raw("feed:inflatio", net=fake.net())
     with pytest.raises(rt.ToolError) as denied:
-        rt.fetch_raw("feed:inflation", net=fake.net(), deny=("ons.gov.uk",))
+        rt.fetch_raw("feed:inflatio", net=fake.net(), deny=("ons.gov.uk",))
     assert "inflation-uk" not in str(denied.value) and "inflation-euro" in str(denied.value)
 
 
-def test_related_feed_names_exist():
-    assert set(rt._RELATED.values()) <= set(rt.feeds())
+def test_related_and_former_feed_names_lead_to_real_feeds():
+    names = set(rt.feeds())
+    assert set(rt._RELATED.values()) <= names and set(rt._FORMER.values()) <= names
+    assert not set(rt._FORMER) & names  # a name never means two things
+
+
+def test_former_feed_name_opens_the_same_data_and_says_what_it_is():
+    label, url = rt.feeds()["breakeven-us"]
+    fake = FakeNet({url.split("?")[0]: ok("observation_date,T5YIE", "text/csv")})
+    first = rt.fetch_raw("feed:inflation-us", net=fake.net()).splitlines()[0]
+    assert first.startswith(url) and f"feed:breakeven-us, {label}" in first
+    assert "feed:inflation-germany" in rt.fetch_raw("feeds", find="EuroCPI", net=fake.net())
+    with pytest.raises(rt.ToolError, match="unavailable feed"):
+        rt.fetch_raw("feed:inflation-us", net=fake.net(), deny=("stlouisfed.org",))
 
 
 def test_named_feed_returns_citable_url_and_checks_redirects():
