@@ -106,13 +106,18 @@ environment. `fetch_raw` chooses a reader automatically.
   POST, sign-ins, CAPTCHAs and multi-window flows may be unavailable.
 
 The GitHub Actions runner gives each research run a temporary working directory.
-The reader can save a requested CSV, TSV, JSON, JSONL, XML, TXT, XLSX or PDF there
-under a generated name, up to 20 MiB. The result header includes the path. Pass
-it to Python in that run. Use the source URL for citations. Do not execute downloads.
+The reader can save a requested CSV, TSV, JSON, JSONL, XML, TXT, XLSX, ZIP or PDF
+there under a generated name, up to 64 MiB per file. Use `save=true` alone for
+a direct URL or feed. It streams the complete response through the sandbox proxy
+and returns a path for Python. Use `download` for a button on an interactive page.
+The ordinary text reader still caps downloads at 3 MiB. Check the date, format and
+units of the data. Treat archives as untrusted, inspect member sizes and names
+before reading individual entries, and never execute downloaded files.
 The run directory is removed during cleanup. Other runs cannot rely on its files.
 
 ```python
 # MCP tool call
+fetch_raw(url="feed:claims-us", save=True)
 fetch_raw(url="https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23",
           download="Download CPI ANNUAL RATE 00: ALL ITEMS 2015=100 as csv")
 ```

@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -22,25 +23,13 @@ def save_data(download, deny):
 
     rt.check_url(download.url.removeprefix("blob:"), deny)
     suffix = Path(download.suggested_filename).suffix.lower()
-    if suffix not in {".csv", ".tsv", ".json", ".jsonl", ".xml", ".txt", ".xlsx", ".pdf"}:
-        raise ValueError("unsupported data file")
     file = download.path()
-    if not file or not 0 < file.stat().st_size <= 20 * 1024 * 1024:
+    if not file or not 0 < file.stat().st_size <= rt.FILE_LIMIT:
         raise ValueError("empty or oversized download")
-    data = file.read_bytes()
-    head = data[:1024].lstrip().lower()
-    if head.startswith((b"<!doctype html", b"<html", b"mz", b"\x7felf")):
-        raise ValueError("unexpected file type")
-    if suffix == ".pdf" and not data.startswith(b"%PDF-"):
-        raise ValueError("invalid PDF")
-    if suffix == ".xlsx" and not data.startswith(b"PK\x03\x04"):
-        raise ValueError("invalid spreadsheet")
-    if suffix not in (".pdf", ".xlsx") and b"\x00" in head:
-        raise ValueError("not a text download")
-    with tempfile.NamedTemporaryFile(prefix="data-", suffix=suffix, dir=os.environ["TMPDIR"],
-                                     delete=False) as out:
-        out.write(data)
-    return f"saved {len(data)} bytes to {out.name}"
+    with rt.data_file(suffix) as out, file.open("rb") as source:
+        shutil.copyfileobj(source, out, length=65536)
+        size = out.tell()
+    return f"saved {size} bytes to {out.name}"
 
 
 def rendered(url, deny, links, clicks, download):

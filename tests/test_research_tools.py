@@ -445,8 +445,30 @@ class TestAddressAndUrlChecks:
             rt.check_url("https://x.polymarket.com/markets", deny)
 
 
+def test_save_is_sandbox_only_and_exclusive():
+    fake = FakeNet({})
+    for options in ({}, {"find": "x"}, {"render": True}, {"links": True}, {"offset": 1},
+                    {"clicks": ["control"]}, {"download": "Export"}):
+        with pytest.raises(rt.ToolError, match="save"):
+            rt.fetch_raw("feed:claims-us", net=fake.net(), save=True, **options)
+    assert not fake.sent
+
+
+def test_mirrors_are_related_suggestions_only():
+    source = rt.feeds()["climate"][1]
+    assert "feed:climate-mirror" in rt._feed_hint(source, ())
+    assert not rt._feed_hint(source, ("datahub.io",))
+    assert not rt._feed_hint("https://gml.noaa.gov/unrelated", ())
+    for feed in ("gdacs", "earth"):
+        assert "feed:disasters" in rt._feed_hint(rt.feeds()[feed][1], ())
+
+
 def test_feed_directory_works_offline_and_filters_denied_hosts():
     fake = FakeNet({})
+    full = rt.fetch_raw("feeds", net=fake.net())
+    assert "[truncated:" not in full
+    assert all(f"feed:{k}\t" in full for k in rt.feeds())
+    assert "[truncated:" in rt.fetch_raw("feeds", max_chars=500, net=fake.net())
     result = rt.fetch_raw("feeds", find="overnight", net=fake.net())
     assert "feed:sofr" in result and "feed:unemployment-us" not in result
     deny = ("newyorkfed.org",)
@@ -784,7 +806,8 @@ def test_initialize_with_malformed_params_still_answers() -> None:
 def test_inside_the_box_the_proxy_looks_names_up_and_the_deny_list_still_holds(monkeypatch):
     seen = {}
 
-    def exchange(conn, target, headers):
+    def exchange(conn, target, headers, sink=None):
+        assert sink is None
         seen.update(host=(conn.host, conn.port), target=target, headers=headers,
                     tunnel=getattr(conn, "_tunnel_host", None))
         return 200, {"content-type": "text/plain"}, b"hello"

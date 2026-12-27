@@ -215,7 +215,9 @@ open a feed by name (e.g. url="feed:sofr") or adapt its URL. Cite the returned s
 It tries available readers automatically. For a missing chart or script-built table on an
 otherwise readable page, retry once with render=true. For public controls, pass up to
 three exact labels in clicks, and optionally a final download label to save the data in
-the run's temporary directory. If unavailable, check the plain text, links and suggested
+the run's temporary directory. For a direct data URL or feed, use save=true alone
+to stream up to 64 MiB for Python in the sandbox. Never execute downloaded files.
+If unavailable, check the plain text, links and suggested
 feeds. Verify the exact record and cite the source you actually used. Check the
 title, date and contents before citing a page. A verification screen is not evidence.
 Keep WebFetch as a fallback if the reader fails. Do not fetch a successful page twice

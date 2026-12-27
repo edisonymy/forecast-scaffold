@@ -9,6 +9,16 @@ URLs, ten replacements and fourteen additions are documented separately from the
 original panel. The [change log](changes-2026-12-27.tsv) lists all nine removals and
 ten replacements. The old results remain available.
 
+The later expansion keeps those measurements fixed. The Daily moved from a
+404 at `tdy-eng.atom` to Statistics Canada's [All subjects feed](https://www150.statcan.gc.ca/n1/rss/dai-quo/0-eng.atom).
+For a release, check the period as well as the publication date. In particular,
+the UK unemployment CSV labels a three-month window by its middle month.
+`feed:gdp-uk` gives quarterly growth and `feed:gdp-us` annualizes it.
+The IFRC event list and DataHub CO₂ mirror are separate sources. A working
+alternative never counts as a pass for the original URL.
+The Canadian Atom feed worked in the hosted reader but returned HTTP 403
+on a local network. Direct saves require a successful plain response.
+
 | Public tests | URLs | Plain matches | Unified matches | Valid empty feeds |
 |---|---:|---:|---:|---:|
 | Pages and PDFs | 60 | 19 | 32 | 0 |

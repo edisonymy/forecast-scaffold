@@ -31,6 +31,10 @@ def test_marker_checks_distinguish_tiny_feeds_and_false_successes():
     assert not access.matches("json", "events.0.title", '{"error":"not found"}')
     assert not access.matches("xml", "<item", "<rss><title>Channel</title></rss>")
     assert access.matches("xml", "<entry", "<feed><entry><title>News</title></entry></feed>")
+    atom = ('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title type="xhtml">'
+            '<div xmlns="http://www.w3.org/1999/xhtml">{}</div></title></entry></feed>')
+    assert access.matches("xml", "<entry", atom.format("Energy <span>statistics</span>"))
+    assert not access.matches("xml", "<entry", atom.format(" <span/> "))
     assert access.assess("page", "Shop", "Shop\nRobot Check") == "check"
     assert access.assess("json", "activeStorms.0.name", '{"activeStorms":[]}') == "empty_feed"
     assert access.assess("json", "activeStorms.0.name", '{"error":"bad"}') == "unconfirmed"

@@ -34,6 +34,7 @@ import tempfile
 import time
 import zlib
 from collections.abc import Callable
+from functools import partial
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -42,6 +43,9 @@ from urllib.parse import parse_qsl, quote, unquote, urldefrag, urljoin, urlsplit
 DEFAULT_UA = "Mozilla/5.0 (compatible; research-fetch/1.0)"
 TIMEOUT, MAX_BYTES, MAX_REDIRECTS, HARD_CAP = 15.0, 3 * 1024 * 1024, 5, 60_000
 TOTAL_TIMEOUT = 40.0  # whole response: TIMEOUT alone lets a host drip one byte at a time
+FILE_LIMIT = 64 << 20  # explicit sandbox downloads only, never an MCP text response
+DATA_MAGIC = {".pdf": b"%PDF-", ".xlsx": b"PK\x03\x04", ".zip": b"PK\x03\x04"}
+DATA_TYPES = {".csv", ".tsv", ".json", ".jsonl", ".xml", ".txt", *DATA_MAGIC}
 WINDOW, MAX_MATCHES = 400, 8
 PROTOCOL_FALLBACK = "2024-11-05"
 TEXT_TYPES = {"application/json", "application/xml", "application/javascript",
@@ -84,11 +88,26 @@ def _send(scheme: str, ip: str, port: int, host: str, target: str,
 
 
 def _exchange(conn: http.client.HTTPConnection, target: str,
-              headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
+              headers: dict[str, str], sink=None) -> tuple[int, dict[str, str], bytes]:
     deadline = time.monotonic() + TOTAL_TIMEOUT
     try:
         conn.request("GET", target, headers=headers)
         resp = conn.getresponse()
+        if sink is not None and resp.status == 200:
+            length = resp.length
+            if length is not None and length > FILE_LIMIT:
+                raise ToolError("download exceeds 64 MiB")
+            if resp.getheader("Content-Encoding", "identity").lower() != "identity":
+                raise ToolError("encoded download, use an uncompressed file URL")
+            while chunk := resp.read1(65536):
+                if sink.tell() + len(chunk) > FILE_LIMIT:
+                    raise ToolError("download exceeds 64 MiB")
+                if time.monotonic() > deadline:
+                    raise TimeoutError("download took too long")
+                sink.write(chunk)
+            if length is not None and sink.tell() != length:
+                raise ToolError("incomplete download")
+            return resp.status, {k.lower(): v for k, v in resp.getheaders()}, b""
         body = bytearray()
         while len(body) <= MAX_BYTES and (chunk := resp.read1(65536)):
             body += chunk
@@ -100,7 +119,7 @@ def _exchange(conn: http.client.HTTPConnection, target: str,
 
 
 def _send_by_proxy(scheme: str, ip: str, port: int, host: str, target: str,
-                   headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
+                   headers: dict[str, str], *, sink=None) -> tuple[int, dict[str, str], bytes]:
     """_send from inside the box (bot/box/box.mjs), which has no network or DNS of its own: the
     box's proxy looks the name up, and refuses this machine's and private addresses."""
     proxy = urlsplit(os.environ["HTTPS_PROXY"])
@@ -116,7 +135,7 @@ def _send_by_proxy(scheme: str, ip: str, port: int, host: str, target: str,
         conn = http.client.HTTPConnection(*at, timeout=TIMEOUT)
         target = f"http://{name}:{port}{target}"
         headers = {**headers, "Proxy-Authorization": f"Basic {login}"}
-    return _exchange(conn, target, headers)
+    return _exchange(conn, target, headers, sink)
 
 
 class Rendered(NamedTuple):
@@ -611,6 +630,8 @@ _RELATED = {
     "semanticscholar.org": "openalex", "dataverse.harvard.edu": "harvard-dois",
     "openaire.eu": "zenodo", "weather.gov": "nws", "api.openalex.org": "crossref",
     "api.crossref.org": "openalex", "api.datacite.org": "zenodo",
+    "gdacs.org": "disasters", "eonet.gsfc.nasa.gov": "disasters",
+    "gml.noaa.gov": "climate-mirror", "statcan.gc.ca": "canada",
 }
 
 
@@ -656,6 +677,8 @@ def _feed_hint(url: str, deny: tuple[str, ...]) -> str:
         name = "nflnews"
     if host == "steamdb.info" and parsed.path == "/charts/":
         name = "steam-ranks"
+    if name == "climate-mirror" and not parsed.path.endswith("/co2_mm_mlo.csv"):
+        return ""
     if name:
         with contextlib.suppress(OSError, ValueError, ToolError):
             entry = feeds(deny).get(name)
@@ -701,11 +724,62 @@ def _excerpt(source: str, text: str, find: str, offset: int, limit: int,
     return f"{source} | full text {len(text)} chars\n{part}"
 
 
-def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
+@contextlib.contextmanager
+def data_file(suffix: str):
+    """Keep only complete, bounded data under a generated name inside this run."""
+    if suffix not in DATA_TYPES and suffix != ".data":
+        raise ToolError("unsupported data file")
+    path = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix="data-", suffix=suffix, dir=os.environ["TMPDIR"],
+                                         delete=False) as out:
+            path = Path(out.name)
+            yield out
+            if not 0 < out.tell() <= FILE_LIMIT:
+                raise ToolError("empty or oversized download")
+            out.seek(0)
+            start = out.read(4096)
+            head = start.removeprefix(b"\xef\xbb\xbf").lstrip().lower()
+            if (head.startswith((b"<!doctype html", b"<html", b"mz", b"\x7felf", b"#!"))
+                    or (suffix in DATA_MAGIC and not start.startswith(DATA_MAGIC[suffix]))
+                    or (suffix not in DATA_MAGIC and b"\x00" in start)):
+                raise ToolError("unexpected file type")
+    except BaseException:
+        if path:
+            path.unlink(missing_ok=True)
+        raise
+
+
+def _save_file(url: str, deny: tuple[str, ...], net: Net) -> str:
+    if net.send is not _send_by_proxy or not os.environ.get("SANDBOX_RUNTIME"):
+        raise ToolError("save requires the research sandbox")
+    parts = urlsplit(url)
+    path = Path(parts.path)
+    # Repository APIs often put the filename one level up (e.g. data.zip/content).
+    suffix = (path.parent if path.name == "content" else path).suffix.lower()
+    if suffix not in DATA_TYPES:
+        fmt = dict(parse_qsl(parts.query, max_num_fields=100)).get("format", "").lower()
+        suffix = "." + fmt if fmt in ("csv", "tsv", "json", "xml") else ".data"
+    with data_file(suffix) as out:
+        stream = net._replace(send=partial(_send_by_proxy, sink=out))
+        resp = safe_get(url, deny, stream)
+        if resp.status != 200:
+            raise ToolError(f"{resp.url} | HTTP {resp.status} | no file saved")
+        if (resp.ctype in ("text/html", "application/xhtml+xml", "application/javascript",
+                           "text/javascript", "application/x-javascript")
+                or suffix == ".data" and (not resp.ctype or not is_text_type(resp.ctype, b""))):
+            raise ToolError("expected a direct data file URL")
+        size = out.tell()
+    return f"{resp.url} | HTTP 200 | saved {size} bytes to {out.name}"
+
+
+def fetch_raw(url: str, find: str = "", max_chars: int | None = None, offset: int = 0,
               links: bool = False, render: bool = False, clicks: list[str] | None = None,
-              download: str = "", *,
+              download: str = "", save: bool = False, *,
               deny: tuple[str, ...] = (), net: Net = DEFAULT_NET,
               _metrics: dict[str, str] | None = None) -> str:
+    if max_chars is None:
+        max_chars = HARD_CAP if url == "feeds" else 20000
     limit = max(1, min(int(max_chars), HARD_CAP))
     if type(offset) is not int or offset < 0 or not isinstance(links, bool):
         raise ToolError("offset must be a nonnegative integer and links must be boolean")
@@ -719,6 +793,8 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
         raise ToolError("use up to three click labels and one download label (1-150 chars each)")
     actions = bool(clicks or download)
     render = render or actions
+    if type(save) is not bool or save and (render or find or offset or links or url == "feeds"):
+        raise ToolError("use save=true alone with a direct file URL or feed")
     if actions and (url == "feeds" or offset):
         raise ToolError("use clicks and download on a source URL without offset")
     metrics = _metrics if _metrics is not None else {}
@@ -739,6 +815,10 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
                             "Use url='feeds' for the directory.")
         metrics["reader"] = "feed"
         feed_note, url = f" | feed:{name}, {entry[0]}", entry[1]
+    if save:
+        result = _save_file(url, deny, net)
+        metrics["download"] = "saved"
+        return result + feed_note
     try:
         resp = safe_get(url, deny, net)
     except ToolError as exc:
@@ -883,7 +963,9 @@ TOOL_DEFS: list[dict[str, Any]] = [
          "clicks": {"type": "array", "items": {"type": "string"}, "maxItems": 3,
                     "description": "exact public navigation labels, in order (implies render)"},
          "download": {"type": "string", "description": "exact final button label to save a "
-                      "data file up to 20 MiB in the run's temporary directory"},
+                      "data file up to 64 MiB in the run's temporary directory"},
+         "save": {"type": "boolean", "description": "sandbox only, stream a direct data URL "
+                  "or feed to a file up to 64 MiB for Python. Use alone. Never execute files."},
          "links": {"type": "boolean", "description": "list HTML links and their labels"},
          "offset": {"type": "integer", "minimum": 0,
                     "description": "continue a truncated result at this character; with "
@@ -891,7 +973,8 @@ TOOL_DEFS: list[dict[str, Any]] = [
          "find": {"type": "string",
                   "description": "case-insensitive substring; return only ~800-char windows "
                                  "around up to 8 matches"},
-         "max_chars": {"type": "integer", "description": "default 20000, max 60000"}}}},
+         "max_chars": {"type": "integer", "description": "default 20000, directory and "
+                       "maximum 60000"}}}},
 ]
 ALLOWED_ARGS = {d["name"]: set(d["inputSchema"]["properties"]) for d in TOOL_DEFS}
 
@@ -909,7 +992,7 @@ def _log(server: Server, name: str, args: dict[str, Any], ok: bool, chars: int,
     event: dict[str, Any] = {"tool": name, "ok": ok, "chars": chars, **metrics}
     # Record intent apart from automatic fallback. Never log button labels or filenames.
     for action in ("render", "clicks", "download"):
-        if args.get(action):
+        if args.get(action) or (action == "download" and args.get("save")):
             event[f"{action}_requested"] = True
     try:
         event["host"] = urlsplit(str(args.get("url", ""))).hostname or ""
