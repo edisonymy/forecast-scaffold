@@ -1481,7 +1481,9 @@ def collect_open_posts(
                 if origins is not None:
                     for post in exc.posts:
                         origins.setdefault(post["id"], set()).add(slug)
-            benign = slug not in partial and bool(re.search(r"-> HTTP (400|404):", str(exc)))
+            # MiniBench is permanent, never a pre-entered slug waiting to be created.
+            benign = (slug.lower() != "minibench" and slug not in partial
+                      and bool(re.search(r"-> HTTP (400|404):", str(exc))))
             # A 4xx other than 429 (dead token, bad slug) will not heal in ten seconds.
             permanent = bool(re.search(r"-> HTTP 4(?!29)\d\d:", str(exc)))
             can_retry = deadline is None or deadline - time.monotonic() > OPEN_POSTS_RETRY_DELAY_S
@@ -1686,6 +1688,12 @@ def _active_slugs(projects: list[dict[str, Any]], now: datetime) -> list[str]:
             continue
         end = (_parse_iso_z(project.get("forecasting_end_date"))
                or _parse_iso_z(project.get("close_date")))
+        # A season can launch with its start copied into the end field. Check for open
+        # posts for at most one season while that placeholder lasts.
+        if start is not None and end == start and SEASONAL_TOURNAMENT_RE.search(
+            str(project.get("name") or "")
+        ):
+            end = start + timedelta(days=120)
         if end is None or end <= now:
             continue
         active.append((start or datetime.min.replace(tzinfo=UTC), str(slug)))
@@ -3092,7 +3100,7 @@ def main(argv: list[str] | None = None) -> int:
             # side) must fall back to the configured --tournament list unchanged, never
             # block the run.
             try:
-                projects = client.tournaments()
+                projects = [p for p in client.tournaments() if isinstance(p, dict)]
             except Exception as exc:  # noqa: BLE001 - discovery must never block a run
                 print(f"tournament discovery unavailable ({exc}) — using configured list only")
                 projects = []

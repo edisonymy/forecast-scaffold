@@ -113,6 +113,23 @@ def sync_files(tmp_path, monkeypatch):
     return posts, calls, record, run, overlay
 
 
+def test_cli_fails_only_when_every_fetch_failed(sync_files, monkeypatch, tmp_path):
+    posts, _, record, _, overlay = sync_files
+    monkeypatch.setattr(sys, "argv", ["sync", "--journal", str(tmp_path / "forecasts"),
+                                     "--overlay", str(overlay), "--sleep", "0"])
+    record(1, 11)
+    record(1, 12)
+    record(2, 21)
+    assert sr.main() != 0
+    posts[1] = [_question(11), _question(12)]
+    assert sr.main() == 0
+    assert sr.main() == 0  # one unchanged post and one failure
+    posts[2] = [_question(21)]
+    assert sr.main() == 0
+    monkeypatch.setenv("GITHUB_RUN_NUMBER", "3")
+    assert sr.main() == 0  # nothing due
+
+
 def test_recheck_final_posts_once_per_cycle_grouped_and_idempotent(sync_files, monkeypatch):
     posts, calls, record, run, overlay = sync_files
     for pid in range(1, sr.RECHECK_BUCKETS + 1):

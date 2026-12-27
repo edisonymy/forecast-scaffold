@@ -72,7 +72,7 @@ Operator's rule (stated tonight): the leak guard may cost the public journal a r
 prediction. Predictions were never at risk — Metaculus submission and Manifold bets happen
 in the run step, the guard runs in the commit step afterwards — but a block turned the run
 red and dropped EVERY row of the run from the public journal until someone backfilled from
-the artifact. Now (both workflows, commit step `id: commit`):
+the artifact. Now (the Manifold workflow, commit step `id: commit`):
 
 1. snapshot `bot/journal` to `$RUNNER_TEMP/journal-snapshot` BEFORE the guard touches it;
 2. `--redact-model-output` (reasoning, reference_class, change-my-mind items; in traces
@@ -83,9 +83,13 @@ the artifact. Now (both workflows, commit step `id: commit`):
    output, exit 0 -> re-stage;
 4. strict scan (must be clean) -> commit -> push.
 
-A `withheld-journal-<run>` / `withheld-manifold-journal-<run>` artifact (90 days) carries
-the pre-guard snapshot whenever step 3 fired. Backfill from it after narrowing the
-deny-list. The guard still fails closed (exit 2, run red) when it cannot evaluate the
+A `withheld-manifold-journal-<run>` artifact (90 days) carries the pre-guard snapshot
+whenever step 3 fired. Backfill from it after narrowing the deny-list.
+
+The tournament bot keeps no such snapshot [2026-12-27]: an artifact of a public repository
+is public too. `scripts/own_journal_files.sh` runs steps 2 to 4 first, and only files that
+passed are committed or uploaded. A withheld forecast's id, question and numbers are in the
+run's log, and its id is in the ops alert issue. The guard still fails closed (exit 2, run red) when it cannot evaluate the
 pattern or cannot edit a file safely (e.g. a blocked line inside a MODIFIED trace).
 
 **Narrowing the deny-list** — the secret cannot be read back from GitHub, so it needs the

@@ -515,6 +515,53 @@ def redact_staged_model_output(pattern: str, patch: str, *, root: Path) -> int |
     return redacted_fields
 
 
+def report_unpublished() -> None:
+    """A failed scan withholds every new forecast, staged or not."""
+    patch = subprocess.check_output(
+        ["git", "diff", "--unified=0", "HEAD", "--", "bot/journal/forecasts.jsonl",
+         "bot/journal/backtests.jsonl"], encoding="utf-8", errors="replace"
+    )
+    for line in _iter_patch_additions(patch):
+        report_withheld(line.text, numbers=True)
+
+
+def report_withheld(line: str, *, numbers: bool = False) -> None:
+    """Keep the bot's generated identifiers, never the text that blocked publication."""
+    try:
+        row = json.loads(line)
+    except ValueError:
+        row = None
+    if not isinstance(row, dict):
+        _withheld_alert("forecast", None)
+        return
+    source = row.get("source")
+    qid = source.get("question_id") if isinstance(source, dict) else None
+    label = f" (question {qid})" if str(qid).isdecimal() else ""
+    _withheld_alert("forecast", row.get("id"), label)
+    if numbers:
+        # The log is then the only evidence of what was submitted.
+        values = [row.get("probability")]
+        if isinstance(probs := row.get("probabilities"), list):
+            values.extend(probs)
+        if isinstance(pcts := row.get("percentiles"), dict):
+            values.extend(pcts.values())
+        stamp = str(row.get("forecast_at", ""))[:19]
+        if not re.fullmatch(r"[0-9T:-]{19}", stamp):
+            stamp = ""
+        print("forecast", stamp, [round(x, 4) for x in values if isinstance(x, int | float)])
+
+
+def _withheld_alert(kind: str, record_id: object, label: str = "") -> None:
+    # ForecastRecord generates these locally. Never echo a malformed id into an issue.
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-f]{8}", str(record_id)):
+        record_id = "(unknown id)"
+    message = f"Journal withheld {kind} {record_id}{label}."
+    print(f"::warning::{message}")
+    if path := os.environ.get("OPS_ALERTS_FILE") or os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(message + "\n")
+
+
 def quarantine_staged_additions(
     pattern: str, patch: str, *, root: Path
 ) -> tuple[int, int]:
@@ -523,8 +570,7 @@ def quarantine_staged_additions(
     Removes each blocked jsonl line and each blocked wholly-new trace file from the working
     tree so that the clean remainder can be re-staged and published. The forecast itself was
     submitted long before this step runs; the deny-list must only ever cost the public
-    journal a row, never the run. Callers snapshot the journal to the run artifact BEFORE
-    calling this, so a withheld row is never lost. Returns (lines removed, files removed).
+    journal a row, never the run. Returns (lines removed, files removed).
     Raises GuardError rather than corrupt a file it cannot safely edit (a blocked line
     inside a modified trace, a working file that no longer matches the staged diff).
     """
@@ -571,6 +617,12 @@ def quarantine_staged_additions(
         rewritten = newline.join(kept) + (newline if trailing_newline and kept else "")
         prepared.append((target, rewritten))
 
+    for relative, removals in line_removals.items():
+        if Path(relative).name in ("forecasts.jsonl", "backtests.jsonl"):
+            for line in removals.values():
+                report_withheld(line, numbers=True)
+    for path in file_removals:
+        _withheld_alert("trace for forecast", Path(path).stem)
     for target, rewritten in prepared:
         if rewritten is None:
             target.unlink()
@@ -597,7 +649,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help=(
             "withhold still-blocked added lines / new trace files from the working tree "
-            "(snapshot the journal to an artifact first) instead of failing; exit 0"
+            "instead of failing; exit 0"
         ),
     )
     return parser
@@ -636,12 +688,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             print(
                 f"quarantined {lines} added line(s) and {files} new trace file(s); "
-                "withheld from publication, kept in the run artifact — re-stage and run "
-                "the guard again"
+                "withheld from publication — re-stage and run the guard again"
             )
             print(
                 f"::warning::journal leak guard withheld {lines} line(s) and {files} "
-                "trace file(s) from the public journal (see the run artifact)"
+                "trace file(s) from the public journal"
             )
             output = os.environ.get("GITHUB_OUTPUT")
             if output:
