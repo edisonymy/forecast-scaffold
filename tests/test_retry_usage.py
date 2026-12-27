@@ -77,6 +77,13 @@ def test_tools_independent_of_envelope_and_unreadable_log(monkeypatch, tmp_path)
     assert call["ok"] and call["usage"] == {"web_search": 0} and parity == [call["usage"]]
 
 
+def test_missing_repair_count_is_not_a_complete_total(monkeypatch, tmp_path):
+    call, _ = run_slot(monkeypatch, tmp_path / "log", [
+        (BAD, {"web_search": 5}), (GOOD, {"output": 7})])
+    assert call["usage"]["web_search"] == 5
+    assert run_bot.research_digest({"sources": ["a"]}, [call])["n_searches"] is None
+
+
 def test_explicit_zero_searches_survives_without_a_server_tool_block():
     summary = run_bot._usage_summary
     assert summary({})["web_search"] is None
