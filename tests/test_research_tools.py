@@ -459,14 +459,29 @@ def test_related_and_former_feed_names_lead_to_real_feeds():
     assert not set(rt._FORMER) & names  # a name never means two things
 
 
-def test_former_feed_name_opens_the_same_data_and_says_what_it_is():
-    label, url = rt.feeds()["breakeven-us"]
-    fake = FakeNet({url.split("?")[0]: ok("observation_date,T5YIE", "text/csv")})
-    first = rt.fetch_raw("feed:inflation-us", net=fake.net()).splitlines()[0]
-    assert first.startswith(url) and f"feed:breakeven-us, {label}" in first
+@pytest.mark.parametrize(("asked", "renamed", "others"), [
+    ("inflation-us", "breakeven-us", ["cpi-us"]),
+    ("inflation", "inflation-euro", ["inflation-uk", "inflation-germany", "cpi-us"]),
+    ("UK-inflation-latest", "", ["inflation-uk"]),
+    ("unemployment", "", ["unemployment-germany", "unemployment-us"]),
+])
+def test_unclear_feed_name_lists_choices_and_opens_nothing(asked, renamed, others):
+    fake = FakeNet({})
+    with pytest.raises(rt.ToolError, match="Unknown or unavailable feed") as caught:
+        rt.fetch_raw(f"feed:{asked}", net=fake.net())
+    text = str(caught.value)
+    assert (f"now feed:{renamed} (" in text) if renamed else ("is now" not in text)
+    assert all(f"feed:{name} (" in text for name in others) and not fake.sent
     assert "feed:inflation-germany" in rt.fetch_raw("feeds", find="EuroCPI", net=fake.net())
-    with pytest.raises(rt.ToolError, match="unavailable feed"):
-        rt.fetch_raw("feed:inflation-us", net=fake.net(), deny=("stlouisfed.org",))
+
+
+def test_a_cut_series_points_to_its_newest_end():
+    text = "\n".join(f"{year},{year}" for year in range(1000, 2027))
+    out = rt._excerpt("s", text, "", 0, 100, {})
+    end = int(re.search(r"jump to the end with offset=(\d+)", out)[1])
+    tail = rt._excerpt("s", text, "", end, 100, {})
+    assert tail.endswith("2026,2026") and "truncated" not in tail
+    assert "jump" not in rt._excerpt("s", text[:150], "", 0, 100, {})
 
 
 def test_named_feed_returns_citable_url_and_checks_redirects():
