@@ -449,8 +449,19 @@ def _windows(text: str, needle: str, offset: int = 0, limit: int = HARD_CAP) -> 
         head = (f"[find {needle!r}: {hits} match(es), showing {before + 1} to "
                 f"{before + count}{more}]")
         out = "\n".join([head] + [f"\n[@{a}] {text[a:b]}" for a, b in spans])
-        if len(out) <= limit or count == 1:
+        if len(out) <= limit:
             return out, hits
+        if count == 1:
+            # Trim the context before ever clipping the match we say we showed.
+            first, last = later[0]
+            width = last - first
+            needed = len(f"{head}\n\n[@{first}] ") + width
+            if limit < needed:
+                raise ToolError(f"Match at offset={first}. Retry this URL alone with "
+                                f"max_chars of at least {needed}.")
+            context = limit - needed
+            start = max(0, first - context // 2)
+            return f"{head}\n\n[@{start}] {text[start:start + width + context]}", hits
         count -= 1
 
 

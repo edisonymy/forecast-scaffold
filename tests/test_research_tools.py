@@ -126,6 +126,16 @@ class TestFind:
         assert hits == 6 and len(out) <= 2000 and "showing 1 to 2" in out
         assert "hit02" in rt._windows(many, "hit", int(re.search(r"offset=(\d+)", out)[1]), 2000)[0]
 
+    def test_tiny_window_keeps_the_match_before_advancing(self) -> None:
+        page = "λ" * 1000 + "Founded in 1694." + "x" * 1000 + "From 1694."
+        out = rt._excerpt("page", page, "1694", 0, 350, {})
+        assert len(out.partition("\n")[2]) <= 350 and "Founded in 1694." in out
+        offset = int(re.search(r"offset=(\d+)", out)[1])
+        assert offset == page.rindex("1694")
+        assert "From 1694." in rt._excerpt("page", page, "1694", offset, 350, {})
+        with pytest.raises(rt.ToolError, match="max_chars"):
+            rt._excerpt("page", page, "1694", 0, 3, {})
+
 
 class TestMenusComeLast:
     def test_a_short_read_starts_with_the_page_itself(self) -> None:
