@@ -754,7 +754,9 @@ def _save_file(url: str, deny: tuple[str, ...], net: Net) -> str:
     if net.send is not _send_by_proxy or not os.environ.get("SANDBOX_RUNTIME"):
         raise ToolError("save requires the research sandbox")
     parts = urlsplit(url)
-    suffix = Path(parts.path).suffix.lower()
+    path = Path(parts.path)
+    # Repository APIs often put the filename one level up (e.g. data.zip/content).
+    suffix = (path.parent if path.name == "content" else path).suffix.lower()
     if suffix not in DATA_TYPES:
         fmt = dict(parse_qsl(parts.query, max_num_fields=100)).get("format", "").lower()
         suffix = "." + fmt if fmt in ("csv", "tsv", "json", "xml") else ".data"
@@ -771,11 +773,13 @@ def _save_file(url: str, deny: tuple[str, ...], net: Net) -> str:
     return f"{resp.url} | HTTP 200 | saved {size} bytes to {out.name}"
 
 
-def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
+def fetch_raw(url: str, find: str = "", max_chars: int | None = None, offset: int = 0,
               links: bool = False, render: bool = False, clicks: list[str] | None = None,
               download: str = "", save: bool = False, *,
               deny: tuple[str, ...] = (), net: Net = DEFAULT_NET,
               _metrics: dict[str, str] | None = None) -> str:
+    if max_chars is None:
+        max_chars = HARD_CAP if url == "feeds" else 20000
     limit = max(1, min(int(max_chars), HARD_CAP))
     if type(offset) is not int or offset < 0 or not isinstance(links, bool):
         raise ToolError("offset must be a nonnegative integer and links must be boolean")
@@ -969,7 +973,8 @@ TOOL_DEFS: list[dict[str, Any]] = [
          "find": {"type": "string",
                   "description": "case-insensitive substring; return only ~800-char windows "
                                  "around up to 8 matches"},
-         "max_chars": {"type": "integer", "description": "default 20000, max 60000"}}}},
+         "max_chars": {"type": "integer", "description": "default 20000, directory and "
+                       "maximum 60000"}}}},
 ]
 ALLOWED_ARGS = {d["name"]: set(d["inputSchema"]["properties"]) for d in TOOL_DEFS}
 

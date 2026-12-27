@@ -16,6 +16,8 @@ the UK unemployment CSV labels a three-month window by its middle month.
 `feed:gdp-uk` gives quarterly growth and `feed:gdp-us` annualizes it.
 The IFRC event list and DataHub CO₂ mirror are separate sources. A working
 alternative never counts as a pass for the original URL.
+The Canadian Atom feed worked in the hosted reader but returned HTTP 403
+on a local network. Direct saves require a successful plain response.
 
 | Public tests | URLs | Plain matches | Unified matches | Valid empty feeds |
 |---|---:|---:|---:|---:|

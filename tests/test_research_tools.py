@@ -465,6 +465,10 @@ def test_mirrors_are_related_suggestions_only():
 
 def test_feed_directory_works_offline_and_filters_denied_hosts():
     fake = FakeNet({})
+    full = rt.fetch_raw("feeds", net=fake.net())
+    assert "[truncated:" not in full
+    assert all(f"feed:{k}\t" in full for k in rt.feeds())
+    assert "[truncated:" in rt.fetch_raw("feeds", max_chars=500, net=fake.net())
     result = rt.fetch_raw("feeds", find="overnight", net=fake.net())
     assert "feed:sofr" in result and "feed:unemployment-us" not in result
     deny = ("newyorkfed.org",)

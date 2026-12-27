@@ -32,11 +32,13 @@ def test_direct_save_through_proxy(monkeypatch, tmp_path):
                                  else "http://private.invalid/secret.csv")
                 self.end_headers()
                 return
-            body = {"short.csv": b"partial", "wrong.csv": b"<html>check</html>",
+            body = {"content": b"PK\x03\x04sample", "short.csv": b"partial",
+                    "wrong.csv": b"<html>check</html>",
                     "empty.csv": b"", "big.csv": b"", "file.csv": data}.get(route, b"denied")
             self.send_response(403 if route == "403.csv" else 200)
             length = {"short.csv": 100, "big.csv": rt.FILE_LIMIT + 1}.get(route, len(body))
-            self.send_header("Content-Type", "text/csv")
+            ctype = "application/octet-stream" if route == "content" else "text/csv"
+            self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(length))
             self.end_headers()
             self.wfile.write(body)
@@ -54,6 +56,11 @@ def test_direct_save_through_proxy(monkeypatch, tmp_path):
                 assert not ok and "saved " not in error
                 assert not list(tmp_path.glob("data-*"))
             assert "secret.csv" not in seen
+            result, ok = rt.call_tool("fetch_raw", {"url": "http://d.invalid/data.zip/content",
+                                                    "save": True}, config)
+            archive, = tmp_path.glob("data-*.zip")
+            assert ok and str(archive) in result and archive.read_bytes() == b"PK\x03\x04sample"
+            archive.unlink()
             for dest in ("file.csv", "redirect"):
                 result, ok = rt.call_tool("fetch_raw", {"url": "http://d.invalid/" + dest,
                                                         "save": True}, config)
