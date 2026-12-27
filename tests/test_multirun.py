@@ -727,6 +727,47 @@ class TestNonBinaryPooling:
     def numeric(cls, *values: float, **extra: Any) -> dict[str, Any]:
         return {"percentiles": cls.pcts(*values), "reasoning": "x", "sources": [], **extra}
 
+    # Payrolls resolve in jobs, one step per thousand; the live runs of 2026-10-12 and
+    # 2026-11-14 had sessions answer 60 and 83 where the others said 62,000 and 88,000.
+    JOBS_Q = {**QUESTION, "type": "discrete", "inbound_outcome_count": 200,
+              "open_lower_bound": True, "open_upper_bound": True,
+              "scaling": {"range_min": -29500.0, "range_max": 170500.0, "zero_point": None}}
+
+    def test_an_answer_in_thousands_is_sent_back_once(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: Any
+    ) -> None:
+        agent, record, ok = run(monkeypatch, tmp_path, [
+            fenced(self.numeric(11, 45, 83, 118, 147)),
+            fenced(self.numeric(11000, 45000, 83000, 118000, 147000)),
+            fenced(self.numeric(12000, 50000, 88000, 120000, 152000)),
+            fenced(self.numeric(8000, 45000, 82000, 115000, 145000)),
+        ], question=self.JOBS_Q)
+        assert ok and record is not None
+        assert len(agent.calls) == 4  # one run asked again, no other
+        assert "a median of 83000 would also fit" in agent.calls[1]["prompt"]
+        assert "medians 8.3e+04/8.8e+04/8.2e+04" in capsys.readouterr().out
+
+    def test_the_same_numbers_a_second_time_are_kept(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: Any
+    ) -> None:
+        agent, record, ok = run(monkeypatch, tmp_path, [
+            fenced(self.numeric(11, 45, 83, 118, 147)),
+            fenced(self.numeric(11, 45, 83, 118, 147)),
+            fenced(self.numeric(12000, 50000, 88000, 120000, 152000)),
+            fenced(self.numeric(8000, 45000, 82000, 115000, 145000)),
+        ], question=self.JOBS_Q)
+        assert ok and record is not None and len(agent.calls) == 4
+        assert "medians 83/8.8e+04/8.2e+04" in capsys.readouterr().out
+
+    @pytest.mark.parametrize(("scaling", "values"), [
+        ({"range_min": -29500.0, "range_max": 170500.0}, (11000, 45000, 83000, 118000, 147000)),
+        ({"range_min": -0.5, "range_max": 9.5}, (3.9, 3.95, 4, 4.05, 4.1)),  # sure of one outcome
+        ({"range_min": 0.0, "range_max": 1e6, "zero_point": -10.0}, (11, 45, 83, 118, 147)),
+    ])
+    def test_a_narrow_or_ordinary_answer_is_not_questioned(self, scaling, values) -> None:
+        question = {**self.JOBS_Q, "scaling": scaling}
+        assert run_bot.unit_slip(self.numeric(*values), question) is None
+
     def test_three_numeric_runs_pool_by_quantile_mean(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
