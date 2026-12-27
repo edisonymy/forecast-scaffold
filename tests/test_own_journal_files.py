@@ -31,7 +31,8 @@ def test_only_this_jobs_files_are_kept(tmp_path: Path, backtest: bool):
     git(repo, "init", "-q")
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "published")
-    blocked = '{"id":"2027-01-25-abcd1234","source":{"question_id":91},"probability":0.37,"url":"blocked"}\n'
+    blocked = ('{"id":"2027-01-25-abcd1234","source":{"question_id":91},"probability":0.37,'
+               '"forecast_at":"2027-01-25T10:00:00+00:00","url":"blocked"}\n')
     (journal / "forecasts.jsonl").write_text("{}\n{}\n" + blocked, encoding="utf-8")
     (journal / "traces" / "a new one.json").write_text("{}", encoding="utf-8")
     (journal / "traces" / "gone.json").unlink()
@@ -47,7 +48,7 @@ def test_only_this_jobs_files_are_kept(tmp_path: Path, backtest: bool):
     assert done.returncode == 0, done.stderr
     for text in (done.stdout, alerts.read_text(encoding="utf-8")):
         assert "2027-01-25-abcd1234" in text and "91" in text and "blocked" not in text
-    assert "forecast numbers [0.37]" in done.stdout
+    assert "forecast 2027-01-25T10:00:00 [0.37]" in done.stdout
     git(repo, "commit", "-qm", "not pushed")
     (journal / "forecasts.jsonl").write_text(blocked, encoding="utf-8")
     dest = tmp_path / "kept" / "bot" / "journal"
