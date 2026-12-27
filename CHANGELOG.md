@@ -15,6 +15,10 @@ and mirror `.claude-plugin/plugin.json`.
 
 ### Research access and records
 
+- Metaculus journal entries now count measured search requests across all sessions in
+  `research.n_searches`, with `null` for incomplete records. Earlier entries counted the
+  lead forecaster’s citations. Those stay in `sources`. Additional citations from the other
+  forecasters appear in `other_run_sources` when present.
 - Page text now starts with the page itself. Menus and footers follow at the end, with nothing
   dropped. `find` says which matches it shows and reaches the later ones with `offset`. Feeds whose
   names misled are renamed by subject and country (`inflation` was the euro area, `inflation-us` a

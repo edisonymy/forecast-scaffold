@@ -2351,6 +2351,8 @@ def research_run(
             if len(attempts) != 1 or not usage:
                 entry["attempts"] = len(attempts)
                 entry["usage_envelopes"] = sum(map(bool, attempts))
+                if not all(_counter(a.get("web_search")) for a in attempts):
+                    entry["search_count_incomplete"] = True
             # The per-run tool log already spans both attempts, even if the CLI
             # returned no usage. Read it exactly once, independently of the CLI.
             try:
@@ -3035,6 +3037,26 @@ def build_submitted_cdf(
     return submitted_cdf, cdf_scaling, p_below_lower, p_above_upper
 
 
+def research_digest(
+    payload: dict[str, Any], calls: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Keep the spokesperson's citations separate from those of the other forecasters.
+
+    The trace holds per-run attribution. Continued sessions already report incremental
+    usage here. A missing request count is unknown, even when we have a list of sources.
+    """
+    sources = [str(s)[:300] for s in payload.get("sources") or [] if str(s).strip()]
+    others = {s.strip() for c in calls if c.get("ok") and c.get("phase") == 1
+              for s in c.get("sources", []) if s.strip()} - {s.strip() for s in sources}
+    if not sources and not others:
+        return None
+    counts = [c.get("usage", {}).get("web_search") for c in calls]
+    known = (bool(counts) and all(_counter(n) for n in counts)
+             and not any(c.get("search_count_incomplete") for c in calls))
+    return {"sources": sources, "n_searches": sum(counts) if known else None,
+            **({"other_run_sources": sorted(others)} if others else {})}
+
+
 def build_record(
     state: QuestionRun, post: dict[str, Any], payload: dict[str, Any],
     crowd: float | None, tier: str, model: str, raw_probability: float | None,
@@ -3135,11 +3157,7 @@ def build_record(
         if crowd is not None else None,
         reasoning=str(payload.get("reasoning", ""))[:4000],
         what_would_change_my_mind=[str(x) for x in payload.get("what_would_change_my_mind", [])],
-        research=(
-            {"n_searches": len(sources), "sources": sources}
-            if (sources := [str(s)[:300] for s in payload.get("sources") or [] if str(s).strip()])
-            else None
-        ),
+        research=research_digest(payload, state.trace_calls),
     )
 
 
