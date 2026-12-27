@@ -792,6 +792,12 @@ def take_tool_calls(log: Path | None) -> dict[str, int]:
             key = tool + ("" if entry.get("ok") else "_failed")
             counts[key] = counts.get(key, 0) + 1
             reader = entry.get("reader")
+            for action in ("render_requested", "clicks_requested", "download_requested"):
+                if entry.get(action) is True:
+                    key = f"{tool}_{action}"
+                    counts[key] = counts.get(key, 0) + 1
+            if entry.get("download") == "saved" and entry.get("download_requested") is True:
+                counts["fetch_raw_saved"] = counts.get("fetch_raw_saved", 0) + 1
             if reader in ("sharp", "sharp_failed", "pdf", "pdf_failed", "blocked",
                           "browser", "browser_failed", "feed"):
                 key = f"{tool}_{reader}"

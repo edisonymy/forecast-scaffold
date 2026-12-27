@@ -142,9 +142,15 @@ def test_real_browser_renders_a_script_but_blocks_writes_and_denied_hosts(monkey
             assert "Chromium" in result and "Monthly index 20" in result
             assert [url.replace(":80/", "/") for url in seen] == [
                 "http://dashboard.invalid/headline"] * 2
-            result = rt.fetch_raw("http://dashboard.invalid/headline", net=rt.runtime_net(),
-                                  deny=("denied.invalid",), clicks=["Show data"],
-                                  download="Download CSV")
+            log = tmp_path / "events"
+            server_config = rt.Server(("denied.invalid",), log, rt.runtime_net())
+            result, ok = rt.call_tool("fetch_raw", {
+                "url": "http://dashboard.invalid/headline", "clicks": ["Show data"],
+                "download": "Download CSV"}, server_config)
+            event = json.loads(log.read_text())
+            assert ok and event["download"] == "saved"
+            assert event["clicks_requested"] and event["download_requested"]
+            assert "Download CSV" not in log.read_text() and "data-" not in log.read_text()
             saved, = tmp_path.glob("data-*.csv")
             assert str(saved) in result and saved.read_bytes() == b"unit,amount\nsample,20\n"
             assert "Monthly index 20" in result

@@ -93,6 +93,12 @@ require separate permission. The snapshots contain measurements and URLs only.
 
 ## Gaps and retests
 
+The [Sharp-disabled retest](without-sharp-2026-12-27.csv) covers the 13 original
+successes attributed to Sharp, including the duplicate NFL endpoint since retired.
+Plain reads matched none. The browser independently recovered FIFA, for 1/13.
+This is a selected subset on a later pass. It cannot establish how many pages
+would be lost across the full public registry.
+
 - Both Reddit `r/news` and `r/space` returned post links through Sharp. Old Reddit
   did not pass. Amazon returned the requested book during an earlier smoke test.
   During the panel, local DNS returned a non-public benchmarking address for

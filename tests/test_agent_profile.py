@@ -75,6 +75,19 @@ def test_second_reader_results_do_not_double_count_pages(tmp_path: Path):
     }
 
 
+def test_requested_controls_and_confirmed_files_are_distinct(tmp_path: Path):
+    log = tmp_path / "tools"
+    log.write_text("\n".join(json.dumps({"tool": "fetch_raw", "ok": True, **fields})
+                             for fields in [{"reader": "browser"}, {"render_requested": True},
+                                            {"clicks_requested": True, "download_requested": True},
+                                            {"download_requested": True, "download": "saved"},
+                                            {"download": "saved", "render_requested": "no"}]))
+    assert run_bot.take_tool_calls(log) == {
+        "fetch_raw": 5, "fetch_raw_browser": 1, "fetch_raw_render_requested": 1,
+        "fetch_raw_clicks_requested": 1, "fetch_raw_download_requested": 2, "fetch_raw_saved": 1,
+    }
+
+
 def test_blind_runs_carry_the_forecasting_sites_into_the_tool_deny_list():
     import re
     domains = re.findall(r"domain:([^)]+)", run_bot.ALWAYS_DISALLOWED + ","

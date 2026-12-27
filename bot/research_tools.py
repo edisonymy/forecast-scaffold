@@ -600,6 +600,8 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
                 source += " | rendering failed, showing plain response"
             else:
                 failed = note.startswith(("click ", "download failed"))
+                if download and note.startswith("saved "):
+                    metrics["download"] = "saved"
                 # Hidden controls can make a loading screen longer than the rendered figure.
                 new_data = (any(c.isdigit() for c in visible) and not any(
                     c.isdigit() for c in text)) or bool(re.search(r"\bloading\b", text, re.I))
@@ -682,6 +684,10 @@ def _log(server: Server, name: str, args: dict[str, Any], ok: bool, chars: int,
     if server.log is None:
         return
     event: dict[str, Any] = {"tool": name, "ok": ok, "chars": chars, **metrics}
+    # Record intent apart from automatic fallback. Never log button labels or filenames.
+    for action in ("render", "clicks", "download"):
+        if args.get(action):
+            event[f"{action}_requested"] = True
     try:
         event["host"] = urlsplit(str(args.get("url", ""))).hostname or ""
     except ValueError:
