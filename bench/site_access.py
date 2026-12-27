@@ -121,8 +121,9 @@ def measure(case, net):
 
     def sharp(address, deny):
         nonlocal alternate
-        final, alternate = net.sharp(address, deny)
-        return final, alternate
+        view = net.sharp(address, deny)
+        alternate = view[1]
+        return view
 
     # One initial download shared between both readings, including all redirect hops.
     # Each call still performs its own deny checks. Nothing is cached across cases.

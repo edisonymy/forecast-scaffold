@@ -92,7 +92,8 @@ def test_blind_runs_carry_the_forecasting_sites_into_the_tool_deny_list():
     import re
     domains = re.findall(r"domain:([^)]+)", run_bot.ALWAYS_DISALLOWED + ","
                          + run_bot.BLIND_DISALLOWED)
-    assert {"metaculus.com", "polymarket.com", "manifold.markets", "kalshi.com"} <= set(domains)
+    assert {"metaculus.com", "polymarket.com", "manifold.markets", "kalshi.com",
+            "predictit.org"} <= set(domains)
     assert re.findall(r"domain:([^)]+)", run_bot.ALWAYS_DISALLOWED) == []
 
 

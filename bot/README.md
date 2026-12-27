@@ -132,6 +132,36 @@ assert len(monthly) >= 12
 print(monthly[-1], statistics.mean(v for _, v in monthly[-12:]))
 ```
 
+To repeat a public export over multiple series, one shell command can run a
+Python script using the skill's browser launcher. This example uses one browser
+and verifies that the two downloaded files identify the requested series.
+Keep processing inside the run. Use the ordinary reader or publisher feeds if
+the browser is unavailable. The shell still uses the sandbox network proxy.
+
+```python
+import csv, re
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from skills.forecast.scripts.browse import launch
+
+with sync_playwright() as pw:
+    browser = launch(pw)
+    try:
+        page = browser.new_page(service_workers="block", accept_downloads=True)
+        page.route("**/*", lambda r: r.continue_() if r.request.method == "GET" else r.abort())
+        for series in ("d7g7", "d7bt"):
+            page.goto("https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/"
+                      + series + "/mm23", wait_until="domcontentloaded", timeout=20000)
+            with page.expect_download(timeout=12000) as export:
+                page.get_by_role("link", name=re.compile("Download .* as csv$", re.I)).first.click()
+            path = Path(series + ".csv")
+            export.value.save_as(path)
+            with path.open(encoding="utf-8-sig", newline="") as stream:
+                assert any(series.upper() in row for row in csv.reader(stream))
+    finally:
+        browser.close()
+```
+
 If a control is missing, later clicks stop and the response says which action
 failed. Look for an ordinary link or a publisher feed. Optional reader failures
 leave ordinary text available. A failed source is never counted as a different
