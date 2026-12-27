@@ -307,6 +307,19 @@ class TestFetchRaw:
         assert rt._blocked(msg)
         assert not rt._blocked("A discussion of interest rates and loan terms.")
 
+    @pytest.mark.parametrize("notice", [
+        "Vercel Security Checkpoint\n\nWe're verifying your browser\n\nWebsite owner?",
+        "# Verifying your browser\n\nThis takes a few seconds.", "**Just a moment...**",
+    ])
+    def test_a_browser_check_is_never_source_text(self, notice):
+        assert rt._blocked(notice)
+        assert not rt._blocked("How sites go about verifying your browser, explained")
+        url = "https://ex.com/records"
+        net = FakeNet({url: (403, {"content-type": "application/json"}, b"{}")}).net(
+            sharp=lambda address, deny: (address, notice))
+        with pytest.raises(rt.ToolError, match="HTTP 403"):
+            rt.fetch_raw(url, net=net)
+
     def test_preview_block_is_not_evidence(self):
         url = "https://e.org/source"
         msg = "Your user agent has been identified as a social crawler."
@@ -456,6 +469,12 @@ def test_unknown_feed_names_the_close_ones_and_no_denied_ones():
 def test_related_and_former_feed_names_lead_to_real_feeds():
     names = set(rt.feeds())
     assert set(rt._RELATED.values()) <= names and set(rt._FORMER.values()) <= names
+    root = Path(rt.__file__).resolve().parents[1]
+    docs = [p for d in ("bot", "bench", "docs", "skills") for p in (root / d).rglob("*.md")
+            if "journal" not in p.parts]
+    named = {n for p in docs for n in re.findall(r"\bfeed:([a-z0-9][a-z0-9-]*)",
+                                                 p.read_text(encoding="utf-8"))}
+    assert "sofr" in named and named - {"name"} <= names
     assert not set(rt._FORMER) & names  # a name never means two things
 
 
