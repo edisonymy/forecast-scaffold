@@ -6,6 +6,13 @@ and mirror `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Forecasting
+
+- **Runs share their facts and answer once more.** Each run lists what it found with sources. When
+  all are done, each session is continued with the others' facts, never their forecasts, and the
+  second answers are pooled. On 162 resolved questions: +1.4 points each (90% 0.6 to 2.4), about
+  $0.22 more a question. The first answers are kept in the record and used whenever the step fails.
+
 ### Research access and records
 
 - `fetch_raw` can list download links, continue long results and open 133 tested public
