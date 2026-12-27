@@ -11,6 +11,7 @@ import subprocess
 import sys
 import threading
 import time
+import tracemalloc
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -107,6 +108,17 @@ class TestFind:
             seen |= set(re.findall(r"hit(\d\d)", first))
         assert len(seen) == 20 and "showing 17 to 20]" in first
         assert "none from offset" in rt._windows(many, "hit", len(many) - 1)[0]
+
+    def test_a_dense_file_costs_no_memory_per_match(self) -> None:
+        text = "a" * 300_000
+        tracemalloc.start()
+        try:
+            out, hits = rt._windows(text, "a")
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+        assert hits == 300_000 and "showing 1 to 8; for later ones use offset=8]" in out
+        assert peak < 1_000_000
 
     def test_a_small_limit_shows_fewer_matches_and_skips_none(self) -> None:
         many = "".join("x" * 1000 + f"hit{i:02d}" for i in range(6))

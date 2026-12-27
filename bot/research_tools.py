@@ -424,14 +424,18 @@ def html_to_text(markup: str, links_from: str = "") -> str:
 def _windows(text: str, needle: str, offset: int = 0, limit: int = HARD_CAP) -> tuple[str, int]:
     """Windows of ~WINDOW chars around up to MAX_MATCHES matches from `offset` on, merged on
     overlap. The first line says which matches these are and where the next ones start."""
-    found = [m.span() for m in re.finditer(re.escape(needle), text, re.I)]
-    if not found:
+    hits = before = 0
+    later: list[tuple[int, int]] = []  # a dense file can hold millions, so keep only these few
+    for m in re.finditer(re.escape(needle), text, re.I):
+        hits += 1
+        if m.start() < offset:
+            before += 1
+        elif len(later) <= MAX_MATCHES:
+            later.append(m.span())
+    if not hits:
         return f"[find {needle!r}: no match]", 0
-    before = sum(start < offset for start, _ in found)
-    later = found[before:]
     if not later:
-        return (f"[find {needle!r}: {len(found)} match(es), none from offset={offset} on]",
-                len(found))
+        return f"[find {needle!r}: {hits} match(es), none from offset={offset} on]", hits
     count = min(MAX_MATCHES, len(later))
     while True:
         spans: list[list[int]] = []
@@ -442,11 +446,11 @@ def _windows(text: str, needle: str, offset: int = 0, limit: int = HARD_CAP) -> 
             else:
                 spans.append([start, end])
         more = f"; for later ones use offset={later[count][0]}" if count < len(later) else ""
-        head = (f"[find {needle!r}: {len(found)} match(es), showing {before + 1} to "
+        head = (f"[find {needle!r}: {hits} match(es), showing {before + 1} to "
                 f"{before + count}{more}]")
         out = "\n".join([head] + [f"\n[@{a}] {text[a:b]}" for a, b in spans])
         if len(out) <= limit or count == 1:
-            return out, len(found)
+            return out, hits
         count -= 1
 
 
