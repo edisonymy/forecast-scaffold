@@ -41,7 +41,7 @@ ai	json	0.downloads	feed:ai
 releases	json	tag_name	feed:releases
 papersai	xml	<entry	feed:papersai
 hacker	json	hits.0.title	feed:hacker
-arena	json	rows.0.row.*	feed:arena
+arena	json	rows.0.row.rating	feed:arena
 steam	json	response.player_count	feed:steam
 bluesky	json	feed.0.post.uri	feed:bluesky
 crypto	json	price	feed:crypto
@@ -63,31 +63,24 @@ markets	xml	<item	feed:markets
 ft	xml	<item	feed:ft
 wsj	xml	<item	feed:wsj
 vix	text	^\d\d/\d\d/\d{4},[\d.,]+	feed:vix
-euro	json	value.*	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr?lang=en&geo=EA20&coicop=CP00&lastTimePeriod=12
-eurocpi	json	value.*	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr?lang=en&geo=DE&coicop=CP00&lastTimePeriod=12
+eurocpi	json	value.*	feed:eurocpi
 papers	xml	<item	https://rss.arxiv.org/rss/cs.AI
 canada	xml	<entry	https://www150.statcan.gc.ca/n1/rss/dai-quo/tdy-eng.atom
-conflict	xml	<item	https://reliefweb.int/updates/rss.xml
 nfl	json	events.0.name	feed:nfl
-football	json	events.0.name	https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?limit=20
-volcano	json	0.volcanoName	https://volcanoes.usgs.gov/hans-public/api/volcanoes
-volcanoes	json	0.volcanoName	https://volcanoes.usgs.gov/hans-public/api/notice/getNewest
-weather	json	features.0.properties.event	https://api.weather.gov/alerts/active?limit=10
-ngo	json	data.0.id	https://api.reliefweb.int/v1/reports?appname=forecast-scaffold&limit=5
-canfx	json	object.cubeTitleEn	https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata/14100287
-cannews	xml	<entry	https://www.statcan.gc.ca/en/rss/dai-quo/tdy-eng.atom
+volcano	json	0.volcano_name	feed:volcano
+volcanoes	json	noticeTitle	feed:volcanoes
+canfx	page	Labour force characteristics	https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701
 feednfl	xml	<item	https://www.espn.com/espn/rss/nfl/news
-reddit	xml	<entry	https://www.reddit.com/r/news/.rss
 treasury	json	data.0.cusip	feed:treasury
 oilprice	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:oilprice
 fedfunds	json	refRates.0.percentRate	feed:fedfunds
 mortgage	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:mortgage
 gdelt	text	^\d+ [a-z0-9]+ https?://data\.gdeltproject\.org/gdeltv2/\d+\.export\.CSV\.zip	feed:gdelt
 wiki-top	json	items.0.articles.0.views	feed:wiki-top
-vnews	json	0.volcanoName	https://volcanoes.usgs.gov/hans-public/api/volcanoes/getElevatedVolcanoes
+vnews	json	0.alert_level	feed:vnews
 swpc	json	0.Kp	feed:swpc
 cyclones	json	activeStorms.0.name	https://www.nhc.noaa.gov/CurrentStorms.json
-unicef	xml	<item	https://www.unicef.org/press-releases/rss.xml
+unicef	page	Press release[\s\S]{0,80}\d{4}	https://www.unicef.org/media/press-releases
 canbank	json	observations.0.V39079.v	feed:canbank
 electiondata	json	items.0.value.nameDisplayAs	feed:electiondata
 nflnews	xml	<item	feed:nflnews
@@ -119,17 +112,16 @@ papers-open	json	response.results.result.0.header	https://api.openaire.eu/search
 owid	text	^[^\n]+,[A-Z]{3},20\d\d,[\d.]+	feed:owid
 imf	json	values.NGDP_RPCH.USA.*	feed:imf
 wb-pop	json	1.1.value	feed:wb-pop
-wto	json	0.code	https://api.wto.org/timeseries/v1/indicators
-dc	json	result.results.0.title	https://catalog.data.gov/api/3/action/package_search?q=energy&rows=5
+dc	page	Dataset Last Updated	https://catalog.data.gov/
 uk-data	json	result.results.0.title	feed:uk-data
 eu-data	json	result.results.0.title.*	feed:eu-data
 wb-projects	json	projects.*	feed:wb-projects
 gdacs	xml	<item	feed:gdacs
 earth	json	events.0.title	feed:earth
 power	json	properties.parameter.T2M.20261201	feed:power
-uk-housing	json	result.primaryTopic.*	https://landregistry.data.gov.uk/data/ukhpi/region/united-kingdom/month/2025-01.json
+uk-housing	page	average house price.{0,150}£|£\d{2,3},\d{3}	https://www.gov.uk/government/statistics/uk-house-price-index-for-january-2025/uk-house-price-index-summary-january-2025
 wikidata	json	entities.Q145.claims.P31.0.id	feed:wikidata
-patent	xml	<item	https://www.epo.org/en/news-events/news/rss.xml
+patent	xml	<item	feed:patent
 full-forecast	xml	<body\b[^>]*>[\s\S]*?<p\b[^>]*>[\s\S]{200}	feed:full-forecast
 doi	json	data.attributes.titles.0.title	feed:doi
 m4	json	files.0.key	feed:m4
@@ -137,9 +129,8 @@ openalex-paper	json	cited_by_count	feed:openalex-paper
 ijforecast	json	message.items.0.DOI	feed:ijforecast
 arxiv-id	xml	<entry	feed:arxiv-id
 europe-oa	xml	<body\b[^>]*>[\s\S]*?<p\b[^>]*>[\s\S]{200}	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13882702/fullTextXML
-nber-recent	xml	<item	https://ideas.repec.org/s/nbr/nberwo.rss
 socrata	json	results.0.resource.name	feed:socrata
-philly	xml	<item	https://www.philadelphiafed.org/rss-feed
+philly	page	press release|media contact|news releases	https://www.philadelphiafed.org/about-us/newsroom
 usdi	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:usdi
 gas-us	text	^\d{4}-\d\d-\d\d,[0-9.]+	feed:gas-us
 wb-sources	json	1.0.name	feed:wb-sources
@@ -151,7 +142,7 @@ space-posts	page	/comments/|upvotes	https://www.reddit.com/r/space/
 news-posts	page	/comments/|upvotes	https://www.reddit.com/r/news/
 reddit-old	page	/comments/|upvotes	https://old.reddit.com/r/news/
 fed-register	page	Executive Order \d+	https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2026
-economic-releases	page	Unemployment Insurance Weekly Claims|[A-Z][a-z]+ \d+, 2026	https://www.dol.gov/newsroom/releases/eta
+economic-releases	page	Unemployment Insurance Weekly Claims|[A-Z][a-z]+ \d+, 20\d\d	https://www.dol.gov/newsroom/releases/eta
 clinical	page	Eligibility Criteria	https://clinicaltrials.gov/study/NCT07842107
 charity	page	Wild Animal Initiative	https://projects.propublica.org/nonprofits/organizations/822281466
 market	page	\d+%	https://manifold.markets/home
@@ -173,7 +164,7 @@ nyt	page	\d+ min read	https://www.nytimes.com/
 bloomberg	page	S&P 500	https://www.bloomberg.com/markets
 ft-web	page	Markets|Financial Times Weekend	https://www.ft.com/
 journal	page	\d+ min read|S&P 500	https://www.wsj.com/
-politico	page	\d+/\d+/2026	https://www.politico.com/
+politico	page	\d{1,2}/\d{1,2}/20\d\d|THE POLITICO POLL|(?:hours?|minutes?) ago	https://www.politico.com/
 ap	page	Associated Press	https://apnews.com/
 ai-web	page	Anthropic|OpenAI	https://arena.ai/leaderboard/chat/text?rankBy=labs
 lm-web	page	Anthropic|OpenAI	https://lmarena.ai/leaderboard/chat/text
@@ -185,9 +176,9 @@ nasdaq	page	Close/Last	https://www.nasdaq.com/market-activity/stocks/aapl/histor
 hans	page	K.lauea	https://volcanoes.usgs.gov/hans-public/volcano/hi3
 eu-web	page	Main results|Conclusions	https://www.consilium.europa.eu/en/meetings/european-council/2026/11/26-27/
 fifa	page	World Cup	https://www.fifa.com/en/home
-stooq	page	2026-12-\d\d|Dec 2\d, 2026	https://stooq.com/q/d/?s=aapl.us
+stooq	page	20\d\d-\d\d-\d\d|[A-Z][a-z]{2} \d{1,2}, 20\d\d	https://stooq.com/q/d/?s=aapl.us
 nse	page	Bhavcopy	https://www.nseindia.com/all-reports
-yahoo	page	Dec \d+, 2026	https://finance.yahoo.com/quote/AAPL/history/
+yahoo	page	[A-Z][a-z]{2} \d{1,2}, 20\d\d	https://finance.yahoo.com/quote/AAPL/history/
 spx	page	Previous Close|Prev\. Close	https://www.investing.com/indices/us-spx-500
 wikipedia	page	Pacific Ocean	https://en.wikipedia.org/wiki/El_Ni%C3%B1o%E2%80%93Southern_Oscillation
 python	page	json\.dumps	https://docs.python.org/3/library/json.html
@@ -198,3 +189,17 @@ deepar-pdf	page	autoregressive recurrent networks	https://arxiv.org/pdf/1704.041
 deepar-web	page	probabilistic forecasts	https://arxiv.org/abs/1704.04110
 methods	page	rolling forecasting origin|time series cross-validation	https://otexts.com/fpp3/tscv.html
 m4-page	page	M4 Daily Dataset	https://zenodo.org/records/4656548
+yields	text	^\d\d/\d\d/2026,[\d.,]+	feed:yields
+steam-ranks	json	response.ranks.0.appid	feed:steam-ranks
+market-list	json	0.probability	feed:market-list
+market-quotes	json	markets.0.yes_bid_dollars	feed:market-quotes
+trade-share	json	1.1.value	feed:trade-share
+books	json	title	feed:books
+mlb-scores	json	dates.0.games.0.teams.home.score	feed:mlb-scores
+reuters-headlines	xml	<item>[\s\S]{1,1600}?Reuters	feed:reuters-headlines
+claims-index	page	Initial Claims|Continued Claims	https://oui.doleta.gov/unemploy/claims.asp
+pmc-html	page	Forecasting Subpopulation Mortality[\s\S]{1,20000}Abstract	https://pmc.ncbi.nlm.nih.gov/articles/PMC13882702/
+markets-apple	json	chart.result.0.indicators.quote.0.close.0	feed:markets-apple
+fed-rates	page	Federal funds|Commercial paper	https://www.federalreserve.gov/releases/h15/
+harvard-dois	json	data.0.attributes.titles.0.title	feed:harvard-dois
+nature-articles	json	message.items.0.DOI	feed:nature-articles

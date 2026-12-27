@@ -107,13 +107,21 @@ def test_real_browser_renders_a_script_but_blocks_writes_and_denied_hosts(monkey
                 return
             seen.append(self.path)
             self.send_response(200)
+            if self.path.endswith("/export"):
+                self.send_header("Content-Type", "text/csv")
+                self.send_header("Content-Disposition", 'attachment; filename="../../fake.csv"')
+                self.end_headers()
+                self.wfile.write(b"unit,amount\nsample,20\n")
+                return
             self.send_header("Content-Type", "text/html")
             self.end_headers()
             self.wfile.write(b"""<title>Dashboard</title><body>Loading<script>
                 document.body.innerText = 'Monthly index ' + (17 + 3);
                 fetch('http://denied.invalid/hidden');
                 fetch('/write', {method:'POST'});
-            </script></body>""")
+            </script><button onclick="document.getElementById('links').hidden=false">
+            Show data</button><div hidden id="links"><a href="/export" download>
+            Download CSV</a></div></body>""")
 
         def do_POST(self):
             seen.append("POST")
@@ -127,12 +135,27 @@ def test_real_browser_renders_a_script_but_blocks_writes_and_denied_hosts(monkey
         monkeypatch.setenv("SANDBOX_RUNTIME", "1")
         monkeypatch.chdir(tmp_path)
         (tmp_path / "browse.py").write_text("raise RuntimeError('untrusted module')")
+        monkeypatch.setenv("TMPDIR", str(tmp_path))
         try:
             result = rt.fetch_raw("http://dashboard.invalid/headline", net=rt.runtime_net(),
                                   deny=("denied.invalid",))
             assert "Chromium" in result and "Monthly index 20" in result
             assert [url.replace(":80/", "/") for url in seen] == [
                 "http://dashboard.invalid/headline"] * 2
+            result = rt.fetch_raw("http://dashboard.invalid/headline", net=rt.runtime_net(),
+                                  deny=("denied.invalid",), clicks=["Show data"],
+                                  download="Download CSV")
+            saved, = tmp_path.glob("data-*.csv")
+            assert str(saved) in result and saved.read_bytes() == b"unit,amount\nsample,20\n"
+            assert "Monthly index 20" in result
+            result = rt.fetch_raw("http://dashboard.invalid/headline", net=rt.runtime_net(),
+                                  deny=("denied.invalid",), clicks=["Missing control"],
+                                  download="Download CSV")
+            assert "click 1 failed" in result and "Monthly index 20" in result
+            assert len(list(tmp_path.glob("data-*.csv"))) == 1
+            result = rt.fetch_raw("http://dashboard.invalid/headline", net=rt.runtime_net(),
+                                  deny=("denied.invalid",), download="Missing export")
+            assert "download failed" in result and "Monthly index 20" in result
             assert all("denied.invalid" not in path and "POST" not in path for path in seen)
         finally:
             server.shutdown()

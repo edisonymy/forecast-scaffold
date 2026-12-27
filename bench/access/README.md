@@ -1,5 +1,56 @@
 # Forecast source access · 27 December 2026
 
+## Current public registry
+
+Use the [205 active checks](cases.tsv) for public, read-only research without an
+account. The [cleaned panel](public-2026-12-27.csv) covers 143 hosts. Its 181 unchanged
+URLs, ten replacements and fourteen additions are documented separately from the
+original panel. The [change log](changes-2026-12-27.tsv) lists all nine removals and
+ten replacements. The old results remain available.
+
+| Public tests | URLs | Plain matches | Unified matches | Valid empty feeds |
+|---|---:|---:|---:|---:|
+| Pages and PDFs | 60 | 19 | 32 | 0 |
+| Feeds | 145 | 130 | 132 | 2 |
+| Total | 205 | 149 | 164 | 2 |
+
+This run disabled Sharp's two extra link-preview identities. It retained the first
+Sharp request and the browser. Eight additional matches came from Sharp, five
+from Chromium and two from PDF extraction. Among the 133 curated feed shortcuts,
+131 matched. The NOAA CO2 series and the Europe PMC hospital paper timed out.
+Both returned records in the earlier panel. A valid RSS channel without items
+and an empty active storm list were classified separately. Neither counts as an
+article or a named storm. Performance and source availability vary by network.
+
+The [targeted retest](no-agents-2026-12-27.csv) repeated the 13 original Sharp gains
+with its extra identities disabled. Nine matched, eight via Sharp and FIFA via
+Chromium. Two Reddit pages, Bloomberg and the FT missed. These runs happened at
+different times. The comparison cannot isolate the effect of those identities.
+
+### Keeping the panel useful
+
+- Remove confirmed account or subscription requirements, retired routes and duplicate
+  samples from the active list. Keep the public pages that experience intermittent
+  network or rate-limit failures. The WTO API returned a missing subscription key
+  error. The [WTO portal](https://apiportal.wto.org/) describes enrollment. The old
+  US catalog API was replaced with a public listing because the [new API](https://resources.data.gov/catalog-api/)
+  requires a key. The Canadian metadata call used an incompatible method in a GET
+  reader. [StatCan documents POST](https://www.statcan.gc.ca/en/developers/wds/user-guide)
+  for that request.
+- Use a publisher's working endpoint and test the actual schema. Examples include
+  the [USGS monitoring routes](https://volcanoes.usgs.gov/hans-public/api/volcano/)
+  and [EPO feeds](https://www.epo.org/en/service-support/rss-feeds).
+- A public page can return HTTP 401 to a client. The built-in browser showed
+  Reuters and WSJ headlines and the Amazon book listing without a sign-in. These
+  remain useful difficult cases. No access to subscriber articles is assumed.
+- Never replace a failed page with an unrelated success in the same row. Alternatives
+  such as Open Library for ISBN metadata or Google News for Reuters headlines are
+  independent checks. They cannot establish Amazon pricing or full article access.
+- When one probe raises unexpectedly, record `probe_error` and continue. Keep it
+  in the denominator. Malformed panel definitions fail before any live requests.
+
+## Earlier 200-URL experiment
+
 The [local panel](local-2026-12-27.csv) covers 200 URLs on 144 hosts. Across both
 panels, 474 distinct URLs on 379 hosts have at least one observation. The two
 environments and measurement methods differ. Compare readers within a panel.
@@ -18,11 +69,11 @@ forecasts, general web coverage, or the percentage of sources accessible in prod
 ## What to use
 
 Use WebSearch to discover sources. Open pages, files and feeds with the single
-`fetch_raw` tool. Search the [117 tested shortcuts](../../bot/feeds.tsv) with
+`fetch_raw` tool. Search the [133 tested shortcuts](../../bot/feeds.tsv) with
 `fetch_raw(url="feeds", find="forecasting")`. Open a shortcut directly or adjust
 its example URL. When a named source fails, record which source you actually used.
-The directory omits duplicate examples and two older Eurostat queries. All listed
-URLs matched in the local panel. Three other feed URLs also matched.
+The first directory contained 117 shortcuts. The current directory includes 16 more,
+each checked against a specific record or value.
 
 | Research question | Examples to open | What to check |
 |---|---|---|
@@ -95,8 +146,8 @@ PDF utilities and Sharp in the authenticated research sandbox. Each command
 below sends one batch. No model or forecast workflow is started.
 
 ```sh
-python bench/site_access.py --live --only catalog > catalog.csv
-python bench/site_access.py --live > fresh.csv
+python bench/site_access.py --live --no-preview-agents --only catalog > catalog.csv
+python bench/site_access.py --live --no-preview-agents > fresh.csv
 python bench/site_access.py --report fresh.csv --html fresh.html
 ```
 

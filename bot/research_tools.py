@@ -116,6 +116,12 @@ def _send_by_proxy(scheme: str, ip: str, port: int, host: str, target: str,
     return _exchange(conn, target, headers)
 
 
+class Rendered(NamedTuple):
+    url: str
+    text: str
+    note: str
+
+
 class Net(NamedTuple):
     """Everything that touches the outside world, injectable for tests."""
 
@@ -124,7 +130,7 @@ class Net(NamedTuple):
     user_agent: str = DEFAULT_UA
     sharp: Callable[[str, tuple[str, ...]], tuple[str, str]] | None = None
     pdf: Callable[[bytes], str] | None = None
-    browser: Callable[[str, tuple[str, ...], bool], tuple[str, str]] | None = None
+    browser: Callable[..., tuple[str, str] | Rendered] | None = None
 
 
 DEFAULT_NET = Net()
@@ -343,34 +349,39 @@ def find_windows(text: str, needle: str) -> str:
 
 
 def _sharp_page(url: str, deny: tuple[str, ...]) -> tuple[str, str]:
-    return _worker(url, deny, browser=False, links=False)
+    result = _worker(url, deny, browser=False, links=False)
+    return result.url, result.text
 
 
-def _browser_page(url: str, deny: tuple[str, ...], links: bool) -> tuple[str, str]:
-    return _worker(url, deny, browser=True, links=links)
+def _browser_page(url: str, deny: tuple[str, ...], links: bool,
+                  clicks: tuple[str, ...] = (), download: str = "") -> Rendered:
+    return _worker(url, deny, browser=True, links=links, clicks=clicks, download=download)
 
 
-def _worker(url: str, deny: tuple[str, ...], browser: bool, links: bool) -> tuple[str, str]:
+def _worker(url: str, deny: tuple[str, ...], browser: bool, links: bool,
+            clicks: tuple[str, ...] = (), download: str = "") -> Rendered:
     """Fetch in a fresh worker. Only the proxy credentials enter, never the CLI's env."""
     check_url(url, deny)
     python = os.environ["FORECAST_READER_PYTHON"]
     env = {k: os.environ[k] for k in ("SANDBOX_RUNTIME", "HTTPS_PROXY", "TMPDIR",
-                                     "PLAYWRIGHT_BROWSERS_PATH")
+                                     "PLAYWRIGHT_BROWSERS_PATH", "FORECAST_NO_PREVIEW_AGENTS")
            if k in os.environ}
     try:
         done = subprocess.run(
             [python, "-I", "-B", str(Path(__file__).with_name("page_reader.py"))],
             input=json.dumps({"url": url, "deny": deny, "browser": browser,
-                              "links": links}).encode(), env=env,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True, timeout=35)
+                              "links": links, "clicks": clicks, "download": download}).encode(),
+            env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True,
+            timeout=60 if clicks or download else 35)
         page = json.loads(done.stdout)
         final = page["url"]
         check_url(final, deny)
         body = page["text"].strip()
         text = (page["title"] + "\n\n" + body).strip()
-        if (body and not _blocked(text) and body.casefold() != "skip to main content"
-                and body != page["title"].strip()):
-            return final, text
+        note = page.get("note", "") if browser else ""
+        if note or (body and not _blocked(text) and body.casefold() != "skip to main content"
+                    and body != page["title"].strip()):
+            return Rendered(final, text, note)
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError):
         pass
     raise ToolError(("Chromium" if browser else "Sharp") + " returned no usable text")
@@ -407,9 +418,14 @@ def feeds(deny: tuple[str, ...] = ()) -> dict[str, tuple[str, str]]:
     """Local, keyless examples. No network request or query interpolation here."""
     catalog = Path(__file__).with_name("feeds.tsv")
     result = {}
-    for row in catalog.read_text(encoding="utf-8").splitlines():
-        name, description, url = row.split("\t")
-        if not host_denied(urlsplit(url).hostname or "", deny):
+    try:
+        rows = catalog.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError) as exc:
+        raise ToolError("Feed directory unavailable. Open a public URL directly.") from exc
+    for row in rows:
+        with contextlib.suppress(ValueError, ToolError):
+            name, description, url = row.split("\t")
+            check_url(url, deny)
             result[name] = (description, url)
     return result
 
@@ -422,15 +438,30 @@ _RELATED = {
     "predictit.org": "predictit", "polymarket.com": "polymarket", "ibge.gov.br": "brazil",
     "nytimes.com": "nytimes", "ft.com": "ft", "bloomberg.com": "markets", "wsj.com": "wsj",
     "finance.yahoo.com": "prices", "espn.com": "nfl", "arxiv.org": "arxiv",
+    "amazon.com": "books", "nasdaq.com": "markets-apple", "stooq.com": "markets-apple",
+    "reuters.com": "reuters-headlines", "mlb.com": "mlb-scores", "nature.com": "nature-articles",
+    "semanticscholar.org": "openalex", "dataverse.harvard.edu": "harvard-dois",
+    "openaire.eu": "zenodo", "weather.gov": "nws", "api.openalex.org": "crossref",
+    "api.crossref.org": "openalex", "api.datacite.org": "zenodo",
 }
 
 
 def _feed_hint(url: str, deny: tuple[str, ...]) -> str:
     """Offer an example the agent can adapt. Never silently substitute a different source."""
-    host = urlsplit(url).hostname or ""
+    parsed = urlsplit(url)
+    host = parsed.hostname or ""
+    if host == "www.ebi.ac.uk" and (match := re.fullmatch(
+            r"/europepmc/webservices/rest/(PMC\d+)/fullTextXML", parsed.path)):
+        alt = f"https://pmc.ncbi.nlm.nih.gov/articles/{match[1]}/"
+        if not host_denied("pmc.ncbi.nlm.nih.gov", deny):
+            return f" | Same article ID in PubMed Central. Try {alt}"
     name = next((name for domain, name in _RELATED.items() if host_denied(host, (domain,))), "")
+    if host == "www.espn.com" and "/rss/" in parsed.path:
+        name = "nflnews"
+    if host == "steamdb.info" and parsed.path == "/charts/":
+        name = "steam-ranks"
     if name:
-        with contextlib.suppress(OSError, ValueError):
+        with contextlib.suppress(OSError, ValueError, ToolError):
             entry = feeds(deny).get(name)
             if entry and entry[1] != url:
                 return (f" | Related example feed:{name} ({entry[0]}). Adapt the URL to the "
@@ -465,7 +496,8 @@ def _excerpt(source: str, text: str, find: str, offset: int, limit: int,
 
 
 def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
-              links: bool = False, render: bool = False, *,
+              links: bool = False, render: bool = False, clicks: list[str] | None = None,
+              download: str = "", *,
               deny: tuple[str, ...] = (), net: Net = DEFAULT_NET,
               _metrics: dict[str, str] | None = None) -> str:
     limit = max(1, min(int(max_chars), HARD_CAP))
@@ -473,6 +505,16 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
         raise ToolError("offset must be a nonnegative integer and links must be boolean")
     if not isinstance(render, bool):
         raise ToolError("render must be boolean")
+    if clicks is None:
+        clicks = []
+    if (not isinstance(clicks, list) or len(clicks) > 3 or not isinstance(download, str)
+            or any(not isinstance(s, str) or not s.strip() or len(s) > 150
+                   for s in [*clicks, *([download] if download else [])])):
+        raise ToolError("use up to three click labels and one download label (1-150 chars each)")
+    actions = bool(clicks or download)
+    render = render or actions
+    if actions and (url == "feeds" or offset):
+        raise ToolError("use clicks and download on a source URL without offset")
     metrics = _metrics if _metrics is not None else {}
     if url == "feeds":
         metrics["reader"] = "catalog"
@@ -486,7 +528,15 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
             raise ToolError("Unknown or unavailable feed. Use url='feeds' for the directory.")
         metrics["reader"] = "feed"
         url = entry[1]
-    resp = safe_get(url, deny, net)
+    try:
+        resp = safe_get(url, deny, net)
+    except ToolError as exc:
+        # A related route is a suggestion, never a request, and never overrides a refusal.
+        if str(exc).startswith(("DNS lookup", "request to ")):
+            hint = _feed_hint(url, deny)
+            if hint:
+                raise ToolError(str(exc) + hint) from exc
+        raise
     html = resp.ctype in ("text/html", "application/xhtml+xml")
     source = f"{resp.url} | HTTP {resp.status} | {resp.ctype or 'unknown'}"
     if resp.status >= 400:
@@ -495,7 +545,11 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
         metrics["reader"] = "pdf_failed"
         if resp.clipped:
             raise ToolError("PDF exceeds 3 MB; download the full file in the shell")
-        text = net.pdf(resp.body)
+        try:
+            text = net.pdf(resp.body)
+        except (ToolError, OSError, RuntimeError, ValueError) as exc:
+            raise ToolError(f"{source} | PDF text unavailable. Try the file in the shell "
+                            "or find the publisher's HTML version.") from exc
         metrics["reader"] = "pdf"
         source += " | PDF text"
     elif is_text_type(resp.ctype, resp.body):
@@ -524,7 +578,7 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
         metrics["reader"] = "sharp_failed"
         try:
             final, alternate = _sharp_text(net.sharp, resp.url, deny, links)
-        except ToolError:
+        except (ToolError, OSError, RuntimeError, ValueError, subprocess.SubprocessError):
             source += " | Sharp unavailable"
         else:
             kind = "JSON" if alternate.startswith(("{", "[{", "[[")) else "Markdown"
@@ -535,19 +589,37 @@ def fetch_raw(url: str, find: str = "", max_chars: int = 20000, offset: int = 0,
         if net.browser:
             metrics["reader"] = "browser_failed"
             try:
-                final, visible = net.browser(resp.url, deny, links)
+                view = (net.browser(resp.url, deny, links, tuple(clicks), download)
+                        if actions else net.browser(resp.url, deny, links))
+                final, visible = view[:2]
+                note = view.note if isinstance(view, Rendered) else ""
                 check_url(final, deny)
-                if not visible.strip() or _blocked(visible):
+                if (not visible.strip() or _blocked(visible)) and not note:
                     raise ToolError("unusable rendered page")
-            except ToolError:
+            except (ToolError, OSError, RuntimeError, ValueError, subprocess.SubprocessError):
                 source += " | rendering failed, showing plain response"
             else:
-                if render or empty or len(visible.strip()) > len(text.strip()):
+                failed = note.startswith(("click ", "download failed"))
+                # Hidden controls can make a loading screen longer than the rendered figure.
+                new_data = (any(c.isdigit() for c in visible) and not any(
+                    c.isdigit() for c in text)) or bool(re.search(r"\bloading\b", text, re.I))
+                keep_plain = (not visible.strip() or _blocked(visible)
+                              or (failed and len(visible) < len(text) and not new_data)
+                              or (find and str(find).casefold() in text.casefold()
+                                  and str(find).casefold() not in visible.casefold()))
+                if not keep_plain and (render or empty or new_data or len(visible) > len(text)):
                     source, text = f"{final} | Chromium (initial HTTP {resp.status})", visible
-                    metrics["reader"] = "browser"
+                    if not failed:
+                        metrics["reader"] = "browser"
                     recovered = True
+                elif render:
+                    source += " | kept plain response"
+                if note:
+                    source += f" | {note}"
         elif render:
             source += " | rendering unavailable, showing plain response"
+    if actions and metrics.get("reader") not in ("browser", "browser_failed"):
+        source += " | browser actions unavailable on this response"
     if not recovered:
         if resp.status >= 400 or blocked or empty or metrics.get("reader") == "browser_failed":
             source += _feed_hint(resp.url, deny)
@@ -584,6 +656,10 @@ TOOL_DEFS: list[dict[str, Any]] = [
      "inputSchema": {"type": "object", "required": ["url"], "properties": {
          "url": {"type": "string"},
          "render": {"type": "boolean", "description": "render JS tables in the sandbox"},
+         "clicks": {"type": "array", "items": {"type": "string"}, "maxItems": 3,
+                    "description": "exact public navigation labels, in order (implies render)"},
+         "download": {"type": "string", "description": "exact final button label to save a "
+                      "data file up to 20 MiB in the run's temporary directory"},
          "links": {"type": "boolean", "description": "list HTML links and their labels"},
          "offset": {"type": "integer", "minimum": 0,
                     "description": "continue a truncated result at this character"},

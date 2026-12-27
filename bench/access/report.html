@@ -86,13 +86,15 @@ function choose(index){
   for (const [label, value] of figures) add(add($("#metrics"),"div",label),"strong",value);
   $("#note").textContent = index ?
     "GitHub Actions · 27 Dec 2026. A pass required at least 600 characters and no detected short verification page. Small feeds can fail this test. Missing log entries are unmeasured." :
-    "Each page has a content marker. Feeds must contain the expected record or field. In the bot, open an alias with fetch_raw(url=\"feed:sofr\") or list the directory with url=\"feeds\".";
+    "Each page has a content marker. Feeds must contain the expected record or field. Valid empty feeds are listed separately. Open a shortcut with fetch_raw(url=\"feed:sofr\") or use url=\"feeds\".";
   filters = index ? {"All results":()=>true,"Browser only":r=>r.route==="browser",
     "Plain only":r=>r.route==="raw","Neither passed":r=>r.route==="neither",
     "Both passed":r=>r.route==="both","Unmeasured":r=>r.route==="unmeasured"} :
     {"All results":()=>true,"Feed directory":r=>r.alias,"All feed checks":r=>r.kind!=="page",
      "Pages and PDFs":r=>r.kind==="page","Added matches":gain,
-     "Needs review":r=>r.unified!=="match","Lost matches":r=>r.plain==="match"&&r.unified!=="match"};
+     "Valid empty feeds":r=>r.unified==="empty_feed",
+     "Needs review":r=>!["match","empty_feed"].includes(r.unified),
+     "Lost matches":r=>r.plain==="match"&&r.unified!=="match"};
   $("select").replaceChildren(...Object.keys(filters).map(label=>new Option(label,label)));
   $("thead tr").replaceChildren();
   const headings = index ? ["Source","Plain","Browser","Route","Plain / browser (s)"] :

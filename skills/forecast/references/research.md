@@ -7,8 +7,9 @@ Use the host's search to discover sources. In the bot, open URLs with `fetch_raw
 It chooses the reader. Try `links=true` to find downloads, `find` to locate a figure
 or `render=true` for a missing script-built table. Use `fetch_raw(url="feeds", find="GDP")`
 to locate a data feed. Adapt example URLs to the question's geography, dates and IDs.
-For a chart behind a button, the shell's `scripts/browse.py` can click a label and
-save the data files. On hosts without `fetch_raw`, use the available page reader.
+Use `clicks` for up to three exact public navigation labels and `download` for the
+final data button. When unavailable, use `links=true` or look for a publisher feed.
+On hosts without `fetch_raw`, use the available page reader.
 Verify the actual record and cite its URL. Two reads of one URL count as one source.
 
 ## Hunt for the RIGHT information

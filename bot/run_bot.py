@@ -213,7 +213,10 @@ and data. Try links=true to find a download, find to locate a figure, or offset 
 For data, fetch_raw(url="feeds") lists tested feeds. Use find to filter by topic, then
 open a feed by name (e.g. url="feed:sofr") or adapt its URL. Cite the returned source URL.
 It tries available readers automatically. For a missing chart or script-built table on an
-otherwise readable page, retry once with render=true. Check the
+otherwise readable page, retry once with render=true. For public controls, pass up to
+three exact labels in clicks, and optionally a final download label to save the data in
+the run's temporary directory. If unavailable, check the plain text, links and suggested
+feeds. Verify the exact record and cite the source you actually used. Check the
 title, date and contents before citing a page. A verification screen is not evidence.
 Reserve WebFetch for a summary if useful. If a source is unavailable, try another source.
 """

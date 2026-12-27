@@ -8,9 +8,10 @@ and mirror `.claude-plugin/plugin.json`.
 
 ### Research access and records
 
-- `fetch_raw` can list download links, continue long results and open 117 tested public
+- `fetch_raw` can list download links, continue long results and open 133 tested public
   feeds. In the research sandbox, it can read PDFs, retry empty and blocked pages with
-  Sharp Search and render script-built tables with Chromium. Reader outcomes appear in
+  Sharp Search, navigate public controls and download files with Chromium. An optional
+  reader failure leaves ordinary reads available. Reader outcomes appear in
   the traces and `bench/depth.py`. The [access panel](bench/access/README.md) records
   the comparison and provides an offline inventory.
 - Parallel OpenRouter calls now reserve their share of the budget before starting. A crash

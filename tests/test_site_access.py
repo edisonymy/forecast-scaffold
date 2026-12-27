@@ -1,5 +1,6 @@
 """Site checks never touch the network in CI."""
 import csv
+import io
 import re
 from pathlib import Path
 
@@ -28,6 +29,28 @@ def test_marker_checks_distinguish_tiny_feeds_and_false_successes():
     assert not access.matches("xml", "<item", "<rss><title>Channel</title></rss>")
     assert access.matches("xml", "<entry", "<feed><entry><title>News</title></entry></feed>")
     assert access.assess("page", "Shop", "Shop\nRobot Check") == "check"
+    assert access.assess("json", "activeStorms.0.name", '{"activeStorms":[]}') == "empty_feed"
+    assert access.assess("json", "activeStorms.0.name", '{"error":"bad"}') == "unconfirmed"
+    assert access.assess("xml", "<item", "<rss><channel><title>Channel</title>"
+                         "</channel></rss>") == "empty_feed"
+    assert not access.matches("xml", "<item", "<item></item><title>Elsewhere</title>")
+    assert not access.matches("json", "value", '{"value":false}')
+
+
+def test_broken_probe_cannot_cancel_its_neighbors(monkeypatch):
+    a, b = list(access.cases())[:2]
+
+    def measure(case, net):
+        if case == a:
+            raise RuntimeError("untrusted response text")
+        return (b[0], b[1], "host", "match", "match", "raw", 1, 0, b[-1])
+
+    monkeypatch.setattr(access, "measure", measure)
+    stream = io.StringIO()
+    access.live([a, b], None, stream)
+    errors, ok = list(csv.DictReader(io.StringIO(stream.getvalue())))
+    assert errors["unified"] == "probe_error" and ok["unified"] == "match"
+    assert "untrusted response" not in stream.getvalue()
 
 
 def test_paired_read_uses_one_download_and_no_page_text_in_results():
@@ -59,7 +82,23 @@ def test_snapshots_do_not_drop_failures_or_unmeasured_cases():
     measured = {r["url"] for r in local if r["unified"] == "match"}
     assert len({r["url"] for r in local}) == 200
     assert len(measured) == 149
+    active = snapshot("public")
+    assert len({r["url"] for r in active}) == 205
+    assert sum(r["unified"] == "match" for r in active) == 164
+    assert sum(r["unified"] == "empty_feed" for r in active) == 2
+    assert sum(r["unified"] == "match" for r in snapshot("no-agents")) == 9
     assert set(access.rt._RELATED.values()) <= set(access.rt.feeds())
+
+
+def test_registry_retirements_are_not_silently_reintroduced():
+    with (access.HERE / "changes-2026-12-27.tsv").open(encoding="utf-8") as file:
+        changes = list(csv.DictReader(file, delimiter="\t"))
+    with (access.HERE / "local-2026-12-27.csv").open(encoding="utf-8") as file:
+        old = {r["case"]: r["url"] for r in csv.DictReader(file)}
+    active = {c[-1] for c in access.cases()}
+    for row in changes:
+        assert row["reason"].strip()
+        assert old[row["old_case"]] not in active
 
 
 def test_offline_report_escapes_external_content(tmp_path):

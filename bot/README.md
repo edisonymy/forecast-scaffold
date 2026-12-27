@@ -98,16 +98,54 @@ environment. `fetch_raw` chooses a reader automatically.
   the Sharp reading and the original HTTP status.
   Login requests, rate limits and denied addresses do not trigger this fallback.
 - Chromium can fill in short script-built pages. If the page has text but the table
-  is missing, use `render=true`. The reader uses a new browser context, blocks writes
-  from the page and saves no downloads. For a table behind a button or the JSON files
-  a chart loads, use `python3 skills/forecast/scripts/browse.py URL --click LABEL` in
-  the shell. That interactive helper writes page data in the working directory.
+  is missing, use `render=true`. For navigation, pass up to three exact public
+  control labels as `clicks`. Use `download` for one final data button. Each call
+  opens a fresh context. Keep the whole sequence in one call. The browser only
+  permits GET, HEAD and OPTIONS requests through the box proxy. Forms requiring
+  POST, sign-ins, CAPTCHAs and multi-window flows may be unavailable.
+
+The GitHub Actions runner gives each research run a temporary working directory.
+The reader can save a requested CSV, TSV, JSON, JSONL, XML, TXT, XLSX or PDF there
+under a generated name, up to 20 MiB. The result header includes the path. Pass
+it to Python in that run. Use the source URL for citations. Do not execute downloads.
+The run directory is removed during cleanup. Other runs cannot rely on its files.
+
+```python
+# MCP tool call
+fetch_raw(url="https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23",
+          download="Download CPI ANNUAL RATE 00: ALL ITEMS 2015=100 as csv")
+```
+
+In the shell, pass the saved path as the first argument to a script such as this.
+This example averages the last twelve reported annual rates in the ONS file.
+
+```python
+import csv, re, statistics, sys
+
+with open(sys.argv[1], encoding="utf-8-sig", newline="") as stream:
+    rows = list(csv.reader(stream))
+assert any("D7G7" in row for row in rows)
+monthly = [(r[0], float(r[1])) for r in rows if len(r) > 1
+           and re.fullmatch(r"[0-9]{4} [A-Z]{3}", r[0]) and r[1].strip()]
+assert len(monthly) >= 12
+print(monthly[-1], statistics.mean(v for _, v in monthly[-12:]))
+```
+
+If a control is missing, later clicks stop and the response says which action
+failed. Look for an ordinary link or a publisher feed. Optional reader failures
+leave ordinary text available. A failed source is never counted as a different
+source's success. If code tools are unavailable, open a direct CSV URL with
+`fetch_raw` and use `find` or `offset` to read the data.
 
 `scripts/install_sharp.sh` verifies the upstream module and Python wheels by hash and
 installs them in the research venv. The worker runs in a fresh process for each page.
 It uses the box proxy for DNS and IP checks and checks the run's domain rules before
 every request. It has no hosted MCP key, model login, personal browser profile or
-JavaScript helper. Outside the box the original standard-library reader works on its own.
+JavaScript helper for Sharp. The pinned Sharp module starts a Safari-style session
+and can retry a sparse or refused response using link-preview user agents. To measure
+coverage without the preview requests, use the benchmark's `--no-preview-agents`.
+The shared production setting was not changed by the measurement. Outside the box
+the original standard-library reader works on its own.
 
 The server refuses anything that is not a public http(s) address, re-checks every redirect,
 and takes its domain deny-list as a launch argument: the sites a blind run may not WebFetch

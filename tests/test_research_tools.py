@@ -373,6 +373,46 @@ def test_render_is_explicit_for_long_pages_and_fails_back_to_the_plain_text():
     assert rt.fetch_raw(url, render=True, net=net).endswith("Data point 10")
 
 
+def test_optional_readers_degrade_independently():
+    url = "https://example.org/"
+    fake = FakeNet({url: ok("<title>only title</title><script>start()</script>")})
+
+    def broken(*args):
+        raise OSError("worker missing")
+
+    net = fake.net(sharp=broken, browser=lambda *_: (url, "Usable rendered data"))
+    assert "Usable rendered data" in rt.fetch_raw(url, net=net)
+    fake = FakeNet({url: ok("<p>Real figure 7.5</p>")})
+    for fallback in (broken, None):
+        result = rt.fetch_raw(url, clicks=["Series"], download="CSV",
+                              net=fake.net(browser=fallback))
+        assert "Real figure 7.5" in result and "rendering" in result and "saved" not in result
+    result = rt.fetch_raw(url, render=True, find="7.5",
+                          net=fake.net(browser=lambda *_: (url, "Navigation only")))
+    assert "7.5" in result and "Real figure" in result
+
+
+def test_timeout_suggests_same_article_without_replacing_the_requested_source():
+    def timeout(*_):
+        raise TimeoutError
+
+    net = rt.Net(lambda *_: [PUBLIC], timeout)
+    with pytest.raises(rt.ToolError, match=r"pmc.ncbi.nlm.nih.gov/articles/PMC13868716"):
+        rt.fetch_raw("feed:full-forecast", net=net)
+    with pytest.raises(rt.ToolError) as err:
+        rt.fetch_raw("feed:full-forecast", net=net, deny=("nih.gov",))
+    assert "nih.gov" not in str(err.value)
+
+
+def test_invalid_actions_never_make_requests():
+    fake = FakeNet({})
+    for args in ({"clicks": "abc"}, {"clicks": [""]}, {"clicks": ["x"] * 4},
+                 {"download": 2}, {"download": "CSV", "offset": 1}):
+        with pytest.raises(rt.ToolError):
+            rt.fetch_raw("https://example.org", net=fake.net(), **args)
+    assert not fake.sent
+
+
 class TestJsonRpc:
     def server(self, fake: FakeNet, log: Path | None = None) -> rt.Server:
         return rt.Server(("polymarket.com",), log, fake.net())
