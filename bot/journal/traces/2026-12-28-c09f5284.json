@@ -1,0 +1,561 @@
+{
+ "record_id": "2026-12-28-c09f5284",
+ "question": "Which HHS region will report the highest influenza hospital admission rate in the first FluView weekly report published on or after January 7, 2027?",
+ "question_id": 47613,
+ "url": "https://www.metaculus.com/questions/47368/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "multiple_choice",
+ "forecast_at": "2026-12-28T11:45:01+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_mc(shared_evidence, angles=P,P,P)",
+ "cost_usd": 3.4493,
+ "pools": {
+  "pooled_runs": {
+   "Region 1": 0.008894014827641414,
+   "Region 2": 0.04725650535515181,
+   "Region 3": 0.20265175347428968,
+   "Region 4": 0.013574807262242207,
+   "Region 5": 0.04440409470282386,
+   "Region 6": 0.4782374824648508,
+   "Region 7": 0.031504336903434516,
+   "Region 8": 0.035032509019913255,
+   "Region 9": 0.13529406229930893,
+   "Region 10": 0.003150433690343451
+  },
+  "phase1": {
+   "Region 1": 0.010603853321595452,
+   "Region 2": 0.044113807512531765,
+   "Region 3": 0.16764966514894653,
+   "Region 4": 0.015625971857488045,
+   "Region 5": 0.03853696046808512,
+   "Region 6": 0.5148943882618592,
+   "Region 7": 0.033350489988966864,
+   "Region 8": 0.03626466824403202,
+   "Region 9": 0.13466054334093674,
+   "Region 10": 0.004299651855558363
+  },
+  "spread_phase1": 0.1,
+  "phase2": {
+   "Region 1": 0.008894014827641414,
+   "Region 2": 0.04725650535515181,
+   "Region 3": 0.20265175347428968,
+   "Region 4": 0.013574807262242207,
+   "Region 5": 0.04440409470282386,
+   "Region 6": 0.4782374824648508,
+   "Region 7": 0.031504336903434516,
+   "Region 8": 0.035032509019913255,
+   "Region 9": 0.13529406229930893,
+   "Region 10": 0.003150433690343451
+  },
+  "spread_phase2": 0.09
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-28T11:45:01+00:00",
+  "values_sha256": "0d97daab2d36afeffbf718122f90ecc503d2af2dfdd82c9bb1ee214c62ca2711",
+  "spot_scoring_time": "2026-12-28T14:39:21+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probabilities": {
+   "Region 1": 0.008894014827641416,
+   "Region 2": 0.047256505355151815,
+   "Region 3": 0.2026517534742897,
+   "Region 4": 0.013574807262242208,
+   "Region 5": 0.04440409470282387,
+   "Region 6": 0.47823748246485087,
+   "Region 7": 0.03150433690343452,
+   "Region 8": 0.03503250901991326,
+   "Region 9": 0.13529406229930896,
+   "Region 10": 0.0031504336903434515
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.9547,
+   "seconds": 157.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-j0ua_7zj; mkdir -p d; cd d\ncurl -s \"https://data.cdc.gov/resource/ua7e-t2fy.json?\\$limit=2&\\$order=weekendingdate%20DESC\" | head -c 1500; echo\ncurl -s \"https://data.cdc.gov/resource/mpgq-jmmr.json?\\$limit=2&\\$order=weekendingdate%20DESC\" | head -c 1500; echo\ncurl -sL \"https://www.cdc.gov/fluview/surveillance/2026-week-50.html\" | head -c 300; echo; curl",
+     "output": "[{\"weekendingdate\":\"2026-12-12T00:00:00.000\",\"jurisdiction\":\"AS\",\"numinptbedshosprep\":\"0\",\"numinptbedsocchosprep\":\"0\",\"numicubedshosprep\":\"0\",\"numicubedsocchosprep\":\"0\",\"totalconfc19hosppatshosprep\":\"0\",\"totalconffluhosppatshosprep\":\"0\",\"totalconfrsvhosppatshosprep\":\"0\",\"totalconfc19icupatshosprep\":\"0\",\"totalconffluicupatshosprep\":\"0\",\"totalconfrsvicupatshosprep\":\"0\",\"tota"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-j0ua_7zj/d\nfor i in ua7e-t2fy mpgq-jmmr; do curl -s \"https://data.cdc.gov/resource/$i.csv?\\$limit=50000&\\$where=weekendingdate>'2020-09-01'&\\$select=weekendingdate,jurisdiction,totalconfflunewadm,totalconfflunewadmper100k\" -o $i.csv; head -c 300 $i.csv; done\ncurl -s \"https://data.cdc.gov/resource/mpgq-jmmr.json?\\$limit=1&\\$where=jurisdiction='TX'&\\$ord",
+     "output": "\"weekendingdate\",\"jurisdiction\",\"totalconfflunewadm\",\"totalconfflunewadmper100k\"\n\"2020-09-05T00:00:00.000\",\"AS\",,\n\"2020-09-12T00:00:00.000\",\"AS\",,\n\"2020-09-19T00:00:00.000\",\"AS\",,\n\"2020-09-26T00:00:00.000\",\"AS\",,\n\"2020-10-03T00:00:00.000\",\"AS\",,\n\"2020-10-10T00:00:00.000\",\"AS\",,\n\"2020-10-17T00:00:00.\"weekendingdate\",\"jurisdiction\",\"totalconfflunewadm\",\"totalconfflunewadmper"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-j0ua_7zj/d\ncat > ../a.py <<'E'\nimport pandas as pd,sys\npd.set_option('display.width',250)\nP=[]\nfor f in ['ua7e-t2fy','mpgq-jmmr']:\n    d=pd.read_csv(f'/tmp/forecast-run-j0ua_7zj/d/{f}.csv',parse_dates=['weekendingdate'])\n    r=d[d.jurisdiction.str.startswith('Region')|(d.jurisdiction=='USA')]\n    p=r.pivot(index='weekendingdate',columns='jurisdiction',",
+     "output": "ua7e-t2fy\n                  R1   R10    R2    R3    R4    R5    R6    R7    R8    R9   USA\nweekendingdate                                                                  \n2026-09-26      0.24  1.25  0.93  0.77  1.01  0.47  0.80  0.39  0.73  1.01  0.81\n2026-10-03      0.50  1.57  1.04  0.78  1.40  0.58  1.15  0.64  0.77  1.36  1.05\n2026-10-10      0.57  1.36  1.35  1.06  1"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-j0ua_7zj/d\nfor dt in 2026-12-26 2026-12-19; do curl -s -o ens-$dt.csv -w \"%{http_code} %{size_download}\\n\" \"https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/main/model-output/FluSight-ensemble/$dt-FluSight-ensemble.csv\"; done; head -3 ens-*.csv\ncurl -s \"https://api.github.com/repos/cdcepi/FluSight-forecast-hub/commits?per_page=8\" | grep -",
+     "output": "404 14\n200 1010456\n==> ens-2026-12-19.csv <==\nreference_date,location,horizon,target,target_end_date,output_type,output_type_id,value\n2026-12-19,01,0,wk inc flu hosp,2026-12-19,quantile,0.01,152\n2026-12-19,01,0,wk inc flu hosp,2026-12-19,quantile,0.025,174\n\n==> ens-2026-12-26.csv <==\n404: Not Found        \"date\": \"2026-12-27T15:21:24Z\"\n        \"date\": \"2026-12-27T15:21:24Z"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-j0ua_7zj/d\ncurl -s \"https://api.github.com/repos/cdcepi/FluSight-forecast-hub/git/trees/main?recursive=1\" -o tree.json; python3 -I -c \"\nimport json;t=json.load(open('tree.json'));print(t.get('truncated'))\nfor x in t['tree']:\n    if '2026-12-26' in x['path'] : print(x['path'],x.get('size'))\"\ncurl -sL \"https://raw.githubusercontent.com/cdcepi/FluSight-fo",
+     "output": "False\nmodel-output/AAdeoye-GBQR/2026-12-26-AAdeoye-GBQR.csv 309595\nmodel-output/AAdeoye-GrowthModels/2026-12-26-AAdeoye-GrowthModels.csv 309236\nmodel-output/BFrimpong-baseline/2026-12-26-BFrimpong-baseline.csv 300547\nmodel-output/BFrimpong-sirs/2026-12-26-BFrimpong-sirs.csv 299885\nmodel-output/BFrimpong-sirs_hol/2026-12-26-BFrimpong-sirs_hol.csv 299498\nmodel-output/BFrimpo"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-j0ua_7zj/d\nmkdir -p m; python3 -I -c \"\nimport json\nfor x in json.load(open('tree.json'))['tree']:\n    if '2026-12-26' in x['path'] and x['path'].endswith('.csv') and x['path'].startswith('model-output'): print(x['path'])\" > list.txt\nwhile read p; do curl -s -o m/$(basename $p) \"https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/main/$p\"; do",
+     "output": "65\nskip 2026-12-26-PSI-CAT_MOA.csv 0\nskip 2026-12-26-VTSanghani-PRIME.csv 47\nskip 2026-12-26-FluSight-base_seasonal.csv 0\nskip 2026-12-26-FluSight-equal_cat.csv 0\nskip 2026-12-26-UMass-peakGB.csv 0\nskip 2026-12-26-CADPH-FluCAT_Ensemble.csv 1\nskip 2026-12-26-NEU_ISI-FluBcast.csv 48\nreg           1     2     3     4     5     6     7     8     9     10\nh                     "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-j0ua_7zj/d\n# NSSP ED visits by state, latest weeks\ncurl -s \"https://data.cdc.gov/resource/rdmq-nq56.csv?\\$where=county='All' AND week_end>'2026-11-20'&\\$select=week_end,geography,percent_visits_influenza&\\$limit=5000\" -o ed.csv; python3 -I -c \"\nimport pandas as pd\nd=pd.read_csv('ed.csv',parse_dates=['week_end']);p=d.pivot_table(index='geography',column",
+     "output": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\n  File \"/opt/hostedtoolcache/forecast-research/lib/python3.12/site-packages/pandas/io/parsers/readers.py\", line 1876, in read_csv\n    return _read(filepath_or_buffer, kwds)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/forecast-research/lib/python3.12/site-packages/pandas/io"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-j0ua_7zj/d\ncurl -s -G \"https://data.cdc.gov/resource/rdmq-nq56.csv\" --data-urlencode \"\\$where=county='All' AND week_end>'2026-11-20'\" --data-urlencode \"\\$limit=5000\" -o ed.csv; head -c 600 ed.csv\ncat > ../c.py <<'E'\nimport pandas as pd\nD='/tmp/forecast-run-j0ua_7zj/d/'\nd=pd.read_csv(D+'ed.csv',parse_dates=['week_end']);p=d.pivot_table(index='geography'",
+     "output": "\"week_end\",\"geography\",\"county\",\"percent_visits_combined\",\"percent_visits_covid\",\"percent_visits_influenza\",\"percent_visits_rsv\",\"percent_visits_smoothed\",\"percent_visits_smoothed_covid\",\"percent_visits_smoothed_1\",\"percent_visits_smoothed_rsv\",\"ed_trends_covid\",\"ed_trends_influenza\",\"ed_trends_rsv\",\"hsa\",\"hsa_counties\",\"hsa_nci_id\",\"fips\",\"trend_source\",\"buildnumber\",\"ed_"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-j0ua_7zj/d\ncat > ../h.py <<'E'\nimport pandas as pd,numpy as np\nd=pd.read_csv('/tmp/forecast-run-j0ua_7zj/d/mpgq-jmmr.csv',parse_dates=['weekendingdate'])\np=d[d.jurisdiction.str.startswith('Region')].pivot(index='weekendingdate',columns='jurisdiction',values='totalconfflunewadmper100k');p.columns=[int(c[7:]) for c in p.columns];p=p[sorted(p.columns)]\nlp",
+     "output": "/opt/hostedtoolcache/forecast-research/lib/python3.12/site-packages/pandas/core/internals/blocks.py:354: RuntimeWarning: divide by zero encountered in log\n  result = func(self.values, **kwargs)\n                  1     2     3     4     5     6     7     8     9     10\nweekendingdate                                                            \n2022-11-26      0.66  0.14 -0.1"
+    }
+   ],
+   "usage": {
+    "num_turns": 16,
+    "input": 16,
+    "cache_read": 399947,
+    "cache_write": 73639,
+    "cache_write_1h": 73639,
+    "output": 11872,
+    "thinking": 2929,
+    "web_search": 4,
+    "cost_usd_envelope": 0.9546910000000002,
+    "duration_api_ms": 145008,
+    "refused": 0,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1,
+    "bash": 9
+   },
+   "estimate": {
+    "Region 1": 0.015,
+    "Region 2": 0.045,
+    "Region 3": 0.18,
+    "Region 4": 0.012,
+    "Region 5": 0.06,
+    "Region 6": 0.46,
+    "Region 7": 0.04,
+    "Region 8": 0.025,
+    "Region 9": 0.16,
+    "Region 10": 0.003
+   },
+   "reasoning": "CDC's preliminary NHSN file already has the week ending Dec 19 (Week 50): Region 6 leads at 8.30, then R3 7.41, R2 6.91, R9 6.79, R8 6.48, R4 6.30, R5 6.20. The Jan 8 report most likely covers Week 52 (ending Jan 2), because in both 2020-21 and 2025-26 the delayed New Year report was issued the following Monday and the next one came out on the normal Friday. That leaves two weeks of drift. Over 48 past two-week windows with mean regional rates above 3, the leader held about 54% of the time and relative log changes had an SD of about 0.23. State-level FluSight submissions dated Dec 26, summed to regions, give medians for the week ending Jan 2 of R6 8.3, R3 7.65, R9 7.55, R5 7.0, R2 6.8; R6 leads in 38 of 58 models. For R6: flu ED visits rose sharply in TX, NM, OK and AR, and its reporting completeness is low, so upward revision is plausible. Against R6: it lost ground to R3 over the late-December holidays in each of the last four seasons, and R9 (+27% admissions, ED share 3.5% to 5.0%) is growing faster. A simulation with SD 0.12-0.20 gives R6 about 36-54%. No human market on the regional leader was found; Polymarket's 2026 contracts cover the national cumulative rate.",
+   "sources": [
+    "https://data.cdc.gov/resource/mpgq-jmmr (NHSN HRD preliminary)",
+    "https://data.cdc.gov/resource/ua7e-t2fy (NHSN HRD final)",
+    "https://data.cdc.gov/resource/rdmq-nq56 (NSSP ED visits)",
+    "https://github.com/cdcepi/FluSight-forecast-hub (2026-12-26 model-output)",
+    "https://www.cdc.gov/fluview/surveillance/2026-week-49.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-51.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-53.html",
+    "https://archive.cdc.gov/www_cdc_gov/flu/weekly/weeklyarchives2020-2021/week51.htm"
+   ],
+   "facts": "- Resolves off the NHSN regional range sentence in the first FluView published on or after Jan 7, 2027 (expected Fri Jan 8). As of Dec 28 that window has not opened.\n- CDC preliminary NHSN file (data.cdc.gov mpgq-jmmr, includes HHS regions, week ending Dec 19, 2026), rates per 100k: R6 8.30, R3 7.41, R2 6.91, R9 6.79, R8 6.48, R4 6.30, R5 6.20, R7 5.06, R1 4.65, R10 3.80, US 6.55.\n- Week-on-week change in admissions in that file: R9 +27%, R8 +17%, R7 +15%, R6 +14%, R2 0%, R3 0%, R5 -2%, R10 -6%, R1 -10%, R4 -10%. Share of hospitals reporting: R6 65%, R3 74%, R9 72%, R5 81%, so later upward revision is possible.\n- State rates, week ending Dec 19: NM 12.9, DE 10.7, PA 10.4, NE 9.1, MT 9.0, OH 8.6, LA 8.4, TX 8.25, AZ 7.9, CA 6.85.\n- NSSP flu share of ED visits, population-weighted by region (rdmq-nq56), week ending Dec 12 to Dec 19: R6 4.8 to 6.0, R9 3.5 to 5.0, R8 3.4 to 4.2, R5 2.8 to 3.7, R7 2.3 to 3.6, R3 3.2 to 3.7, R2 3.0 to 3.25. TX 5.1 to 6.3, CA 3.6 to 5.1, PA 2.6 to 3.0.\n- FluView Week 49 (published Dec 18) says Week 50 posts Dec 29. No posted date for Week 51 or Week 52 was found.\n- Holiday precedent: in 2020-21 (Jan 1 also a Friday) Week 52 was scheduled for Mon Jan 4; in 2025-26 Week 52 was scheduled for Mon Jan 5 and the following report covered the week ending Jan 3.\n- Two-week leader persistence in NHSN data: 54% of 48 windows with mean regional rate above 3 (2022-2026). SD of relative two-week log change across regions about 0.23.\n- In all four seasons 2022-23 ",
+   "reference_class": "Two-week persistence of the top HHS region in NHSN influenza admission rates, 48 windows with mean regional rate above 3 per 100k, 2022-2026, starting from the preliminary Week 50 ranking"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0732,
+   "seconds": 145.6,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-gbkri8bs; for id in ua7e-t2fy mpgq-jmmr; do echo; echo $id; curl -s --max-time 60 \"https://data.cdc.gov/resource/$id.json?\\$limit=1&\\$order=weekendingdate%20DESC\" | head -c 1500; done; curl -s https://data.cdc.gov/api/views/mpgq-jmmr.json | python3 -c \"\nimport json,sys;d=json.load(sys.stdin);print(d['name'],d.get('rowsUpdatedAt'));print([c['fieldName']",
+     "output": "ua7e-t2fy\n[{\"weekendingdate\":\"2026-12-12T00:00:00.000\",\"jurisdiction\":\"AS\",\"numinptbedshosprep\":\"0\",\"numinptbedsocchosprep\":\"0\",\"numicubedshosprep\":\"0\",\"numicubedsocchosprep\":\"0\",\"totalconfc19hosppatshosprep\":\"0\",\"totalconffluhosppatshosprep\":\"0\",\"totalconfrsvhosppatshosprep\":\"0\",\"totalconfc19icupatshosprep\":\"0\",\"totalconffluicupatshosprep\":\"0\",\"totalconfrsvicupatshosprep\""
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-gbkri8bs; mkdir -p data scr\nfor id in ua7e-t2fy mpgq-jmmr; do curl -s --max-time 100 \"https://data.cdc.gov/resource/$id.csv?\\$limit=50000&\\$select=weekendingdate,jurisdiction,totalconfflunewadm,totalconfflunewadmper100k,totalconfflunewadmhosprep,totalconfflunewadmperchosprep&\\$where=weekendingdate%3E'2022-10-01'\" -o data/$id.csv; wc -l data/$id.csv; do",
+     "output": "14674 data/ua7e-t2fy.csv\n14741 data/mpgq-jmmr.csv\nua7e-t2fy ['AK', 'AL', 'AR', 'AS', 'AZ', 'CA', 'CO', 'CT', 'DC', 'DE', 'FL', 'GA', 'GU', 'HI', 'IA', 'ID', 'IL', 'IN', 'KS', 'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MO', 'MP', 'MS', 'MT', 'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK', 'OR', 'PA', 'PR', 'RI', 'Region 1', 'Region 10', 'Region 2', 'Region 3', '"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-gbkri8bs\ncat > scr/b.py <<'E'\nimport pandas as pd\npd.set_option('display.width',250);pd.set_option('display.max_columns',50)\nD={}\nfor i in ['ua7e-t2fy','mpgq-jmmr']:\n    d=pd.read_csv(f'data/{i}.csv');d.weekendingdate=d.weekendingdate.str[:10]\n    r=d[d.jurisdiction.str.contains('egion|USA')].copy();r.jurisdiction=r.jurisdiction.str.replace('Region ','",
+     "output": "ua7e-t2fy\n                 USA    R1    R2    R3    R4    R5    R6    R7    R8    R9   R10\nweekendingdate                                                                  \n2026-10-03      1.05  0.50  1.04  0.78  1.40  0.58  1.15  0.64  0.77  1.36  1.57\n2026-10-10      1.24  0.57  1.35  1.06  1.63  0.71  1.45  0.56  0.80  1.61  1.36\n2026-10-17      1.52  0.85  1.56  1.30  2"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-gbkri8bs\nB=https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/main\nfor d in 2026-12-26 2026-12-19; do for m in FluSight-ensemble FluSight-trained_mean FluSight-lop_norm; do curl -s -o data/$m-$d.csv -w \"%{http_code} %{size_download} $m $d\\n\" $B/model-output/$m/$d-$m.csv; done; done\ncurl -s \"https://api.github.com/repos/cdcepi/FluSight-forec",
+     "output": "404 14 FluSight-ensemble 2026-12-26\n404 14 FluSight-trained_mean 2026-12-26\n404 14 FluSight-lop_norm 2026-12-26\n200 1010456 FluSight-ensemble 2026-12-19\n200 366168 FluSight-trained_mean 2026-12-19\n200 363777 FluSight-lop_norm 2026-12-19\n        \"date\": \"2026-12-27T15:21:24Z\"\n        \"date\": \"2026-12-27T15:21:24Z\"\n      \"message\": \"Merge pull request #4527 from NSSAC/main\","
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-gbkri8bs; mkdir -p data/fs\ncurl -s \"https://api.github.com/repos/cdcepi/FluSight-forecast-hub/git/trees/main?recursive=1\" -o data/tree.json\npython3 -I - <<'E'\nimport json\nt=json.load(open('data/tree.json'));print(t.get('truncated'))\nf=[x['path'] for x in t['tree'] if '2026-12-26' in x['path']]\nprint(len(f));print(f)\nopen('data/list.txt','w').write('\\n'",
+     "output": "False\n71\n['model-output/AAdeoye-GBQR/2026-12-26-AAdeoye-GBQR.csv', 'model-output/AAdeoye-GrowthModels/2026-12-26-AAdeoye-GrowthModels.csv', 'model-output/BFrimpong-baseline/2026-12-26-BFrimpong-baseline.csv', 'model-output/BFrimpong-sirs/2026-12-26-BFrimpong-sirs.csv', 'model-output/BFrimpong-sirs_hol/2026-12-26-BFrimpong-sirs_hol.csv', 'model-output/BFrimpong-trend/2026-1"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-gbkri8bs\ncat > scr/f.py <<'E'\nimport pandas as pd,glob,os,numpy as np\nfrom concurrent.futures import ProcessPoolExecutor\nA={1:'CT ME MA NH RI VT',2:'NJ NY PR',3:'DE DC MD PA VA WV',4:'AL FL GA KY MS NC SC TN',5:'IL IN MI MN OH WI',6:'AR LA NM OK TX',7:'IA KS MO NE',8:'CO MT ND SD UT WY',9:'AZ CA HI NV',10:'AK ID OR WA'}\nS={s:k for k,v in A.items() for ",
+     "output": "horizon 0 n 58\nr                              1      2      3      4      5      6     7      8      9     10\nAAdeoye-GBQR                 5.58   7.79   8.51   7.04   7.74   9.24  6.41   7.58   8.32  4.53\nAAdeoye-GrowthModels         4.63   6.65   7.28   5.86   6.48   8.32  5.77   6.73   6.98  3.64\nBFrimpong-baseline           4.58   6.83   7.30   6.14   6.13   8.10  4.99 "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-gbkri8bs\ncat > scr/s.py <<'E'\nimport pandas as pd,numpy as np\nd=pd.read_csv('data/ua7e-t2fy.csv');d.weekendingdate=d.weekendingdate.str[:10]\nr=d[d.jurisdiction.str.contains('egion')].copy();r.jurisdiction=r.jurisdiction.str[7:].astype(int)\np=r.pivot(index='weekendingdate',columns='jurisdiction',values='totalconfflunewadmper100k');L=np.log(p.clip(lower=",
+     "output": "1 coef [ 0.385 -0.114] resid sd 0.121 centre [4.54 6.71 7.12 5.92 6.06 8.3  5.37 6.74 7.24 3.85]\n sd x 1 [0.    0.05  0.116 0.005 0.009 0.619 0.001 0.054 0.146 0.   ]\n sd x 0.7 [0.    0.02  0.075 0.    0.001 0.779 0.    0.022 0.102 0.   ]\n2 coef [ 0.669 -0.261] resid sd 0.191 centre [4.54 6.51 6.83 5.64 5.94 8.13 5.68 6.91 7.54 4.01]\n sd x 1 [0.001 0.072 0.109 0.016 0.029 "
+    }
+   ],
+   "usage": {
+    "num_turns": 20,
+    "input": 18,
+    "cache_read": 464928,
+    "cache_write": 87686,
+    "cache_write_1h": 87686,
+    "output": 11531,
+    "thinking": 1636,
+    "web_search": 4,
+    "cost_usd_envelope": 1.0732267,
+    "duration_api_ms": 122387,
+    "refused": 0,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6,
+    "fetch_raw_failed": 1,
+    "fetch_raw_http_404": 1,
+    "bash": 7
+   },
+   "estimate": {
+    "Region 1": 0.005,
+    "Region 2": 0.04,
+    "Region 3": 0.13,
+    "Region 4": 0.015,
+    "Region 5": 0.03,
+    "Region 6": 0.5,
+    "Region 7": 0.035,
+    "Region 8": 0.06,
+    "Region 9": 0.18,
+    "Region 10": 0.005
+   },
+   "reasoning": "Preliminary NHSN data for Week 50 (ending Dec 19) show Region 6 leading at 8.30 vs Region 3 at 7.41, Region 2 at 6.91 and Region 9 at 6.79, with Region 6 hospital reporting only about 65% complete. Historically the leader still leads two weeks later about 53% of the time (57% if its lead exceeds 10%). ED flu share is also highest in Region 6 and rising. 38 of 58 FluSight models aggregated to regions have Region 6 highest for the week ending Jan 2. Main counterargument: Region 9 is growing faster (admissions +27%, ED visits +42%), Region 3 is persistently high, and Regions 7 and 8 are accelerating. A momentum regression simulation gives Region 6 about 40-51% at two weeks and 62-78% at one week. The report most likely covers Week 52, possibly Week 51. No market on the leading region was found.",
+   "sources": [
+    "https://data.cdc.gov/resource/mpgq-jmmr (NHSN weekly hospital respiratory data, preliminary)",
+    "https://data.cdc.gov/resource/ua7e-t2fy (NHSN weekly hospital respiratory data, final weekly)",
+    "https://data.cdc.gov/resource/rdmq-nq56 (NSSP emergency department visits)",
+    "https://www.cdc.gov/fluview/surveillance/2026-week-49.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-52.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-53.html",
+    "https://github.com/cdcepi/FluSight-forecast-hub (model-output, reference date 2026-12-26)"
+   ],
+   "facts": "- Preliminary NHSN file (data.cdc.gov mpgq-jmmr, week ending Dec 19, 2026 = Week 50), rates per 100k: R1 4.65, R2 6.91, R3 7.41, R4 6.30, R5 6.20, R6 8.30, R7 5.06, R8 6.48, R9 6.79, R10 3.80; US 6.55.\n- Share of hospitals reporting in that preliminary Week 50 file: R6 65%, R7 63%, R1 66%, R10 68%, R9 72%, R8 74%, R3 74%, R4 76%, R2 77%, R5 81%. Prior weeks ended up around 76-93%, and rates are raw counts over population, so late reports tend to raise them.\n- Week 49 as revised in the same file: R3 7.44, R6 7.28, R4 7.04, R2 6.91, R5 6.30, R8 5.52, R9 5.34, R1 5.14, R7 4.40, R10 4.05. The published Week 49 FluView (Dec 18, 2026) gave a range of 4.0 (R10) to 7.4 (R3).\n- Week 49 to Week 50 change in admission rate: R9 +27%, R8 +17%, R7 +15%, R6 +14%, R3 and R2 about flat, R4 -11%, R1 -10%, R10 -6%.\n- NSSP share of ED visits for flu (rdmq-nq56, population-weighted from states by this run; FL and SC missing), week ending Dec 12 then Dec 19: R6 4.81 to 5.96, R9 3.49 to 4.95, R8 3.37 to 4.24, R4 3.93 to 4.11, R5 2.79 to 3.73, R3 3.22 to 3.72, R1 3.33 to 3.67, R7 2.33 to 3.57, R2 2.98 to 3.25, R10 2.91 to 2.76.\n- State detail, preliminary Week 50 admission rates: New Mexico 12.85, Delaware 10.70, Pennsylvania 10.41, Nebraska 9.08, Montana 9.03, Louisiana 8.42, Texas 8.25, Arkansas 8.00, Arizona 7.94, California 6.85, Virginia 5.49, Maryland 3.32.\n- Base rate (ua7e-t2fy, 47 weeks since late 2022 with mean regional rate >=3): the leading region also led 1 week later in 68% and 2 weeks",
+   "reference_class": "NHSN region-weeks since late 2022 with mean regional flu admission rate >=3 per 100k (n=47): does the leading region still lead two weeks later"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.113,
+   "seconds": 188.7,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; curl -s \"https://data.cdc.gov/api/views/metadata/v1?limit=1\" | head -c 300; for id in ua7e-t2fy mpgq-jmmr; do echo; echo $id; curl -s \"https://data.cdc.gov/resource/$id.json?\\$limit=2&\\$order=weekendingdate%20DESC\" | head -c 1500; done; tail -60 skills/forecast/references/research.md",
+     "output": "[ {\n  \"id\" : \"2py5-anq6\",\n  \"name\" : \"NCHS Research and Development Survey (RANDS) Round 11 Nonprobability Sample\",\n  \"attribution\" : \"National Center for Health Statistics\",\n  \"attributionLink\" : \"https://www.cdc.gov/nchs/rands/index.html\",\n  \"category\" : \"National Center for Health Statistics\",\n  \nua7e-t2fy\n[{\"weekendingdate\":\"2026-12-12T00:00:00.000\",\"jurisdiction\":\"AS\""
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; mkdir -p work data; for id in ua7e-t2fy mpgq-jmmr; do curl -s \"https://data.cdc.gov/resource/$id.json?\\$limit=50000&\\$select=weekendingdate,jurisdiction,totalconfflunewadm,totalconfflunewadmhosprep,totalconfflunewadmper100k,totalconfflunewadmperchosprep&\\$where=weekendingdate>'2024-09-01'\" > data/$id.json; head -c 400 data/$id.json;echo; curl",
+     "output": "[{\"weekendingdate\":\"2024-09-07T00:00:00.000\",\"jurisdiction\":\"AS\",\"totalconfflunewadmhosprep\":\"0\",\"totalconfflunewadmperchosprep\":\"0.0\"}\n,{\"weekendingdate\":\"2024-09-07T00:00:00.000\",\"jurisdiction\":\"CO\",\"totalconfflunewadm\":\"1.0\",\"totalconfflunewadmhosprep\":\"32\",\"totalconfflunewadmper100k\":\"0.02\",\"totalconfflunewadmperchosprep\":\"32.32\"}\n,{\"weekendingdate\":\"2024-09-07T00:00:0"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; cat > work/a.py <<'E'\nimport json,pandas as pd,sys\npd.set_option('display.width',250);pd.set_option('display.max_columns',60);pd.set_option('display.max_rows',500)\nP={}\nfor i in ['ua7e-t2fy','mpgq-jmmr']:\n    d=pd.DataFrame(json.load(open(f'data/{i}.json')));d['w']=d.weekendingdate.str[:10]\n    for c in ['totalconfflunewadm','totalconfflunewa",
+     "output": "ua7e-t2fy ['AK', 'AL', 'AR', 'AS', 'AZ', 'CA', 'CO', 'CT', 'DC', 'DE', 'FL', 'GA', 'GU', 'HI', 'IA', 'ID', 'IL', 'IN', 'KS', 'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MO', 'MP', 'MS', 'MT', 'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK', 'OR', 'PA', 'PR', 'RI', 'Region 1', 'Region 10', 'Region 2', 'Region 3', 'Region 4', 'Region 5', 'Region 6', 'Region 7', 'Re"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; for w in 2024-week-49 2024-week-50 2024-week-51 2024-week-52 2025-week-01 2025-week-02 2025-week-03 2025-week-48 2025-week-49 2025-week-50 2025-week-51 2025-week-52 2025-week-53 2026-week-01 2026-week-02 2026-week-44 2026-week-45 2026-week-46 2026-week-47 2026-week-48 2026-week-49; do echo \"== $w\"; curl -s \"https://www.cdc.gov/fluview/surveil",
+     "output": "== 2024-week-49\nDec. 13, 2024\nDec. 7, 2024\nDec. 7, 2024\nNov. 30, 2024\nDec. 7, 2024\nNov. 30, 2024\n== 2024-week-50\nDec. 20, 2024\nDec. 14, 2024\nDec. 14, 2024\nDec. 7, 2024\nDec. 14, 2024\nDec. 7, 2024\n== 2024-week-51\nDec. 21, 2024\nDec. 14, 2024\nDec. 21, 2024\nDec. 14, 2024\n== 2024-week-52\nFluView for Week 1 will be posted on January 13, 2025. \nDec. 28, 2024\nDec. 28, 2024\nDec. 21,"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; (curl -s --max-time 40 \"https://api.github.com/repos/cdcepi/FluSight-forecast-hub/contents/model-output/FluSight-ensemble\" | python3 -Ic \"import json,sys;print([x['name'] for x in json.load(sys.stdin)][-5:])\") &\n(for d in 2026-12-26 2026-12-19; do curl -s --max-time 60 -o data/ens_$d.csv -w \"%{http_code} %{size_download}\\n\" \"https://raw.githu",
+     "output": "404 14\n200 1010456\n['2026-11-21-FluSight-ensemble.csv', '2026-11-28-FluSight-ensemble.csv', '2026-12-05-FluSight-ensemble.csv', '2026-12-12-FluSight-ensemble.csv', '2026-12-19-FluSight-ensemble.csv']\n[{\"week_end\":\"2026-11-21T00:00:00.000\",\"geography\":\"Arizona\",\"percent_visits_influenza\":\"1.76\",\"ed_trends_influenza\":\"Increasing\"}\n,{\"week_end\":\"2026-11-21T00:00:00.000\",\"geog"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; f(){ curl -s --max-time 30 \"https://www.cdc.gov/fluview/surveillance/$1.html\" | sed 's/<[^>]*>/ /g' | tr '\\n' ' ' | grep -oE \"Updated +[A-Z][a-z]+\\.? [0-9]+, 20[0-9]+|FluView for Week[^.]{0,80}|[^.]{0,100}ang(ed|ing) from[^)]*\\)[^)]*\\)|ighest[^.]{0,60}Region [^.]{0,60}\" | sed \"s/^/$1: /\" | head -8; }\nexport -f f; printf \"%s\\n\" 2024-week-51 20",
+     "output": "2024-week-52: FluView for Week 1 will be posted on January 13, 2025\n2024-week-52:  The weekly rate of hospital admissions in the 10 HHS regions ranged from 3.6 (Region 1) to 11.1 (Region 9)\n2024-week-51:  The weekly rate of hospital admissions in the 10 HHS regions ranged from 1.5 (Region 1) to 5.8 (Region 10)\n2025-week-01:  The weekly rate of hospital admissions in all 10"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; cat > work/n.py <<'E'\nimport json,pandas as pd\npd.set_option('display.width',200)\nd=pd.DataFrame(json.load(open('data/nssp.json')));d['w']=d.week_end.str[:10];d['v']=pd.to_numeric(d.percent_visits_influenza)\nprint(d.pivot_table(index='geography',columns='w',values='v'))\ne=pd.read_csv('data/ens_2026-12-19.csv',dtype={'location':str});print(e.t",
+     "output": "w                     2026-11-21  2026-11-28  ...  2026-12-12  2026-12-19\ngeography                                     ...                        \nAlabama                     4.05        5.08  ...        4.26        4.60\nAlaska                      3.92        4.27  ...        3.48        2.31\nArizona                     1.76        2.47  ...        3.54        4.97\nArkan"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; B=https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/main\ncurl -s --max-time 40 -o data/loc.csv $B/auxiliary-data/locations.csv &\n(curl -s --max-time 40 \"https://api.github.com/repos/cdcepi/FluSight-forecast-hub/git/trees/main?recursive=1\" -o data/tree.json; python3 -Ic \"\nimport json\nt=[x['path'] for x in json.load(open('data/tree",
+     "output": "6210\n['model-output/AAdeoye-GBQR/2026-12-26-AAdeoye-GBQR.csv', 'model-output/AAdeoye-GrowthModels/2026-12-26-AAdeoye-GrowthModels.csv', 'model-output/BFrimpong-baseline/2026-12-26-BFrimpong-baseline.csv', 'model-output/BFrimpong-sirs/2026-12-26-BFrimpong-sirs.csv', 'model-output/BFrimpong-sirs_hol/2026-12-26-BFrimpong-sirs_hol.csv', 'model-output/BFrimpong-trend/2026-12-26"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; mkdir -p data/m data/v; export B=https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/main\npython3 -Ic \"\nimport json\nfor x in json.load(open('data/tree.json'))['tree']:\n    p=x['path']\n    if p.startswith('model-output/') and '2026-12-26' in p and p.endswith('.csv'): print(p)\" > data/list.txt; wc -l data/list.txt\nxargs -P6 -I{} sh -",
+     "output": "65 data/list.txt\n102 data/vlist.txt\n65\ntotal 10412\ndrwxr-xr-x 2 runner runner   4096 Dec 28 11:43 .\ndrwxr-xr-x 4 runner runner   4096 Dec 28 11:43 ..\n-rw-r--r-- 1 runner runner 384866 Dec 28 11:43 target-hospital-admissions_2024-12-14.csv\n-rw-r--r-- 1 runner runner 387523 Dec 28 11:43 target-hospital-admissions_2024-12-21.csv\n-rw-r--r-- 1 runner runner 390200 Dec 28 11:43 "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; python3 -Ic \"\nimport json,pandas as pd\nd=pd.DataFrame(json.load(open('data/nssp.json')));d['w']=d.week_end.str[5:10];d['v']=pd.to_numeric(d.percent_visits_influenza)\nprint(d.pivot_table(index='geography',columns='w',values='v').to_string())\"",
+     "output": "w                     11-21  11-28  12-05  12-12  12-19\ngeography                                              \nAlabama                4.05   5.08   4.50   4.26   4.60\nAlaska                 3.92   4.27   3.91   3.48   2.31\nArizona                1.76   2.47   3.26   3.54   4.97\nArkansas               3.05   4.02   4.10   4.13   5.79\nCalifornia             3.22   3.73   3."
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-5qeuoix0; cat > work/f.py <<'E'\nimport json,glob,os,pandas as pd,numpy as np\npd.set_option('display.width',220);pd.set_option('display.max_rows',300)\nR={1:'CT ME MA NH RI VT',2:'NJ NY PR',3:'DE DC MD PA VA WV',4:'AL FL GA KY MS NC SC TN',5:'IL IN MI MN OH WI',6:'AR LA NM OK TX',7:'IA KS MO NE',8:'CO MT ND SD UT WY',9:'AZ CA HI NV',10:'AK ID OR WA'}\ns2r",
+     "output": "Exit code 1\nTraceback (most recent call last):\n  File \"/tmp/forecast-run-5qeuoix0/work/f.py\", line 23, in <module>\n    if len(t)==10: rows.append(dict(m=os.path.basename(f)[11:-4],h=h,**t,top=max(t,key=t.get)))\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: keywords must be strings"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5qeuoix0; sed -i 's/dict(m=os.path.basename(f)\\[11:-4\\],h=h,\\*\\*t,top=max(t,key=t.get))/{\"m\":os.path.basename(f)[11:-4],\"h\":h,**t,\"top\":max(t,key=t.get)}/' work/f.py; time python3 -I work/f.py",
+     "output": "0.0 55\n                               h    1     2     3     4     5     6    7     8     9   10  top\nm                                                                                             \nUCB_Stat-LLMagent            0.0  6.7   6.9   8.6   7.8   7.6  10.1  7.0   8.6   7.6  4.8    6\nMIGHTE-Base                  0.0  5.9   7.8   8.6   6.9   6.8   9.5  6.3   7.8   7."
+    }
+   ],
+   "calculations_omitted": 1,
+   "usage": {
+    "num_turns": 21,
+    "input": 22,
+    "cache_read": 614729,
+    "cache_write": 86323,
+    "cache_write_1h": 86323,
+    "output": 13768,
+    "thinking": 3447,
+    "web_search": 2,
+    "cost_usd_envelope": 1.113027,
+    "duration_api_ms": 139950,
+    "refused": 0,
+    "fetch_raw": 4,
+    "fetch_raw_text": 4,
+    "bash": 12,
+    "bash_failed": 1
+   },
+   "estimate": {
+    "Region 1": 0.015,
+    "Region 2": 0.045,
+    "Region 3": 0.19,
+    "Region 4": 0.02,
+    "Region 5": 0.03,
+    "Region 6": 0.56,
+    "Region 7": 0.025,
+    "Region 8": 0.03,
+    "Region 9": 0.08,
+    "Region 10": 0.005
+   },
+   "reasoning": "Preliminary NHSN data for the week ending Dec 19, 2026 has Region 6 at 8.30, Region 3 at 7.41, Region 2 at 6.91 and Region 9 at 6.79. Region 6 has momentum in admissions and ED visits. The Jan 8 report most plausibly covers the week ending Jan 2. Leaders with a similar margin still led two weeks later in 17 of 27 historical weeks. FluSight model medians aggregated to regions put Region 6 first in 38 of 55 models, Region 3 in 10 and Region 9 in 5. The main counterargument is that New Year weeks in 2024-25 and 2025-26 raised Region 3 much more than Region 6, and the lead is only about 12%. Region 9 has fast ED growth in California. No matching prediction market was found.",
+   "sources": [
+    "https://data.cdc.gov/resource/mpgq-jmmr.json",
+    "https://data.cdc.gov/resource/ua7e-t2fy.json",
+    "https://data.cdc.gov/resource/rdmq-nq56.json",
+    "https://www.cdc.gov/fluview/surveillance/2026-week-49.html",
+    "https://www.cdc.gov/fluview/surveillance/2026-week-48.html",
+    "https://www.cdc.gov/fluview/surveillance/2026-week-47.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-53.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-52.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-50.html",
+    "https://www.cdc.gov/fluview/surveillance/2024-week-52.html",
+    "https://www.cdc.gov/fluview/surveillance/past-reports.html",
+    "https://github.com/cdcepi/FluSight-forecast-hub"
+   ],
+   "facts": "- Event window: the first FluView published on or after Jan 7, 2027; as of Dec 28, 2026 it has not opened. The Week 49 report says Week 50 will be posted Dec 29, 2026. No published schedule for the January reports was found.\n- Publication precedent: the Week 50 report last season said Week 51 would post Dec 30, 2025, and Week 53 (ending Jan 3, 2026) was posted Friday Jan 9, 2026. In 2025, Week 1 was scheduled for Jan 13.\n- CDC preliminary NHSN dataset mpgq-jmmr (updated Dec 23, 2026), week ending Dec 19, per 100k: R1 4.65, R2 6.91, R3 7.41, R4 6.30, R5 6.20, R6 8.30, R7 5.06, R8 6.48, R9 6.79, R10 3.80, US 6.55.\n- Same dataset, week ending Dec 12: R1 5.14, R2 6.91, R3 7.44, R4 7.04, R5 6.30, R6 7.28, R7 4.40, R8 5.52, R9 5.34, R10 4.05.\n- The hospital reporting percentage for the week ending Dec 19 was 65% in R6, 74% in R3 and 72% in R9, against 76%, 88% and 84% the week before.\n- State admission rates, week ending Dec 19: NM 12.85, DE 10.70, PA 10.41, LA 8.42, TX 8.25, AR 8.00, AZ 7.94, CA 6.85, MD 3.32.\n- ED visits for flu (CDC NSSP, rdmq-nq56), Dec 12 to Dec 19: TX 5.12 to 6.27%, NM 6.08 to 8.86, CA 3.57 to 5.12, AZ 3.54 to 4.97, NE 3.45 to 6.04, PA 2.56 to 3.02, VA 4.21 to 4.71, US 3.46 to 4.20.\n- New Year changes in current data, week ending Dec 21, 2024 to Jan 4, 2025: R3 3.36 to 11.66, R6 4.48 to 9.45, R2 5.04 to 15.30, R9 8.51 to 14.46. Dec 20, 2025 to Jan 3, 2026: R3 7.16 to 18.68, R6 5.71 to 8.98, R9 2.08 to 4.49.\n- In weaker analogs R3 did not gain as much on R6: D",
+   "reference_class": "Regional leader persistence two weeks ahead in NHSN weekly regional flu admission rates (weeks with national rate above 2 per 100k, 2022-2026), for leads of 0.05-0.20 in log terms"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0949,
+   "seconds": 15.0,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 86574,
+    "cache_write": 5871,
+    "cache_write_1h": 5871,
+    "output": 1529,
+    "thinking": 82,
+    "web_search": 0,
+    "cost_usd_envelope": 0.094871,
+    "duration_api_ms": 158661,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Region 1": 0.015,
+    "Region 2": 0.045,
+    "Region 3": 0.19,
+    "Region 4": 0.012,
+    "Region 5": 0.06,
+    "Region 6": 0.45,
+    "Region 7": 0.04,
+    "Region 8": 0.025,
+    "Region 9": 0.16,
+    "Region 10": 0.003
+   },
+   "reasoning": "CDC's preliminary NHSN file for the week ending Dec 19 (Week 50) has R6 leading at 8.30, then R3 7.41, R2 6.91, R9 6.79, R8 6.48. Publication precedent from 2020-21 and 2025-26 suggests the Jan 8 report covers the week ending Jan 2, leaving two weeks of drift. Historically the leading region still led two weeks later about 52-54% of the time, with relative log changes having an SD of about 0.23 per region. State-level FluSight submissions dated Dec 26, summed to regions, give medians for the week ending Jan 2 of R6 8.3, R3 7.65, R9 7.55, R5 7.0, R2 6.8; R6 leads in 38 of 58 models. For R6: flu ED visits rose sharply in TX, NM, OK and AR. Against R6: it lost ground to R3 over the late-December holidays in each of the last four seasons, though only slightly in the weaker ones, and R9 is growing faster (+27% admissions, ED share 3.5% to 5.0%). Reporting completeness dropped by similar amounts in R6, R3 and R9, so late revisions do not clearly favour R6. No human market on the regional leader was found; Polymarket's 2026 contracts cover the national cumulative rate.",
+   "sources": [
+    "https://data.cdc.gov/resource/mpgq-jmmr (NHSN HRD preliminary)",
+    "https://data.cdc.gov/resource/ua7e-t2fy (NHSN HRD final)",
+    "https://data.cdc.gov/resource/rdmq-nq56 (NSSP ED visits)",
+    "https://github.com/cdcepi/FluSight-forecast-hub (2026-12-26 model-output)",
+    "https://www.cdc.gov/fluview/surveillance/2026-week-49.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-51.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-53.html",
+    "https://archive.cdc.gov/www_cdc_gov/flu/weekly/weeklyarchives2020-2021/week51.htm"
+   ],
+   "reference_class": "Two-week persistence of the top HHS region in NHSN influenza admission rates, 48 windows with mean regional rate above 3 per 100k, 2022-2026, starting from the preliminary Week 50 ranking"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.11,
+   "seconds": 19.2,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 100621,
+    "cache_write": 5595,
+    "cache_write_1h": 5595,
+    "output": 2255,
+    "thinking": 606,
+    "web_search": 0,
+    "cost_usd_envelope": 0.109992,
+    "duration_api_ms": 140080,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Region 1": 0.003,
+    "Region 2": 0.05,
+    "Region 3": 0.205,
+    "Region 4": 0.01,
+    "Region 5": 0.04,
+    "Region 6": 0.44,
+    "Region 7": 0.03,
+    "Region 8": 0.055,
+    "Region 9": 0.165,
+    "Region 10": 0.002
+   },
+   "reasoning": "Base rate: the leading region still leads two weeks later about 53% of the time. Preliminary NHSN data for the week ending Dec 19 show Region 6 at 8.30, Region 3 at 7.41, Region 2 at 6.91 and Region 9 at 6.79, with Region 6 only about 65% reported, so its rate may be revised up. Region 6 also has the highest and a rising ED flu share, and 38 of 58 FluSight models aggregated to regions have it highest for the week ending Jan 2. Main counterargument: Region 6 has tended to lose ground to Region 3 over Christmas and New Year (about 0.1 to 0.5 log points in most recent seasons), and Region 3 also outgrew it at Thanksgiving 2026, against a current lead of only about 0.11 log points. That effect was largest in surging seasons, while this one has been roughly flat since early December. Region 9 is growing fastest (admissions +27%, ED share 3.5% to 5.0%). The Jan 8 report most likely covers Week 52, possibly Week 51, which would favor Region 6 more. No market on the leading region was found.",
+   "sources": [
+    "https://data.cdc.gov/resource/mpgq-jmmr (NHSN weekly hospital respiratory data, preliminary)",
+    "https://data.cdc.gov/resource/ua7e-t2fy (NHSN weekly hospital respiratory data, final weekly)",
+    "https://data.cdc.gov/resource/rdmq-nq56 (NSSP emergency department visits)",
+    "https://www.cdc.gov/fluview/surveillance/2026-week-49.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-52.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-53.html",
+    "https://github.com/cdcepi/FluSight-forecast-hub (model-output, reference date 2026-12-26)"
+   ],
+   "reference_class": "NHSN region-weeks since late 2022 with mean regional flu admission rate >=3 per 100k (n=47): does the leading region still lead two weeks later"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1035,
+   "seconds": 16.7,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 99258,
+    "cache_write": 6232,
+    "cache_write_1h": 6232,
+    "output": 1690,
+    "thinking": 178,
+    "web_search": 0,
+    "cost_usd_envelope": 0.103516,
+    "duration_api_ms": 155242,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Region 1": 0.015,
+    "Region 2": 0.045,
+    "Region 3": 0.205,
+    "Region 4": 0.02,
+    "Region 5": 0.035,
+    "Region 6": 0.53,
+    "Region 7": 0.025,
+    "Region 8": 0.03,
+    "Region 9": 0.09,
+    "Region 10": 0.005
+   },
+   "reasoning": "Preliminary NHSN data for the week ending Dec 19, 2026 has Region 6 at 8.30, Region 3 at 7.41, Region 2 at 6.91 and Region 9 at 6.79. The Jan 8 report most plausibly covers the week ending Jan 2, so the lead must hold for about two weeks. Leaders persist over two weeks about 52-54% of the time overall and 57-63% with a lead of this size. Region 6 has positive momentum in admissions (+14%) and ED visits, low reporting completeness that may mean upward revision, and the top median in 38 of 55 FluSight models aggregated to regions. Against it, New Year weeks have tended to favor Region 3 over Region 6, strongly in the last two seasons, and the lead is only about 12%. Region 9 has the fastest growth among the main contenders in both admissions (+27%) and ED visits. No matching prediction market was found.",
+   "sources": [
+    "https://data.cdc.gov/resource/mpgq-jmmr.json",
+    "https://data.cdc.gov/resource/ua7e-t2fy.json",
+    "https://data.cdc.gov/resource/rdmq-nq56.json",
+    "https://www.cdc.gov/fluview/surveillance/2026-week-49.html",
+    "https://www.cdc.gov/fluview/surveillance/2026-week-48.html",
+    "https://www.cdc.gov/fluview/surveillance/2026-week-47.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-53.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-52.html",
+    "https://www.cdc.gov/fluview/surveillance/2025-week-50.html",
+    "https://www.cdc.gov/fluview/surveillance/2024-week-52.html",
+    "https://www.cdc.gov/fluview/surveillance/past-reports.html",
+    "https://github.com/cdcepi/FluSight-forecast-hub"
+   ],
+   "reference_class": "Regional leader persistence two weeks ahead in NHSN weekly regional flu admission rates (weeks with elevated national activity, 2022-2026), for leads of roughly 5-20%"
+  }
+ ],
+ "trace_text_cap": 1500
+}
