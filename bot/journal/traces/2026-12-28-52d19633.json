@@ -1,0 +1,392 @@
+{
+ "record_id": "2026-12-28-52d19633",
+ "question": "Will Judge John L. Kane sentence Mohamed Sabry Soliman to life in prison plus 50 years?",
+ "question_id": 47618,
+ "url": "https://www.metaculus.com/questions/47373/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-28T15:03:59+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 3.6193,
+ "pools": {
+  "pooled_runs": 0.946855795953088,
+  "phase1": 0.9517225482099936,
+  "spread_phase1": 0.005,
+  "phase2": 0.946855795953088,
+  "spread_phase2": 0.01
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-28T15:03:59+00:00",
+  "values_sha256": "1e6c888349aa217822478ecd71ce1c746dd3e09b70d08b8771c366a44a5998ee",
+  "spot_scoring_time": "2026-12-28T17:59:47+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.946855795953088
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1403,
+   "seconds": 99.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat /tmp/forecast-run-mk_6u882/skills/forecast/references/research.md | head -150",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mk_6u882; mkdir -p dl; for n in 160 158 157; do for u in \"https://storage.courtlistener.com/recap/gov.uscourts.cod.241858/gov.uscourts.cod.241858.$n.0.pdf\"; do curl -s -o dl/$n.pdf -w \"%{http_code}\\n\" \"$u\"; done; done; curl -s -A \"Mozilla/5.0\" \"https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc\" | grep -oE 'https?://[^\"]*\\.pdf' | head -20",
+     "output": "403\n403\n403"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mk_6u882/dl; for n in 160 158 157; do curl -s -A \"Mozilla/5.0\" -o $n.pdf -w \"%{http_code}\\n\" \"https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.$n.0.pdf\"; pdftotext -layout $n.pdf; done; cat 158.txt 160.txt",
+     "output": "200\n200\n200\nCase No. 1:25-cr-00194-JLK         Document 158     filed 10/29/26    USDC Colorado          pg 1\n                                            of 2\n\n\n\n\n                          IN THE UNITED STATES DISTRICT COURT\n                              FOR THE DISTRICT OF COLORADO\n                                 Senior Judge John L. Kane\n\nCriminal Case No.: 25-cr-00194-JLK                 Date: October 29, 2026\nCourtroom Deputy: Laura Galera                     Court Reporter: Kevin Carlin\nInterpreter: Karwan Jabbar and Karima Marzaq-Sager\nProbation: Ryan Kinsella\n\n Parties:                                                 Counsel:\n\n UNITED STATES OF AMERICA,                                Melissa Hindman\n                                                          Daniel Porter\n       [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mk_6u882/dl; pdftoppm -r 80 -png -f 1 -l 29 160.pdf p; which tesseract; ls",
+     "output": "157.pdf\n157.txt\n158.pdf\n158.txt\n160.pdf\n160.txt\np-01.png\np-02.png\np-03.png\np-04.png\np-05.png\np-06.png\np-07.png\np-08.png\np-09.png\np-10.png\np-11.png\np-12.png\np-13.png\np-14.png\np-15.png\np-16.png\np-17.png\np-18.png\np-19.png\np-20.png\np-21.png\np-22.png\np-23.png\np-24.png\np-25.png\np-26.png\np-27.png\np-28.png\np-29.png"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mk_6u882/dl; curl -sL -A \"Mozilla/5.0\" -o oral.pdf \"https://static1.squarespace.com/static/54170cd0e4b00eba52a2db00/t/5e5d7f62a347fb44ae2a4a24/1583185763767/Judge+Kane+Oral+History.pdf\"; pdftotext -layout oral.pdf; grep -n -i -E \"325|life without|life sentence|sentenced|life in prison|death penalty\" oral.txt | head -60",
+     "output": "1472:              just death penalty cases. Later another case said the right to appointed\n2226:Judge Kane:   No, no, we didn’t have the death penalty then, but it was life with no\n3945:              sentenced to life, and now at this age he’s a highly respected specialist\n4067:he should spend rest of his life in prison, end of story.” But it isn’t the\n5662:                  O’Driscoll. He’s someone who you sentenced to 325 years in prison\n5832:Bresnahan case. If a prisoner served 10 years of a life sentence, he\n5845:sentence. That’s the way the statute read at that time. I sentenced him\n5847:to 325 years because that meant that he would have to serve 108 years\n5851:in effect to impose a life sentence without parole that related to the\n5861:funny thing that happened. When I sentenced [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mk_6u882/dl; sed -n 5655,5670p oral.txt; sed -n 5825,5935p oral.txt; sed -n 4055,4080p oral.txt",
+     "output": "Judge Kane:       Yes.\n\nHal Haddon:       Pretty soon we’ll have a rosary. We’ll get to the decades starting in\n\n                  1988 tomorrow, but this case involves a criminal defendant named\n\n                  O’Driscoll. He’s someone who you sentenced to 325 years in prison\n\n\n\n                                        111\n\f              and that case was controversial not only because of the term, but\n\n              because of the circumstances. Could you describe it?\n\nmurder occurred in Kansas.\n\n\nThe penalty for kidnapping at that time was any term of years or life.\n\nThe practice of the U.S. Bureau of Prisons was the same as with the\n\nBresnahan case. If a prisoner served 10 years of a life sentence, he\n\nbecame eligible to be considered for parole. I wanted to make damn\n\nsure that [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 40,
+    "input": 22,
+    "cache_read": 624028,
+    "cache_write": 90759,
+    "cache_write_1h": 90759,
+    "output": 7330,
+    "thinking": 567,
+    "web_search": 12,
+    "cost_usd_envelope": 1.1402627,
+    "duration_api_ms": 128606,
+    "refused": 0,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6,
+    "fetch_raw_sharp": 1,
+    "fetch_raw_failed": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 6
+   },
+   "estimate": 0.95,
+   "reasoning": "Base rate: in federal hate-crime-death cases where life was requested (Club Q 2024 in the same district, Poway), life plus the mandatory consecutive years was imposed; a joint recommendation that also matches the probable life guideline is rarely undercut (~95%, hand-built small set). The plea agreement (ECF 160) is Rule 11(c)(1)(B), so non-binding, but both sides ask for concurrent life on Counts 1-9 plus 10+20+20 consecutive. The 50 years is mandatory under 844(h), so the only discretion is life vs a term of years. Kane accepted the plea agreement on Oct 29. Counterweight: Kane is a guidelines critic, said he had not made up his mind, and could impose an idiosyncratic fixed term; he once imposed 325 years, intended as effective life without parole, on a murdering bank robber/kidnapper. No defense argument for less is expected, and victims support the deal. Postponement annuls rather than resolving NO. No prediction market found.",
+   "sources": [
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.158.0.pdf",
+    "https://www.justice.gov/usao-co/pr/man-who-carried-out-antisemitic-firebomb-attack-boulder-pleads-guilty-federal-hate",
+    "https://boulderreportinglab.org/2026/10/30/man-behind-deadly-boulder-firebombing-pleads-guilty-to-federal-hate-crimes/",
+    "https://www.goodmorningamerica.com/news/story/boulder-firebomber-pleads-guilty-federal-hate-crime-charges-137681435",
+    "https://www.jpost.com/diaspora/antisemitism/article-913303",
+    "https://static1.squarespace.com/static/54170cd0e4b00eba52a2db00/t/5e5d7f62a347fb44ae2a4a24/1583185763767/Judge+Kane+Oral+History.pdf"
+   ],
+   "facts": "- Status at 2026-12-28: no federal sentence imposed; hearing set for Jan 7, 2027, 10:30 a.m., Courtroom A802 (minute entry ECF 158, 2026-10-29). The Jan 7-8 event window has not started; postponement past Jan 8 annuls.\n- Plea agreement (ECF 160, 2026-10-29) is under Rule 11(c)(1)(B) and states it is not binding on the Court.\n- ECF 160 p.2 joint recommendation: life on each of Counts 1-9, concurrent; 10 years on Count 10 consecutive; 20 years on each of Counts 11 and 12 consecutive; total life + 50 years, consecutive to Boulder County case 25CR785. The defense joins the consecutive-to-state request too.\n- ECF 160 p.11 states the penalties for Counts 10-12 as 10 years for the first and 20 years for a second or subsequent conviction, consecutive to other sentences.\n- ECF 160 p.27: parties acknowledge the Court may impose any sentence from the mandatory minimum to the statutory maximum. Defendant waived appeal unless the government appeals.\n- Minutes (ECF 158): 'The plea agreement is accepted and the defendant is adjudged guilty of Counts 1-12.'\n- Dec 24, 2026 docket entries 182-184 are titled Bifurcate, Decrease for Acceptance of Responsibility, and Dismiss Counts; text not available. The agreement obliges the government to move for the one-level acceptance reduction and for dismissal of the indictment counts (CourtListener).\n- Kane at the plea hearing: 'I have not made up my mind about the sentence'; on guidelines, 'Sometimes I follow that advice and sometimes I don't' (AP, 2026-10-29/30).\n- U.S. Attorney McNeilly called the deal 'victim-driven' and said it gives victims everything they wanted (ABC/GMA, 2026-10-29).\n- Kane oral history: he sentenced O'Driscoll, a kidnapper and murdering bank robber, to 325 years, intending 'in effect to impose a life sentence without parole'; he chose a term of years because of the parole rules then in force.\n- Same-district comparison: Club Q shooter got 55 concurrent life terms + 190 years from Judge Sweeney, who accepted the plea agreement, on top of state life terms (DOJ, 2024-06-18, seen in search results).\n- Poway shooter, already serving state life without parole, got federal life + 30 years (DOJ, cited in the question background).\n- Searched, not found: any filing seeking less than life, the presentence report or guideline calculation, the text of ECF 182-184, a recent Kane sentencing in a homicide case, any Polymarket/Kalshi/Manifold market.",
+   "reference_class": "Federal hate-crime-resulting-in-death sentencings where the government (usually jointly with the defense) recommended life plus mandatory consecutive years"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0624,
+   "seconds": 152.7,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "curl -s -A \"Mozilla/5.0\" \"https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc\" | grep -oE 'href=\"[^\"]*(storage.courtlistener|archive.org|/docket/70631777)[^\"]*\"' | head -40; curl -s \"https://www.courtlistener.com/docket/70631777/feed/\" | head -c 6000",
+     "output": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xml:lang=\"en-us\" xmlns=\"http://www.w3.org/2005/Atom\"><title>Docket updates for United States v. Soliman, 1:25-cr-00194</title><link href=\"https://www.courtlistener.com/\" rel=\"alternate\"/><link href=\"https://www.courtlistener.com/docket/70631777/feed/\" rel=\"self\"/><id>https://www.courtlistener.com/</id><updated>2026-12-24T00:00:00-08:00</updated><author><name>Free Law Project</name><email>feeds@courtlistener.com</email></author><rights>Created for the public domain by Free Law Project</rights><entry><title>Entry #184 in United States v. Soliman, 1:25-cr-00194</title><link href=\"https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc#entry-184\" rel=\"alternate\"/><published>2026-12-24T00:00:00-08:00</published><id>h [..]"
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p dl && cd dl && curl -s -o plea.pdf https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf; ls -la; which tesseract pdftoppm; pdftoppm -r 60 -png plea.pdf p; ls | head -40; curl -s -L -o ch.pdf \"https://www.govinfo.gov/content/pkg/USCOURTS-cod-1_24-cr-00308/pdf/USCOURTS-cod-1_24-cr-00308-0.pdf\"; pdftotext -layout ch.pdf - | head -400",
+     "output": "total 2372\ndrwxr-xr-x 2 runner runner    4096 Dec 28 15:01 .\ndrwx------ 8 runner runner    4096 Dec 28 15:01 ..\n-rw-r--r-- 1 runner runner 2419587 Dec 28 15:01 plea.pdf\n/usr/bin/pdftoppm\np-01.png\np-02.png\np-03.png\np-04.png\np-05.png\np-06.png\np-07.png\np-08.png\np-09.png\np-10.png\np-11.png\np-12.png\np-13.png\np-14.png\np-15.png\np-16.png\np-17.png\np-18.png\np-19.png\np-20.png\np-21.png\np-22.png\np-23.png\np-24.png\np-25.png\np-26.png\np-27.png\np-28.png\np-29.png\nplea.pdf\nCase No. 1:24-cr-00308-JLK        Document 79 filed 10/22/25           USDC Colorado         pg 1\n                                          of 24\n\n\n\n\n                      IN THE UNITED STATES DISTRICT COURT\n                         FOR THE DISTRICT OF COLORADO\n\n\nCriminal Case No. 24-cr-00308-JLK\n\nUNITED STATES OF AMERICA,\n\n       Plain [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-5jj42a1e/dl; pdftotext -layout ch.pdf - | grep -v '^\\s*$' | sed -n '215,520p'; pdftoppm -r 75 -png plea.pdf q; python3 -c \"\nfrom PIL import Image\nimport glob\nf=sorted(glob.glob('q-*.png'))\nfor k in range(0,29,6):\n    ims=[Image.open(x) for x in f[k:k+6]]\n    w,h=ims[0].size\n    m=Image.new('RGB',(w*3,h*2),'white')\n    for i,im in enumerate(ims): m.paste(im,((i%3)*w,(i//3)*h))\n    m.save(f'm{k//6}.png')\n\"; ls m*",
+     "output": "Exit code 2\nphotographs and 49 videos of child pornography on the Samsung phone, including numerous\nvideos of Mr. Chambers anally penetrating Minor #1. Mr. Chambers generated prolifically the\ncontent of his sexual abuse of Minor #1; he created these photos and videos on fifty-four separate\ndates—with all but one taken late at night or early in the morning—spanning from 2022 through\n2024, with Minor #1 appearing asleep or unconscious. The most recent video recovered on the\nphone had a creation date of July 20, 2024. Mr. Chambers organized these files on his phone into\nfolders such as “Spreading Her,” “Favorite hole,” and “Unsorted chaos.”\n       The internet search history on Mr. Chambers’s Samsung phone indicated Mr. Chambers\nwas searching for information on stronger sleep medication  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5jj42a1e; pip install -q --target ./lib pillow rapidocr-onnxruntime 2>&1 | tail -2; cd dl; pdftoppm -r 130 -png plea.pdf r; cat > ../ocr.py <<'E'\nimport sys,glob\nsys.path.insert(0,'/tmp/forecast-run-5jj42a1e/lib')\nfrom rapidocr_onnxruntime import RapidOCR\no=RapidOCR()\nfor f in sorted(glob.glob(sys.argv[1]+'/r-*.png')):\n    r,_=o(f); print('=====',f[-6:-4]); print('\\n'.join(x[1] for x in (r or [])))\nE\npython3 -I ../ocr.py $PWD > ../plea.txt 2>../err.txt; wc ../plea.txt; tail -3 ../err.txt; grep -v '^Case No' ../plea.txt | head -c 30000",
+     "output": "[notice] A new release of pip is available: 25.0.1 -> 26.3.1\n[notice] To update, run: pip install --upgrade pip\n  892  8129 50244 ../plea.txt\n\u001b[0;93m2026-12-28 15:02:15.484529483 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at \"/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171\" because filename \"5620e0c7-8062-4dce-aeb7-520c7ef76171\" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+\u001b[m\n===== 01\nDocument160\nfiled10/29/26\nUSDC Coloradopg 1\nof29\nIN THEUNITEDSTATESDISTRICT COURT\nFORTHEDISTRICTOFCOLORADO\nCriminal Action No.25-cr-00194-JLK\nUNITEDSTATES OFAMERICA,\nPlaintiff,\nV.\nMOHAMEDSABRYSOLIMAN,\nDefendant.\nPLEAAGREEMENT\nThe United States of America (the government), by  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5jj42a1e; awk '/===== 2[1-9]/{p=1} p' plea.txt | head -c 22000",
+     "output": "===== 21\nCaseNo.1:25-cr-00194-JLK\n<Document160\nfiled10/29/26\nUSDCColorado\npg\n21of29\nwas Mirandized before each interview session, and the interviews were recorded on body worn\ncamera.\nDuring the defendant's interview, he confirmed that he was 45-years old at the time and\nhad moved to the United States from Kuwait. He was living in Colorado Springs, Colorado with\nhis wife and five children andworked as a car service and delivery driver at the time of the attack.\nWith respect to the June 1, 2025 attack, the defendant said, among other things, that he\nplanned the attack for a year and waited for one of his children to graduate high school before he\nacted on his plans. He described his purpose in conducting the attack as:\nJust revenge. I, 1, I decide to take my revenge from these people.  [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 25,
+    "input": 22,
+    "cache_read": 576283,
+    "cache_write": 87836,
+    "cache_write_1h": 87836,
+    "output": 6305,
+    "thinking": 572,
+    "web_search": 10,
+    "cost_usd_envelope": 1.0623744,
+    "duration_api_ms": 107808,
+    "refused": 0,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6,
+    "fetch_raw_failed": 2,
+    "fetch_raw_sharp_failed": 2,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_sharp": 2,
+    "fetch_raw_pdf": 2,
+    "bash": 4,
+    "bash_failed": 1
+   },
+   "estimate": 0.95,
+   "reasoning": "Reference class: federal hate-crime/mass-attack cases with a death and a joint life recommendation; judges nearly always impose it (Aldrich in the same district, Earnest). The base rate is a judgment, not a computed figure. The 50 years on the three 844(h) counts is mandatory and consecutive, so the only real discretion is life versus a term of years, and neither party argues for less than life. Kane's guideline skepticism is not leniency for grave crimes: in Chambers (Oct 2025) he gave 600 months vs 360 defense, 420 probation, 720 prosecution. Main counterargument: that case also shows he picks his own number, the plea is non-binding, and he said he had not made up his mind. No prediction market found. Postponement annuls, so it is not priced as NO.",
+   "sources": [
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf",
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://www.govinfo.gov/content/pkg/USCOURTS-cod-1_24-cr-00308/pdf/USCOURTS-cod-1_24-cr-00308-0.pdf",
+    "https://www.cpr.org/2026/10/29/firebomber-pleads/",
+    "https://boulderreportinglab.org/2026/10/30/man-behind-deadly-boulder-firebombing-pleads-guilty-to-federal-hate-crimes/",
+    "https://www.justice.gov/usao-co/pr/man-who-carried-out-antisemitic-firebomb-attack-boulder-pleads-guilty-federal-hate",
+    "https://www.cod.uscourts.gov/Documents/Judges/Calendars/2027-01-04/jlk.pdf"
+   ],
+   "facts": "- Resolves on the aggregate sentence pronounced Jan 7-8, 2027 in 1:25-cr-00194-JLK; the hearing is set for Jan 7, 10:30 AM MT, Courtroom A802 (docket minute entry, Oct 29, 2026). Postponement annuls. As of Dec 28, 2026 none of the window has passed.\n- Plea agreement ECF 160 (Oct 29, 2026): joint recommendation of life on each of Counts 1-9, concurrent; 10 years on Count 10, consecutive; 20 years on each of Counts 11 and 12, consecutive; total consecutive to the state sentence.\n- ECF 160 states the agreement is not binding on the Court. The defendant waives appeal of the sentence unless the government appeals.\n- ECF 160: Counts 1-9 carry a maximum of life and no stated mandatory minimum. The 844(h) counts carry 10 years for the first conviction and 20 for each later one, consecutive to other sentences.\n- ECF 160: the government agrees to a 2-level acceptance reduction and to move for a third level.\n- ECF 160 stipulated facts: a year of planning, one death, burn injuries to other victims including an 88-year-old, and a post-arrest statement that he would do it again.\n- Kane at the plea hearing: 'not made up my mind about the sentence'; of guideline advice, 'sometimes I follow that advice and sometimes I don't' (CPR, Oct 29, 2026).\n- US v. Chambers, 24-cr-00308-JLK (order filed Oct 22, 2025): Kane declined to base the sentence on the guidelines and imposed 600 months. Guidelines were 840, prosecution asked 720, probation 420, defense 360. He denied the third-level acceptance motion.\n- Same-district comparison: Aldrich (Club Q), Judge Sweeney, June 18, 2024: 55 concurrent life terms plus 190 years under a plea agreement (search summary of DOJ and CBS coverage).\n- Earnest (Poway): federal life plus 30 years, consecutive to state life without parole (question background).\n- Docket Dec 24, 2026: entries 182 'Bifurcate', 183 'Decrease for Acceptance of Responsibility', 184 'Dismiss Counts'; the texts are not publicly available.\n- Searched, not found: any postponement, any filing seeking less than life, any prior Kane life sentence or refusal of one, any market on Polymarket, Kalshi or Manifold. Kane's calendar for the week of Jan 4, 2027 was not posted.",
+   "reference_class": "Federal hate-crime or mass-attack prosecutions with a death, resolved by guilty plea with a joint life recommendation"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1518,
+   "seconds": 119.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-yrjhio66/skills/forecast/references; ls; wc *; cat reasoning.md | head -150",
+     "output": "aggregate.md\ndecompose.md\nquestion-hygiene.md\nquestion-types.md\nreasoning.md\nresearch-angles.md\nresearch.md\n  173  2108 13472 aggregate.md\n   52   421  2832 decompose.md\n   77   795  5193 question-hygiene.md\n   87   888  5684 question-types.md\n  135  1653 10504 reasoning.md\n   60   584  3905 research-angles.md\n   81   806  5204 research.md\n  665  7255 46794 total\n# reasoning.md — the scratchpad spine\n\nHow to get from evidence to a probability. This encodes what measurably improves forecasts —\nreference classes first, status-quo anchoring, structured disagreement with yourself, 1%\ngranularity — and deliberately omits what measurably doesn't (clever prompt rituals, explicit\nodds-ratio arithmetic). Run the full spine per draw at medium+ tier; the short form (steps 1, 2, 3,\n6) at low tier [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-yrjhio66; mkdir -p dl; curl -s -A \"Mozilla/5.0\" \"https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc\" -o dl/d.html; grep -oE 'https?://[^\"]*\\.pdf' dl/d.html | sort -u | head -80; for n in 160 158 153; do curl -sL -A \"Mozilla/5.0\" -o dl/$n.pdf \"https://storage.courtlistener.com/recap/gov.uscourts.cod.247148/gov.uscourts.cod.247148.$n.0.pdf\"; file dl/$n.pdf; done",
+     "output": "dl/160.pdf: XML 1.0 document, ASCII text\ndl/158.pdf: XML 1.0 document, ASCII text\ndl/153.pdf: XML 1.0 document, ASCII text"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-yrjhio66; ls -la dl; head -c 600 dl/d.html; for u in https://archive.org/download/gov.uscourts.cod.244084/ ; do echo $u; done; curl -s -A \"Mozilla/5.0\" \"https://www.courtlistener.com/docket/70631777/feed/\" -o dl/feed.xml; grep -oE 'https?://[^\"<> ]*' dl/feed.xml | sort -u | head -60",
+     "output": "total 24\ndrwxr-xr-x 2 runner runner 4096 Dec 28 15:01 .\ndrwx------ 8 runner runner 4096 Dec 28 15:01 ..\n-rw-r--r-- 1 runner runner  243 Dec 28 15:01 153.pdf\n-rw-r--r-- 1 runner runner  243 Dec 28 15:01 158.pdf\n-rw-r--r-- 1 runner runner  263 Dec 28 15:01 160.pdf\n-rw-r--r-- 1 runner runner  919 Dec 28 15:01 d.html\n<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\n<TITLE>ERROR: The request could not be satisfied</TITLE>\n</HEAD><BODY>\n<H1>403 ERROR</H1>\n<H2>The request could not be satisfied.</H2>\n<HR noshade size=\"1px\">\nRequest blocked.\nWe can't connect to the server for this app or website at this time. There might be too much traffic or a configurat [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-yrjhio66; for n in 160 158 153; do curl -s -o dl/$n.pdf \"https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.$n.0.pdf\"; pdftotext -layout dl/$n.pdf dl/$n.txt; echo \"=== $n\"; cat dl/$n.txt; done; tail -c 3000 dl/feed.xml >/dev/null; grep -A12 -E 'entry-18[2-4]' dl/feed.xml | head -60",
+     "output": "=== 160\nCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 1\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 2\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 3\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 4\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 5\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 6\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-yrjhio66; which tesseract; pdftoppm -r 80 -png dl/160.pdf dl/p; ls dl | head -40; python3 -c \"\nfrom PIL import Image,glob\" 2>/dev/null; python3 - <<'E'\nimport glob\nfrom PIL import Image\nf=sorted(glob.glob('dl/p-*.png'))\nfor k in range(0,len(f),4):\n    ims=[Image.open(x) for x in f[k:k+4]]\n    W=sum(i.width for i in ims);H=max(i.height for i in ims)\n    c=Image.new('RGB',(W,H),'white');x=0\n    for i in ims: c.paste(i,(x,0));x+=i.width\n    c.save(f'dl/m{k//4}.png');print(W,H)\nE",
+     "output": "Exit code 1\n153.pdf\n153.txt\n158.pdf\n158.txt\n160.pdf\n160.txt\nd.html\nfeed.xml\np-01.png\np-02.png\np-03.png\np-04.png\np-05.png\np-06.png\np-07.png\np-08.png\np-09.png\np-10.png\np-11.png\np-12.png\np-13.png\np-14.png\np-15.png\np-16.png\np-17.png\np-18.png\np-19.png\np-20.png\np-21.png\np-22.png\np-23.png\np-24.png\np-25.png\np-26.png\np-27.png\np-28.png\np-29.png\nTraceback (most recent call last):\n  File \"<stdin>\", line 2, in <module>\nModuleNotFoundError: No module named 'PIL'"
+    }
+   ],
+   "usage": {
+    "num_turns": 39,
+    "input": 20,
+    "cache_read": 623322,
+    "cache_write": 93196,
+    "cache_write_1h": 93196,
+    "output": 7551,
+    "thinking": 723,
+    "web_search": 11,
+    "cost_usd_envelope": 1.1518187999999998,
+    "duration_api_ms": 135031,
+    "refused": 0,
+    "fetch_raw": 7,
+    "fetch_raw_text": 5,
+    "fetch_raw_sharp": 1,
+    "fetch_raw_sharp_failed": 4,
+    "fetch_raw_empty": 2,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_other": 2,
+    "bash": 4,
+    "bash_failed": 1
+   },
+   "estimate": 0.955,
+   "reasoning": "Reference class: federal hate-crime-resulting-in-death pleas where life is recommended (Earnest: life+30; Aldrich, D. Colo.: life+190), nearly all adopted, ~95%. The 50 years on the three 844(h) counts is mandatory and consecutive, so the only live question is whether Kane imposes life on at least one of nine hate-crime counts. The plea agreement (ECF 160, read directly) has BOTH parties recommending life+50, consecutive to the state term; the plea was accepted; no defense argument for less is visible. Counterweight: it is a non-binding 11(c)(1)(B) deal and Kane is an independent guidelines critic who said he had not made up his mind and went far below the government's request in Jumaev. NO pathways: term of years instead of life ~3%; odd count arithmetic, legal issue or misreporting ~1.5%. Postponement annuls. No prediction market found.",
+   "sources": [
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.158.0.pdf",
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://www.justice.gov/usao-co/pr/man-who-carried-out-antisemitic-firebomb-attack-boulder-pleads-guilty-federal-hate",
+    "https://boulderreportinglab.org/2026/10/30/man-behind-deadly-boulder-firebombing-pleads-guilty-to-federal-hate-crimes/",
+    "https://www.ksl.com/article/51642318/man-pleads-guilty-to-federal-hate-crimes-in-deadly-firebomb-attack-on-colorado-demonstrators",
+    "https://www.law.cornell.edu/uscode/text/18/844"
+   ],
+   "facts": "- Event window: sentence pronounced Jan 7-8, 2027 (Mountain Time); none of it has passed as of Dec 28, 2026; a postponement beyond it annuls. Hearing set for Jan 7, 10:30 a.m., Courtroom A802 (ECF 158, Oct 29, 2026).\n- Plea agreement (ECF 160, scanned PDF, p.2): made under Rule 11(c)(1)(B), not binding on the court. The parties JOINTLY recommend life on each of Counts 1-9 concurrent, 10 years on Count 10, and 20 years each on Counts 11 and 12, all consecutive.\n- The same page says both parties, not only prosecutors, recommend that life+50 run consecutive to the Boulder County sentence (25CR785).\n- Plea agreement p.27: nothing prevents the court from imposing any sentence from the mandatory minimum up to the statutory maximum.\n- Plea agreement p.11 and 18 USC 844(h): 10 years for the first conviction and 20 for each subsequent one; by statute these cannot run concurrently with any other term.\n- Government agreed to a 3-level acceptance-of-responsibility reduction (2 levels plus a motion for 1) (plea agreement p.3).\n- Courtroom minutes, Oct 29, 2026: 'The plea agreement is accepted'; presentence report ordered (ECF 158).\n- Docket, Dec 24, 2026: three motions titled 'Bifurcate' (182), 'Decrease for Acceptance of Responsibility' (183) and 'Dismiss Counts' (184). Text not available; what is to be bifurcated is unknown. No continuance motion is visible (CourtListener, updated Dec 24).\n- Kane at the plea hearing: 'I have not made up my mind about the sentence. Sometimes I follow that advice and sometimes I don't' (AP via KSL, Oct 29, 2026).\n- Kane history, from search summaries: Jumaev terrorism case, 2018, about 76 months/time served against 15 years sought; Muhtorov 11 years; Zaler fraud, 2009, 15 years with leniency denied; a 325-year sentence earlier in his career.\n- Comparable cases: Aldrich (Club Q, D. Colo., Judge Sweeney, June 2024) got concurrent life terms plus 190 years under a plea agreement, on top of state life terms (DOJ, via search summary); Earnest (Poway) got life+30 on top of state LWOP (question background).\n- U.S. Attorney McNeilly called the agreement 'victim-driven' and said it gave victims all they sought; several victims plan to speak at sentencing (AP, Oct 30, 2026).\n- Searched and not found: any prediction market, any public sentencing memo, any report of a defense request below life, any prior federal life sentence by Kane.",
+   "reference_class": "Federal sentencings for bias-motivated killings after guilty pleas where life plus a mandatory consecutive term was recommended or agreed (small hand-identified set, not a counted dataset)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0911,
+   "seconds": 13.2,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 103694,
+    "cache_write": 5018,
+    "cache_write_1h": 5018,
+    "output": 1512,
+    "thinking": 89,
+    "web_search": 0,
+    "cost_usd_envelope": 0.091131,
+    "duration_api_ms": 140509,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.94,
+   "reasoning": "Base rate: in comparable federal hate-crime-death cases where life was requested (Club Q 2024 in the same district, Poway), life plus the consecutive years was imposed; a joint recommendation matching the probable life guideline is rarely undercut (~95%, small hand-built set). The plea agreement (ECF 160) is Rule 11(c)(1)(B), so non-binding, but both sides ask for concurrent life on Counts 1-9 plus 10+20+20 consecutive. The 50 years is mandatory under 844(h), so the only real discretion is life vs a term of years. Main NO path: Kane is a guidelines critic who said he had not made up his mind; in US v. Chambers (Oct 2025) he set the guidelines aside and gave 600 months against 720 sought, and he was lenient in the Jumaev terrorism case. Those were contested cases with the defense arguing for less; here nobody is known to be, victims support the deal, and in Chambers he still went well above probation and the defense. He also once gave 325 years intending effective life without parole. Postponement annuls rather than resolving NO. No prediction market found.",
+   "sources": [
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.158.0.pdf",
+    "https://www.justice.gov/usao-co/pr/man-who-carried-out-antisemitic-firebomb-attack-boulder-pleads-guilty-federal-hate",
+    "https://boulderreportinglab.org/2026/10/30/man-behind-deadly-boulder-firebombing-pleads-guilty-to-federal-hate-crimes/",
+    "https://www.goodmorningamerica.com/news/story/boulder-firebomber-pleads-guilty-federal-hate-crime-charges-137681435",
+    "https://www.jpost.com/diaspora/antisemitism/article-913303",
+    "https://static1.squarespace.com/static/54170cd0e4b00eba52a2db00/t/5e5d7f62a347fb44ae2a4a24/1583185763767/Judge+Kane+Oral+History.pdf"
+   ],
+   "reference_class": "Federal hate-crime-resulting-in-death sentencings where the government (usually jointly with the defense) recommended life plus mandatory consecutive years"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0866,
+   "seconds": 12.2,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 100771,
+    "cache_write": 4711,
+    "cache_write_1h": 4711,
+    "output": 1438,
+    "thinking": 140,
+    "web_search": 0,
+    "cost_usd_envelope": 0.08661,
+    "duration_api_ms": 118722,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.95,
+   "reasoning": "Reference class: federal hate-crime/mass-attack cases with a death and a joint life recommendation; judges nearly always impose it (Aldrich in the same district, Earnest). The base rate is a judgment, not a computed figure. The 50 years on the three 844(h) counts is mandatory and consecutive, so the real discretion is life versus a term of years, and no filing found argues for less than life. Kane's guideline skepticism is not leniency for grave crimes: he gave 600 months in Chambers (2025) vs 360 defense, 420 probation, 720 prosecution, and once gave a murderer 325 years intending effective life without parole. Main counterargument: both cases show him choosing his own term of years, he went well below the government in the Jumaev terrorism case (no deaths), the recommendation is non-binding, and he said he had not made up his mind. No prediction market found. Postponement annuls, so it is not priced as NO.",
+   "sources": [
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf",
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://www.govinfo.gov/content/pkg/USCOURTS-cod-1_24-cr-00308/pdf/USCOURTS-cod-1_24-cr-00308-0.pdf",
+    "https://www.cpr.org/2026/10/29/firebomber-pleads/",
+    "https://boulderreportinglab.org/2026/10/30/man-behind-deadly-boulder-firebombing-pleads-guilty-to-federal-hate-crimes/",
+    "https://www.justice.gov/usao-co/pr/man-who-carried-out-antisemitic-firebomb-attack-boulder-pleads-guilty-federal-hate",
+    "https://www.cod.uscourts.gov/Documents/Judges/Calendars/2027-01-04/jlk.pdf"
+   ],
+   "reference_class": "Federal hate-crime or mass-attack prosecutions with a death, resolved by guilty plea with a joint life recommendation"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0871,
+   "seconds": 12.1,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 106131,
+    "cache_write": 4859,
+    "cache_write_1h": 4859,
+    "output": 1348,
+    "thinking": 89,
+    "web_search": 0,
+    "cost_usd_envelope": 0.087066,
+    "duration_api_ms": 145937,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.95,
+   "reasoning": "Reference class: guilty-plea federal sentencings for bias-motivated killings where life plus a mandatory consecutive term was recommended or agreed (Earnest: life+30; Aldrich, D. Colo.: life+190); nearly all adopted, ~95% as a judgment from few cases. The 50 years on the three 844(h) counts is mandatory and consecutive, so the live question is whether Kane imposes life on at least one of nine hate-crime counts. Both parties jointly recommend life+50 (ECF 160), the plea was accepted, and no filing seeking less than life was found. Main counterweight: the 11(c)(1)(B) deal is non-binding and Kane is independent. In Chambers (Oct 2025) he set the guidelines aside and imposed 600 months against 840 guidelines and 720 requested, and he once used a 325-year term as effective life. But Chambers was contested and he went well above the defense and probation figures; here nobody is known to ask for less than life. NO pathways: fixed term of years ~3.5%; count arithmetic, legal issue or misreporting ~1.5%. Postponement annuls. No prediction market found.",
+   "sources": [
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.158.0.pdf",
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://www.justice.gov/usao-co/pr/man-who-carried-out-antisemitic-firebomb-attack-boulder-pleads-guilty-federal-hate",
+    "https://boulderreportinglab.org/2026/10/30/man-behind-deadly-boulder-firebombing-pleads-guilty-to-federal-hate-crimes/",
+    "https://www.ksl.com/article/51642318/man-pleads-guilty-to-federal-hate-crimes-in-deadly-firebomb-attack-on-colorado-demonstrators",
+    "https://www.law.cornell.edu/uscode/text/18/844"
+   ],
+   "reference_class": "Federal sentencings for bias-motivated killings after guilty pleas where life plus a mandatory consecutive term was recommended or agreed (small hand-identified set, not a counted dataset)"
+  }
+ ]
+}
