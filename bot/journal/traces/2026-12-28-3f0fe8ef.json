@@ -1,0 +1,382 @@
+{
+ "record_id": "2026-12-28-3f0fe8ef",
+ "question": "Will TD SYNNEX's fiscal Q4 2026 GAAP gross margin be below 6.50%?",
+ "question_id": 47619,
+ "url": "https://www.metaculus.com/questions/47374/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-28T15:43:41+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 3.7043,
+ "pools": {
+  "pooled_runs": 0.620465367318906,
+  "phase1": 0.620465367318906,
+  "spread_phase1": 0.07,
+  "phase2": 0.620465367318906,
+  "spread_phase2": 0.07
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-28T15:43:41+00:00",
+  "values_sha256": "ff6260eb9fac871931db19871287927bd5e5fbeb6c074b1813e162ff7b9f5130",
+  "spot_scoring_time": "2026-12-28T18:34:14+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.620465367318906
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1114,
+   "seconds": 125.1,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "python3 - <<'E'\nimport requests,re\nH={'User-Agent':'research-client contact@example.com'}\nr=requests.get('https://data.sec.gov/submissions/CIK0001177394.json',headers=H)\nprint(r.status_code)\nd=r.json()['filings']['recent']\nfor i,f in enumerate(d['form']):\n    if f in('8-K','10-Q','10-K') and d['filingDate'][i]>'2023-06': print(d['filingDate'][i],f,d['items'][i],d['accessionNumber'][i],d['primaryDocument'][i])\nE",
+     "output": "200\n2026-11-05 8-K 1.01,2.03,9.01 0001628280-26-071079 snx-20261102.htm\n2026-10-01 10-Q  0001628280-26-064256 snx-20260831.htm\n2026-09-30 8-K 1.01,9.01 0001628280-26-063963 snx-20260925.htm\n2026-09-24 8-K 2.02,9.01 0001628280-26-063314 snx-20260924.htm\n2026-08-03 8-K 5.02,9.01 0001628280-26-051808 snx-20260728.htm\n2026-07-16 8-K 5.02,9.01 0001628280-26-048449 snx-20260710.htm\n2026-07-02 8-K 1.01,9.01 0001628280-26-046896 snx-20260626.htm\n2026-07-02 10-Q  0001628280-26-046858 snx-20260531.htm\n2026-06-29 8-K 8.01,9.01 0001193125-26-286967 d270750d8k.htm\n2026-06-25 8-K 2.02,9.01 0001628280-26-045349 snx-20260625.htm\n2026-06-22 8-K 5.02,9.01 0001628280-26-044641 snx-20260617.htm\n2026-06-03 8-K 3.02,9.01 0001193125-26-255599 d126897d8k.htm\n2026-05-11 8-K 5.02,9.01 0001628280-26-033496 snx- [..]"
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p dl && cat > get.py <<'E'\nimport requests,re,time\nfrom bs4 import BeautifulSoup\nH={'User-Agent':'research-client contact@example.com'}\nr=requests.get('https://data.sec.gov/submissions/CIK0001177394.json',headers=H)\nd=r.json()['filings']['recent']\nfor i,f in enumerate(d['form']):\n    if f=='8-K' and '2.02' in d['items'][i] and d['filingDate'][i]>'2023-06':\n        a=d['accessionNumber'][i].replace('-','')\n        b=f'https://www.sec.gov/Archives/edgar/data/1177394/{a}/'\n        idx=requests.get(b,headers=H).text; time.sleep(.3)\n        fs=[x for x in re.findall(r'href=\"([^\"]+\\.htm)\"',idx) if 'ex99' in x.lower() or 'pressrelease' in x.lower()]\n        if not fs: print(d['filingDate'][i],'none');continue\n        t=BeautifulSoup(requests.get('https://www.sec.gov'+fs[0],headers=H).text,'lxml').get_text(' ',strip=True); time.sleep(.3)\n        open('dl/'+d['filingDate'][i]+'.txt','w').write(t)\n        print('==',d['filingDate'][i],fs[0])\n        for p in [r'Revenue \\$ [\\d,.]+ \\$ [\\d,.]+',r'Gross billings.{0,60}',r'Gross margin [\\d.]+ ?% [\\d.]+',r'Outlook Revenue.{0,420}',r'Selling, general and administrative expenses \\([\\d,]+ \\) \\([\\d,]+']:\n            m=re.search(p,t); print [..]",
+     "output": "== 2026-09-24 /Archives/edgar/data/1177394/000162828026063314/ex991-fy26q3pressrelease.htm\n   Revenue $ 21,558 $ 15,651\n   Gross billings (1) $ 31,828 $ 22,731 40.0 % Gross to net % (1) (32.3) % (3\n   Gross margin 6.61 % 7.22\n   Outlook Revenue $21.8 - $22.6 billion Non-GAAP gross billings (1) $31.4 - $32.4 billion Net income $368 - $408 million Non-GAAP net income (1) $454 - $494 million Diluted earnings per share $4.58 - $5.08 Non-GAAP diluted earnings per share (1) $5.65 - $6.15 Estimated outstanding diluted weighted average shares 79.2 million Dividend TD SYNNEX announced today that its Board of Directors declared a quarterly cash dividend of $0.48 per\n   None\n== 2026-06-25 /Archives/edgar/data/1177394/000162828026045349/ex991-fy26q2pressrelease.htm\n   Revenue $ 19,575 $ 14,946\n   [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 22,
+    "input": 16,
+    "cache_read": 376176,
+    "cache_write": 92451,
+    "cache_write_1h": 92451,
+    "output": 10038,
+    "thinking": 3705,
+    "web_search": 8,
+    "cost_usd_envelope": 1.1114019,
+    "duration_api_ms": 129345,
+    "refused": 0,
+    "fetch_raw": 8,
+    "fetch_raw_pdf": 1,
+    "fetch_raw_text": 8,
+    "fetch_raw_failed": 2,
+    "fetch_raw_sharp_failed": 2,
+    "fetch_raw_http_other": 2,
+    "bash": 2
+   },
+   "estimate": 0.59,
+   "reasoning": "Q3 FY26 GM was 6.61% at 4.48% GP/billings and 32.3% gross-to-net. Q4 guidance midpoints imply ~30.4% gross-to-net, so an unchanged GP/billings rate gives ~6.44%.\nA segment build (Distribution ~4.70%, Hyve ~3.95% of billings, Hyve ~23.5% mix) gives ~6.50%. Backing GP out of the net income guide gives ~6.55-6.65%, but the Q2 and Q3 FY26 prints came in ~30+ bps below that kind of implied figure when revenue beat.\nYES side: sequential Hyve growth, low-margin AI infrastructure mix, seasonal endpoint mix, and Ingram's Q4 guide implying ~6.2% vs 6.55% in Q3. NO side: Hyve margins said to have stabilized, Q3 Distribution margin hit by a few large deals, and new programs neutral-to-accretive.\nCentral estimate ~6.46% with SD ~17 bps. No human prediction market and no analyst gross margin estimate found.",
+   "sources": [
+    "https://s21.q4cdn.com/109490932/files/content_files/FQ326-SNX-Supplemental-Financial-vFinal.pdf",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026063314/ex991-fy26q3pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026045349/ex991-fy26q2pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026022204/ex991-fy26q1pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026001271/ex991-fy25q4pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828025042687/ex991-fy25q3pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000117739425000002/ex991-fy24q4pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000117739424000070/ex991-fy24q3pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026064256/snx-20260831.htm",
+    "https://finance.yahoo.com/markets/stocks/articles/td-synnex-snx-q3-2026-002829049.html",
+    "https://www.sec.gov/Archives/edgar/data/1897762/000162828026068232/earningsreleaseq326.htm",
+    "https://www.tradingkey.com/news/transcripts/262258940-"
+   ],
+   "facts": "- Resolves on the GAAP gross margin in the Q4 FY26 release due Jan 7, 2027; the quarter ended Nov 30, 2026, so the period is complete but unreported.\n- GAAP GM by quarter (SEC releases): Q3 FY24 6.54%, Q4 FY24 6.57%, Q1 FY25 6.87%, Q2 7.00%, Q3 7.22%, Q4 6.87%, Q1 FY26 7.30%, Q2 6.84%, Q3 6.61%.\n- Q3-to-Q4 GM change: FY23 +11 bps (6.96 to 7.07), FY24 +3 bps, FY25 -35 bps. FY26 sequential changes: +43, -46, -23 bps.\n- Gross profit as % of billings: Q3 FY25 4.97, Q4 4.91, Q1 FY26 4.86, Q2 4.64, Q3 4.48. Distribution in FY26: 4.92, 4.86, 4.63. Hyve in FY26: 4.51, 3.68, 3.93 (Q3 FY26 supplemental).\n- Gross-to-net: Q3 FY25 31.1%, Q4 FY25 28.6%, Q1 FY26 33.4%, Q2 32.2%, Q3 32.3%. Q4 FY26 guide is approx 30% ($22.2B on $31.9B). Guide-implied vs actual: Q4 FY25 28.1 vs 28.6, Q1 FY26 33.2 vs 33.4, Q2 34.3 vs 32.2, Q3 32.9 vs 32.3.\n- Arithmetic: at 30.4% gross-to-net, a 6.50% GM needs GP at about 4.52% of billings; 4.48% gives about 6.44%. Each 1 pt of gross-to-net is worth roughly 9 bps of GM.\n- Q3 call (Sep 24, 2026): Hyve billings to rise sequentially in Q4; Hyve margins 'have stabilized and should improve'; new programs (mainly networking manufacturing) neutral to accretive, ramp accelerating in Q4 and Q1.\n- Same call: Q3 Distribution margin decline attributed to a couple of large lower-margin infrastructure deals and AI infrastructure mix; like-for-like margins described as stable.\n- Same call: Mach3 Systems NVIDIA Vera Rubin NVL72 AI factory deal signed in Q3; no delivery timing given in the transcript.\n- Q3 FY26 10-Q: net presentation added about 11 bps to GM year over year; Endpoint margins improved while Hyve and Advanced Solutions mix hurt.\n- Q3 FY26 adjusted SG&A was $689M (Q2 $724M; Q4 FY25 $698M) and interest expense $120.5M. Q4 non-GAAP net income guide is $454-494M.\n- Peer Ingram Micro (Oct 29, 2026): Q3 GM 6.55% vs 6.90% a year earlier, 7.06% excluding large GPU/AI deals. Q4 guide of about $1.075-1.115B gross profit on $17.5-17.9B sales implies about 6.2%; ex-GPU GM guided to the high-6% range.\n- Search summary of a Benzinga December 2026 preview: Q4 consensus revenue $22.25B, EPS $6.01 (page itself could not be opened).\n- Searched, not found: any Polymarket, Kalshi or bookmaker market, any analyst Q4 gross margin estimate, any company comment on margins after the September call.",
+   "reference_class": "TD SYNNEX Q3-to-Q4 and recent sequential GAAP gross margin changes (needs a drop of more than 11 bps from 6.61%): 1 of 3 Q3-to-Q4 moves in FY23-FY25, 2 of 3 sequential moves so far in FY26"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.132,
+   "seconds": 116.2,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat /tmp/forecast-run-5im7omrz/skills/forecast/references/research.md | head -80",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5im7omrz; mkdir -p dl; curl -s -A \"Mozilla/5.0\" -o dl/call.pdf \"https://s21.q4cdn.com/109490932/files/content_files/TD-SYNNEX-Corporation-Q3-2026-Earnings-Call-Sep-24-2026.pdf\"; pdftotext -layout dl/call.pdf dl/call.txt; wc dl/call.txt; cat dl/call.txt | sed 's/  */ /g' | grep -v '^ *$'",
+     "output": "  734  7345 48889 dl/call.txt\nTD SYNNEX Corporation NYSE:SNX\nFQ3 2026 Earnings Call Transcripts\nThursday, September 24, 2026 1:00 PM GMT\nS&P Global Market Intelligence Estimates\n -FQ3 2026- -FQ4 2026- -FY 2026- -FY 2027-\n CONSENSUS ACTUAL SURPRISE CONSENSUS CONSENSUS CONSENSUS\n EPS Normalized 4.70 5.68 20.85 5.11 19.55 21.89\n Revenue (mm) 18910.87 21558.41 14.00 20278.00 76436.60 80871.93\nCurrency: USD\nConsensus as of Sep-24-2026 1:23 PM GMT\n - EPS NORMALIZED -\n CONSENSUS ACTUAL SURPRISE\n FQ4 2025 3.73 3.83 2.68 %\n FQ1 2026 3.31 4.73 42.90 %\n FQ2 2026 4.14 4.85 17.15 %\n FQ3 2026 4.70 5.68 20.85 %\nCOPYRIGHT © 2026 S&P Global Market Intelligence, a division of S&P Global Inc. All rights reserved 1\nspglobal.com/marketintelligence\n\fContents\nTable of Contents\nCall Participants ............ [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5im7omrz; cat > g.py <<'E'\nimport requests,json\nH={'User-Agent':'research client contact@example.com'}\ndef get(c):\n    r=requests.get(f'https://data.sec.gov/api/xbrl/companyconcept/CIK0001177394/us-gaap/{c}.json',headers=H);print(c,r.status_code)\n    d={}\n    if r.ok:\n        for x in r.json()['units']['USD']:\n            if 'start' in x: d[(x['start'],x['end'])]=x['val']\n    return d\ngp=get('GrossProfit')\nrv={}\nfor c in ['RevenueFromContractWithCustomerExcludingAssessedTax','Revenues','SalesRevenueNet','RevenueFromContractWithCustomerIncludingAssessedTax']:\n    rv.update(get(c))\nfor k in sorted(gp,key=lambda k:(k[1],k[0])):\n    if k[1]>'2017' and k in rv: print(k,gp[k]/1e6,rv[k]/1e6,round(100*gp[k]/rv[k],2))\nE\npython3 g.py\ncurl -s -A \"Mozilla/5.0\" -o dl/s.pdf https://s21.q4cdn.com/109490932/files/content_files/FQ326-SNX-Supplemental-Financial-vFinal.pdf; pdftotext -layout dl/s.pdf - | grep -n -i -E \"tax rate|interest|warrant\" | head -40",
+     "output": "GrossProfit 200\nRevenueFromContractWithCustomerExcludingAssessedTax 200\nRevenues 200\nSalesRevenueNet 200\nRevenueFromContractWithCustomerIncludingAssessedTax 404\n('2016-12-01', '2017-02-28') 341.783 3520.869 9.71\n('2016-12-01', '2017-05-31') 714.028 7457.137 9.58\n('2017-03-01', '2017-05-31') 372.245 3936.268 9.46\n('2016-12-01', '2017-08-31') 1088.972 11733.823 9.28\n('2017-06-01', '2017-08-31') 374.944 4276.686 8.77\n('2016-12-01', '2017-11-30') 1549.312 17045.7 9.09\n('2017-12-01', '2018-02-28') 413.515 4552.37 9.08\n('2017-12-01', '2018-05-31') 842.673 9524.953 8.85\n('2018-03-01', '2018-05-31') 429.158 4972.583 8.63\n('2017-12-01', '2018-08-31') 1272.79 14431.562 8.82\n('2018-06-01', '2018-08-31') 430.117 4906.61 8.77\n('2017-12-01', '2018-11-30') 996.581 20053.764 4.97\n('2018-12-01', '2019 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-5im7omrz; H=\"User-Agent: Mozilla/5.0 research client\"\npdftotext -layout dl/s.pdf dl/s.txt; sed -n 340,390p dl/s.txt | cut -c1-230\ncurl -s -A \"Mozilla/5.0\" -o dl/q425.pdf https://s21.q4cdn.com/109490932/files/doc_financials/2025/q4/TD-SYNNEX-Q4-FY25-Supplemental-Financial-vFinal.pdf; pdftotext -layout dl/q425.pdf dl/q425.txt; grep -n -i -E \"gross to net|gross profit|gross margin|^ *Hyve|consolidated|FY2[345]\" dl/q425.txt | cut -c1-260| head -70\nfor u in 000162828026045349/ex991-fy26q2pressrelease.htm 000162828026022204/ex991-fy26q1pressrelease.htm 000162828026001271/ex991-fy25q4pressrelease.htm 000162828025042687/ex991-fy25q3pressrelease.htm; do echo \"== $u\"; curl -s -A \"research client contact@example.com\" https://www.sec.gov/Archives/edgar/data/1177394/$u | python3 -I -c \"\nimport sys,bs4,re\nt=bs4.BeautifulSoup(sys.stdin.read(),'lxml').get_text(' ');t=re.sub(r'\\s+',' ',t)\nfor m in re.finditer(r'Outlook Revenue',t): print(t[m.start()-50:m.start()+500])\nfor m in re.finditer(r'Gross to net %',t): print(t[m.start():m.start()+80])\n\"; done",
+     "output": "   Additional paid-in capital             7,446,315         7,448,114         7,457,713         7,431,231         7,446,803         7,454,525         7,535,960\n   Treasury stock                        (1,595,512)       (1,737,413)       (1,895,564)       (2,038,528)       (2,095,613)       (2,198,129)       (2,287,489)\n   Accumulated other comprehensive\n   loss                                  (686,605)    (402,554)    (333,063)    (379,433)    (293,786)    (326,929)    (345,422)\n   Retained earnings                    2,886,098    3,034,121    3,224,616    3,437,060    3,725,233    4,020,793    4,398,655\n     Total stockholders' equity         8,050,395    8,342,367    8,453,801    8,450,429    8,782,736    8,950,359    9,301,803\n     Total liabilities and equity    $ 28,796,066 $ 30 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > /tmp/forecast-run-5im7omrz/sim.py <<'E'\nimport numpy as np\nrng=np.random.default_rng(1)\n# guide mids vs actual: billings, revenue\nG={'Q4FY25':(23.5,16.9,24.327,17.379),'Q1':(23.2,15.5,25.775,17.161),'Q2':(25.1,16.5,28.879,19.575),'Q3':(27.7,18.6,31.828,21.558)}\nfor k,(b,r,B,R) in G.items(): print(k,'g2n guide %.1f actual %.1f; billings beat %.1f%% rev beat %.1f%%'%(100*(1-r/b),100*(1-R/B),100*(B/b-1),100*(R/r-1)))\n# implied GP/billings from guided non-GAAP NI, assumed tax/interest/adj SG&A\nfor k,ni,i,s,b,a in [('Q2',322,90,690,25.1,4.64),('Q3',361,105,705,27.7,4.48),('Q4',474,125,705,31.9,None)]:\n    print(k,'implied GP%% %.2f'%((ni/.765+i+s)/b/10),'actual',a)\nfor m in (4.45,4.50,4.55):\n  for g in (.297,.302,.307):\n    gp=m+.13*rng.standard_t(6,400000); n=g+.011*rng.standard_t(6,400000)\n    x=gp/(1-n); print(m,g,'median %.2f P(<6.50)=%.2f'%(np.median(x),(np.round(x,2)<6.5).mean()))\nE\npython3 /tmp/forecast-run-5im7omrz/sim.py",
+     "output": "Q4FY25 g2n guide 28.1 actual 28.6; billings beat 3.5% rev beat 2.8%\nQ1 g2n guide 33.2 actual 33.4; billings beat 11.1% rev beat 10.7%\nQ2 g2n guide 34.3 actual 32.2; billings beat 15.1% rev beat 18.6%\nQ3 g2n guide 32.9 actual 32.3; billings beat 14.9% rev beat 15.9%\nQ2 implied GP% 4.78 actual 4.64\nQ3 implied GP% 4.63 actual 4.48\nQ4 implied GP% 4.54 actual None\n4.45 0.297 median 6.33 P(<6.50)=0.76\n4.45 0.302 median 6.38 P(<6.50)=0.70\n4.45 0.307 median 6.42 P(<6.50)=0.62\n4.5 0.297 median 6.40 P(<6.50)=0.65\n4.5 0.302 median 6.45 P(<6.50)=0.58\n4.5 0.307 median 6.49 P(<6.50)=0.50\n4.55 0.297 median 6.47 P(<6.50)=0.54\n4.55 0.302 median 6.52 P(<6.50)=0.46\n4.55 0.307 median 6.57 P(<6.50)=0.38"
+    }
+   ],
+   "usage": {
+    "num_turns": 21,
+    "input": 16,
+    "cache_read": 418808,
+    "cache_write": 94776,
+    "cache_write_1h": 94776,
+    "output": 9727,
+    "thinking": 2907,
+    "web_search": 8,
+    "cost_usd_envelope": 1.1319864,
+    "duration_api_ms": 125916,
+    "refused": 0,
+    "fetch_raw": 5,
+    "fetch_raw_text": 5,
+    "fetch_raw_pdf": 1,
+    "fetch_raw_failed": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 5
+   },
+   "estimate": 0.61,
+   "reasoning": "Base rate: post-merger Q3-to-Q4 GAAP GM changes were about +55, +11, +3 and -35 bps (1 of 4 fell by the 12 bps needed), but the last two sequential changes were -46 and -23 bps on AI/server mix. Key update: gross-to-net falls 2.3-2.5 pts seasonally in Q4 and is guided to ~30% vs 32.3% in Q3; at 30%, a 6.50% GM needs GP of ~4.55% of billings vs 4.48% in Q3. My estimate of guidance-implied GP is ~4.54% of billings, and actuals came in ~14 bps under the same-method estimate in Q2 and Q3 when billings beat by ~15%. Simulation around 4.50% and 30.2% gives a median GM of ~6.45% and P(<6.50%) of ~58%, with a range of 38-76% across inputs. Counter: Hyve margin said to be stabilized, new networking programs neutral to accretive, richer Europe seasonal mix, and gross-to-net could stay near 32%. No prediction market found; no sell-side gross margin estimate found.",
+   "sources": [
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026063314/ex991-fy26q3pressrelease.htm",
+    "https://s21.q4cdn.com/109490932/files/content_files/FQ326-SNX-Supplemental-Financial-vFinal.pdf",
+    "https://s21.q4cdn.com/109490932/files/content_files/TD-SYNNEX-Corporation-Q3-2026-Earnings-Call-Sep-24-2026.pdf",
+    "https://s21.q4cdn.com/109490932/files/doc_financials/2025/q4/TD-SYNNEX-Q4-FY25-Supplemental-Financial-vFinal.pdf",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026001271/ex991-fy25q4pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026045349/ex991-fy26q2pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026022204/ex991-fy26q1pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828025042687/ex991-fy25q3pressrelease.htm",
+    "https://data.sec.gov/api/xbrl/companyconcept/CIK0001177394/us-gaap/GrossProfit.json",
+    "https://futurumgroup.com/insights/ingram-micro-q3-fy-2026-ai-infrastructure-and-cloud-drive-growth/",
+    "https://biztoc.com/x/d43e68aefc376809"
+   ],
+   "facts": "- Resolves on the GAAP gross margin % in the Q4 FY26 press release due Jan 7, 2027 pre-market; the quarter ended Nov 30, 2026, so the period is complete but unreported (question text).\n- GAAP GM by quarter: Q3 FY24 6.54, Q4 FY24 6.57, Q1 FY25 6.87, Q2 7.00, Q3 7.22, Q4 6.87, Q1 FY26 7.30, Q2 6.84, Q3 6.61 (company supplementals, SEC XBRL).\n- Q3-to-Q4 GM change: FY22 about +55 bps, FY23 about +11, FY24 +3, FY25 -35 (computed from SEC XBRL and supplementals).\n- Gross-to-net: Q3 FY24 27.6% to Q4 25.3%; Q3 FY25 31.1% to Q4 28.6%; Q1-Q3 FY26 33.4/32.2/32.3% (supplementals). Q4 FY26 guided to ~30% (Sep 24, 2026 call).\n- Gross-to-net implied by guidance midpoints vs actual: Q4 FY25 28.1 vs 28.6; Q1 FY26 33.2 vs 33.4; Q2 34.3 vs 32.2; Q3 32.9 vs 32.3 (computed from press releases).\n- GP as % of billings: Q3 FY24 ~4.74, Q4 FY24 ~4.91, Q3 FY25 4.97, Q4 FY25 4.91, Q1 FY26 4.86, Q2 4.64, Q3 4.48 (supplementals; FY24 computed).\n- Billings beat vs guidance midpoint: 3.5%, 11.1%, 15.1%, 14.9% over the last four quarters (computed).\n- Q3 FY26 GM on revenue by segment: Americas 6.37% (7.57% a year ago), Europe 6.51%, APJ 7.21%, Hyve 7.25%; Hyve gross-to-net 45.7% (FQ3'26 supplemental).\n- CFO, Sep 24, 2026: Americas margin hit by a few large infrastructure deals; like-for-like category margins stable; Hyve mix headwind 'has stabilized'; Hyve billings expected up sequentially in Q4.\n- CEO, Sep 24, 2026: new Hyve programs are primarily networking 'at a good margin', with ramp accelerating in Q4 and Q1.\n- An Amazon warrant agreement began; $14.5M warrant provision in Q3 FY26 (press release cash flow statement, call Q&A).\n- Peer Ingram Micro Q3 2026 (quarter ended September 2026): GM 6.55% vs 6.90% a year ago, ex-GPU deals 7.06% vs 7.10%; Q4 guide of GP $1.075-1.115B on revenue $17.5-17.9B implies ~6.2% (Futurum, Nov 2, 2026, plus search results).\n- Consensus for SNX Q4: revenue $22.25B, EPS $6.01 (Benzinga via BizToc, Dec 24, 2026).\n- Searched, not found: any prediction market, any sell-side Q4 gross margin estimate, any December 2026 management commentary.",
+   "reference_class": "TD SYNNEX post-merger fiscal Q3-to-Q4 GAAP gross margin changes (FY22-FY25), combined with the FY26 sequential trend"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1343,
+   "seconds": 109.2,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p dl && cd dl && curl -sL -A \"Mozilla/5.0\" -o t.pdf https://s21.q4cdn.com/109490932/files/content_files/TD-SYNNEX-Corporation-Q3-2026-Earnings-Call-Sep-24-2026.pdf; curl -sL -A \"Mozilla/5.0\" -o s.pdf https://s21.q4cdn.com/109490932/files/content_files/FQ326-SNX-Supplemental-Financial-vFinal.pdf; ls -l; pdftotext -layout t.pdf; pdftotext -layout s.pdf; wc t.txt; cat t.txt | sed 's/  */ /g' | grep -v '^\\s*$' | head -c 70000",
+     "output": "total 676\n-rw-r--r-- 1 runner runner 327510 Dec 28 15:41 s.pdf\n-rw-r--r-- 1 runner runner 364457 Dec 28 15:41 t.pdf\n  734  7345 48889 t.txt\nTD SYNNEX Corporation NYSE:SNX\nFQ3 2026 Earnings Call Transcripts\nThursday, September 24, 2026 1:00 PM GMT\nS&P Global Market Intelligence Estimates\n -FQ3 2026- -FQ4 2026- -FY 2026- -FY 2027-\n CONSENSUS ACTUAL SURPRISE CONSENSUS CONSENSUS CONSENSUS\n EPS Normalized 4.70 5.68 20.85 5.11 19.55 21.89\n Revenue (mm) 18910.87 21558.41 14.00 20278.00 76436.60 80871.93\nCurrency: USD\nConsensus as of Sep-24-2026 1:23 PM GMT\n - EPS NORMALIZED -\n CONSENSUS ACTUAL SURPRISE\n FQ4 2025 3.73 3.83 2.68 %\n FQ1 2026 3.31 4.73 42.90 %\n FQ2 2026 4.14 4.85 17.15 %\n FQ3 2026 4.70 5.68 20.85 %\nCOPYRIGHT © 2026 S&P Global Market Intelligence, a division of S&P Global Inc. Al [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-is5vphco/dl; grep -n -iE \"gross margin|gross to net|^ *Hyve|distribution  \" s.txt | head -150; grep -n -i -A25 \"Outlook\" s.txt | head -80",
+     "output": "15:Hyve Solutions                                     $ 1,963,290   $ 2,517,928   $ 3,222,247   $ 3,682,145   $ 3,824,177   $ 5,460,444   $ 7,008,153\n24:Hyve Solutions                                     $    112,818  $   119,497  $   187,577               $   172,492  $   200,732  $   275,702\n33:Hyve Solutions                                     $     95,756  $          95,919  $         162,308                          $    158,926  $     181,008  $    252,953\n65:Hyve Solutions                                   $          2.0     $          2.5     $          3.2     $          3.7     $          3.8     $         5.5         $        7.0\n71:Gross to net %(1)\n74:Hyve Solutions                                             (12)%              (21)%              (22)%              (23)%  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-is5vphco/dl; curl -s -A \"research client contact@example.com\" https://data.sec.gov/api/xbrl/companyconcept/CIK0001177394/us-gaap/GrossProfit.json -o gp.json; curl -s -A \"research client contact@example.com\" https://data.sec.gov/api/xbrl/companyconcept/CIK0001177394/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json -o rev.json; curl -s -A \"research client contact@example.com\" https://data.sec.gov/api/xbrl/companyconcept/CIK0001897762/us-gaap/GrossProfit.json -o igp.json; ls -l; cat > ../h.py <<'E'\nimport json,sys\nfrom datetime import date\ndef l(f):\n    d={}\n    for x in json.load(open(f))['units']['USD']:\n        if 'start' in x: d[(x['start'],x['end'])]=x['val']\n    return d\nfor f in ('gp.json','rev.json','igp.json'):\n    try:d=l(f)\n    except Exception as e: print(f,e);continue\n    print(f)\n    for (s,e),v in sorted(d.items(),key=lambda t:t[0][1]):\n        n=(date.fromisoformat(e)-date.fromisoformat(s)).days\n        if e>'2021-06': print(s,e,n,v)\nE\npython3 -I ../h.py",
+     "output": "total 860\n-rw-r--r-- 1 runner runner  31042 Dec 28 15:42 gp.json\n-rw-r--r-- 1 runner runner   4996 Dec 28 15:42 igp.json\n-rw-r--r-- 1 runner runner  16334 Dec 28 15:42 rev.json\n-rw-r--r-- 1 runner runner 327510 Dec 28 15:41 s.pdf\n-rw-r--r-- 1 runner runner  79513 Dec 28 15:41 s.txt\n-rw-r--r-- 1 runner runner 364457 Dec 28 15:41 t.pdf\n-rw-r--r-- 1 runner runner  48889 Dec 28 15:41 t.txt\ngp.json\n2020-12-01 2021-08-31 273 946365000\n2021-06-01 2021-08-31 91 312622000\n2020-12-01 2021-11-30 364 1889534000\n2021-12-01 2022-02-28 89 968661000\n2021-12-01 2022-05-31 181 1924450000\n2022-03-01 2022-05-31 91 955789000\n2021-12-01 2022-08-31 273 2840480000\n2022-06-01 2022-08-31 91 916030000\n2021-12-01 2022-11-30 364 3900199000\n2022-12-01 2023-02-28 89 1003567000\n2022-12-01 2023-05-31 181 1966977000\n2 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 28,
+    "input": 16,
+    "cache_read": 376924,
+    "cache_write": 92372,
+    "cache_write_1h": 92372,
+    "output": 9452,
+    "thinking": 2753,
+    "web_search": 11,
+    "cost_usd_envelope": 1.1343143,
+    "duration_api_ms": 136918,
+    "refused": 0,
+    "fetch_raw": 11,
+    "fetch_raw_text": 11,
+    "fetch_raw_pdf": 1,
+    "fetch_raw_failed": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 3
+   },
+   "estimate": 0.66,
+   "reasoning": "Status quo: Q3 FY26 GM 6.61%, falling from 7.30% to 6.84% to 6.61% over FY26. The threshold needs about a 12 bp decline. Q4-vs-Q3 changes in FY22-25 were +55, +11, +3 and -35 bp, so seasonality alone does not favour YES. The key update is guided gross-to-net of about 30% vs 32.3% in Q3: holding GP/billings at 4.48% mechanically gives about 6.41%. Backing out guided net income with my own interest, tax and SG&A assumptions gives about 6.5% at the midpoint, and recent revenue beats came with lower-than-implied margins. Ingram Micro guides Q4 GM to about 6.2% vs 6.55% in Q3. Counterpoints: Hyve margins said to be stabilized, new networking programs neutral to accretive, large low-margin Q3 Americas deals may not repeat, and gross-to-net could stay near 32% (about 6.6% GM). Modelled centre about 6.42-6.45%, SD about 0.19 pt. No prediction market or GM consensus found.",
+   "sources": [
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026063314/ex991-fy26q3pressrelease.htm",
+    "https://s21.q4cdn.com/109490932/files/content_files/FQ326-SNX-Supplemental-Financial-vFinal.pdf",
+    "https://s21.q4cdn.com/109490932/files/content_files/TD-SYNNEX-Corporation-Q3-2026-Earnings-Call-Sep-24-2026.pdf",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026045349/ex991-fy26q2pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026022204/ex991-fy26q1pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026001271/ex991-fy25q4pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/0001177394/000162828026064256/snx-20260831.htm",
+    "https://www.fool.com/earnings/call-transcripts/2026/10/30/ingram-micro-ingm-q3-2026-earnings-call-transcript/",
+    "https://www.roic.ai/quote/SNX:AT/transcripts/2026-year/2-quarter",
+    "https://data.sec.gov/api/xbrl/companyconcept/CIK0001177394/us-gaap/GrossProfit.json",
+    "https://data.sec.gov/api/xbrl/companyconcept/CIK0001177394/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+   ],
+   "facts": "- Resolves off the GAAP gross margin % in the Q4 FY26 press release, due before the open on Jan 7 2027. The quarter ended Nov 30 2026, so the outcome is fixed but unpublished as of Dec 28 2026.\n- Consolidated GM by quarter, Q1 FY25 to Q3 FY26: 6.87, 7.00, 7.22, 6.87, 7.30, 6.84, 6.61% (FQ3'26 supplemental, Sep 24 2026).\n- Gross profit as % of gross billings, same quarters: 4.82, 4.83, 4.97, 4.91, 4.86, 4.64, 4.48% (same source).\n- Q3-to-Q4 GM change, computed from SEC XBRL gross profit and revenue: FY22 +55 bp, FY23 +11 bp, FY24 +3 bp, FY25 -35 bp.\n- Q4 FY26 guide (Sep 24 2026 call): billings $31.9B +/- $0.5B, gross-to-net about 30%, revenue $22.2B +/- $0.4B, non-GAAP net income $474M +/- $20M; Hyve billings to rise sequentially.\n- Gross-to-net, guided midpoint vs actual (press releases): Q1 FY26 about 33.2% vs 33.4%; Q2 about 34.3% vs 32.2%; Q3 about 32.9% vs 32.3%. Prior-year Q3-to-Q4 move: 31.1% to 28.6%.\n- Arithmetic: at Q3's 4.48% GP/billings, GM is about 6.40% at 30% gross-to-net, 6.49% at 31% and 6.59% at 32%.\n- Q3 FY26 segments: Hyve billings $7.0B, GP 3.93% of billings (3.68% in Q2), gross-to-net 45.7%, GM on revenue 7.25%. Distribution GP 4.63% of billings (4.86% in Q2). Americas distribution GM 6.37% vs 6.93% in Q2 (supplemental).\n- CFO on the Q3 call: Americas margin pressure came from a few larger infrastructure deals; like-for-like margins relatively stable; Hyve margins have stabilized and new programs are neutral to accretive. CEO: new Hyve programs are primarily networking, with the ramp accelerating in Q4 and Q1.\n- Q3 FY26 10-Q: extra net presentation added about 11 bp to GM y/y; the decline was attributed to Hyve and Advanced Solutions mix.\n- Peer Ingram Micro (Oct 2026 call): Q3 GM 6.55%, down 35 bp y/y. Q4 guide is gross profit $1.08-1.12B on sales of $17.5-17.9B, about 6.2% at midpoint; the quarter includes a 53rd week.\n- A search summary of a December 2026 Benzinga article gave Q4 consensus as EPS $6.01 and revenue $22.25B; the article itself could not be opened.\n- Searched and not found: gross-margin consensus, a pre-announcement, December conference remarks on margin, or any Polymarket/Kalshi market on this.",
+   "reference_class": "TD SYNNEX sequential quarterly gross margin changes (fiscal Q3 to Q4, FY22-FY25, and the recent FY26 quarters), asking how often GM falls by 12 bp or more"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1146,
+   "seconds": 13.8,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 105386,
+    "cache_write": 7230,
+    "cache_write_1h": 7230,
+    "output": 1784,
+    "thinking": 116,
+    "web_search": 0,
+    "cost_usd_envelope": 0.114605,
+    "duration_api_ms": 141647,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.59,
+   "reasoning": "Q3 FY26 GM was 6.61% at 4.48% GP/billings and 32.3% gross-to-net. Q4 guidance midpoints imply ~30.4% gross-to-net, and Q3-to-Q4 netting also fell ~2.3-2.5 pts in FY24 and FY25. An unchanged GP/billings rate then gives ~6.44%; 6.50% needs ~4.52%.\nA segment build (Distribution ~4.70%, Hyve ~3.95% of billings, Hyve ~23.5% mix) gives ~6.50%. Backing GP out of the net income guide gives ~6.55-6.65%, but the Q2 and Q3 FY26 prints came in ~30+ bps below that kind of implied figure when billings beat by ~15%.\nYES side: sequential Hyve growth, low-margin AI infrastructure mix, seasonal endpoint mix, two straight sequential GM declines, and Ingram's Q4 guide implying ~6.2% vs 6.55% in Q3.\nNO side: Q3-to-Q4 GM rose in FY22, FY23 and FY24, Hyve margins said to have stabilized, Q3 Distribution margin hit by a few large deals, and gross-to-net could exceed the guide.\nCentral estimate ~6.46% with SD ~17 bps. No human prediction market and no analyst gross margin estimate found.",
+   "sources": [
+    "https://s21.q4cdn.com/109490932/files/content_files/FQ326-SNX-Supplemental-Financial-vFinal.pdf",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026063314/ex991-fy26q3pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026045349/ex991-fy26q2pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026022204/ex991-fy26q1pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026001271/ex991-fy25q4pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828025042687/ex991-fy25q3pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000117739425000002/ex991-fy24q4pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000117739424000070/ex991-fy24q3pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026064256/snx-20260831.htm",
+    "https://finance.yahoo.com/markets/stocks/articles/td-synnex-snx-q3-2026-002829049.html",
+    "https://www.sec.gov/Archives/edgar/data/1897762/000162828026068232/earningsreleaseq326.htm",
+    "https://www.tradingkey.com/news/transcripts/262258940-"
+   ],
+   "reference_class": "TD SYNNEX Q3-to-Q4 and recent sequential GAAP gross margin changes (needs a drop of more than 11 bps from 6.61%): 1 of 4 Q3-to-Q4 moves in FY22-FY25, 2 of 3 sequential moves so far in FY26"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1039,
+   "seconds": 14.9,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 107711,
+    "cache_write": 5703,
+    "cache_write_1h": 5703,
+    "output": 1837,
+    "thinking": 116,
+    "web_search": 0,
+    "cost_usd_envelope": 0.103914,
+    "duration_api_ms": 139355,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.61,
+   "reasoning": "Base rate: post-merger Q3-to-Q4 GAAP GM changes were +55, +11, +3 and -35 bps, so only 1 of 4 fell by the 12 bps needed, but the last two sequential changes were -46 and -23 bps on AI/server mix. Key update: gross-to-net fell 2.3-2.5 pts in the last two Q4s and is guided to ~30% vs 32.3% in Q3. At Q3's GP of 4.48% of billings, GM would be ~6.40% at 30%, 6.49% at 31% and 6.59% at 32%. My estimate of guidance-implied GP is ~4.54% of billings, and actuals came in ~14 bps under the same-method estimate in Q2 and Q3 when billings beat by ~15%. Simulation around 4.50% and 30.2% gives a median GM of ~6.45% and P(<6.50%) of ~58%, with a range of 38-76% across inputs. Ingram Micro's ~6.2% Q4 guide supports sector-wide AI-deal dilution, though its quarter includes an extra week. Counter: Hyve margins described as stabilized, new networking programs neutral to accretive, richer Europe seasonal mix, and gross-to-net could stay near 32%. No prediction market or sell-side gross margin estimate found. Colleagues' facts agreed with mine and did not move the estimate.",
+   "sources": [
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026063314/ex991-fy26q3pressrelease.htm",
+    "https://s21.q4cdn.com/109490932/files/content_files/FQ326-SNX-Supplemental-Financial-vFinal.pdf",
+    "https://s21.q4cdn.com/109490932/files/content_files/TD-SYNNEX-Corporation-Q3-2026-Earnings-Call-Sep-24-2026.pdf",
+    "https://s21.q4cdn.com/109490932/files/doc_financials/2025/q4/TD-SYNNEX-Q4-FY25-Supplemental-Financial-vFinal.pdf",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026001271/ex991-fy25q4pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026045349/ex991-fy26q2pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026022204/ex991-fy26q1pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828025042687/ex991-fy25q3pressrelease.htm",
+    "https://data.sec.gov/api/xbrl/companyconcept/CIK0001177394/us-gaap/GrossProfit.json",
+    "https://futurumgroup.com/insights/ingram-micro-q3-fy-2026-ai-infrastructure-and-cloud-drive-growth/",
+    "https://biztoc.com/x/d43e68aefc376809"
+   ],
+   "reference_class": "TD SYNNEX post-merger fiscal Q3-to-Q4 GAAP gross margin changes (FY22-FY25), combined with the FY26 sequential trend"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1081,
+   "seconds": 13.6,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 105307,
+    "cache_write": 6672,
+    "cache_write_1h": 6672,
+    "output": 1681,
+    "thinking": 66,
+    "web_search": 0,
+    "cost_usd_envelope": 0.108065,
+    "duration_api_ms": 149099,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.66,
+   "reasoning": "Q3 FY26 GM was 6.61%, after 7.30% and 6.84% in the prior two quarters; YES needs about a 12 bp sequential drop. Q3-to-Q4 GM changes in FY22-25 were +55, +11, +3 and -35 bp, so history alone does not favour YES. The key update is guided gross-to-net of about 30% vs 32.3% in Q3, consistent with seasonal Q4 drops of about 2.3-2.5 pts in FY24 and FY25. Holding GP at 4.48% of billings gives about 6.41-6.44%, and 6.50% needs about 4.52%. GP/billings has fallen three quarters running, Hyve is guided up sequentially, large billings beats in Q2 and Q3 came with thinner margins, and Ingram Micro's Q4 guide implies about 6.2% vs 6.55% in Q3. Main counterarguments: large low-margin Q3 Americas deals may not repeat, Hyve margins are said to have stabilized with accretive networking programs ramping, GP/billings rose in Q4 FY24, and gross-to-net near 32% would give about 6.6%. Modelled centre about 6.42-6.45%, SD about 0.19 pt. No prediction market or gross margin consensus found.",
+   "sources": [
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026063314/ex991-fy26q3pressrelease.htm",
+    "https://s21.q4cdn.com/109490932/files/content_files/FQ326-SNX-Supplemental-Financial-vFinal.pdf",
+    "https://s21.q4cdn.com/109490932/files/content_files/TD-SYNNEX-Corporation-Q3-2026-Earnings-Call-Sep-24-2026.pdf",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026045349/ex991-fy26q2pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026022204/ex991-fy26q1pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/1177394/000162828026001271/ex991-fy25q4pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/0001177394/000162828026064256/snx-20260831.htm",
+    "https://www.fool.com/earnings/call-transcripts/2026/10/30/ingram-micro-ingm-q3-2026-earnings-call-transcript/",
+    "https://www.roic.ai/quote/SNX:AT/transcripts/2026-year/2-quarter",
+    "https://data.sec.gov/api/xbrl/companyconcept/CIK0001177394/us-gaap/GrossProfit.json",
+    "https://data.sec.gov/api/xbrl/companyconcept/CIK0001177394/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+   ],
+   "reference_class": "TD SYNNEX sequential quarterly gross margin changes (fiscal Q3 to Q4, FY22-FY25, and the recent FY26 quarters), asking how often GM falls by 12 bp or more"
+  }
+ ]
+}
