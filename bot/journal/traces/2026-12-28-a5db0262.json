@@ -1,0 +1,393 @@
+{
+ "record_id": "2026-12-28-a5db0262",
+ "question": "What will Mohamed Sabry Soliman say on his own behalf at his January 7, 2027 federal sentencing hearing?",
+ "question_id": 47608,
+ "url": "https://www.metaculus.com/questions/47363/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "multiple_choice",
+ "forecast_at": "2026-12-28T09:09:55+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_mc(shared_evidence, angles=P,P,P)",
+ "cost_usd": 3.5073,
+ "pools": {
+  "pooled_runs": {
+   "Soliman made no statement on his own behalf (he declined the invitation, said nothing, or answered only procedural questions)": 0.33375821094608327,
+   "Soliman made a statement on his own behalf that contained no reference to Israel, Zionism or Zionists, Gaza, Palestine or Palestinians, Jewish people or Judaism, or the Israel–Hamas war": 0.1627313117873784,
+   "Soliman made a statement on his own behalf that contained at least one such reference": 0.5035104772665383
+  },
+  "phase1": {
+   "Soliman made no statement on his own behalf (he declined the invitation, said nothing, or answered only procedural questions)": 0.3372287022360059,
+   "Soliman made a statement on his own behalf that contained no reference to Israel, Zionism or Zionists, Gaza, Palestine or Palestinians, Jewish people or Judaism, or the Israel–Hamas war": 0.1658488931995036,
+   "Soliman made a statement on his own behalf that contained at least one such reference": 0.4969224045644906
+  },
+  "spread_phase1": 0.08,
+  "phase2": {
+   "Soliman made no statement on his own behalf (he declined the invitation, said nothing, or answered only procedural questions)": 0.33375821094608327,
+   "Soliman made a statement on his own behalf that contained no reference to Israel, Zionism or Zionists, Gaza, Palestine or Palestinians, Jewish people or Judaism, or the Israel–Hamas war": 0.1627313117873784,
+   "Soliman made a statement on his own behalf that contained at least one such reference": 0.5035104772665383
+  },
+  "spread_phase2": 0.07
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-28T09:09:55+00:00",
+  "values_sha256": "09bf26d0fd319f66a100ce70d901ebc46b1a5c1be08da602bd927242ee2be69a",
+  "spot_scoring_time": "2026-12-28T11:58:39+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probabilities": {
+   "Soliman made no statement on his own behalf (he declined the invitation, said nothing, or answered only procedural questions)": 0.33375821094608327,
+   "Soliman made a statement on his own behalf that contained no reference to Israel, Zionism or Zionists, Gaza, Palestine or Palestinians, Jewish people or Judaism, or the Israel–Hamas war": 0.1627313117873784,
+   "Soliman made a statement on his own behalf that contained at least one such reference": 0.5035104772665383
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0677,
+   "seconds": 214.4,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p dl && cd dl && for n in 160 158; do curl -sL -o $n.pdf https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.$n.0.pdf; pdftotext -layout $n.pdf; wc $n.txt; done; cat 158.txt; head -c 30000 160.txt",
+     "output": "  58  377 3585 160.txt\n  88  316 2858 158.txt\nCase No. 1:25-cr-00194-JLK         Document 158     filed 10/29/26    USDC Colorado          pg 1\n                                            of 2\n\n\n\n\n                          IN THE UNITED STATES DISTRICT COURT\n                              FOR THE DISTRICT OF COLORADO\n                                 Senior Judge John L. Kane\n\nCriminal Case No.: 25-cr-00194-JLK                 Date: October 29, 2026\nCourtroom Deputy: Laura Galera                     Court Reporter: Kevin Carlin\nInterpreter: Karwan Jabbar and Karima Marzaq-Sager\nProbation: Ryan Kinsella\n\n Parties:                                                 Counsel:\n\n UNITED STATES OF AMERICA,                                Melissa Hindman\n                                             [..]"
+    },
+    {
+     "ok": false,
+     "code": "which tesseract; pdfimages -list 160.pdf | head -8; pdftoppm -r 60 -gray -png 160.pdf p; python3 -c \"\nfrom PIL import Image,glob\n\" 2>/dev/null; python3 -I -c \"\nfrom PIL import Image\nimport glob\nf=sorted(glob.glob('p-*.png'))\nfor k in range(0,12,6):\n    im=[Image.open(x) for x in f[k:k+6]]\n    w,h=im[0].size\n    o=Image.new('L',(w*3,h*2))\n    for i,m in enumerate(im): o.paste(m,((i%3)*w,(i//3)*h))\n    o.save(f'm{k}.png'); print(o.size)\n\"",
+     "output": "Exit code 1\npage   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio\n--------------------------------------------------------------------------------------------\n   1     0 image    1728  2208  sep     1   8  image  no       159  0   200   200 48.3K 1.3%\n   2     1 image    1728  2208  sep     1   8  image  no         3  0   200   200 63.3K 1.7%\n   3     2 image    1728  2208  sep     1   8  jpeg   no         7  0   200   200  364K 9.8%\n   4     3 image    1728  2208  sep     1   8  image  no        11  0   200   200 59.3K 1.6%\n   5     4 image    1728  2208  sep     1   8  image  no        15  0   200   200 58.4K 1.6%\n   6     5 image    1728  2208  sep     1   8  image  no        19  0   200   200 59.4K 1.6%\nTraceback (most recent call last):\n  Fi [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-zy4q_mbd/dl; pip install -q --target ../lib rapidocr-onnxruntime 2>&1 | tail -1; pdftoppm -r 120 -gray -png 160.pdf q; cat > ../ocr.py <<'E'\nimport sys,glob\nsys.path.insert(0,'/tmp/forecast-run-zy4q_mbd/lib')\nfrom rapidocr_onnxruntime import RapidOCR\no=RapidOCR()\nfor f in sorted(glob.glob('/tmp/forecast-run-zy4q_mbd/dl/q-*.png')):\n    r,_=o(f); print('##',f[-6:-4]); print('\\n'.join(x[1] for x in (r or [])))\nE\ntimeout 220 python3 -I ../ocr.py > ../plea.txt 2>../err.txt; tail -2 ../err.txt; wc ../plea.txt; head -c 22000 ../plea.txt; grep -n -i -E \"statement|allocut|zionis|speak|remorse|recommend\" ../plea.txt | tail -60",
+     "output": "[notice] To update, run: pip install --upgrade pip\n\u001b[0;93m2026-12-28 09:07:41.575488924 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at \"/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171\" because filename \"5620e0c7-8062-4dce-aeb7-520c7ef76171\" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+\u001b[m\n  927  7877 49808 ../plea.txt\n## 01\nCaseNo.1:25-cr-00194-JLK\nDocument160\nfiled10/29/26\nUSDCColorado\n）pg1\nof 29\nINTHEUNITEDSTATESDISTRICTCOURT\nFORTHEDISTRICTOFCOLORADO\nCriminal Action No.25-cr-00194-JLK\nUNITED STATES OF AMERICA,\nPlaintiff,\nV.\nMOHAMEDSABRYSOLIMAN,\nDefendant.\nPLEA AGREEMENT\nThe United States of America (the government), by and through Melissa Hindman and\nDanie [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-zy4q_mbd/dl; pdftoppm -r 90 -f 2 -l 2 -gray -png -x 0 -y 250 -W 765 -H 420 160.pdf z; ls z*; sed -n 825,927p ../plea.txt | cut -c1-200",
+     "output": "z-02.png\ninterstate or foreign commerce; or the conduct otherwise affected interstate or foreign commerce.\nVII.SENTENCING\nThe defendant understands that the sentence in this case will only be imposed by the Court\nafter consideration of several factors set forth in18 U.s.C.3553(a).One of those factors is the\nU.S. Sentencing Guidelines (the \"Guidelines\") and the sentence which the Guidelines recommend.\nThe Court is required by law to both calculate and consider the Guidelines and its recommended\nsentence. However, the Guidelines are advisory only, and the Court is not required to follow the\nGuidelines or its recommendations as to sentencing when imposing a sentence in this case.\nThe defendant has reviewed the Guidelines and the sentence recommended by the\nGuidelines with counsel. The de [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 26,
+    "input": 20,
+    "cache_read": 545939,
+    "cache_write": 88535,
+    "cache_write_1h": 88535,
+    "output": 7147,
+    "thinking": 1096,
+    "web_search": 9,
+    "cost_usd_envelope": 1.0676519000000004,
+    "duration_api_ms": 115399,
+    "refused": 0,
+    "fetch_raw": 9,
+    "fetch_raw_text": 9,
+    "fetch_raw_sharp": 3,
+    "fetch_raw_failed": 1,
+    "bash": 3,
+    "bash_failed": 1
+   },
+   "estimate": {
+    "Soliman made no statement on his own behalf (he declined the invitation, said nothing, or answered only procedural questions)": 0.33,
+    "Soliman made a statement on his own behalf that contained no reference to Israel, Zionism or Zionists, Gaza, Palestine or Palestinians, Jewish people or Judaism, or the Israel–Hamas war": 0.14,
+    "Soliman made a statement on his own behalf that contained at least one such reference": 0.53
+   },
+   "reasoning": "Reference class: mass/hate attackers facing a duplicative federal sentencing alongside a state case; Aldrich, Crusius and Earnest all stayed silent, so the prior favours no statement. The strongest case-specific evidence is his own May 2026 state allocution: lengthy, with no sentencing incentive, continued over his federal defenders' attempts to stop him, and full of references to Zionism, Israel and Gaza. Victims will speak again and Rule 32 requires a personal invitation. Against: near-silence at the October federal plea, counsel's incentive to keep him quiet or scripted, he has already had his say, and the death-penalty issue is closed. If he speaks, even an apology to the Jewish community or a denial of antisemitism counts as a reference, so option 3 dominates option 2. The plea agreement OCR and a visual check of its obligations list showed no term limiting his allocution. No prediction market was found by web search.",
+   "sources": [
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.158.0.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf",
+    "https://www.denver7.com/news/crime/boulder-firebombing-attack-suspect-pleads-guilty-to-federal-hate-crime-charges",
+    "https://coloradosun.com/2026/05/07/man-pleads-guilty-in-deadly-firebombing-attack-in-colorado/",
+    "https://gazette.com/2026/05/07/boulder-firebomber-sentenced-to-2000-plus-years-in-prison/",
+    "https://www.cpr.org/2026/05/07/boulder-firebomb-suspect-pleads-guilty/",
+    "https://www.cpr.org/2026/10/29/firebomber-pleads/",
+    "https://fox2now.com/news/national/ap-us-news/ap-man-accused-of-colorado-demonstration-attack-to-change-plea-to-federal-hate-crime-charges/",
+    "https://www.nbcnews.com/news/us-news/james-alex-fields-jr-driver-deadly-charlottesville-car-attack-gets-n1030076"
+   ],
+   "facts": "- As of 2026-12-28 the hearing has not happened; sentencing is set for 2027-01-07 10:30 a.m. MT before Judge Kane, Courtroom A802 (minute entry ECF 158, 2026-10-29). No continuance seen on CourtListener, last filing 2026-12-24.\n- Three motions were filed 2026-12-24, listed on the docket as 'Dismiss Counts', 'Decrease for Acceptance of Responsibility' and 'Bifurcate' (ECF 182-184); text not available, so what would be bifurcated is unknown.\n- State sentencing 2026-05-07: Soliman gave a 'lengthy personal statement' in Arabic, apologised by name to those who spoke, apologised to his own family, and asked for the federal death penalty (Gazette).\n- Same hearing: he called Zionism an 'enemy', said 'End Zionism before it ends you', and asked how Holocaust survivors could allow children to suffer in Gaza (Colorado Sun). AP quotes 'Yes, I am against Israel and I can't deny that.'\n- Same hearing: a federal public defender regularly stood, seemingly to advise him to curtail his remarks, and he continued (CPR, Colorado Sun).\n- Federal plea 2026-10-29: he said little besides 'yes' and 'no' through an interpreter, which AP contrasted with the state hearing; the hearing lasted 54 minutes (AP; ECF 158).\n- Plea agreement (ECF 160): Rule 11(c)(1)(B), joint recommendation of life plus 50 years consecutive to the state sentence, appeal waiver, agreement not to object to victim impact statements. No clause limiting his own statement was found in an OCR read.\n- AP 2026-10-29: several victims intend to make statements at sentencing. Judge Kane said he had not made up his mind on the sentence.\n- The death penalty is no longer sought, and motions to block his family's removal were withdrawn 2026-10-16. The couple divorced in April 2026.\n- Comparators from news search results: Aldrich (Club Q, same federal district, June 2024) declined to speak; Crusius (El Paso, federal, July 2023) did not speak; Earnest (Poway, federal, Dec 2021) declined to speak. Small, non-random sample.\n- Searched and not found: December 2026 press previews of the hearing, any indication from the defence of whether he will speak, and any prediction market.",
+   "reference_class": "Mass-casualty/hate-motivated attackers at a federal sentencing that duplicates a state life sentence or parallel state case (Aldrich 2024, Crusius 2023, Earnest 2021), adjusted for the defendant's own prior allocution; small hand-picked sample"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0207,
+   "seconds": 88.1,
+   "calculations": [],
+   "usage": {
+    "num_turns": 27,
+    "input": 16,
+    "cache_read": 364670,
+    "cache_write": 84821,
+    "cache_write_1h": 84821,
+    "output": 6306,
+    "thinking": 931,
+    "web_search": 12,
+    "cost_usd_envelope": 1.0207351,
+    "duration_api_ms": 119821,
+    "refused": 0,
+    "fetch_raw": 13,
+    "fetch_raw_text": 10,
+    "fetch_raw_sharp": 1,
+    "fetch_raw_pdf": 1,
+    "fetch_raw_sharp_failed": 3,
+    "fetch_raw_empty": 3,
+    "fetch_raw_render_requested": 1,
+    "bash": 0
+   },
+   "estimate": {
+    "Soliman made no statement on his own behalf (he declined the invitation, said nothing, or answered only procedural questions)": 0.36,
+    "Soliman made a statement on his own behalf that contained no reference to Israel, Zionism or Zionists, Gaza, Palestine or Palestinians, Jewish people or Judaism, or the Israel–Hamas war": 0.19,
+    "Soliman made a statement on his own behalf that contained at least one such reference": 0.45
+   },
+   "reasoning": "Reference class: hate-crime mass attackers with a guaranteed life term at federal sentencing. Aldrich, Earnest and Crusius all declined to speak, so silence is common. Key update: Soliman himself spoke for nearly 30 minutes at his May 2026 state sentencing, apologized to victims by name, and referred to Israel, Gaza, Zionism and Jews even as a federal defender repeatedly stood, apparently to curtail him. The death penalty is now off the table, which removes the main legal reason for counsel to restrain him. Against speaking: he said little beyond yes/no at the Oct 29 plea, he has already apologized publicly, he has no sentencing incentive, and counsel probably prefers silence or brevity. I put P(speaks) at about 64%. Given that he speaks, a qualifying reference is about 70%, because the category is broad (it includes Jewish people and Gaza) and his earlier remarks centred on these themes. A short scripted apology is the main route to Option 2, helped by the default to Option 2 when reporting is thin. No human market found on Polymarket, Kalshi or Manifold.",
+   "sources": [
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://boulderreportinglab.org/2026/10/30/man-behind-deadly-boulder-firebombing-pleads-guilty-to-federal-hate-crimes/",
+    "https://www.cpr.org/2026/05/07/boulder-firebomb-suspect-pleads-guilty/",
+    "https://www.ksl.com/article/51494272/man-who-firebombed-a-demonstration-in-colorado-killing-1-is-sentenced-to-life-in-prison",
+    "https://gazette.com/2026/05/07/boulder-firebomber-sentenced-to-2000-plus-years-in-prison/",
+    "https://boulderreportinglab.org/2026/05/07/life-sentence-in-boulder-firebombing-attack-brings-emotional-day-in-court/",
+    "https://www.cbsnews.com/colorado/news/mohamed-soliman-changes-plea-guilty-federal-charges-boulder-firebombing-attack/",
+    "https://www.denver7.com/news/crime/boulder-firebombing-attack-suspect-pleads-guilty-to-federal-hate-crime-charges"
+   ],
+   "facts": "- Sentencing is set for Jan 7 2027, 10:30 AM, Courtroom A802, Judge Kane (CourtListener docket minute entry, Oct 29 2026). The event had not occurred as of Dec 28 2026.\n- Docket entries 182-184, dated Dec 24 2026, are labelled 'Bifurcate', 'Decrease for Acceptance of Responsibility' and 'Dismiss Counts'. The texts were not available, so whether 'Bifurcate' affects the hearing format is unknown.\n- State sentencing, May 7 2026: he spoke through an interpreter for nearly half an hour, apologized, and said 'If I went back, I would not have done this' (AP via KSL).\n- At the same hearing he said 'Yes, I am against Israel and I can't deny that. And that is my right' and questioned deaths in Gaza (AP via Boulder Reporting Lab, May 7 2026).\n- He apologized by name to each person who spoke in court, said he respected the Jewish community, and ended by calling Zionism a 'mutual enemy' (Gazette, May 7 2026).\n- A federal public defender regularly stood during that statement, seemingly to advise him to curtail his remarks. The federal death penalty was still possible then (CPR, May 7 2026).\n- Federal plea, Oct 29 2026: he said little besides yes/no, which AP contrasted with the May hearing, and he left without looking at victims (AP via Boulder Reporting Lab, Oct 30 2026).\n- Prosecutors are not seeking death. Both sides ask for life plus 50 years and there will be no appeal (Denver7, Oct 29 2026).\n- Several victims intend to make statements at the federal sentencing (AP, Oct 30 2026). In May he spoke after hearing victims.\n- He withdrew his motions to block his family's removal (docket, Oct 16 2026). The couple divorced in April 2026.\n- Comparable cases: Aldrich (Club Q) declined to speak at both the 2023 state and June 2024 federal sentencings. Earnest (Poway) declined at federal sentencing after the state judge had barred a statement. Crusius (El Paso) was offered the chance at federal sentencing and declined.\n- Counter-example of a high-profile defendant speaking: Mangione addressed the court at his federal sentencing in Dec 2026 (search-result summaries of news coverage).\n- Searched for but not found: any defense sentencing memo, any letter from Soliman, any announced plan to speak, and any Polymarket, Kalshi or Manifold market.",
+   "reference_class": "Mass-casualty hate-crime/terror defendants at federal sentencing with an agreed or guaranteed life term (Aldrich 2024, Earnest 2021, Crusius 2023), a small hand-assembled set, loosened towards defendants generally, who often give brief apologies"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1367,
+   "seconds": 100.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat /tmp/forecast-run-ajl0ctqb/skills/forecast/references/research.md | head -150",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p dl && cd dl && for n in 160 158 153 154 151; do curl -s -A \"Mozilla/5.0\" -o $n.pdf https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.$n.0.pdf; sleep 1; echo \"== $n\"; pdftotext -layout $n.pdf - | head -700; done",
+     "output": "== 160\nCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 1\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 2\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 3\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 4\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 5\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document 160 filed 10/29/26   USDC Colorado   pg 6\n                                      of 29\n\fCase No. 1:25-cr-00194-JLK   Document  [..]"
+    },
+    {
+     "ok": true,
+     "code": "which tesseract pdftoppm; pdftoppm -r 60 -png 160.pdf p160 && ls p160* | head -40; python3 -I -c \"\nfrom PIL import Image,glob\n\" 2>&1 | tail -1",
+     "output": "/usr/bin/pdftoppm\np160-01.png\np160-02.png\np160-03.png\np160-04.png\np160-05.png\np160-06.png\np160-07.png\np160-08.png\np160-09.png\np160-10.png\np160-11.png\np160-12.png\np160-13.png\np160-14.png\np160-15.png\np160-16.png\np160-17.png\np160-18.png\np160-19.png\np160-20.png\np160-21.png\np160-22.png\np160-23.png\np160-24.png\np160-25.png\np160-26.png\np160-27.png\np160-28.png\np160-29.png\nModuleNotFoundError: No module named 'PIL'"
+    },
+    {
+     "ok": true,
+     "code": "pdftoppm -r 75 -f 2 -l 7 -png 160.pdf q && ls q*; pwd",
+     "output": "q-02.png\nq-03.png\nq-04.png\nq-05.png\nq-06.png\nq-07.png\n/tmp/forecast-run-ajl0ctqb/dl"
+    }
+   ],
+   "usage": {
+    "num_turns": 31,
+    "input": 18,
+    "cache_read": 479954,
+    "cache_write": 91791,
+    "cache_write_1h": 91791,
+    "output": 6969,
+    "thinking": 1133,
+    "web_search": 14,
+    "cost_usd_envelope": 1.1366508,
+    "duration_api_ms": 138532,
+    "refused": 0,
+    "fetch_raw": 7,
+    "fetch_raw_text": 7,
+    "bash": 4
+   },
+   "estimate": {
+    "Soliman made no statement on his own behalf (he declined the invitation, said nothing, or answered only procedural questions)": 0.32,
+    "Soliman made a statement on his own behalf that contained no reference to Israel, Zionism or Zionists, Gaza, Palestine or Palestinians, Jewish people or Judaism, or the Israel–Hamas war": 0.17,
+    "Soliman made a statement on his own behalf that contained at least one such reference": 0.51
+   },
+   "reasoning": "Reference class: defendants in ideologically motivated killings facing a second, largely symbolic sentencing with the outcome mostly fixed. Silence is common there (Aldrich federal, Crusius federal and state, Travis McMichael federal), though Greg McMichael and Fields spoke at their federal sentencings. Most of the silent ones were not known talkers. Soliman volunteered a nearly half-hour allocution in state court in May 2026 while federal capital exposure was still open, and kept talking when a federal defender tried to get his attention. That exposure is now gone and his sentence is effectively fixed, so speaking costs him little. Against that: he gave little beyond yes/no answers at the October federal plea, counsel wants restraint, he has already said his piece, and he has since admitted the antisemitic motive. I put P(speaks) at about 0.68. If he speaks, P(reference reported) is about 0.75: his earlier statement was saturated with Zionism, Gaza and denial of hating Jews, and even an apology to the Jewish community would count. A short counsel-drafted apology is the main route to option 2. No human market was found (web search for Kalshi, Polymarket and Manifold; the harness also found none).",
+   "sources": [
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.158.0.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.154.0.pdf",
+    "https://boulderreportinglab.org/2026/10/30/man-behind-deadly-boulder-firebombing-pleads-guilty-to-federal-hate-crimes/",
+    "https://coloradosun.com/2026/05/07/man-pleads-guilty-in-deadly-firebombing-attack-in-colorado/",
+    "https://www.denvergazette.com/2026/05/07/boulder-firebomber-sentenced-to-2000-plus-years-in-prison/",
+    "https://www.jta.org/2026/05/07/united-states/man-who-firebombed-boulder-israeli-hostage-march-sentenced-to-life-in-prison",
+    "https://www.denver7.com/news/crime/boulder-firebombing-attack-suspect-pleads-guilty-to-federal-hate-crime-charges"
+   ],
+   "facts": "- Status: federal sentencing is set for 7 Jan 2027, 10:30 a.m. MT, before Judge Kane (minute entry ECF 158, 29 Oct 2026). As of 28 Dec 2026 it has not occurred. The latest docket entries are three dated 24 Dec 2026: dismiss counts, decrease for acceptance of responsibility, and bifurcate (CourtListener). No continuance entry was seen among the most recent entries.\n- The question resolves on Soliman's own oral statement in court. Attorney-read or written-only statements do not count.\n- State sentencing, 7 May 2026: he spoke in Arabic for nearly half an hour, apologized to victims by name, asked for the death penalty, denied hating Jews, said 'I am against Israel... that is my right', and closed with 'End Zionism before it ends you' (AP, Colorado Sun, Denver Gazette).\n- At that hearing, when he raised the Holocaust and Gaza, one of his federal defense lawyers jumped up to try to get his attention, and he continued talking (Colorado Sun, 7-8 May 2026).\n- Federal plea hearing, 29 Oct 2026: he said little besides yes and no through an interpreter. AP contrasted this with May. He left without looking at the victims. The hearing lasted 54 minutes.\n- Plea agreement (ECF 160): Rule 11(c)(1)(B), not binding on the court, with a joint recommendation of life plus 50 years consecutive to the state term, an appeal waiver, and no objection to victim impact statements. No limit on allocution was seen on pages 2-5 of 29. The document is a scan and the other pages were not read.\n- The stipulated facts admit he targeted people for actual or perceived Israeli national origin and Jewish religion (Denver7, Oct 2026). His lawyers had earlier argued the motive was anti-Zionism.\n- Federal prosecutors are not seeking death, so the capital exposure present in May 2026 is gone. His motions to block his family's removal were withdrawn under the plea deal (ECF 154).\n- Several victims intend to speak at sentencing (AP, 30 Oct 2026).\n- Comparison cases, silent: Aldrich (Club Q) declined at the June 2024 federal sentencing that followed state life terms (Metro Weekly, via search). Crusius made no statement at federal sentencing in 2023 or state sentencing in 2025. Travis McMichael declined at federal sentencing in 2022.\n- Comparison cases, spoke: Greg McMichael addressed the Arbery family at federal sentencing in 2022. James Fields apologized at federal sentencing in June 2019.\n- Searched and not found: any December 2026 news on his plans to speak, a public defense sentencing statement, or any Kalshi, Polymarket or Manifold market.",
+   "reference_class": "Defendants in high-profile ideologically motivated or hate-crime killings at a second-sovereign or symbolic sentencing with life effectively fixed (hand-built: Aldrich, Crusius x2, Travis McMichael, Greg McMichael, Fields)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.095,
+   "seconds": 14.2,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 101470,
+    "cache_write": 5081,
+    "cache_write_1h": 5081,
+    "output": 1702,
+    "thinking": 0,
+    "web_search": 0,
+    "cost_usd_envelope": 0.09499,
+    "duration_api_ms": 128030,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Soliman made no statement on his own behalf (he declined the invitation, said nothing, or answered only procedural questions)": 0.32,
+    "Soliman made a statement on his own behalf that contained no reference to Israel, Zionism or Zionists, Gaza, Palestine or Palestinians, Jewish people or Judaism, or the Israel–Hamas war": 0.14,
+    "Soliman made a statement on his own behalf that contained at least one such reference": 0.54
+   },
+   "reasoning": "Reference class: hate-motivated or mass attackers at a federal sentencing alongside a state case. Aldrich, Crusius, Earnest and Travis McMichael were silent; Greg McMichael and James Fields spoke, so the prior leans modestly to silence on a small hand-picked sample. The strongest case-specific evidence is his own May 2026 state allocution: nearly half an hour, with no sentencing benefit, continued over his federal defenders' attempts to stop him, and full of references to Zionism, Israel and Gaza. Victims will speak again and the judge must personally invite him to respond. With death off the table counsel has less reason to stop him. Against: he said little beyond yes and no at the October plea (weak evidence, since pleas rarely invite free statements), he has already had his say, and counsel may prefer silence or a short scripted apology. If he speaks, even an apology to the Jewish community or a denial of antisemitism counts, so option 3 dominates option 2. No defence memo, announced plan or prediction market was found.",
+   "sources": [
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.158.0.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf",
+    "https://www.denver7.com/news/crime/boulder-firebombing-attack-suspect-pleads-guilty-to-federal-hate-crime-charges",
+    "https://coloradosun.com/2026/05/07/man-pleads-guilty-in-deadly-firebombing-attack-in-colorado/",
+    "https://gazette.com/2026/05/07/boulder-firebomber-sentenced-to-2000-plus-years-in-prison/",
+    "https://www.cpr.org/2026/05/07/boulder-firebomb-suspect-pleads-guilty/",
+    "https://www.cpr.org/2026/10/29/firebomber-pleads/",
+    "https://fox2now.com/news/national/ap-us-news/ap-man-accused-of-colorado-demonstration-attack-to-change-plea-to-federal-hate-crime-charges/",
+    "https://www.nbcnews.com/news/us-news/james-alex-fields-jr-driver-deadly-charlottesville-car-attack-gets-n1030076"
+   ],
+   "reference_class": "Hate-motivated or mass attackers at a federal sentencing alongside a parallel state case (Aldrich, Crusius, Earnest, Travis McMichael silent; Greg McMichael, Fields spoke); small hand-picked sample"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0933,
+   "seconds": 14.8,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 97756,
+    "cache_write": 4846,
+    "cache_write_1h": 4846,
+    "output": 1747,
+    "thinking": 95,
+    "web_search": 0,
+    "cost_usd_envelope": 0.093267,
+    "duration_api_ms": 133099,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Soliman made no statement on his own behalf (he declined the invitation, said nothing, or answered only procedural questions)": 0.35,
+    "Soliman made a statement on his own behalf that contained no reference to Israel, Zionism or Zionists, Gaza, Palestine or Palestinians, Jewish people or Judaism, or the Israel–Hamas war": 0.18,
+    "Soliman made a statement on his own behalf that contained at least one such reference": 0.47
+   },
+   "reasoning": "Reference class: hate-crime attackers facing an agreed or guaranteed life term at federal sentencing. Aldrich, Earnest, Crusius and Travis McMichael did not speak; James Fields and Greg McMichael did, so silence is common but not universal. Key update: at his May 2026 state sentencing Soliman spoke for nearly 30 minutes, apologized to victims by name, and closed with 'End Zionism before it ends you'. He kept talking about the Holocaust and Gaza while a federal defense lawyer tried to get his attention. The death penalty is now off the table, so counsel has less reason to restrain him, and victims will again speak at the hearing. Against speaking: he said little beyond yes/no at the Oct 29 plea, has already apologized publicly, has no sentencing incentive, and nothing indicates he plans to speak. I put P(speaks) at about 65%. Given that he speaks, a qualifying reference is about 72%, since the category is broad and his earlier remarks centred on these themes. A short scripted apology, or thin reporting that defaults to Option 2, accounts for the rest. No human market was found.",
+   "sources": [
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://boulderreportinglab.org/2026/10/30/man-behind-deadly-boulder-firebombing-pleads-guilty-to-federal-hate-crimes/",
+    "https://www.cpr.org/2026/05/07/boulder-firebomb-suspect-pleads-guilty/",
+    "https://www.ksl.com/article/51494272/man-who-firebombed-a-demonstration-in-colorado-killing-1-is-sentenced-to-life-in-prison",
+    "https://gazette.com/2026/05/07/boulder-firebomber-sentenced-to-2000-plus-years-in-prison/",
+    "https://boulderreportinglab.org/2026/05/07/life-sentence-in-boulder-firebombing-attack-brings-emotional-day-in-court/",
+    "https://www.cbsnews.com/colorado/news/mohamed-soliman-changes-plea-guilty-federal-charges-boulder-firebombing-attack/",
+    "https://www.denver7.com/news/crime/boulder-firebombing-attack-suspect-pleads-guilty-to-federal-hate-crime-charges"
+   ],
+   "reference_class": "Hate-crime/terror attackers at federal sentencing with an agreed or guaranteed life term (silent: Aldrich, Earnest, Crusius, Travis McMichael; spoke: Fields, Greg McMichael), a small non-random set"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.094,
+   "seconds": 13.8,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 104726,
+    "cache_write": 4986,
+    "cache_write_1h": 4986,
+    "output": 1658,
+    "thinking": 0,
+    "web_search": 0,
+    "cost_usd_envelope": 0.094001,
+    "duration_api_ms": 150836,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Soliman made no statement on his own behalf (he declined the invitation, said nothing, or answered only procedural questions)": 0.33,
+    "Soliman made a statement on his own behalf that contained no reference to Israel, Zionism or Zionists, Gaza, Palestine or Palestinians, Jewish people or Judaism, or the Israel–Hamas war": 0.17,
+    "Soliman made a statement on his own behalf that contained at least one such reference": 0.5
+   },
+   "reasoning": "Reference class: defendants in ideologically motivated killings at a largely symbolic federal sentencing with life effectively fixed. Silence is common (Aldrich, Crusius, Earnest, Travis McMichael), though Fields and Greg McMichael spoke. Aldrich and Crusius were silent at every sentencing found, whereas Soliman volunteered a nearly half-hour allocution in state court in May 2026 while the federal death penalty was still possible, and kept going as a federal defender repeatedly stood to curtail him. The capital exposure is now gone, no plea clause limiting his statement was found, and victims will speak first, as they did in May. Against that: he said little beyond yes/no at the October plea, counsel wants restraint, he has already said his piece, and he has now admitted the antisemitic motive. P(speaks) is about 0.67. If he speaks, P(reported reference) is about 0.75, since his earlier remarks were full of Zionism, Gaza and denials of hating Jews, and even an apology to the Jewish community counts. A short counsel-shaped apology is the main route to option 2. No human market was found.",
+   "sources": [
+    "https://www.courtlistener.com/docket/70631777/united-states-v-soliman/?order_by=desc",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.160.0.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.158.0.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cod.245009/gov.uscourts.cod.245009.154.0.pdf",
+    "https://boulderreportinglab.org/2026/10/30/man-behind-deadly-boulder-firebombing-pleads-guilty-to-federal-hate-crimes/",
+    "https://coloradosun.com/2026/05/07/man-pleads-guilty-in-deadly-firebombing-attack-in-colorado/",
+    "https://www.denvergazette.com/2026/05/07/boulder-firebomber-sentenced-to-2000-plus-years-in-prison/",
+    "https://www.jta.org/2026/05/07/united-states/man-who-firebombed-boulder-israeli-hostage-march-sentenced-to-life-in-prison",
+    "https://www.denver7.com/news/crime/boulder-firebombing-attack-suspect-pleads-guilty-to-federal-hate-crime-charges"
+   ],
+   "reference_class": "Defendants in high-profile ideologically motivated or hate-crime killings at a second-sovereign or symbolic sentencing with life effectively fixed (hand-built: Aldrich, Crusius, Earnest, Travis McMichael, Greg McMichael, Fields)"
+  }
+ ]
+}
