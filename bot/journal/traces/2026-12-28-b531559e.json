@@ -1,0 +1,390 @@
+{
+ "record_id": "2026-12-28-b531559e",
+ "question": "Which range will managed-money net positioning in NYMEX WTI crude oil futures fall into in the CFTC Commitments of Traders report released January 8, 2027?",
+ "question_id": 47622,
+ "url": "https://www.metaculus.com/questions/47377/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "multiple_choice",
+ "forecast_at": "2026-12-28T22:02:43+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_mc(shared_evidence, angles=P,P,P)",
+ "cost_usd": 2.0634,
+ "pools": {
+  "pooled_runs": {
+   "Net short by more than 15,000 contracts (net below -15,000)": 0.0673607329509684,
+   "Net short by 15,000 contracts or less (net from -15,000 to under 0)": 0.22133373125774874,
+   "Zero or net long by under 15,000 contracts (net from 0 to under +15,000)": 0.3833409269028906,
+   "Net long by 15,000 to under 30,000 contracts (net from +15,000 to under +30,000)": 0.23798687183514367,
+   "Net long by 30,000 contracts or more (net at or above +30,000)": 0.08997773705324862
+  },
+  "phase1": {
+   "Net short by more than 15,000 contracts (net below -15,000)": 0.05468896823143512,
+   "Net short by 15,000 contracts or less (net from -15,000 to under 0)": 0.21318588469713332,
+   "Zero or net long by under 15,000 contracts (net from 0 to under +15,000)": 0.40855918506189065,
+   "Net long by 15,000 to under 30,000 contracts (net from +15,000 to under +30,000)": 0.2436788815689654,
+   "Net long by 30,000 contracts or more (net at or above +30,000)": 0.07988708044057558
+  },
+  "spread_phase1": 0.115,
+  "phase2": {
+   "Net short by more than 15,000 contracts (net below -15,000)": 0.0673607329509684,
+   "Net short by 15,000 contracts or less (net from -15,000 to under 0)": 0.22133373125774874,
+   "Zero or net long by under 15,000 contracts (net from 0 to under +15,000)": 0.3833409269028906,
+   "Net long by 15,000 to under 30,000 contracts (net from +15,000 to under +30,000)": 0.23798687183514367,
+   "Net long by 30,000 contracts or more (net at or above +30,000)": 0.08997773705324862
+  },
+  "spread_phase2": 0.095
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-28T22:02:43+00:00",
+  "values_sha256": "f033fe1b93ae12b85fb35d31c9601d5f3e9e2c24d12f6b2b02efbbf0c0b0c959",
+  "spot_scoring_time": "2026-12-29T00:59:17+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probabilities": {
+   "Net short by more than 15,000 contracts (net below -15,000)": 0.0673607329509684,
+   "Net short by 15,000 contracts or less (net from -15,000 to under 0)": 0.22133373125774874,
+   "Zero or net long by under 15,000 contracts (net from 0 to under +15,000)": 0.3833409269028906,
+   "Net long by 15,000 to under 30,000 contracts (net from +15,000 to under +30,000)": 0.23798687183514367,
+   "Net long by 30,000 contracts or more (net at or above +30,000)": 0.08997773705324862
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.6169,
+   "seconds": 61.2,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-23myd67m; mkdir -p d; curl -s \"https://publicreporting.cftc.gov/resource/72hh-3qpy.json?cftc_contract_market_code=067651&\\$order=report_date_as_yyyy_mm_dd%20DESC&\\$limit=2000\" -o d/a.json; ls -l d; python3 -I -c \"\nimport pandas as pd\nd=pd.read_json('d/a.json');print(d.shape)\nd['net']=d.m_money_positions_long_all-d.m_money_positions_short_all\nprint(d[['report_date_as_yyyy_mm_dd','m_money_positions_long_all','m_money_positions_short_all','net','open_interest_all']].head(70).to_string())\"; curl -s https://www.cftc.gov/dea/futures/petroleum_lf.htm | grep -n -A25 \"WTI-PHYSICAL\"",
+     "output": "total 7208\n-rw-r--r-- 1 runner runner 7379751 Dec 28 22:01 a.json\n(1073, 194)\n   report_date_as_yyyy_mm_dd  m_money_positions_long_all  m_money_positions_short_all     net  open_interest_all\n0    2026-12-21T00:00:00.000                      150200                       140520    9680            1826935\n1    2026-12-16T00:00:00.000                      142987                       143632    -645            1832155\n2    2026-12-14T00:00:00.000                      140312                       147987   -7675            1846367\n3    2026-12-08T00:00:00.000                      140388                       146308   -5920            1859819\n4    2026-12-01T00:00:00.000                      143915                       131953   11962            1850112\n5    2026-11-24T00:00:00.000            [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-23myd67m; curl -s -A \"Mozilla/5.0\" \"https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=2y&interval=1d\" -o d/cl.json; python3 -I -c \"\nimport json,pandas as pd,numpy as np\ntry:\n  r=json.load(open('d/cl.json'))['chart']['result'][0]\n  s=pd.Series(r['indicators']['quote'][0]['close'],index=pd.to_datetime(r['timestamp'],unit='s').date);print(s.tail(45).to_string());print(r['meta'].get('regularMarketPrice'))\nexcept Exception as e: print(e,open('d/cl.json').read()[:300])\nd=pd.read_json('d/a.json').sort_values('report_date_as_yyyy_mm_dd')\nd['dt']=pd.to_datetime(d.report_date_as_yyyy_mm_dd)\nn=pd.Series((d.m_money_positions_long_all-d.m_money_positions_short_all).values,index=d.dt)\nn=n[:-2]\nfor k in(1,2,3):\n  c=n.diff(k)\n  for lab,x in(('2y',c[-104:]),('1y',c[-52:]),('5y',c[-260:]),('low lvl 3y',c[-160:][n.shift(k)[-160:]<30000])):\n    print(k,lab,len(x),x.std().round(),x.quantile([.05,.1,.25,.5,.75,.9,.95]).round().tolist())\n# seasonality\nfor y in range(2010,2027):\n  a=n[(n.index>=f'{y-1}-12-18')&(n.index<=f'{y}-01-13')];print(y,a.astype(int).tolist())\nbase=9680\nc=n.diff(2)\nfor lab,x in(('all2y',c[-104:]),('low',c[-160:][n.shift(2)[-160:]<30000])):\n  prin [..]",
+     "output": "2026-10-23    103.269997\n2026-10-26    101.760002\n2026-10-27     99.900002\n2026-10-28    102.779999\n2026-10-29    102.000000\n2026-10-30    104.120003\n2026-11-02     96.459999\n2026-11-03     96.089996\n2026-11-04     88.120003\n2026-11-05     90.519997\n2026-11-06     90.830002\n2026-11-09     86.849998\n2026-11-10     86.040001\n2026-11-11     86.529999\n2026-11-12     88.739998\n2026-11-13     88.559998\n2026-11-16     85.720001\n2026-11-17     86.010002\n2026-11-18     83.260002\n2026-11-19     83.209999\n2026-11-20     83.980003\n2026-11-23     80.169998\n2026-11-24     82.050003\n2026-11-25     83.680000\n2026-11-27     83.080002\n2026-11-30     82.400002\n2026-12-01     86.410004\n2026-12-02     86.989998\n2026-12-03     84.360001\n2026-12-04     83.150002\n2026-12-07     81.589996\n2026-12-08     82.29 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-23myd67m; python3 -I -c \"\nimport json,pandas as pd,numpy as np, statsmodels.api as sm\nr=json.load(open('d/cl.json'))['chart']['result'][0]\ns=pd.Series(r['indicators']['quote'][0]['close'],index=pd.to_datetime(pd.to_datetime(r['timestamp'],unit='s').date)).dropna()\nd=pd.read_json('d/a.json').sort_values('report_date_as_yyyy_mm_dd')\nn=pd.Series((d.m_money_positions_long_all-d.m_money_positions_short_all).values,index=pd.to_datetime(d.report_date_as_yyyy_mm_dd))\np=s.reindex(n.index,method='ffill')\nf=pd.DataFrame({'n':n,'p':p})\nf['r']=np.log(p).diff()*100;f['dn']=n.diff();f['rl']=f.r.shift();f['dl']=f.dn.shift()\nfor w in(100,52,26):\n  g=f.dropna().iloc[-w:];m=sm.OLS(g.dn,sm.add_constant(g[['r','rl','dl']])).fit();print(w,m.params.round(1).to_dict(),m.rsquared.round(2),m.resid.std().round())\nprint(f.tail(16))\n\"; for x in deaiceusf petroleum_lf; do curl -s -o /dev/null -w \"%{http_code}\\n\" https://www.cftc.gov/files/dea/cotarchives/2026/futures/${x}122326.htm;done",
+     "output": "100 {'const': -1456.0, 'r': 775.6, 'rl': -1.6, 'dl': 0.2} 0.1 17877.0\n52 {'const': -391.5, 'r': 110.2, 'rl': 417.4, 'dl': 0.1} 0.09 12199.0\n26 {'const': -2158.6, 'r': 82.9, 'rl': 725.8, 'dl': 0.3} 0.24 10530.0\n                                n           p  ...         rl       dl\nreport_date_as_yyyy_mm_dd                      ...                    \n2026-09-15                 106279  105.830002  ...   3.067086  17450.0\n2026-09-22                 101828   94.589996  ...  12.891204  -5452.0\n2026-09-29                  79592   89.379997  ... -11.228233  -4451.0\n2026-10-06                  53598   89.440002  ...  -5.665481 -22236.0\n2026-10-13                  40574   94.139999  ...   0.067112 -25994.0\n2026-10-20                  36187  101.790001  ...   5.121499 -13024.0\n2026-10-27        [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 12,
+    "input": 10,
+    "cache_read": 109240,
+    "cache_write": 53307,
+    "cache_write_1h": 53307,
+    "output": 5479,
+    "thinking": 712,
+    "web_search": 5,
+    "cost_usd_envelope": 0.6168948,
+    "duration_api_ms": 69850,
+    "refused": 0,
+    "fetch_raw": 2,
+    "fetch_raw_text": 2,
+    "bash": 3
+   },
+   "estimate": {
+    "Net short by more than 15,000 contracts (net below -15,000)": 0.07,
+    "Net short by 15,000 contracts or less (net from -15,000 to under 0)": 0.215,
+    "Zero or net long by under 15,000 contracts (net from 0 to under +15,000)": 0.37,
+    "Net long by 15,000 to under 30,000 contracts (net from +15,000 to under +30,000)": 0.25,
+    "Net long by 30,000 contracts or more (net at or above +30,000)": 0.095
+   },
+   "reasoning": "Latest value is +9,680 (Dec 21); the target is Jan 6, 16 days or about 10 trading days later. Past-year two-week changes have SD about 19k, but recent weekly moves are smaller, so I use SD about 16k with fat tails. The centre is about +9k: WTI drifted from 81.94 to about 80 and the trend has been selling, offset by recent short covering, historically low net length and early-January re-longing. Price beta is weak (regression R2 0.09-0.24). No human market was found.",
+   "sources": [
+    "https://publicreporting.cftc.gov/resource/72hh-3qpy.json",
+    "https://www.cftc.gov/dea/futures/petroleum_lf.htm",
+    "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F",
+    "https://www.rigzone.com/news/crude_falls_as_stronger_dollar_limits_gains-28-dec-2026-185416-article"
+   ],
+   "facts": "- CFTC futures-only 067651 managed money at Dec 21, 2026: 150,200 long, 140,520 short, net +9,680. Versus Dec 16, longs rose 7,213 and shorts fell 3,112 (CFTC petroleum_lf).\n- Net series (CFTC API): Oct 6 +53,598; Oct 27 +31,128; Nov 10 +25,714; Nov 17 +15,814; Nov 24 +11,914; Dec 1 +11,962; Dec 8 -5,920; Dec 14 -7,675; Dec 16 -645; Dec 21 +9,680.\n- The 52-week high in the API data is +111,731 (Sep 8, 2026), not +106,279 (Sep 15).\n- One-week changes: past-year SD about 12.8k, 10th-90th percentile -17.8k to +17.7k; two-year SD about 20.2k (computed from CFTC API).\n- Two-report (about 2-week) changes: past-year SD about 19.4k, 10th-90th -19.6k to +27.2k; two-year SD about 31.5k, 10th-90th -42.5k to +33.1k.\n- Three-week changes: past-year SD about 24.8k, 10th-90th -27.5k to +29.2k.\n- Two-week changes added to +9,680: two-year sample gives 16/28/19/13/23% across the five bins from lowest to highest; the subset of the last 160 reports starting below +30k (n=25) gives 12/28/20/20/20%.\n- Same season last year: Dec 23, 2025 +11,360; Dec 30 +15,743; Jan 6, 2026 +24,528; Jan 13 +47,570. Prior years in late December to early January were mixed.\n- Weekly regression of net change on WTI return, lagged return and lagged change: R2 only 0.09 (52 weeks) to 0.24 (26 weeks).\n- WTI front-month closes (Yahoo): Dec 14 77.52; Dec 16 78.34; Dec 21 81.94; Dec 22 84.34; Dec 23 81.29; Dec 24 80.93. Dec 28 settle 79.89 in thin trading (Rigzone/Bloomberg).\n- News on Dec 28: US strike on Cuba, tanker attacks in Hormuz, stronger dollar, expectations of a 2027 glut (Rigzone/Bloomberg).\n- CFTC release schedule: Dec 30, Jan 4 (holiday delay), Jan 6, Jan 8. The Dec 21 report was still the latest posted at 22:01 UTC on Dec 28.\n- Searched for a Kalshi or Polymarket market on this event: none found.",
+   "reference_class": "Two-week (two-report) changes in CFTC futures-only managed-money net for WTI-PHYSICAL 067651, last two years and the low-net-level subset, applied to the +9,680 base"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.6248,
+   "seconds": 60.5,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-en5wgtqe; mkdir -p d; cd d; curl -sS -m 60 \"https://publicreporting.cftc.gov/resource/72hh-3qpy.json?cftc_contract_market_code=067651&\\$order=report_date_as_yyyy_mm_dd%20DESC&\\$limit=1100\" -o wti.json; ls -l; curl -sS -m 60 https://www.cftc.gov/dea/futures/petroleum_lf.htm | grep -n -A22 \"WTI-PHYSICAL\" | head -60; curl -sS -m 60 -A Mozilla/5.0 \"https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=2y&interval=1d\" -o cl.json; ls -l",
+     "output": "total 7208\n-rw-r--r-- 1 runner runner 7379751 Dec 28 22:01 wti.json\n452:WTI-PHYSICAL - NEW YORK MERCANTILE EXCHANGE                                                                                                      Code-067651\r\n453-Disaggregated Commitments of Traders - Futures Only, December 21, 2026                                                                                       \r\n454--------------------------------------------------------------------------------------------------------------------------------------------------------------\r\n455-     :          :                                              Reportable Positions                                                      :   Nonreportable\r\n456-     :          :  Producer/Merchant/ :                                :    [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > ../a.py <<'E'\nimport json,pandas as pd,numpy as np\nd=pd.DataFrame(json.load(open('wti.json')))\nprint(d.futonly_or_combined.unique() if 'futonly_or_combined' in d else '', d.market_and_exchange_names.unique())\nd['t']=pd.to_datetime(d.report_date_as_yyyy_mm_dd)\nd['L']=d.m_money_positions_long_all.astype(float);d['S']=d.m_money_positions_short_all.astype(float)\nd=d.sort_values('t').set_index('t');d['net']=d.L-d.S\nc=json.load(open('cl.json'))['chart']['result'][0]\np=pd.Series(c['indicators']['quote'][0]['close'],index=pd.to_datetime(c['timestamp'],unit='s').normalize()).dropna()\np=p[~p.index.duplicated(keep='last')]\nx=d[['L','S','net']].copy();x['px']=p.reindex(x.index,method='ffill')\nprint(x.tail(60).to_string());print(p.tail(25).to_string())\nn=d.net\nfor name,s in [('1y',n[-55:]),('2y',n[-107:]),('all',n)]:\n  for k in (1,2,3):\n    q=s.diff(k).dropna();print(name,k,len(q),q.std().round(),q.quantile([.05,.1,.25,.5,.75,.9,.95]).round().tolist())\ny=x[x.index>'2025-01-10'];dd=pd.DataFrame({'dn':y.net.diff(),'r':np.log(y.px).diff()*100}).dropna()\nprint(dd.corr(),np.polyfit(dd.r,dd.dn,1))\nl=x.iloc[-1:].net\nlow=n[n.abs()<20000]\ni=[n.index.get_loc(t) for t in low.index]\nfor k in (1, [..]",
+     "output": "<StringArray>\n['FutOnly']\nLength: 1, dtype: str <StringArray>\n[          'WTI-PHYSICAL - NEW YORK MERCANTILE EXCHANGE',\n 'CRUDE OIL, LIGHT SWEET - NEW YORK MERCANTILE EXCHANGE']\nLength: 2, dtype: str\n                   L         S       net          px\nt                                                   \n2025-11-10  132353.0  143999.0  -11646.0   60.130001\n2025-11-18  133720.0  146391.0  -12671.0   60.740002\n2025-11-25  130042.0  167052.0  -37010.0   57.950001\n2025-12-02  130467.0  165235.0  -34768.0   58.639999\n2025-12-09  136194.0  129316.0    6878.0   58.250000\n2025-12-16  144673.0  144599.0      74.0   55.270000\n2025-12-23  146806.0  135446.0   11360.0   58.380001\n2025-12-30  146234.0  130491.0   15743.0   57.950001\n2026-01-06  148771.0  124243.0   24528.0   57.130001\n2026-01-13   [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > ../b.py <<'E'\nimport json,pandas as pd,numpy as np\nd=pd.DataFrame(json.load(open('wti.json')))\nd['t']=pd.to_datetime(d.report_date_as_yyyy_mm_dd);d=d.sort_values('t').set_index('t')\nn=d.m_money_positions_long_all.astype(float)-d.m_money_positions_short_all.astype(float)\nfor y in range(2006,2026):\n  a=n[:f'{y}-12-23'];b=n[:f'{y+1}-01-07']\n  print(y,a.index[-1].date(),a.iloc[-1],b.index[-1].date(),b.iloc[-1],b.iloc[-1]-a.iloc[-1])\ns=n[n.index>'2024-12-01']\ns=s.resample('D').interpolate()\nfor h in (14,16):\n  q=(n.reindex(s.index)).dropna(); v=[(s.get(t+pd.Timedelta(days=h),np.nan)-x) for t,x in q.items()]\n  v=pd.Series(v).dropna()\n  for nm,w in(('2y',v),('recent12',v[-12:]),('last26',v[-26:])):\n    z=9680+w;print(h,nm,len(w),w.std(),w.quantile([.1,.25,.5,.75,.9]).tolist(),[round(float(k),2) for k in ((z<-15000).mean(),((z>=-15000)&(z<0)).mean(),((z>=0)&(z<15000)).mean(),((z>=15000)&(z<30000)).mean(),(z>=30000).mean())])\nfrom scipy.stats import t\nfor m in (9680,11000,13000):\n  for sd in (12000,14000,16000):\n    f=lambda x:t.cdf((x-m)/(sd/np.sqrt(5/3)),5)\n    print(m,sd,np.diff([0,f(-15000),f(0),f(15000),f(30000),1]).round(3))\nE\npython3 -I ../b.py; curl -sS \"https://www.cftc. [..]",
+     "output": "2006 2006-12-19 36180.0 2007-01-03 7044.0 -29136.0\n2007 2007-12-18 65263.0 2007-12-31 87405.0 22142.0\n2008 2008-12-22 53249.0 2009-01-06 46578.0 -6671.0\n2009 2009-12-22 109056.0 2010-01-05 154775.0 45719.0\n2010 2010-12-21 194304.0 2011-01-04 175862.0 -18442.0\n2011 2011-12-20 151304.0 2012-01-03 170031.0 18727.0\n2012 2012-12-18 103023.0 2012-12-31 136473.0 33450.0\n2013 2013-12-17 242905.0 2014-01-07 240668.0 -2237.0\n2014 2014-12-23 200896.0 2015-01-06 188251.0 -12645.0\n2015 2015-12-22 62057.0 2016-01-05 49436.0 -12621.0\n2016 2016-12-20 283753.0 2017-01-03 279697.0 -4056.0\n2017 2017-12-19 375625.0 2018-01-02 389136.0 13511.0\n2018 2018-12-18 67296.0 2018-12-31 78117.0 10821.0\n2019 2019-12-17 285329.0 2020-01-07 310527.0 25198.0\n2020 2020-12-21 335769.0 2021-01-05 331199.0 -4570.0\n2021 20 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 13,
+    "input": 8,
+    "cache_read": 106428,
+    "cache_write": 51518,
+    "cache_write_1h": 51518,
+    "output": 5486,
+    "thinking": 542,
+    "web_search": 7,
+    "cost_usd_envelope": 0.6248025,
+    "duration_api_ms": 75912,
+    "refused": 0,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1,
+    "fetch_raw_failed": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 3
+   },
+   "estimate": {
+    "Net short by more than 15,000 contracts (net below -15,000)": 0.035,
+    "Net short by 15,000 contracts or less (net from -15,000 to under 0)": 0.195,
+    "Zero or net long by under 15,000 contracts (net from 0 to under +15,000)": 0.485,
+    "Net long by 15,000 to under 30,000 contracts (net from +15,000 to under +30,000)": 0.23,
+    "Net long by 30,000 contracts or more (net at or above +30,000)": 0.055
+   },
+   "reasoning": "Latest net is +9,680 (Dec 21), so the unknown horizon is 16 days, not 2. In low-net regimes two-report changes have SD about 20k, but recent moves are smaller, so I use SD about 14k with fat tails. WTI slipped from 81.94 to about 80, a small negative given a beta of about 770 contracts per 1%. This is offset by recent long adds and short covering and by a +13k gain in the same window last year. Centre is about +9k. No human market on this positioning figure was found; Kalshi and Polymarket list only WTI price contracts.",
+   "sources": [
+    "https://www.cftc.gov/dea/futures/petroleum_lf.htm",
+    "https://publicreporting.cftc.gov/resource/72hh-3qpy.json",
+    "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F"
+   ],
+   "facts": "- CFTC futures-only disaggregated report for Dec 21, 2026: WTI-PHYSICAL managed money long 150,200, short 140,520, net +9,680; change from Dec 16 was longs +7,213, shorts -3,112 (cftc.gov petroleum_lf, fetched Dec 28 22:01 UTC).\n- That page and the CFTC API had no position date after Dec 21 at that time.\n- CFTC release schedule: next release Dec 30, then Jan 4, 6 and 8, 2027; the Friday report covers Wednesday positions. The target position date, Jan 6, is 16 days after the last known print.\n- Net path (CFTC API): Nov 3 +21,728; Nov 10 +25,714; Nov 17 +15,814; Nov 24 +11,914; Dec 1 +11,962; Dec 8 -5,920; Dec 14 -7,675; Dec 16 -645; Dec 21 +9,680.\n- Report-to-report net change, last 54 changes (mostly weekly): SD 12.7k, 10th-90th percentile -17.7k to +17.6k. Two-report change: SD 19.4k, 10th-90th percentile -19.6k to +26.9k.\n- Two-report changes when starting net was within +/-20k (n=48, CFTC history): median +7.0k, SD 19.9k, 10th-90th percentile -20.5k to +31.0k.\n- Late-December to early-January net changes: 2025-26 +13.2k; 2024-25 +89.5k; 2023-24 -20.8k; 2022-23 -23.8k; 2021-22 +16.4k; 2020-21 -4.6k. Signs over 20 years are roughly even.\n- WTI front-month (Yahoo CL=F): Dec 16 78.34; Dec 21 81.94; Dec 22 84.34; Dec 23 81.29; Dec 24 80.93; Dec 28 about 80.06. Regression since Jan 2025: about 770 contracts of net change per 1% price move, correlation 0.26.\n- Search-result summaries: Goldman traders cited a CTA sell trigger near $81.7 WTI in the Dec 11 selloff, and CTA WTI net short of about 18%. No later CTA figure was found.\n- Search-result summaries: OPEC+ kept Q1 2027 targets unchanged on Nov 29, with the next scheduled decision in June 2027.\n- One market search found no Kalshi, Polymarket or other market on CFTC managed-money positioning, only WTI price contracts.",
+   "reference_class": "Two-report (about 2-week) changes in NYMEX WTI futures-only managed-money net when starting net was within +/-20k, plus 16-day changes over the last 6-24 months, applied to the +9,680 starting level"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.5983,
+   "seconds": 60.5,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d w; cd d; curl -s -m 60 \"https://publicreporting.cftc.gov/resource/72hh-3qpy.csv?cftc_contract_market_code=067651&\\$order=report_date_as_yyyy_mm_dd%20DESC&\\$limit=600&\\$select=report_date_as_yyyy_mm_dd,open_interest_all,m_money_positions_long_all,m_money_positions_short_all,m_money_positions_spread\" -o mm.csv; head -40 mm.csv; wc mm.csv; curl -s -m 60 https://www.cftc.gov/dea/futures/petroleum_lf.htm | grep -n -A25 \"WTI-PHYSICAL\"",
+     "output": "\"report_date_as_yyyy_mm_dd\",\"open_interest_all\",\"m_money_positions_long_all\",\"m_money_positions_short_all\",\"m_money_positions_spread\"\n\"2026-12-21T00:00:00.000\",\"1826935\",\"150200\",\"140520\",\"295117\"\n\"2026-12-16T00:00:00.000\",\"1832155\",\"142987\",\"143632\",\"283789\"\n\"2026-12-14T00:00:00.000\",\"1846367\",\"140312\",\"147987\",\"275065\"\n\"2026-12-08T00:00:00.000\",\"1859819\",\"140388\",\"146308\",\"283193\"\n\"2026-12-01T00:00:00.000\",\"1850112\",\"143915\",\"131953\",\"289163\"\n\"2026-11-24T00:00:00.000\",\"1823549\",\"147143\",\"135229\",\"289694\"\n\"2026-11-17T00:00:00.000\",\"1869789\",\"153611\",\"137797\",\"286444\"\n\"2026-11-10T00:00:00.000\",\"1917473\",\"148092\",\"122378\",\"301481\"\n\"2026-11-03T00:00:00.000\",\"1908732\",\"147382\",\"125654\",\"305122\"\n\"2026-10-27T00:00:00.000\",\"1886280\",\"157433\",\"126305\",\"284987\"\n\"2026-10-20T00:00:00.000\",\"1835 [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -s -m 60 -A \"Mozilla/5.0\" \"https://query1.finance.yahoo.com/v8/finance/chart/CL=F?range=5y&interval=1d\" -o cl.json; ls -la; cat > ../w/a.py <<'E'\nimport pandas as pd,json,sys,numpy as np\nm=pd.read_csv('mm.csv');m['d']=pd.to_datetime(m.iloc[:,0]);m=m.set_index('d').sort_index()\nm['net']=m.m_money_positions_long_all-m.m_money_positions_short_all\nn=m.net\nprint(n['2025-06':].to_string())\nprint(n.describe())\nw=n[:'2026-12-08']\nfor h in (1,2,3):\n  d=w.diff(h)\n  for s in ('2016','2023','2025','2026-06'): \n    x=d[s:].dropna(); print(h,s,len(x),x.std().round(),x.quantile([.05,.1,.25,.5,.75,.9,.95]).round().tolist())\ntry:\n  j=json.load(open('cl.json'))['chart']['result'][0]\n  p=pd.Series(j['indicators']['quote'][0]['close'],index=pd.to_datetime(j['timestamp'],unit='s').normalize()).dropna()\n  print(p[-45:].to_string())\n  p.to_csv('p.csv')\nexcept Exception as e: print(e)\nE\npython3 -I ../w/a.py",
+     "output": "total 180\ndrwxr-xr-x 2 runner runner   4096 Dec 28 22:01 .\ndrwx------ 9 runner runner   4096 Dec 28 22:01 ..\n-rw-r--r-- 1 runner runner 133135 Dec 28 22:01 cl.json\n-rw-r--r-- 1 runner runner  37530 Dec 28 22:01 mm.csv\nd\n2025-06-03    144631\n2025-06-10    161577\n2025-06-17    170605\n2025-06-24    161487\n2025-07-01    174633\n2025-07-08    145697\n2025-07-15     91769\n2025-07-22     98237\n2025-07-29     97387\n2025-08-05     81337\n2025-08-12     48865\n2025-08-19     27445\n2025-08-26     24621\n2025-09-02     27323\n2025-09-09     10002\n2025-09-16     36799\n2025-09-23     26483\n2025-09-30     14053\n2025-10-07    -17481\n2025-10-14    -18766\n2025-10-21    -38154\n2025-10-28     -8600\n2025-11-04      7737\n2025-11-10    -11646\n2025-11-18    -12671\n2025-11-25    -37010\n2025-12-02    -34768\n2025-12- [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > ../w/b.py <<'E'\nimport pandas as pd,numpy as np\nimport statsmodels.api as sm\nm=pd.read_csv('mm.csv');m['d']=pd.to_datetime(m.iloc[:,0]);n=(m.set_index('d').m_money_positions_long_all-m.set_index('d').m_money_positions_short_all).sort_index()\np=pd.read_csv('p.csv',index_col=0,parse_dates=True).iloc[:,0]\nq=p.reindex(n.index,method='ffill')\nlr=np.log(q).diff(); dn=n.diff()\nfor s in ('2023','2025-01','2025-09','2026-06','2026-09'):\n  D=pd.DataFrame({'y':dn,'x':lr,'x1':lr.shift(),'y1':dn.shift(),'l':n.shift()/1e3})[s:'2026-12-08'].dropna()\n  for c in (['x'],['x','x1','y1','l']):\n    r=sm.OLS(D.y,sm.add_constant(D[c])).fit(); print(s,len(D),r.params.round(1).to_dict(),'R2',round(r.rsquared,2),'resid',round(r.resid.std()))\n# 2-week changes by starting level near zero\nprint('seasonal')\nfor y in range(2006+9,2026):\n  try:\n    a=n[:f'{y}-12-24'].iloc[-1]; b=n[:f'{y+1}-01-08'].iloc[-1]; print(y,n[:f'{y}-12-24'].index[-1].date(),a,n[:f'{y+1}-01-08'].index[-1].date(),b,b-a)\n  except Exception as e: print(e)\nz=n[:'2026-12-08']; d2=(z.shift(-2)-z)[(z.abs()<30000)].dropna()\nprint(len(d2),d2.describe(),d2.quantile([.05,.1,.25,.5,.75,.9,.95])); print(d2['2025-08':].to_string())\nE\npython3  [..]",
+     "output": "2023 206 {'const': -885.4, 'x': 219270.5} R2 0.21 resid 22786\n2023 206 {'const': 6747.5, 'x': 215561.6, 'x1': 8341.2, 'y1': 0.2, 'l': -65.9} R2 0.26 resid 22068\n2025-01 101 {'const': -2175.9, 'x': 78547.5} R2 0.06 resid 19608\n2025-01 101 {'const': 4397.9, 'x': 81432.3, 'x1': 13901.9, 'y1': 0.2, 'l': -82.7} R2 0.14 resid 18787\n2025-09 67 {'const': -570.0, 'x': 29069.8} R2 0.02 resid 14891\n2025-09 67 {'const': 2669.8, 'x': 30442.2, 'x1': 41974.4, 'y1': 0.1, 'l': -68.1} R2 0.08 resid 14375\n2026-06 28 {'const': -3071.8, 'x': -1255.0} R2 0.0 resid 11759\n2026-06 28 {'const': -3284.1, 'x': -5413.9, 'x1': 54260.3, 'y1': 0.1, 'l': 15.8} R2 0.15 resid 10849\n2026-09 15 {'const': -5994.0, 'x': 35924.5} R2 0.05 resid 11178\n2026-09 15 {'const': -1651.0, 'x': 30715.0, 'x1': 54707.2, 'y1': 0.4, 'l':  [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 12,
+    "input": 8,
+    "cache_read": 106001,
+    "cache_write": 52938,
+    "cache_write_1h": 52938,
+    "output": 5325,
+    "thinking": 627,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5982651,
+    "duration_api_ms": 64688,
+    "refused": 0,
+    "fetch_raw": 3,
+    "fetch_raw_text": 3,
+    "bash": 3
+   },
+   "estimate": {
+    "Net short by more than 15,000 contracts (net below -15,000)": 0.065,
+    "Net short by 15,000 contracts or less (net from -15,000 to under 0)": 0.225,
+    "Zero or net long by under 15,000 contracts (net from 0 to under +15,000)": 0.37,
+    "Net long by 15,000 to under 30,000 contracts (net from +15,000 to under +30,000)": 0.245,
+    "Net long by 30,000 contracts or more (net at or above +30,000)": 0.095
+   },
+   "reasoning": "Last known net is +9,680 (Dec 21). The target is Jan 6, about 16 days later, so the unpublished period is much longer than the final two-day flow. Weekly change SD since June 2026 is about 11.8k and two-week SD about 18k, giving a horizon SD near 15-16k. WTI slipped from $81.94 to $79.89 by Dec 28 (slightly negative), while the last two reports added about 17k net and gross shorts are elevated (slightly positive), so the centre is about +8-9k. Price explains almost none of the recent positioning changes. No matching human prediction market was found.",
+   "sources": [
+    "https://publicreporting.cftc.gov/resource/72hh-3qpy.csv",
+    "https://www.cftc.gov/dea/futures/petroleum_lf.htm",
+    "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F",
+    "https://www.rigzone.com/news/crude_falls_as_stronger_dollar_limits_gains-28-dec-2026-185416-article",
+    "https://meltvalue.com/cot-report/crude-oil.md"
+   ],
+   "facts": "- Resolves on CFTC Disaggregated Futures-Only managed-money long minus short, code 067651, positions as of Jan 6, 2027, scheduled for release Jan 8 (CFTC release schedule).\n- Latest published net is +9,680 as of Dec 21 (150,200 long, 140,520 short); no later report was on the CFTC page at 22:01 UTC on Dec 28.\n- Next scheduled releases before the target report: Dec 30, Jan 4, Jan 6 (CFTC schedule).\n- Recent nets: Nov 10 +25,714; Nov 17 +15,814; Nov 24 +11,914; Dec 1 +11,962; Dec 8 -5,920; Dec 14 -7,675; Dec 16 -645; Dec 21 +9,680 (CFTC API).\n- One-report (mostly weekly) net changes since June 2026, n=28: SD 11.8k, 10th-90th percentile -17.4k to +10.4k; two-report changes: SD 18.1k, 10th-90th percentile -21.5k to +17.3k (computed from CFTC API).\n- Two-report changes starting from a net within 30k of zero, 2015-2026, n=21: median -3.9k, SD 19.7k, 25th-75th percentile -20.4k to +10.2k (computed from CFTC API).\n- Late-December to early-January net changes, 2015/16 to 2025/26: 5 up, 6 down; 2025/26 went +11,360 to +24,528, 2024/25 rose 67k, 2023/24 fell 21k (CFTC API).\n- Lowest net in the API series back to 2015 is -38,154 on Oct 21, 2025 (CFTC API).\n- WTI front-month closes: Dec 16 $78.34, Dec 21 $81.94, Dec 22 $84.34, Dec 23 $81.29, Dec 24 $80.93 (Yahoo CL=F); Dec 28 settled $79.89 (Rigzone/Bloomberg).\n- Regression of weekly net change on WTI return since June 2026 has R2 near 0; since 2023 R2 is 0.21 (computed).\n- Dec 28 news: stronger dollar, US strike on Cuba, Hormuz tanker attacks, thin trading; Iran's foreign minister said there was no serious negotiating track with Washington (Rigzone/Bloomberg).\n- Searched for and did not find: a prediction market on this figure, CTA flow estimates, or a confirmed early-January OPEC+ meeting date.",
+   "reference_class": "Roughly two-week changes in NYMEX WTI futures-only managed-money net position, recent low-positioning regime (Aug 2025-Dec 2026), applied to the Dec 21, 2026 level"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0762,
+   "seconds": 11.8,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 53307,
+    "cache_write": 4653,
+    "cache_write_1h": 4653,
+    "output": 1414,
+    "thinking": 134,
+    "web_search": 0,
+    "cost_usd_envelope": 0.076173,
+    "duration_api_ms": 80470,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Net short by more than 15,000 contracts (net below -15,000)": 0.08,
+    "Net short by 15,000 contracts or less (net from -15,000 to under 0)": 0.225,
+    "Zero or net long by under 15,000 contracts (net from 0 to under +15,000)": 0.355,
+    "Net long by 15,000 to under 30,000 contracts (net from +15,000 to under +30,000)": 0.24,
+    "Net long by 30,000 contracts or more (net at or above +30,000)": 0.1
+   },
+   "reasoning": "Latest value is +9,680 (Dec 21); the target is Jan 6, 16 days or about 10 trading days later. Two-report changes have SD about 18-20k over the past year and when starting near zero, while recent weekly moves are somewhat calmer, so I use SD about 17k with modestly fat tails. Direction is close to neutral: samples starting near zero disagree on the sign of the median change, and late-December to early-January changes split about evenly. WTI slipping from 81.94 to about 80 and the multi-month selling trend offset recent short covering and historically low net length, giving a centre near +8.5k. Price explains little of the net change. No prediction market was found.",
+   "sources": [
+    "https://publicreporting.cftc.gov/resource/72hh-3qpy.json",
+    "https://www.cftc.gov/dea/futures/petroleum_lf.htm",
+    "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F",
+    "https://www.rigzone.com/news/crude_falls_as_stronger_dollar_limits_gains-28-dec-2026-185416-article"
+   ],
+   "reference_class": "Two-week (two-report) changes in CFTC futures-only managed-money net for WTI-PHYSICAL 067651, last two years and the low-net-level subset, applied to the +9,680 base"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.07,
+   "seconds": 10.3,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 51518,
+    "cache_write": 4505,
+    "cache_write_1h": 4505,
+    "output": 1184,
+    "thinking": 75,
+    "web_search": 0,
+    "cost_usd_envelope": 0.070032,
+    "duration_api_ms": 84886,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Net short by more than 15,000 contracts (net below -15,000)": 0.05,
+    "Net short by 15,000 contracts or less (net from -15,000 to under 0)": 0.215,
+    "Zero or net long by under 15,000 contracts (net from 0 to under +15,000)": 0.445,
+    "Net long by 15,000 to under 30,000 contracts (net from +15,000 to under +30,000)": 0.225,
+    "Net long by 30,000 contracts or more (net at or above +30,000)": 0.065
+   },
+   "reasoning": "Latest futures-only net is +9,680 (Dec 21), so the unknown horizon is 16 days. Two-report changes have SD about 18-20k over the past year and in low-net regimes, while moves since mid-November have been smaller, so I use SD about 15-16k with fat tails. Drift evidence is mixed: low-net samples give medians of +7k and -4k depending on the window, and late-December changes split about evenly. WTI slipped from 81.94 to 79.89 by Dec 28, a small negative given a weak price link. Recent long adds, short covering and last year's +13k seasonal gain offset it. Centre is about +8k to +9k. No human market on this positioning figure was found.",
+   "sources": [
+    "https://www.cftc.gov/dea/futures/petroleum_lf.htm",
+    "https://publicreporting.cftc.gov/resource/72hh-3qpy.json",
+    "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F"
+   ],
+   "reference_class": "Two-report (about 2-week) changes in NYMEX WTI futures-only managed-money net when starting net was near zero, plus 16-day changes over the last 6-24 months, applied to the +9,680 starting level"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0772,
+   "seconds": 11.8,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 52938,
+    "cache_write": 4819,
+    "cache_write_1h": 4819,
+    "output": 1405,
+    "thinking": 92,
+    "web_search": 0,
+    "cost_usd_envelope": 0.077248,
+    "duration_api_ms": 75044,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Net short by more than 15,000 contracts (net below -15,000)": 0.075,
+    "Net short by 15,000 contracts or less (net from -15,000 to under 0)": 0.22,
+    "Zero or net long by under 15,000 contracts (net from 0 to under +15,000)": 0.35,
+    "Net long by 15,000 to under 30,000 contracts (net from +15,000 to under +30,000)": 0.245,
+    "Net long by 30,000 contracts or more (net at or above +30,000)": 0.11
+   },
+   "reasoning": "The last known managed-money net is +9,680 (Dec 21), and the target is Jan 6, 16 days later, so more than two weeks of flow is unpublished. Two-report changes have an SD of about 18k since June 2026 and 19-20k over the past year or from near-zero starting levels, while recent weekly SD is about 12k, so I use a horizon SD of about 17-18k with a peaked centre. WTI slipped from $81.94 to $79.89 by Dec 28 (slightly negative), while the last two reports added about 17k net and gross shorts are elevated (slightly positive), leaving the centre near +8-9k. Price explains little of recent positioning changes and late-December seasonality is mixed in sign. Changes from near-zero levels show some upward skew. No matching prediction market was found.",
+   "sources": [
+    "https://publicreporting.cftc.gov/resource/72hh-3qpy.csv",
+    "https://www.cftc.gov/dea/futures/petroleum_lf.htm",
+    "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+    "https://query1.finance.yahoo.com/v8/finance/chart/CL=F",
+    "https://www.rigzone.com/news/crude_falls_as_stronger_dollar_limits_gains-28-dec-2026-185416-article",
+    "https://meltvalue.com/cot-report/crude-oil.md"
+   ],
+   "reference_class": "Roughly two-week changes in NYMEX WTI futures-only managed-money net position, recent low-positioning regime (Aug 2025-Dec 2026), applied to the Dec 21, 2026 level"
+  }
+ ]
+}
