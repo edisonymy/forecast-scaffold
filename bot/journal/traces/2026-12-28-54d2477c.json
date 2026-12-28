@@ -1,0 +1,413 @@
+{
+ "record_id": "2026-12-28-54d2477c",
+ "question": "Will Taiwan's December 2026 trade surplus be at least US$16 billion?",
+ "question_id": 47621,
+ "url": "https://www.metaculus.com/questions/47376/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-28T18:08:03+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 5.9135,
+ "pools": {
+  "pooled_runs": 0.6243263633264762,
+  "phase1": 0.6240643630385301,
+  "spread_phase1": 0.09,
+  "phase2": 0.6243263633264762,
+  "spread_phase2": 0.1
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-28T18:08:03+00:00",
+  "values_sha256": "1dce245fc06703a20007614b81000ec2a0c95fd2d8a700cd96be48939b175baf",
+  "spot_scoring_time": "2026-12-28T20:57:31+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.6243263633264762
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.6257,
+   "seconds": 209.9,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat /tmp/forecast-run-b85r0cz2/skills/forecast/references/research.md | head -80",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-b85r0cz2; mkdir -p dl; cd dl; for u in \"https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/11511_%E9%99%84%E8%A1%A8.xlsx\" \"https://portal.sw.nat.gov.tw/APGA/GA35E\" \"https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/\"; do curl -s -m 40 -o /dev/null -w \"%{http_code} %{size_download} $u\\n\" \"$u\"; done",
+     "output": "404 1161 https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/11511_%E9%99%84%E8%A1%A8.xlsx\n000 0 https://portal.sw.nat.gov.tw/APGA/GA35E\n403 1147 https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-b85r0cz2/dl; for y in 113 114 115; do for m in 01 02 03 04 05 06 07 08 09 10 11 12; do t=$y$m; [ $t -gt 11511 ] && continue; curl -s -m 40 -o NET${t}E.xlsx \"https://service.mof.gov.tw/public/Data/statistic/trade/news/$t/NET${t}E.xlsx\"; done; done; ls -la | head -50; file NET11511E.xlsx\npython3 -I - <<'E'\nimport openpyxl\nwb=openpyxl.load_workbook('NET11511E.xlsx',data_only=True)\nfor ws in wb:\n    print('##',ws.title,ws.dimensions)\nws=wb.worksheets[0]\nfor n in (0,1,2):\n  ws=wb.worksheets[n]\n  for r in ws.iter_rows(values_only=True):\n    v=[str(x)[:22] for x in r if x is not None]\n    if v: print(' | '.join(v))\nE",
+     "output": "total 4900\ndrwxr-xr-x 2 runner runner   4096 Dec 28 18:06 .\ndrwx------ 8 runner runner   4096 Dec 28 18:04 ..\n-rw-r--r-- 1 runner runner 128059 Dec 28 18:05 NET11301E.xlsx\n-rw-r--r-- 1 runner runner 140074 Dec 28 18:05 NET11302E.xlsx\n-rw-r--r-- 1 runner runner 140343 Dec 28 18:05 NET11303E.xlsx\n-rw-r--r-- 1 runner runner 140749 Dec 28 18:05 NET11304E.xlsx\n-rw-r--r-- 1 runner runner 141818 Dec 28 18:05 NET11305E.xlsx\n-rw-r--r-- 1 runner runner 141030 Dec 28 18:05 NET11306E.xlsx\n-rw-r--r-- 1 runner runner 141229 Dec 28 18:05 NET11307E.xlsx\n-rw-r--r-- 1 runner runner 141241 Dec 28 18:05 NET11308E.xlsx\n-rw-r--r-- 1 runner runner 141320 Dec 28 18:05 NET11309E.xlsx\n-rw-r--r-- 1 runner runner 141311 Dec 28 18:05 NET11310E.xlsx\n-rw-r--r-- 1 runner runner 141563 Dec 28 18:05 NET11311E.xlsx\n-rw [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-b85r0cz2/dl; cat > ../parse.py <<'E'\nimport openpyxl,sys\nfrom concurrent.futures import ProcessPoolExecutor\ndef f(t):\n    try:\n        wb=openpyxl.load_workbook(f'NET{t}E.xlsx',data_only=True,read_only=True)\n        ws=wb.worksheets[0]; usd=False; o={}\n        for r in ws.iter_rows(values_only=True):\n            v=[x for x in r if x is not None]\n            if not v: continue\n            s=str(v[0])\n            if 'U. S.' in s or 'U.S.' in s: usd=True\n            if usd:\n                for k in('Total Exports','Total Imports','Trade Balance'):\n                    if s.strip().startswith(k) and k not in o: o[k]=v[1]\n        return t,o\n    except Exception as e: return t,str(e)\nif __name__=='__main__':\n    ts=[f'{y}{m:02d}' for y in(113,114,115) for m in range(1,13) if y*100+m<=11511]\n    with ProcessPoolExecutor(3) as ex:\n        for t,o in ex.map(f,ts): print(t,{k:round(x/1000,2) for k,x in o.items()} if isinstance(o,dict) else o)\n    wb=openpyxl.load_workbook('NET11511E.xlsx',data_only=True,read_only=True)\n    print(wb.sheetnames)\n    for r in list(wb['Trend'].iter_rows(values_only=True)):\n        v=[(round(x,1) if isinstance(x,float) else str(x)[:14]) f [..]",
+     "output": "11301 {'Total Exports': 37.19, 'Total Imports': 34.7, 'Trade Balance': 2.49}\n11302 {'Total Exports': 31.43, 'Total Imports': 23.55, 'Trade Balance': 7.89}\n11303 {'Total Exports': 41.82, 'Total Imports': 33.14, 'Trade Balance': 8.67}\n11304 {'Total Exports': 37.48, 'Total Imports': 31.02, 'Trade Balance': 6.46}\n11305 {'Total Exports': 37.36, 'Total Imports': 31.31, 'Trade Balance': 6.05}\n11306 {'Total Exports': 39.9, 'Total Imports': 35.22, 'Trade Balance': 4.68}\n11307 {'Total Exports': 39.94, 'Total Imports': 35.1, 'Trade Balance': 4.83}\n11308 {'Total Exports': 43.64, 'Total Imports': 32.14, 'Trade Balance': 11.49}\n11309 {'Total Exports': 40.57, 'Total Imports': 33.45, 'Trade Balance': 7.12}\n11310 {'Total Exports': 41.3, 'Total Imports': 34.43, 'Trade Balance': 6.87}\n11311 {'Total Expo [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-b85r0cz2; cat > model.py <<'E'\nimport re,numpy as np, statsmodels.api as sm, ast\nX=[];M=[];lab=[];yr=None\nrows=[l for l in open('out.txt') if l.startswith(\"['\")]\nmon=['Jan.','Feb.','Mar.','Apr.','May','June','July','Aug.','Sep.','Oct.','Nov.','Dec.']\nfor l in rows:\n    v=ast.literal_eval(l.strip())\n    s=v[0].strip()\n    if s[:4].isdigit(): yr=int(s[:4]); continue\n    if s in mon and yr and yr>=2016:\n        n=[x for x in v[1:] if not isinstance(x,str)]\n        X.append(n[0]/1000);M.append(n[3]/1000);lab.append((yr,mon.index(s)+1))\nX=np.array(X);M=np.array(M);r=np.log(M/X);print(len(X),lab[0],lab[-1])\n# Dec/Nov\nfor i,(y,m) in enumerate(lab):\n    if m==12: print(y,'exp %+.1f%% imp %+.1f%% dSurplus %+.2f'%(100*(X[i]/X[i-1]-1),100*(M[i]/M[i-1]-1),(X[i]-M[i])-(X[i-1]-M[i-1])))\n# regress d r on (r - trailing mean)\nfor start in (2016,2022,2024):\n  for k in (3,6,12):\n    I=[i for i in range(12,len(X)) if lab[i][0]>=start]\n    dev=np.array([r[i-1]-r[i-1-k:i-1].mean() for i in I]); d=np.array([r[i]-r[i-1] for i in I])\n    f=sm.OLS(d,sm.add_constant(dev)).fit()\n    nd=r[-1]-r[-1-k:-1].mean()\n    p=f.params[0]+f.params[1]*nd+r[-1]; s=np.sqrt(f.scale)\n    out=[]\n    f [..]",
+     "output": "Exit code 1\n/tmp/forecast-run-b85r0cz2/model.py:20: RuntimeWarning: Mean of empty slice\n  dev=np.array([r[i-1]-r[i-1-k:i-1].mean() for i in I]); d=np.array([r[i]-r[i-1] for i in I])\n/opt/hostedtoolcache/forecast-research/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide\n  ret = ret.dtype.type(ret / rcount)\n131 (2016, 1) (2026, 11)\n2016 exp +2.4% imp -0.6% dSurplus +0.71\n2017 exp +2.8% imp +2.5% dSurplus +0.22\n2018 exp +2.5% imp +3.1% dSurplus -0.03\n2019 exp +3.2% imp +11.2% dSurplus -1.80\n2020 exp +3.3% imp +1.8% dSurplus +0.56\n2021 exp -2.1% imp -2.4% dSurplus -0.02\n2022 exp -1.0% imp -5.1% dSurplus +1.27\n2023 exp +6.6% imp +3.9% dSurplus +1.38\n2024 exp +6.1% imp +13.2% dSurplus -1.87\n2025 exp -2.5% imp -10.2% dSurplu [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-b85r0cz2; sed -i 's/if lab\\[i\\]\\[0\\]>=start\\]/if lab[i][0]>=start and i-1-k>=0]/' model.py; cat >> model.py <<'E'\n# analogs: after ratio jumps >=0.05 above trailing-6 mean, next change\nfor i in range(7,len(X)):\n    d=r[i-1]-r[i-7:i-1].mean()\n    if d>0.09 and i<len(X): print(lab[i-1],'dev %.3f'%d,'next: ratio %.3f->%.3f imp %+.1f%% surplus %.2f->%.2f'%(np.exp(r[i-1]),np.exp(r[i]),100*(M[i]/M[i-1]-1),X[i-1]-M[i-1],X[i]-M[i]))\n# import mom after import jump >=8% to a record\nfor i in range(7,len(X)):\n    if M[i-1]/M[i-2]>1.08 and M[i-1]>=M[:i-1].max(): print('rec',lab[i-1],'%+.1f%% next %+.1f%%'%(100*(M[i-1]/M[i-2]-1),100*(M[i]/M[i-1]-1)))\nE\npython3 -I model.py | tail -45",
+     "output": "131 (2016, 1) (2026, 11)\n2016 exp +2.4% imp -0.6% dSurplus +0.71\n2017 exp +2.8% imp +2.5% dSurplus +0.22\n2018 exp +2.5% imp +3.1% dSurplus -0.03\n2019 exp +3.2% imp +11.2% dSurplus -1.80\n2020 exp +3.3% imp +1.8% dSurplus +0.56\n2021 exp -2.1% imp -2.4% dSurplus -0.02\n2022 exp -1.0% imp -5.1% dSurplus +1.27\n2023 exp +6.6% imp +3.9% dSurplus +1.38\n2024 exp +6.1% imp +13.2% dSurplus -1.87\n2025 exp -2.5% imp -10.2% dSurplus +3.33\n2016 3 beta -0.80 pred ratio 0.742 sd 0.063 P by exports 87.5/89.5/91/93 [np.float64(0.94), np.float64(0.95), np.float64(0.95), np.float64(0.96)]\n2016 6 beta -0.71 pred ratio 0.775 sd 0.065 P by exports 87.5/89.5/91/93 [np.float64(0.79), np.float64(0.81), np.float64(0.83), np.float64(0.85)]\n2016 12 beta -0.65 pred ratio 0.771 sd 0.066 P by exports 87.5/89.5/91/93 [ [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 38,
+    "input": 20,
+    "cache_read": 617681,
+    "cache_write": 131589,
+    "cache_write_1h": 131589,
+    "output": 11717,
+    "thinking": 2438,
+    "web_search": 18,
+    "cost_usd_envelope": 1.6256806999999998,
+    "duration_api_ms": 214457,
+    "refused": 0,
+    "fetch_raw": 11,
+    "fetch_raw_text": 11,
+    "fetch_raw_pdf": 1,
+    "feed_lookups": 1,
+    "fetch_raw_sharp": 1,
+    "bash": 5,
+    "bash_failed": 1
+   },
+   "estimate": 0.67,
+   "reasoning": "Base rate: 7 of 11 first-print monthly surpluses in Jan-Nov 2026 were >= US$16bn (misses: Feb 12.77, Apr 14.35, Jun 12.20, Nov 15.90). Key update: November's import/export ratio (0.829) was far above its trailing mean (~0.75); regressions on 2016-2026 monthly data show strong reversion (predicted December ratio 0.74-0.775, model P roughly 0.76-0.96). In 13 prior months when imports rose >8% to a record, imports fell the next month in 11. With exports near the MOF range top (~90bn), imports need only fall ~3-4% to ~74bn. Shaded down from the model: Korea's Dec 1-20 exports to Taiwan (5.73bn) are flat on Nov 1-20 (~5.8bn), so memory imports have not receded; US export controls suspend some server exports; imports are trending up; consensus misses of 5-12bn are common. No matching human market found; the Polymarket US-Taiwan trade deal contract is unrelated.",
+   "sources": [
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/11511_%E4%B8%AD%E6%96%87%E6%96%B0%E8%81%9E%E7%A8%BF(%E4%B8%8A%E7%B6%B2).pdf",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/NET11511E.xlsx",
+    "https://www.mof.gov.tw/Eng/multiplehtml/f48d641f159a4866b1d31c0916fbcc71?categoryCode=ET",
+    "https://www.taipeitimes.com/News/biz/archives/2026/12/10/2003869179",
+    "https://udn.com/news/story/7238/9930807",
+    "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=86b91ab1-67f0-4835-b005-02ddedbd9215",
+    "https://www.vlsi.kr/en/korea-exports-december-1-20-2026-flash-en/",
+    "https://www.vlsi.kr/en/taiwan-exports-nov26-mb-en/",
+    "https://sotkn.com/p/taiwan-korea-memory-top-import-source-november-2026",
+    "https://www.trendforce.com/news/2026/12/07/news-nvidia-probes-taiwan-shipments-ai-server-freeze-in-five-markets-foxconn-and-wistron-largely-shielded/",
+    "https://www.investing.com/economic-calendar/trade-balance-539"
+   ],
+   "facts": "- Resolves off the MOF preliminary December 2026 release, due 2027-01-08 16:00 Taipei; not yet published as of 2026-12-28. December is about 27 of 31 days elapsed (MOF release list).\n- First-print surpluses 2026, US$bn: Jan 18.89, Feb 12.77, Mar 21.27, Apr 14.35, May 17.91, Jun 12.20, Jul 17.17, Aug 22.30, Sep 23.63, Oct 27.87, Nov 15.90; 7 of 11 are >=16 (MOF NET115xxE.xlsx files).\n- November 2026: exports 92.73bn (-4.2% m/m), imports 76.84bn (+11.5% m/m, record). Imports from Korea 13.91bn, ASEAN 15.39bn, China+HK 15.40bn; electronic components imports 28.06bn, +113% y/y (MOF, 2026-12-09).\n- MOF December export forecast: 87.6-91.2bn, +40-46% y/y; no import forecast found (Taipei Times, 2026-12-10).\n- November exports missed MOF's own range of 94.2-96.7bn (VLSI Korea, 2026-12-09).\n- Import/export ratio: Nov 0.829; Jul 0.772, Aug 0.728, Sep 0.729, Oct 0.712; Jun 0.837 was followed by 0.772 (computed from MOF Table 7).\n- December vs November, 2016-2025: surplus rose in 6 of 10 years, was about flat (-0.02, -0.03) in 2, and fell about 1.8-1.9bn in 2019 and 2024; import change ranged from -10.2% (2025) to +13.2% (2024) (computed from MOF Table 7).\n- Since 2016, 13 months had imports up >8% m/m to a record; next-month imports fell in 11, with rises after May 2026 (+3.4%) and Oct 2026 (+11.5%) (computed from MOF Table 7).\n- Korea exports to Taiwan: Dec 1-20 5.732bn, +161.2% y/y, 15.5 working days (Korea Customs via VLSI Korea, 2026-12-21); Nov 1-20 about 5.8bn, +149.7% (Korean press search result, 2026-11-23).\n- AI server shipments of controlled products to Thailand, Singapore, Malaysia, Indonesia and Brazil suspended since 2026-11-19; other orders reported proceeding (TrendForce citing Commercial Times, 2026-12-07). No report of resumption found.\n- DGBAS late-November forecast for Q4 2026: goods exports 277.1bn, goods imports 200.9bn (search result, 2026-11-27); Oct+Nov customs imports already total 145.7bn.\n- November export orders 130.98bn, +79.4% y/y; December orders forecast 123.1-127.0bn (MOEA via search result, 2026-12-22).\n- Investing.com balance consensus vs actual: Nov 27.7 vs 15.9, Oct 25.6 vs 27.88, Jun 19.3 vs 12.2, Apr 19.1 vs 14.35, Mar 14.5 vs 21.27; December consensus blank when checked 2026-12-28.\n- Searched and not found: a Polymarket, Kalshi or Manifold market on this balance, any December import forecast, Korea's full-November exports to Taiwan.",
+   "reference_class": "Taiwan MOF first-print monthly trade surpluses, Jan-Nov 2026 (share >= US$16bn), cross-checked with month-after behaviour following record import spikes since 2016"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.8309,
+   "seconds": 172.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "sed -n 1,200p /tmp/forecast-run-gflp6y9r/skills/forecast/references/research.md | head -c 9000",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p dl && cd dl && curl -sS -m 60 -o e.xlsx \"https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/NET11511E.xlsx\"; ls -la; cd ..; python3 -I - <<'E'\nimport openpyxl\nwb=openpyxl.load_workbook('dl/e.xlsx',data_only=True)\nfor ws in wb:\n    print('##',ws.title,ws.dimensions)\nfor ws in wb:\n    if '7' in ws.title or '6' in ws.title:\n        for r in ws.iter_rows(values_only=True):\n            v=[x for x in r if x is not None]\n            if v: print(v)\nE",
+     "output": "total 152\ndrwxr-xr-x 2 runner runner   4096 Dec 28 18:05 .\ndrwx------ 8 runner runner   4096 Dec 28 18:05 ..\n-rw-r--r-- 1 runner runner 144761 Dec 28 18:05 e.xlsx\n## Tote A1:M50\n## Ctye A1:AI57\n## Area A1:AI42\n## MajXe A1:AA43\n## MajMe A1:AA46\n## Trend A1:P537\n## Worlde A1:H200"
+    },
+    {
+     "ok": true,
+     "code": "python3 -I - <<'E'\nimport openpyxl\nwb=openpyxl.load_workbook('dl/e.xlsx',data_only=True)\nws=wb['Trend']\nrows=[[x for x in r if x is not None] for r in ws.iter_rows(values_only=True)]\nrows=[r for r in rows if r]\nfor r in rows[:14]: print(r)\nfor r in rows[-150:]: print(r)\nE",
+     "output": "['Table 7  Trend  of  External Trade', 'Table 5.  Trend  of  Foreign  Trade']\n['Year', 'Value ( US$ Million )', 'Annual Change Rate(％)', 'Value ( US$ Million )']\n['(or Month)', 'Total Exports', 'Exports', 'Re-Exports', 'Total Imports', 'Imports', 'Re-Imports', 'Total  Trade Balances', 'Total Exports', 'Total Imports', 'Total Exports', 'Exports', 'Re-Exports', 'Total Imports']\n[2001, 126608.5920076, 122685.6919196, 3922.9000880000003, 109585.6385865, 108851.3750895, 734.2634970000001, 17022.9534211, '...', '...']\n['Jan.  ', 10064.6627148, 9811.4883696, 253.1743452, 9485.7627826, 9429.6088226, 56.15396, 578.8999321999997, '...', '...']\n['Feb.  ', 10389.157025, 10108.0311204, 281.1259046, 9270.265961899999, 9205.8947019, 64.37126, 1118.8910631000008, '...', '...']\n['Mar.  ', 12003.917231 [..]"
+    },
+    {
+     "ok": true,
+     "code": "python3 -I - <<'E'\nimport openpyxl,numpy as np\nwb=openpyxl.load_workbook('dl/e.xlsx',data_only=True)\nws=wb['Trend'];X=[];M=[];B=[]\nyr=None\nimport re\nfor r in ws.iter_rows(values_only=True):\n    v=[x for x in r if x is not None]\n    if not v: continue\n    s=str(v[0]);m=re.match(r'\\s*(20\\d\\d|19\\d\\d)',s)\n    if m: yr=int(m[1]);continue\n    n=[x for x in v[1:] if isinstance(x,(int,float))]\n    if yr and len(n)>=7: X.append((yr,s.strip(),n[0],n[3],n[6]))\nprint(len(X),X[-3:])\na=np.array([[x[2],x[3],x[4]] for x in X])/1000\nfor i,x in enumerate(X):\n    if x[1].startswith('Dec') and x[0]>=2009: print(x[0],'imp D/N %.3f exp D/N %.3f surplus chg %.2f'%(a[i,1]/a[i-1,1],a[i,0]/a[i-1,0],a[i,2]-a[i-1,2]), 'imp Dec/avg(SepNov) %.3f'%(a[i,1]/a[i-3:i,1].mean()))\nd=np.diff(a[-24:,2]);print('surplus m/m chg',np.round(d,1),d.std(),np.percentile(d,[10,50,90]))\nli=np.diff(np.log(a[:,1]))\n# after log import jump >8% m/m over 60 months, excluding followed by Jan/Feb\nfor i in range(len(a)-121,len(a)-2):\n    if li[i]>0.08: print(X[i+1][:2],round(li[i],3),'next',round(li[i+1],3),'next surplus chg',round(a[i+2,2]-a[i+1,2],2))\nr=a[:,1]/a[:,0]; print('imp/exp ratio last 24',np.round(r[-24:],3), 'mean12',r[- [..]",
+     "output": "311 [(2026, 'Sep.', 87216.206, 63552.728, 23663.478), (2026, 'Oct.', 96760.189, 68885.416, 27874.773), (2026, 'Nov.', 92731.854, 76835.466, 15896.388)]\n2009 imp D/N 1.022 exp D/N 1.000 surplus chg -0.40 imp Dec/avg(SepNov) 1.077\n2010 imp D/N 0.932 exp D/N 0.976 surplus chg 1.05 imp Dec/avg(SepNov) 1.017\n2011 imp D/N 1.007 exp D/N 0.974 surplus chg -0.79 imp Dec/avg(SepNov) 0.954\n2012 imp D/N 1.018 exp D/N 1.049 surplus chg 0.85 imp Dec/avg(SepNov) 0.966\n2013 imp D/N 1.131 exp D/N 1.021 surplus chg -2.31 imp Dec/avg(SepNov) 1.083\n2014 imp D/N 0.937 exp D/N 0.958 surplus chg 0.30 imp Dec/avg(SepNov) 0.933\n2015 imp D/N 0.898 exp D/N 0.996 surplus chg 1.99 imp Dec/avg(SepNov) 0.963\n2016 imp D/N 0.994 exp D/N 1.024 surplus chg 0.71 imp Dec/avg(SepNov) 1.018\n2017 imp D/N 1.025 exp D/N 1.028 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 45,
+    "input": 22,
+    "cache_read": 760580,
+    "cache_write": 148329,
+    "cache_write_1h": 148329,
+    "output": 12641,
+    "thinking": 3299,
+    "web_search": 20,
+    "cost_usd_envelope": 1.8309188,
+    "duration_api_ms": 234359,
+    "refused": 0,
+    "fetch_raw": 18,
+    "fetch_raw_text": 18,
+    "fetch_raw_pdf": 2,
+    "fetch_raw_failed": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "feed_lookups": 1,
+    "fetch_raw_sharp": 1,
+    "bash": 4
+   },
+   "estimate": 0.58,
+   "reasoning": "Status quo: the November surplus was US$15.90bn, just under the threshold, after a record import spike (US$76.84bn). The surplus was at or above US$16bn in 8 of 11 months of 2026, and the import/export ratio averaged about 0.75 over 12 months versus 0.829 in November. The threshold needs a ratio of about 0.822 or lower at US$90bn of exports. Import spikes usually ease the next month, although December/November import ratios for 2009-2025 average about 1.0 and range from 0.90 to 1.13. The MOF export guide is US$87.6-91.2bn; its 2026 misses run both ways, with the largest ones to the upside. Against YES: Korean exports to Taiwan on Dec 1-20 (US$5.73bn) were about level with Nov 1-20, December has an extra working day, and US export controls are delaying some server shipments while components arrive. Central estimate: exports about 90.5, imports about 73.5, surplus about 17, SD about 5. No matching human market was found; the listed Polymarket US-Taiwan trade deal contract is unrelated. Trading Economics' model forecast is US$13bn and no consensus is posted.",
+   "sources": [
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/11511_%E4%B8%AD%E6%96%87%E6%96%B0%E8%81%9E%E7%A8%BF(%E4%B8%8A%E7%B6%B2).pdf",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/NET11511E.xlsx",
+    "https://www.mof.gov.tw/Eng/singlehtml/f48d641f159a4866b1d31c0916fbcc71?cntId=a7708930eed94c7780180bc7d1a7ad46",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11510/11510_%E4%B8%AD%E6%96%87%E6%96%B0%E8%81%9E%E7%A8%BF(%E4%B8%8A%E7%B6%B2).pdf",
+    "https://tradingeconomics.com/taiwan/balance-of-trade",
+    "https://www.investing.com/economic-calendar/trade-balance-539",
+    "https://www.vlsi.kr/en/korea-exports-december-1-20-2026-flash-en/",
+    "https://www.news33.net/news/articleView.html?idxno=120114",
+    "https://www.etoday.co.kr/news/view/2638235",
+    "https://udn.com/news/story/7238/9930807",
+    "https://www.nownews.com/news/6899515",
+    "https://www.taipeitimes.com/News/biz/archives/2026/12/10/2003869179",
+    "https://www.techtimes.com/articles/331805/20261130/taiwan-gdp-forecast-hits-1328-real-exports-grow-2396-goods-exports-jump-4667-dollars.htm",
+    "https://www.digitimes.com/news/a20261221PD218/revenue-taiwan-server-shipments-2026-asrock.html"
+   ],
+   "facts": "- Resolves on the printed trade balance in MOF's preliminary December 2026 release, due 8 Jan 2027 16:00 Taipei; the event window is calendar December 2026, about 28 of 31 days elapsed at 28 Dec (MOF release, 9 Dec 2026).\n- 2026 monthly surplus, US$bn, revised: Jan 18.92, Feb 12.76, Mar 21.27, Apr 14.35, May 17.94, Jun 12.20, Jul 17.19, Aug 22.41, Sep 23.66, Oct 27.87, Nov 15.90; 7 of 11 are at or above 16 by a wide or narrow margin plus July, i.e. 8 of 11 in total (MOF Table 7 xlsx, 9 Dec 2026).\n- 2026 monthly imports, US$bn: Jul 58.1, Aug 60.0, Sep 63.6, Oct 68.9, Nov 76.8; exports: 75.3, 82.4, 87.2, 96.8, 92.7 (same file).\n- December/November import ratio: 2015 0.90, 2016 0.99, 2017 1.03, 2018 1.03, 2019 1.11, 2020 1.02, 2021 0.98, 2022 0.95, 2023 1.04, 2024 1.13, 2025 0.90 (computed from MOF Table 7).\n- Import/export ratio: Nov 2026 0.829, Oct 0.712, Sep 0.729, Aug 0.728, Jul 0.772, Jun 0.837; 12-month mean about 0.754 (computed from MOF Table 7).\n- SD of month-on-month surplus changes over the last two years is about US$5.2bn; 10th-90th percentile -6.1 to +5.2 (computed from MOF Table 7).\n- MOF December export guide is US$87.6-91.2bn, +40% to +46% y/y; no import forecast was published (Taipei Times, 10 Dec 2026).\n- MOF export guide versus actual, US$bn: Mar 63.9-66.7 vs 80.2; Apr 70-73.5 vs 67.6; May 67.8-70.9 vs 78.5; Jun 75.9-79.5 vs 74.8; Jul 76-78.8 vs 75.3; Aug 76.6-78.9 vs 82.4; Sep 77-80.3 vs 87.2; Nov 94.2-96.7 vs 92.7. Guides come from search summaries of udn/CNA/Taipei press reports; the October guide was not found.\n- Korean exports to Taiwan on Dec 1-20 were US$5.73bn, +161.2% y/y (Korea Customs via news33, 23 Dec 2026); Nov 1-20 were about US$5.81bn, +149.7% (search summary of Korean press); Oct 1-20 were +36.7% y/y (etoday, 21 Oct 2026).\n- November imports by type: electronic parts 28.1bn (+113%), ICT 17.4bn (+66%), semiconductor equipment 5.2bn (+39.5%); from ASEAN 15.4bn (+149%) and Korea 13.9bn (+128%) (MOF, 9 Dec 2026).\n- US BIS controls took effect 19 Nov 2026; DIGITIMES (22 Dec) headlines expected delays to Taiwan AI server shipments through 1Q27, and a 23 Dec headline says racks can be rerouted to the US and Europe. MOF's statistics chief said the November effect was very small (NOWnews, 9 Dec).\n- DGBAS's full-year export forecast of US$938.64bn (27 Nov) minus the Jan-Nov actual of 851.02 leaves US$87.6bn for December; DGBAS called its forecast slightly conservative (TechTimes, 30 Nov 2026).\n- Trading Economics lists no consensus for December and a model forecast of US$13bn. For November the consensus was 27.7 against an actual of 15.9; for October 25.6 against 27.88 (accessed 28 Dec 2026).\n- November export orders were a record US$130.98bn, +79.4%; the MOEA December guide is US$123.1-127.0bn (search summary of Taiwanese press, 22 Dec 2026).\n- Searched for and not found: any Polymarket, Kalshi or Manifold contract on the Taiwan trade surplus, any official December import guidance, and any bank forecast for the December balance.",
+   "reference_class": "Taiwan monthly customs trade surplus in 2026 (share of months at or above US$16bn), cross-checked with month-after-import-spike changes and December/November import ratios 2009-2025"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 2.0745,
+   "seconds": 189.5,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "sed -n 1,80p /tmp/forecast-run-yvvsmj2_/skills/forecast/references/research.md | cut -c1-600",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p d1 && cd d1 && curl -s -o NET11511E.xlsx \"https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/NET11511E.xlsx\"; ls -la; cat > ../p.py <<'E'\nimport sys,openpyxl\nwb=openpyxl.load_workbook(sys.argv[1],data_only=True)\nfor ws in wb:\n    print('##',ws.title,ws.dimensions)\n    if ws.title in sys.argv[2:] or len(sys.argv)<3:\n        for r in ws.iter_rows(values_only=True):\n            v=[str(x)[:22] for x in r if x is not None]\n            if v: print('|'.join(v))\nE\npython3 -I ../p.py NET11511E.xlsx | head -c 60000",
+     "output": "total 152\ndrwxr-xr-x 2 runner runner   4096 Dec 28 18:05 .\ndrwx------ 8 runner runner   4096 Dec 28 18:05 ..\n-rw-r--r-- 1 runner runner 144761 Dec 28 18:05 NET11511E.xlsx\n## Tote A1:M50\nStatistics of  Externa\nTaiwan Area, Republic \nNov. 2026\nTable 1  Comparison by\nCY2026|CY2025|Comparison\nCurrent Month|Cumulative, Jan. to da|Current Month|Cumulative, Jan. to da|Current Month|Cumulative, Jan. to da\nAmount|As % of  Total|Amount|As % of  Total|Amount|As % of  Total|Amount|As % of  Total|Amount|Annual Change Rate (％)|Amount|Annual Change Rate (％)\n1.Counted in N. T. Dol\nTotal Trade Value|55517.35187|100|477485.91692|100|34708.17053|100|316794.54073|100|20809.18134|59.954705253086125|160691.37619|50.72416204512666\nTotal Exports|30360.56689|54.686626554329564|271313.05158|56.821163088974814| [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-yvvsmj2_; cat > q.py <<'E'\nimport openpyxl,sys,numpy as np\nwb=openpyxl.load_workbook(sys.argv[1],data_only=True)\nprint(wb.sheetnames)\nws=wb['Trend'];y=None;S={}\nM=['Jan','Feb','Mar','Apr','May','June','July','Aug','Sep','Oct','Nov','Dec']\nfor r in ws.iter_rows(values_only=True):\n    a=str(r[0]).strip() if r[0] is not None else ''\n    if a[:4].isdigit(): y=int(a[:4])\n    for i,m in enumerate(M):\n        if a.startswith(m) and y and isinstance(r[1],(int,float)) and (y,i+1) not in S: S[(y,i+1)]=(r[1]/1e3,r[4]/1e3)\nk=sorted(S);\nfor t in k:\n    if t>=(2023,1): print(t,*(round(v,2) for v in S[t]),round(S[t][0]-S[t][1],2))\nprint('Dec vs Nov')\nfor Y in range(2001,2026):\n    e0,i0=S[(Y,11)];e1,i1=S[(Y,12)];o=S[(Y,10)]\n    print(Y,'exp%.1f imp%.1f dBal/exp %.1f%% | Nov imp vs Oct %.1f'%(100*(e1/e0-1),100*(i1/i0-1),100*((e1-i1)/e1-(e0-i0)/e0),100*(i0/o[1]-1)))\nr=[ (k[j],100*(S[k[j]][1]/S[k[j-1]][1]-1),100*(S[k[j+1]][1]/S[k[j]][1]-1)) for j in range(1,len(k)-1) if k[j]>=(2015,1)]\nprint('import m/m > 9% then next (ex Feb/Mar)')\nfor x in r:\n    if x[1]>9 : print(x[0],'%.1f %.1f'%x[1:])\nfor t in k[-24:]:print(t,'ratio imp/exp %.3f'%(S[t][1]/S[t][0]))\nE\npython3 -I q.py d1 [..]",
+     "output": "Exit code 1\n['Tote', 'Ctye', 'Area', 'MajXe', 'MajMe', 'Trend', 'Worlde']\nDec vs Nov\nTraceback (most recent call last):\n  File \"/tmp/forecast-run-yvvsmj2_/q.py\", line 16, in <module>\n    e0,i0=S[(Y,11)];e1,i1=S[(Y,12)];o=S[(Y,10)]\n          ~^^^^^^^^\nKeyError: (2001, 11)"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-yvvsmj2_; sed -i \"s/^    a=str(r\\[0\\]).*/    r=[x for x in r if x is not None and str(x).strip()]\\n    if len(r)<2: continue\\n    a=str(r[0]).strip()/\" q.py; python3 -I q.py d1/NET11511E.xlsx",
+     "output": "['Tote', 'Ctye', 'Area', 'MajXe', 'MajMe', 'Trend', 'Worlde']\n(2023, 1) 31.5 29.22 2.28\n(2023, 2) 31.04 28.64 2.4\n(2023, 3) 35.18 30.92 4.26\n(2023, 4) 35.93 29.12 6.81\n(2023, 5) 36.11 31.12 4.98\n(2023, 6) 32.32 26.28 6.03\n(2023, 7) 38.72 30.27 8.45\n(2023, 8) 37.35 28.78 8.57\n(2023, 9) 38.81 28.51 10.3\n(2023, 10) 38.09 32.32 5.77\n(2023, 11) 37.46 27.68 9.78\n(2023, 12) 39.92 28.77 11.15\n(2024, 1) 37.08 34.59 2.5\n(2024, 2) 31.42 23.52 7.9\n(2024, 3) 41.79 33.12 8.67\n(2024, 4) 37.44 31.04 6.4\n(2024, 5) 37.32 31.35 5.97\n(2024, 6) 39.88 35.21 4.67\n(2024, 7) 39.92 35.14 4.78\n(2024, 8) 43.62 32.17 11.45\n(2024, 9) 40.55 33.45 7.1\n(2024, 10) 41.28 34.22 7.06\n(2024, 11) 41.06 33.09 7.97\n(2024, 12) 43.56 37.46 6.1\n(2025, 1) 38.7 28.73 9.97\n(2025, 2) 41.29 34.75 6.54\n(2025, 3) 49.54 42.98 6.57\n(202 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-yvvsmj2_; mkdir -p d2; cd d2; for m in 11508 11509 11510; do curl -s -o $m.xlsx \"https://service.mof.gov.tw/public/Data/statistic/trade/news/$m/NET${m}E.xlsx\"; done; ls -la; cd ..; cat > c.py <<'E'\nimport openpyxl\nD={}\nfs=['d2/11508.xlsx','d2/11509.xlsx','d2/11510.xlsx','d1/NET11511E.xlsx']\nfor f in fs:\n    try: wb=openpyxl.load_workbook(f,data_only=True)\n    except Exception as e: print(f,e); continue\n    for s,c in (('MajMe',1),('MajXe',1),('Ctye',3)):\n        n=0;sec='';seen=set()\n        for r in wb[s].iter_rows(values_only=True):\n            r=[x for x in r if x is not None and str(x).strip()]\n            if len(r)>c and isinstance(r[c],(int,float)):\n                a=s+'|'+str(r[0]).strip()[:45]\n                if a in seen: continue\n                seen.add(a); D.setdefault(a,{})[f]=r[c]/1e3\nfor a,v in D.items():\n    x=[v.get(f) for f in fs]\n    if max(y or 0 for y in x)>0.6: print(a.ljust(55),*('%8.2f'%y if y else '    -   ' for y in x))\nE\npython3 -I c.py\npython3 -I - <<'E'\nimport openpyxl\nws=openpyxl.load_workbook('d1/NET11511E.xlsx',data_only=True)['Trend']\nrows=[[x for x in r if x is not None] for r in ws.iter_rows(values_only=True)]\nfor r in ro [..]",
+     "output": "total 432\ndrwxr-xr-x 2 runner runner   4096 Dec 28 18:06 .\ndrwx------ 9 runner runner   4096 Dec 28 18:06 ..\n-rw-r--r-- 1 runner runner 139019 Dec 28 18:06 11508.xlsx\n-rw-r--r-- 1 runner runner 144667 Dec 28 18:06 11509.xlsx\n-rw-r--r-- 1 runner runner 144830 Dec 28 18:06 11510.xlsx\nMajMe|Total                                                60.10    63.59    68.89    76.84\nMajMe|5.Minerals Products                                   6.09     6.10     6.20     6.44\nMajMe|Petroleum                                             2.63     2.45     2.54     2.45\nMajMe|6.Chemicals                                           2.81     2.56     2.72     3.11\nMajMe|Organic Chemicals                                     0.52     0.52     0.55     0.66\nMajMe|7.Plastics and Articles Thereof; Rubber and A  [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 45,
+    "input": 22,
+    "cache_read": 895213,
+    "cache_write": 175574,
+    "cache_write_1h": 175574,
+    "output": 12603,
+    "thinking": 3210,
+    "web_search": 20,
+    "cost_usd_envelope": 2.0744855999999996,
+    "duration_api_ms": 230279,
+    "refused": 0,
+    "fetch_raw": 16,
+    "fetch_raw_text": 16,
+    "fetch_raw_failed": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "feed_lookups": 1,
+    "fetch_raw_pdf": 1,
+    "bash": 4,
+    "bash_failed": 1
+   },
+   "estimate": 0.62,
+   "reasoning": "Base rate: at MOF-guided exports (~US$89-90bn) YES needs an import/export ratio of about 0.82 or lower; only 3 of the 20 months from Apr 2025 to Nov 2026 were above that (Apr 2025 0.851, Jun 2026 0.837, Nov 2026 0.829), but the ratio is under upward pressure from memory prices and AI component imports.\nFor YES: import spikes over 9% m/m usually partly reverse the next month (Nov 2025 +22%, Dec 2025 -10%); MOF export guidance was beaten in Aug, Sep and Oct 2026; AI server makers report strong December demand.\nFor NO: the November import rise was broad across products and countries; Korean exports to Taiwan stayed very strong in Dec 1-20 (+161% y/y); exports are guided below November; the Nvidia compliance review and export controls could delay exports while parts keep arriving.\nCentral case: exports ~91bn, imports ~73-74bn, surplus ~17.5bn, SD ~4.5-5bn (my judgment, not a fitted model).\nNo matching human market found; the Polymarket US-Taiwan trade deal contract is unrelated. Trading Economics' model forecast is US$13bn.",
+   "sources": [
+    "https://www.mof.gov.tw/Eng/singlehtml/f48d641f159a4866b1d31c0916fbcc71?cntId=a7708930eed94c7780180bc7d1a7ad46",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/11511_%E4%B8%AD%E6%96%87%E6%96%B0%E8%81%9E%E7%A8%BF(%E4%B8%8A%E7%B6%B2).pdf",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/NET11511E.xlsx",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11510/NET11510E.xlsx",
+    "https://www.cna.com.tw/news/afe/202612090292.aspx",
+    "https://www.taipeitimes.com/News/biz/archives/2026/12/10/2003869179",
+    "https://www.vlsi.kr/en/korea-exports-december-1-20-2026-flash-en/",
+    "https://n.yam.com/Article/20261215938486",
+    "https://sotkn.com/p/taiwan-korea-memory-top-import-source-november-2026",
+    "https://tradingeconomics.com/taiwan/balance-of-trade"
+   ],
+   "facts": "- Resolves on the trade balance printed in the MOF release for December 2026, due 8 Jan 2027 16:00 Taipei; as of 28 Dec 2026 it is unpublished and about 28 of December's 31 days have passed (MOF release, 9 Dec 2026).\n- November 2026: exports US$92.73bn, imports US$76.84bn (record, +11.5% m/m, +59.9% y/y), surplus US$15.90bn; consensus for the surplus had been US$27.7bn (MOF; Trading Economics).\n- 2026 surpluses in US$bn, Jan to Nov: 18.9, 12.8, 21.3, 14.4, 17.9, 12.2, 17.2, 22.4, 23.6, 27.9, 15.9; Dec 2025 was first printed at 19.43 (MOF table 7, partly revised data).\n- Import/export ratio: Aug 2026 0.728, Sep 0.729, Oct 0.712, Nov 0.829; it exceeded 0.82 in 3 of the 20 months Apr 2025-Nov 2026 (computed from MOF table 7).\n- December vs November imports: 2025 -10.2%, 2024 +13.2%, 2023 +3.9%, 2022 -5.1%, 2021 -2.4%, 2020 +1.8%, 2019 +11.2%; imports rose in 14 of 25 Decembers 2001-2025 (computed from MOF table 7).\n- MOF December export guidance is US$87.6-91.2bn; no official import forecast was found (CNA, 9 Dec 2026).\n- MOF export guidance vs outturn: Aug 76.6-78.9 vs 82.4; Sep 77.0-80.3 vs 87.2; Oct 85.2-87.7 vs 96.8; Nov 94.2-96.7 vs 92.7 (US$bn; Taiwanese press search results and CNA).\n- Oct to Nov import changes in US$bn: ICT products 14.28 to 17.43, electronic parts 26.06 to 28.06, machinery 5.87 to 6.50; by origin China/HK 12.83 to 15.40, Malaysia 4.21 to 5.13, Korea 13.00 to 13.91, Ireland 0.27 to 1.67 (MOF tables 3 and 6).\n- ICT product exports fell from US$47.60bn in October to US$41.80bn in November (MOF table 5).\n- Korean exports to Taiwan: Dec 1-10 US$3.02bn (+200.3% y/y), Dec 1-20 US$5.73bn (+161.2%); Nov 1-20 was +149.7% y/y, dollar value not found (Korea Customs Service via VLSI Korea and Korean press).\n- Korean ICT exports to Taiwan were a record US$9.74bn in November, +201% y/y (Korean ministries via yam News, 15 Dec 2026).\n- US chip export rules took effect 19 Nov 2026; Nvidia disclosed on 4 Dec a review of controlled shipments in Taiwan. Digitimes reported halted deliveries; Compal and Asus denied being affected. MOF called the November effect very small (press search results; NOWnews, 9 Dec 2026).\n- November export orders were a record US$130.9bn; the MOEA guides December orders at US$123.1-127.0bn (press search results, 22 Dec 2026).\n- Trading Economics' model forecast for the December balance is US$13bn; its consensus field was blank on 28 Dec 2026.\n- Searched and not found: any December import estimate, partial-month Taiwanese customs data, or a prediction market on this figure.",
+   "reference_class": "Taiwan monthly trade balances in the 2025-26 AI export regime, using the share of months whose import/export ratio was low enough to give a US$16bn surplus at ~US$90bn exports, tempered by recent monthly surplus levels"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1189,
+   "seconds": 17.8,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 144524,
+    "cache_write": 6252,
+    "cache_write_1h": 6252,
+    "output": 2000,
+    "thinking": 320,
+    "web_search": 0,
+    "cost_usd_envelope": 0.118929,
+    "duration_api_ms": 231058,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.68,
+   "reasoning": "Base rate: 7 of 11 first-print 2026 surpluses were >= US$16bn (misses: Feb, Apr, Jun, Nov). November's 15.90bn came from an import/export ratio of 0.829 against a trailing mean of about 0.75; such spikes usually revert, and imports fell the month after 11 of 13 record jumps of more than 8% since 2016. With exports near 90bn, imports need to fall only about 3-4% to 74bn. MOF export guidance has been beaten by wide margins and missed only narrowly in 2026, and part of November's import jump looks lumpy (Ireland 0.27 to 1.67bn, ICT products +3.1bn). Against: Korean shipments to Taiwan in Dec 1-20 are level with November, export controls may delay servers while components keep arriving, imports are trending up, and December import seasonality is roughly a coin flip. The regression gives about 0.76-0.96, which I shade down for these risks and for monthly surplus swings with an SD of about 5bn. No matching prediction market was found.",
+   "sources": [
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/11511_%E4%B8%AD%E6%96%87%E6%96%B0%E8%81%9E%E7%A8%BF(%E4%B8%8A%E7%B6%B2).pdf",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/NET11511E.xlsx",
+    "https://www.mof.gov.tw/Eng/multiplehtml/f48d641f159a4866b1d31c0916fbcc71?categoryCode=ET",
+    "https://www.taipeitimes.com/News/biz/archives/2026/12/10/2003869179",
+    "https://udn.com/news/story/7238/9930807",
+    "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=86b91ab1-67f0-4835-b005-02ddedbd9215",
+    "https://www.vlsi.kr/en/korea-exports-december-1-20-2026-flash-en/",
+    "https://www.vlsi.kr/en/taiwan-exports-nov26-mb-en/",
+    "https://sotkn.com/p/taiwan-korea-memory-top-import-source-november-2026",
+    "https://www.trendforce.com/news/2026/12/07/news-nvidia-probes-taiwan-shipments-ai-server-freeze-in-five-markets-foxconn-and-wistron-largely-shielded/",
+    "https://www.investing.com/economic-calendar/trade-balance-539"
+   ],
+   "reference_class": "Taiwan MOF first-print monthly trade surpluses, Jan-Nov 2026 (share >= US$16bn), cross-checked with month-after behaviour following record import spikes since 2016"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1286,
+   "seconds": 17.3,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 161264,
+    "cache_write": 6997,
+    "cache_write_1h": 6997,
+    "output": 2017,
+    "thinking": 244,
+    "web_search": 0,
+    "cost_usd_envelope": 0.128577,
+    "duration_api_ms": 250388,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.58,
+   "reasoning": "The November surplus was US$15.90bn, just under the threshold, after record imports of US$76.84bn. The surplus was at or above US$16bn in 7 of 11 months of 2026 (correcting my earlier count of 8). The import/export ratio was 0.829 in November against a 12-month mean of about 0.75; at US$90bn of exports, YES needs about 0.822 or lower. For YES: imports fell the next month after 11 of 13 record jumps above 8% since 2016, part of November's rise looks lumpy (Ireland, ICT products), and MOF export guidance has had its largest misses to the upside. For NO: December imports have averaged about the same as November's historically, with rises of 11-13% in 2019 and 2024; Korean shipments to Taiwan on Dec 1-20 held near November's pace; December has an extra working day; and US export controls have suspended some AI server shipments while components keep arriving. Central estimate: exports about 90.5, imports about 73.5, surplus about 17, SD about 5. No human market or consensus was found; the listed Polymarket US-Taiwan trade deal contract is unrelated. Trading Economics' model forecast is US$13bn.",
+   "sources": [
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/11511_%E4%B8%AD%E6%96%87%E6%96%B0%E8%81%9E%E7%A8%BF(%E4%B8%8A%E7%B6%B2).pdf",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/NET11511E.xlsx",
+    "https://www.mof.gov.tw/Eng/singlehtml/f48d641f159a4866b1d31c0916fbcc71?cntId=a7708930eed94c7780180bc7d1a7ad46",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11510/11510_%E4%B8%AD%E6%96%87%E6%96%B0%E8%81%9E%E7%A8%BF(%E4%B8%8A%E7%B6%B2).pdf",
+    "https://tradingeconomics.com/taiwan/balance-of-trade",
+    "https://www.investing.com/economic-calendar/trade-balance-539",
+    "https://www.vlsi.kr/en/korea-exports-december-1-20-2026-flash-en/",
+    "https://www.news33.net/news/articleView.html?idxno=120114",
+    "https://www.etoday.co.kr/news/view/2638235",
+    "https://udn.com/news/story/7238/9930807",
+    "https://www.nownews.com/news/6899515",
+    "https://www.taipeitimes.com/News/biz/archives/2026/12/10/2003869179",
+    "https://www.techtimes.com/articles/331805/20261130/taiwan-gdp-forecast-hits-1328-real-exports-grow-2396-goods-exports-jump-4667-dollars.htm",
+    "https://www.digitimes.com/news/a20261221PD218/revenue-taiwan-server-shipments-2026-asrock.html"
+   ],
+   "reference_class": "Taiwan monthly customs trade surplus in 2026 (share of months at or above US$16bn, 7 of 11), cross-checked with month-after-import-spike changes and December/November import ratios 2009-2025"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1349,
+   "seconds": 18.9,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 188509,
+    "cache_write": 6820,
+    "cache_write_1h": 6820,
+    "output": 2133,
+    "thinking": 371,
+    "web_search": 0,
+    "cost_usd_envelope": 0.13493,
+    "duration_api_ms": 247936,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.61,
+   "reasoning": "Base rate: 8 of the last 12 monthly surpluses (Dec 2025-Nov 2026) were at least US$16bn, and at ~US$90bn exports YES needs an import/export ratio of about 0.82 or lower, which held in 17 of the 20 months from Apr 2025.\nFor YES: after 13 record import months with >8% m/m growth since 2016, imports fell the next month in 11; Korean exports to Taiwan were flat between Nov 1-20 (~5.8bn) and Dec 1-20 (5.73bn), so that import channel is not accelerating.\nFor NO: the November import rise was broad across products and countries, and both exceptions to the reversal pattern came in 2026; MOF guides exports to 87.6-91.2bn, with its guide beaten in only 5 of 9 recent months; the DGBAS full-year forecast implies ~87.6bn; suspended AI server shipments to parts of Southeast Asia could hold back exports while parts keep arriving.\nCentral case (my judgment, not a fitted model): exports ~90bn, imports ~72.5-73bn, surplus ~17-17.5bn, SD ~5bn, so the threshold is just below the centre of a wide range.\nNo matching human market was found; the Polymarket US-Taiwan trade deal contract is unrelated. Trading Economics' model forecast of US$13bn is weak evidence for NO, and no December consensus was available.",
+   "sources": [
+    "https://www.mof.gov.tw/Eng/singlehtml/f48d641f159a4866b1d31c0916fbcc71?cntId=a7708930eed94c7780180bc7d1a7ad46",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/11511_%E4%B8%AD%E6%96%87%E6%96%B0%E8%81%9E%E7%A8%BF(%E4%B8%8A%E7%B6%B2).pdf",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11511/NET11511E.xlsx",
+    "https://service.mof.gov.tw/public/Data/statistic/trade/news/11510/NET11510E.xlsx",
+    "https://www.cna.com.tw/news/afe/202612090292.aspx",
+    "https://www.taipeitimes.com/News/biz/archives/2026/12/10/2003869179",
+    "https://www.vlsi.kr/en/korea-exports-december-1-20-2026-flash-en/",
+    "https://n.yam.com/Article/20261215938486",
+    "https://sotkn.com/p/taiwan-korea-memory-top-import-source-november-2026",
+    "https://tradingeconomics.com/taiwan/balance-of-trade"
+   ],
+   "reference_class": "Taiwan monthly trade balances in the 2025-26 AI export regime: share of the last 12 months with a surplus of at least US$16bn, cross-checked against the import/export ratio needed at guided exports"
+  }
+ ]
+}
