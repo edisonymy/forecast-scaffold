@@ -1,0 +1,430 @@
+{
+ "record_id": "2026-12-28-8b516e5d",
+ "question": "Wolves v Everton, FA Cup third round (8 January 2027): what will the result be at the end of 90 minutes?",
+ "question_id": 47592,
+ "url": "https://www.metaculus.com/questions/47347/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "multiple_choice",
+ "forecast_at": "2026-12-28T04:24:18+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_mc(shared_evidence, angles=P,P,P)",
+ "cost_usd": 3.2541,
+ "pools": {
+  "pooled_runs": {
+   "Wolverhampton Wanderers win in 90 minutes": 0.34500599070135335,
+   "Level after 90 minutes — tie goes to extra time": 0.27666147043016875,
+   "Everton win in 90 minutes": 0.37833253886847784
+  },
+  "phase1": {
+   "Wolverhampton Wanderers win in 90 minutes": 0.3416549621315104,
+   "Level after 90 minutes — tie goes to extra time": 0.2750169285619031,
+   "Everton win in 90 minutes": 0.38332810930658656
+  },
+  "spread_phase1": 0.01,
+  "phase2": {
+   "Wolverhampton Wanderers win in 90 minutes": 0.34500599070135335,
+   "Level after 90 minutes — tie goes to extra time": 0.27666147043016875,
+   "Everton win in 90 minutes": 0.37833253886847784
+  },
+  "spread_phase2": 0.005
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-28T04:24:18+00:00",
+  "values_sha256": "3f704a36ed3494302a0549a24adb8ef0a3234d01feb00cfc6fc0e626889b44ec",
+  "spot_scoring_time": "2026-12-28T07:12:25+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probabilities": {
+   "Wolverhampton Wanderers win in 90 minutes": 0.34500599070135335,
+   "Level after 90 minutes — tie goes to extra time": 0.27666147043016875,
+   "Everton win in 90 minutes": 0.37833253886847784
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0037,
+   "seconds": 136.0,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d; cd d; for s in 2425 2526 2324 2627; do curl -s -m 30 -o E0_$s.csv https://www.football-data.co.uk/mmz4281/$s/E0.csv; curl -s -m 30 -o E1_$s.csv https://www.football-data.co.uk/mmz4281/$s/E1.csv; done; ls -la; grep Everton E0_2627.csv | cut -d, -f2-8 ; head -1 E0_2627.csv | tr , '\\n' | grep -n B365; for t in api.elections.kalshi.com; do curl -s \"https://$t/trade-api/v2/events?series_ticker=KXFACUPGAME&status=open&limit=200\" | head -c 3000; done; curl -s \"https://gamma-api.polymarket.com/public-search?q=Wolverhampton%20Everton\" | head -c 1500; curl -s \"http://api.clubelo.com/2026-12-27\" | grep -E \"Everton|Wolves|Leeds|Fulham|Middlesb|Southampton|West Brom|Stoke\"",
+     "output": "total 8\ndrwxr-xr-x 2 runner runner 4096 Dec 28 04:22 .\ndrwx------ 8 runner runner 4096 Dec 28 04:22 ..\n-rw-r--r-- 1 runner runner    0 Dec 28 04:22 E0_2324.csv\n-rw-r--r-- 1 runner runner    0 Dec 28 04:22 E0_2425.csv\n-rw-r--r-- 1 runner runner    0 Dec 28 04:22 E0_2526.csv\n-rw-r--r-- 1 runner runner    0 Dec 28 04:22 E0_2627.csv\n-rw-r--r-- 1 runner runner    0 Dec 28 04:22 E1_2324.csv\n-rw-r--r-- 1 runner runner    0 Dec 28 04:22 E1_2425.csv\n-rw-r--r-- 1 runner runner    0 Dec 28 04:22 E1_2526.csv\n-rw-r--r-- 1 runner runner    0 Dec 28 04:22 E1_2627.csv\n{\"cursor\":\"\",\"events\":[],\"milestones\":[]}\n{\"events\":[{\"id\":\"48607\",\"ticker\":\"carabao-wol-eve-2025-09-23\",\"slug\":\"carabao-wol-eve-2025-09-23\",\"title\":\"Wolverhampton vs. Everton\",\"description\":\"This event is for the upcoming Carabao Cup g [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd d; (curl -s -m 25 \"https://gamma-api.polymarket.com/events?closed=false&limit=100&tag_slug=fa-cup\" | python3 -I -c \"\nimport json,sys\nfor e in json.load(sys.stdin): print('PM',e['title'],e.get('endDate'),e.get('volume'),[(m['question'],m.get('outcomePrices')) for m in e['markets'][:3]])\" 2>&1 | head -60) &\n(curl -s -m 25 \"https://api.elections.kalshi.com/trade-api/v2/series?category=Sports\" | python3 -I -c \"\nimport json,sys\nfor s in json.load(sys.stdin)['series']:\n  if 'FA Cup' in s['title'] or 'FACUP' in s['ticker']: print('K',s['ticker'],s['title'])\") &\nfor y in 2020 2021 2024 2025; do n=$((y+1)); n=${n:2}; (curl -s -m 25 -A \"research-client/1.0\" -G \"https://en.wikipedia.org/w/index.php\" --data-urlencode \"title=${y}–${n} FA Cup\" --data-urlencode \"action=raw\" -o fa_$y.txt) & done\n(curl -sL -m 25 -A \"Mozilla/5.0\" \"https://www.football-data.co.uk/mmz4281/2627/E0.csv\" -o E0b.csv; ls -la E0b.csv; head -c 300 E0b.csv) &\nwait; ls -la fa_*",
+     "output": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nTypeError: string indices must be integers, not 'str'\nK KXHKFACUPTOTAL Total\nK KXHKFACUPSPREAD Spread\nK KXHKFACUPGAME Hong Kong FA Cup Game\nK KXHKFACUPBTTS Both Teams to Score\nK KXHKFACUPADVANCE To Advance\nK KXFACUPTOTAL FA Cup Total\nK KXFACUPTEAMTOTAL Team Total\nK KXFACUPSPREAD FA Cup Game\nK KXFACUPSCORE Correct Score\nK KXFACUPMOV Method of Victory\nK KXFACUPMOF Method of Finish\nK KXFACUPGAME FA Cup Game\nK KXFACUPFTTS First Team to Score\nK KXFACUPBTTS BTTS\nK KXFACUPADVANCE FA Cup Advance\nK KXFACUP2HTOTAL 2nd Half Total\nK KXFACUP2HSPREAD 2nd Half Spread\nK KXFACUP2HBTTS 2nd Half BTTS\nK KXFACUP2H 2nd Half Winner\nK KXFACUP1HTOTAL 1st Half Total\nK KXFACUP1HSPREAD 1st Half Spread\nK KXFACUP1HSCORE 1st Half Correct Scor [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-e9mdqukq/d; (curl -sL -m 25 -A \"Mozilla/5.0\" \"https://www.football-data.co.uk/mmz4281/2627/E1.csv\" -o E1b.csv) & (curl -s -m 25 \"https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXFACUPADVANCE&limit=100\" | head -c 800; echo; curl -s -m 25 \"https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXFACUPGAME&status=open&limit=100\" | head -c 1500; echo) & (curl -s -m 25 \"https://gamma-api.polymarket.com/public-search?q=FA%20Cup%20Everton&events_status=active\" | head -c 700; echo) & wait\npython3 -I - <<'E'\nimport pandas as pd,re\nfor f,t in (('E0b.csv','Everton'),('E1b.csv','Wolves')):\n    d=pd.read_csv(f,encoding='utf-8-sig'); x=d[(d.HomeTeam==t)|(d.AwayTeam==t)].tail(24)\n    print(x[['Date','HomeTeam','AwayTeam','FTHG','FTAG','HxG','AxG','AvgH','AvgD','AvgA']].to_string())\ns=open('fa_2025.txt').read(); i=s.find('Third round proper'); \nfor m in list(re.finditer(r'==+[^=\\n]*[Tt]hird [Rr]ound[^=\\n]*==+',s)): print(m.group(),m.start())\nj=list(re.finditer(r'==+[^=\\n]*[Tt]hird [Rr]ound[^=\\n]*==+',s))[-1].start(); print(s[j:j+2500])\nE",
+     "output": "{\"cursor\":\"CgwI4tfI1AYQqOGuvgESIEtYRkFDVVBBRFZBTkNFLTI2U0VQMDVIWUVDQU0tQ0FN\",\"markets\":[{\"can_close_early\":true,\"close_time\":\"2026-12-07T21:30:04Z\",\"created_time\":\"2026-12-03T00:27:05.32556Z\",\"custom_strike\":{\"soccer_team\":\"ab4363f4-8fc4-4d4a-8240-d8d2657084bc\"},\"early_close_condition\":\"This market will close and expire after a winner is declared.\",\"event_ticker\":\"KXFACUPADVANCE-26DEC07GUINOC\",\"exchange_index\":0,\"expected_expiration_time\":\"2026-12-07T22:30:00Z\",\"expiration_value\":\"Notts\",\"last_price_dollars\":\"0.9900\",\"latest_expiration_time\":\"2026-12-09T19:30:00Z\",\"market_type\":\"binary\",\"no_ask_dollars\":\"1.0000\",\"no_bid_dollars\":\"0.0000\",\"no_sub_title\":\"Notts advances\",\"notional_value_dollars\":\"1.0000\",\"occurrence_datetime\":\"2026-12-07T22:30:00Z\",\"open_interest_fp\":\"4230.14\",\"open_tim [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-e9mdqukq/d; (curl -s -m 25 \"https://gamma-api.polymarket.com/events?slug=efa-wol-eve-2027-01-08\" -o pm.json) & (curl -s -m 25 \"https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/summary?event=401939110\" -o es.json) & \nfor y in 2018 2019 2022 2023; do n=$((y+1)); n=${n:2}; (curl -s -m 25 -A \"research-client/1.0\" -G \"https://en.wikipedia.org/w/index.php\" --data-urlencode \"title=${y}–${n} FA Cup\" --data-urlencode \"action=raw\" -o fa_$y.txt) & done; wait\npython3 -I - <<'E'\nimport json,re,glob\nfor e in json.load(open('pm.json')):\n  print(e['title'],e.get('volume'),e.get('liquidity'),e['description'][:800])\n  for m in e['markets']: print(m['question'],m.get('outcomePrices'),m.get('bestBid'),m.get('bestAsk'),m.get('volume'),m.get('liquidity'),m.get('updatedAt'),m['description'][:500])\ntry:\n  for p in json.load(open('es.json')).get('pickcenter',[]): print(p['provider']['name'],json.dumps(p.get('moneyline'))[:1500])\nexcept Exception as x: print(x)\ntot=[0,0,0]; alls=[0,0,0]\nfor y in (2018,2019,2020,2021,2022,2023,2024,2025):\n  s=open(f'fa_{y}.txt').read()\n  j=[m.start() for m in re.finditer(r'\\n==+[^=\\n]*Third round[^=\\n]*==+',s)]\n  k=[m.start() for m in re. [..]",
+     "output": "Wolverhampton Wanderers FC vs. Everton FC None 884.3502 In the upcoming FA Cup match between Wolverhampton Wanderers FC and Everton FC, originally scheduled for Friday, January 8, 2027 at 2:30 PM ET (as of creation of the first market related to the event):\nWill Wolverhampton Wanderers FC win on 2027-01-08? [\"0.33\", \"0.67\"] 0.31 0.35 None 273.4523 2026-12-28T04:10:13.994864Z In the upcoming FA Cup match between Wolverhampton Wanderers FC and Everton FC, originally scheduled for Friday, January 8, 2027 at 2:30 PM ET (as of creation of the first market related to the event):\nIf Wolverhampton Wanderers FC wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nThis market refers only to the outcome within 90 minutes plus stoppage time. Extra time and penalty [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 31,
+    "input": 18,
+    "cache_read": 363503,
+    "cache_write": 82690,
+    "cache_write_1h": 82690,
+    "output": 9320,
+    "thinking": 759,
+    "web_search": 7,
+    "cost_usd_envelope": 1.0036679,
+    "duration_api_ms": 114604,
+    "refused": 0,
+    "fetch_raw": 16,
+    "fetch_raw_failed": 2,
+    "fetch_raw_sharp_failed": 5,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_text": 13,
+    "fetch_raw_browser_failed": 1,
+    "fetch_raw_empty": 3,
+    "fetch_raw_render_requested": 1,
+    "fetch_raw_sharp": 1,
+    "bash": 4
+   },
+   "estimate": {
+    "Wolverhampton Wanderers win in 90 minutes": 0.345,
+    "Level after 90 minutes — tie goes to extra time": 0.275,
+    "Everton win in 90 minutes": 0.38
+   },
+   "reasoning": "Base rate: 25 Championship-home v Premier League-away third-round ties over seven parsed seasons went 4 home / 8 level / 13 away at 90 minutes, but Wolves are far stronger than the typical Championship host. 90-minute prices: DraftKings +185/+235/+135 (de-vigged about 32.6/27.8/39.6, having moved toward Wolves from +210 and Everton +120), European books about 2.89/3.35/2.35 (about 32/28/40), Polymarket 0.33/0.28/0.38 (same 90-minute terms, listed 26 Dec, thin liquidity about $880). No open Kalshi market found. Small shift to Wolves for schedule: Everton play on 1 Jan, 5 Jan, 8 Jan and a semi-final on 12 Jan, while Wolves have a full week's rest; Everton are winless in seven league games. Counterargument: Everton have the better squad and Wolves are winless in three with injuries.",
+   "sources": [
+    "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/summary?event=401939110",
+    "https://www.wincomparator.com/predictions/wolves-everton-8964289/",
+    "https://gamma-api.polymarket.com/events?slug=efa-wol-eve-2027-01-08",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXFACUPGAME&status=open&limit=100",
+    "https://www.bbc.com/sport/football/teams/everton/scores-fixtures/2027-01",
+    "https://www.bbc.com/sport/football/teams/wolverhampton-wanderers/scores-fixtures/2027-01",
+    "https://www.skysports.com/football/news/13626794/everton-0-2-sunderland-pressure-grows-on-david-moyes-as-toffees-continue-worrying-slide",
+    "https://www.sportsmole.co.uk/football/wolves/preview/watford-vs-wolves-prediction-team-news-lineups_611871.html",
+    "https://www.wolves.co.uk/news/mens-first-team/20261226-peixoto-i-felt-the-team-had-too-many-emotions/",
+    "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
+    "https://www.football-data.co.uk/mmz4281/2627/E1.csv",
+    "Wikipedia FA Cup season articles, 2018-19 to 2025-26 (raw wikitext)"
+   ],
+   "facts": "- Resolves on the score at 90 minutes plus stoppage time, Molineux, Fri 8 Jan 2027 19:30 GMT; annulled if not completed by 23:59 GMT 9 Jan. Match not yet played as of 28 Dec 2026 (BBC fixtures).\n- DraftKings via ESPN API, read 28 Dec: Wolves +185, draw +235, Everton +135; openers Wolves +210, Everton +120. Total 2.5 goals: over -120, under -115.\n- European books via Wincomparator, read 28 Dec: typical Wolves 2.89, draw 3.35, Everton 2.35.\n- Polymarket event efa-wol-eve-2027-01-08 (listed 26 Dec, 90-minute terms): Wolves 0.33 (bid 0.31/ask 0.35), draw 0.28 (0.26/0.30), Everton 0.38 (0.36/0.40); liquidity about $880, no volume shown. No open Kalshi market found.\n- Everton schedule (BBC): Man City home 29 Dec, Leeds away 1 Jan, Aston Villa home 5 Jan 19:30, Wolves away 8 Jan, Man City home in Carabao Cup semi-final 12 Jan.\n- Wolves schedule (BBC): Watford away 29 Dec, Millwall away 1 Jan, Everton home 8 Jan, Burnley home 16 Jan.\n- Everton lost 0-2 at home to Sunderland on 26 Dec; winless in seven league games, fans booed, pressure on Moyes (Sky Sports). They won 4-0 at Fleetwood in the Carabao Cup on 17 Dec (Wincomparator results list).\n- Wolves drew 2-2 at home to Swansea on 26 Dec, conceding in stoppage time; winless in three, one defeat in 14 league games, second and two points behind Middlesbrough (Sports Mole, 27 Dec).\n- Wolves absences for Watford on 29 Dec: Djiga, Jordan James, Jimenez; Krejci unlikely with a minor injury (Sports Mole, 27 Dec). Everton: Norgaard out.\n- Base rate, Championship home v Premier League away in round three, seven seasons 2018-19 to 2025-26 excluding 2022-23, parsed from Wikipedia: 4 home wins, 8 level, 13 away wins at 90 minutes (n=25).\n- All ties in four no-replay seasons: 29 of 128 level at 90 minutes (question background).\n- Recent meetings: Everton 1-0 Wolves (Carabao Cup, 16 Sep 2026), Everton 1-1 Wolves (7 Jan 2026), Wolves 2-0 Everton (Carabao Cup, 23 Sep 2025), Wolves 2-3 Everton (30 Aug 2025) (Wincomparator).\n- Searched for but not found: any statement from either manager on team selection for this tie.",
+   "reference_class": "FA Cup third-round ties with a Championship side at home to a Premier League side, 2018-19 to 2025-26 excluding 2022-23 (n=25), result at 90 minutes"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0827,
+   "seconds": 154.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8fj5ws7j; mkdir -p work; cd work\ncurl -s \"https://gamma-api.polymarket.com/events?slug=efa-wol-eve-2027-01-08\" > pm.json\npython3 -I - <<'E'\nimport json\nfor e in json.load(open('pm.json')):\n  for m in e['markets']: print(m['question'],m.get('outcomePrices'),m.get('bestBid'),m.get('bestAsk'),m.get('lastTradePrice'),m.get('volume'),m.get('liquidity'),m['description'][-600:])\nE\ncurl -s \"https://api.elections.kalshi.com/trade-api/v2/series?category=Sports\" | python3 -I -c \"\nimport json,sys\nfor s in json.load(sys.stdin)['series']:\n  if 'FACUP' in s['ticker'] or 'FA Cup' in s['title']: print(s['ticker'],s['title'])\"\nfor y in 1819 1920 2021 2122 2223 2324 2425 2526; do for d in E0 E1; do curl -sL -o $d$y.csv https://www.football-data.co.uk/mmz4281/$y/$d.csv; sleep 0.5; done; done\ncurl -sL -o E12627.csv https://www.football-data.co.uk/mmz4281/2627/E1.csv; cp ../.tmp/data-azavwj3y.csv E02627.csv\npython3 -I - <<'E'\nimport pandas as pd\nfor f,t in (('E02627.csv','Everton'),('E12627.csv','Wolves')):\n  d=pd.read_csv(f,encoding='latin1',on_bad_lines='skip')\n  x=d[(d.HomeTeam==t)|(d.AwayTeam==t)]\n  print(x[['Date','HomeTeam','AwayTeam','FTHG','FTAG','HS','AS','HST','AST',' [..]",
+     "output": "Will Wolverhampton Wanderers FC win on 2027-01-08? [\"0.33\", \"0.67\"] 0.31 0.35 None None 273.4523 /www.thefa.com/competitions/thefacup). If the governing body or event organizers have not published final statistics within two hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to official final scores or statistics made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to the last fair market price.\nWill Wolverhampton Wanderers FC vs. Everton FC end in a draw? [\"0.28\", \"0.72\"] 0.26 0.3 None None [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8fj5ws7j/work\nfor y in 2017–18 2018–19 2019–20 2020–21 2021–22 2022–23 2023–24 2024–25 2025–26; do echo \"$y\"; done | xargs -P 3 -I{} curl -s -m 25 -A \"Mozilla/5.0 research\" -G \"https://en.wikipedia.org/w/index.php\" --data-urlencode \"title={} FA Cup\" --data-urlencode \"action=raw\" -o \"fac_{}.txt\"\nls -la fac_*; grep -n -i \"third round\" fac_2024–25.txt | head; grep -n -A14 -i \"== *third round\" fac_2024–25.txt | head -60",
+     "output": "-rw-r--r-- 1 runner runner 112184 Dec 28 04:23 fac_2017–18.txt\n-rw-r--r-- 1 runner runner 104632 Dec 28 04:23 fac_2018–19.txt\n-rw-r--r-- 1 runner runner 115432 Dec 28 04:23 fac_2019–20.txt\n-rw-r--r-- 1 runner runner 115888 Dec 28 04:23 fac_2020–21.txt\n-rw-r--r-- 1 runner runner 110725 Dec 28 04:23 fac_2021–22.txt\n-rw-r--r-- 1 runner runner 116872 Dec 28 04:23 fac_2022–23.txt\n-rw-r--r-- 1 runner runner 123727 Dec 28 04:23 fac_2023–24.txt\n-rw-r--r-- 1 runner runner 103146 Dec 28 04:23 fac_2024–25.txt\n-rw-r--r-- 1 runner runner 102012 Dec 28 04:23 fac_2025–26.txt\n53:| Third round ||11 January 2025 || 32 || 64 → 32 || 44 || £115,000 || £25,000 || 20 [[Premier League]] teams <br> 24 [[EFL Championship]] teams\n84:! width=\"16.67%\" | Premier League{{efn|Premier League and Championship teams j [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8fj5ws7j/work\nfor s in KXFACUPGAME KXFACUPADVANCE; do curl -s -m 20 \"https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=$s&limit=200\" -o k_$s.json & done; wait\npython3 -I - <<'E'\nimport json\nfor s in ('KXFACUPGAME','KXFACUPADVANCE'):\n  try: ms=json.load(open(f'k_{s}.json')).get('markets',[])\n  except Exception as e: print(s,e); continue\n  print(s,len(ms))\n  for m in ms:\n    if 'WOL' in m['ticker'] or 'Everton' in m.get('title',''): print(m['ticker'],m['title'],m.get('yes_bid_dollars'),m.get('yes_ask_dollars'),m.get('volume_fp'),m['status'])\nE",
+     "output": "KXFACUPGAME 200\nKXFACUPADVANCE 200\nKXFACUPADVANCE-26SEP05ALVWOL-WOL Wolverhampton To Advance 0.0000 1.0000 0.00 closed\nKXFACUPADVANCE-26SEP05ALVWOL-ALV Alvechurch To Advance 0.0000 1.0000 0.00 closed"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8fj5ws7j/work\npython3 -I - <<'E'\nimport numpy as np\nfrom scipy.stats import poisson\nfrom scipy.optimize import minimize\nimport pandas as pd\n# devig\nfor o in [(2.89,3.35,2.35),(2.95,3.3,2.35),(2.75,3.5,2.10),(2.84,3.4,2.34)]:\n  p=1/np.array(o); print(o,p.sum().round(3),(p/p.sum()).round(3))\n# market implied supremacy per team from closing odds this season\ndef sup(h,d,a):\n  p=1/np.array([h,d,a]);p/=p.sum()\n  def f(x):\n    m=np.outer(poisson.pmf(range(11),np.exp(x[0])),poisson.pmf(range(11),np.exp(x[1])))\n    return (np.tril(m,-1).sum()-p[0])**2+(np.triu(m,1).sum()-p[2])**2\n  r=minimize(f,[.3,.1],method='Nelder-Mead'); return np.exp(r.x[0])-np.exp(r.x[1])\ndef rate(f):\n  d=pd.read_csv(f,encoding='latin1',on_bad_lines='skip').dropna(subset=['AvgCH'])\n  s=np.array([sup(*r) for r in d[['AvgCH','AvgCD','AvgCA']].values])\n  t=sorted(set(d.HomeTeam)|set(d.AwayTeam)); X=np.zeros((len(d)+1,len(t)+1))\n  for i,(h,a) in enumerate(zip(d.HomeTeam,d.AwayTeam)): X[i,t.index(h)]=1;X[i,t.index(a)]=-1;X[i,-1]=1\n  X[-1,:-1]=1\n  b=np.linalg.lstsq(X,np.append(s,0),rcond=None)[0]\n  return dict(zip(t,b[:-1].round(2))),b[-1]\nfor f in ('E02627.csv','E12627.csv'):\n  r,h=rate(f); print( [..]",
+     "output": "(2.89, 3.35, 2.35) 1.07 [0.323 0.279 0.398]\n(2.95, 3.3, 2.35) 1.068 [0.318 0.284 0.399]\n(2.75, 3.5, 2.1) 1.126 [0.323 0.254 0.423]\n(2.84, 3.4, 2.34) 1.074 [0.328 0.274 0.398]\nE02627.csv hfa 0.25 [('Arsenal', np.float64(1.03)), ('Man City', np.float64(0.93)), ('Liverpool', np.float64(0.64)), ('Chelsea', np.float64(0.32)), ('Brighton', np.float64(0.31)), ('Man United', np.float64(0.26)), ('Brentford', np.float64(0.17)), ('Tottenham', np.float64(0.11)), ('Bournemouth', np.float64(0.09)), ('Leeds', np.float64(0.05)), ('Aston Villa', np.float64(-0.03)), ('Newcastle', np.float64(-0.08)), (\"Nott'm Forest\", np.float64(-0.1)), ('Everton', np.float64(-0.2)), ('Fulham', np.float64(-0.26)), ('Sunderland', np.float64(-0.37)), ('Crystal Palace', np.float64(-0.45)), ('Coventry', np.float64(-0.72)),  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8fj5ws7j/work\npython3 -I - <<'E'\nimport re,glob\nfrom collections import Counter\nC=Counter();n=0;allc=Counter()\nfor f in sorted(glob.glob('fac_*.txt')):\n  t=open(f,encoding='utf8').read()\n  m=re.search(r'\\n==\\s*Third round[^\\n]*==\\n(.*?)(?=\\n==[^=])',t,re.S)\n  if not m: print(f,'no'); continue\n  s=m.group(1)\n  if '2024' in f: print(s[2500:4200])\n  bx=re.split(r'\\{\\{[Ff]ootball ?box',s)[1:]\n  print(f,len(bx))\n  for b in bx:\n    g=lambda k:(re.search(r'\\|\\s*'+k+r'\\s*=\\s*(.*)',b) or [0,''])[1]\n    a,h,sc=g('team2'),g('team1'),g('score')\n    ti=lambda x:(re.findall(r'\\((\\d)\\)',x) or ['?'])[0]\n    q=re.search(r'(\\d+)\\s*[–-]\\s*(\\d+)',sc)\n    if not q: continue\n    x,y=map(int,q.groups()); aet=bool(re.search(r'aet|a\\.e\\.t',b))\n    r='D' if (aet or x==y) else 'H' if x>y else 'A'\n    allc[r]+=1\n    if ti(h)=='2' and ti(a)=='1':\n      C[r]+=1; print('  ',re.sub(r'[\\[\\]]','',h)[:45],sc[:25],re.sub(r'[\\[\\]]','',a)[:45],r)\nprint(C,allc)\nE",
+     "output": "fac_2017–18.txt 40\n   '''Bolton Wanderers F.C.|Bolton Wanderers (2) 1–2 Huddersfield Town A.F.C.|Huddersfield Town (1 A\n   '''Wolverhampton Wanderers F.C.|Wolverhampton 0–0 '''Swansea City A.F.C.|Swansea City (1)'''  D\n   '''Fulham F.C.|Fulham (2)''' 0–1 Southampton F.C.|Southampton (1) A\n   '''Norwich City F.C.|Norwich City (2)''' 0–0 '''Chelsea F.C.|Chelsea (1)'''  D\n   Nottingham Forest F.C.|Nottingham Forest (2) 4–2 '''Arsenal F.C.|Arsenal (1)''' H\nfac_2018–19.txt 36\n   '''Derby County F.C.|Derby County (2)''' 2–2 '''Southampton F.C.|Southampton (1)''' D\n   '''Blackburn Rovers F.C.|Blackburn Rovers (2) 2–4  Newcastle United F.C.|Newcastle United (1) D\n   Bristol City F.C.|Bristol City (2) 1–0 '''Huddersfield Town A.F.C.|Huddersfield Town H\nfac_2019–20.txt 40\n   Fulham F.C.|Fulham  [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 28,
+    "input": 18,
+    "cache_read": 398344,
+    "cache_write": 92227,
+    "cache_write_1h": 92227,
+    "output": 8488,
+    "thinking": 592,
+    "web_search": 8,
+    "cost_usd_envelope": 1.0827008,
+    "duration_api_ms": 117443,
+    "refused": 0,
+    "fetch_raw": 12,
+    "fetch_raw_text": 9,
+    "fetch_raw_render_requested": 1,
+    "fetch_raw_browser": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_empty": 1,
+    "fetch_raw_no_match": 1,
+    "fetch_raw_download_requested": 1,
+    "fetch_raw_saved": 1,
+    "fetch_raw_failed": 1,
+    "bash": 5
+   },
+   "estimate": {
+    "Wolverhampton Wanderers win in 90 minutes": 0.335,
+    "Level after 90 minutes — tie goes to extra time": 0.275,
+    "Everton win in 90 minutes": 0.39
+   },
+   "reasoning": "Reference class: Championship hosts v Premier League visitors in FA Cup R3 since 2017-18 (n=34, my count from Wikipedia): host 18%, level 32%, visitor 50%. Wolves are far stronger than the typical host (third-best market-implied rating in the Championship) and Everton are a below-average, out-of-form PL side with a Carabao Cup semi-final four days later, so the host share rises a lot. Bookmaker 1X2 (typically 2.89/3.35/2.35) de-vigs to about 32/28/40. Polymarket has a matching market with mids 33/28/38, but only about $880 liquidity and no trades shown; no Kalshi market found for this tie. My rough cross-division rating comparison makes it nearly even, using an assumed (not measured) one-goal gap between divisions, so I shade slightly to Wolves. Counterpoints: Wolves have centre-back injuries, have won one of their last four, and may also rotate because promotion is the priority.",
+   "sources": [
+    "https://www.wincomparator.com/predictions/wolves-everton-8964289/",
+    "https://gamma-api.polymarket.com/events?slug=efa-wol-eve-2027-01-08",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXFACUPGAME",
+    "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
+    "https://www.football-data.co.uk/mmz4281/2627/E1.csv",
+    "https://britbrief.co.uk/sports/football/moyes-keeps-everton-backing-despite-seven-game-winless-run.html",
+    "https://hayters.com/peixoto-on-another-defensive-injury-blow-and-wolves-draw-with-swansea/",
+    "https://www.sportinglife.com/football/news/fa-cup-tips-outright-predictions-best-bets-and-preview-for-202627/236165",
+    "https://lastwordonsports.com/football/2026/12/26/wolves-vs-swansea-lineups/",
+    "Wikipedia FA Cup season pages 2017-18 to 2025-26 (raw wikitext)"
+   ],
+   "facts": "- Resolves on the 90-minute score at Molineux, Fri 8 Jan 2027, 19:30 GMT; annulled if not completed by 23:59 GMT 9 Jan. As of 28 Dec 2026 the match is 11 days away.\n- Base rate (own count from Wikipedia FA Cup season pages, 2017-18 to 2025-26): Championship host v Premier League visitor in R3, n=34: 6 host wins, 11 level at 90, 17 visitor wins. Replays not separated out by hand.\n- Bookmaker 1X2 (Wincomparator page, showing 26 Dec results, read 28 Dec): typical 2.89 Wolves / 3.35 draw / 2.35 Everton, de-vigged about 0.32/0.28/0.40; over/under 2.5 goals about 1.87 each.\n- Polymarket efa-wol-eve-2027-01-08 (created 26 Dec, read 28 Dec): bid/ask Wolves 0.31/0.35, draw 0.26/0.30, Everton 0.36/0.40; about $880 total liquidity, no trades shown.\n- Kalshi: FA Cup game and advance series checked (first 200 markets each), no market for this tie found.\n- Wolves drew 2-2 at home to Swansea on 26 Dec, conceding a stoppage-time equaliser (Hayters); last four: W 1-0 QPR, D 1-1 Millwall, L 1-3 Norwich, D 2-2 Swansea.\n- Wolves injuries (Hayters, Last Word on Sports, 26 Dec): Djiga out several weeks, Krejci minor quad injury with no return date, Jimenez out, Jordan James a doubt; Konan was listed as sidelined pre-match but named on the bench.\n- Everton lost 0-2 at home to Sunderland on 26 Dec, seven league games without a win; Moyes jeered but reported to retain the board's backing (Brit Brief, 27 Dec).\n- Everton won 4-0 at Fleetwood in the Carabao Cup on 17 Dec with seven full internationals starting (Sporting Life).\n- Schedule: Everton host Man City in the league on 29 Dec and in the Carabao Cup semi-final first leg on 12 Jan; Wolves go to Millwall on 1 Jan and host Burnley on 16 Jan.\n- Sporting Life's FA Cup preview says Wolves' priority is promotion and that both sides may rest players.\n- Football-data.co.uk 2026-27: Wolves led Norwich 31-7 on shots in a 1-3 defeat and Millwall 20-8 in a 1-1 draw. Ratings derived from closing odds put Wolves 3rd in the Championship and Everton about 0.2 goals below the Premier League average.\n- Searched for and not found: any statement from either manager on team selection for this tie; ClubElo ratings (request timed out).",
+   "reference_class": "FA Cup third-round ties 2017-18 to 2025-26 with a Championship host and a Premier League visitor (n=34 first matches, 90-minute result)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.8896,
+   "seconds": 109.1,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat > k.py <<'E'\nimport requests,json\nfor s in [\"KXFACUPGAME\",\"KXFACUP\"]:\n    try:\n        r=requests.get(\"https://api.elections.kalshi.com/trade-api/v2/markets\",params={\"series_ticker\":s,\"limit\":500,\"status\":\"open\"},timeout=20)\n        m=r.json().get(\"markets\",[]);print(s,r.status_code,len(m))\n        for x in m:\n            if any(t in json.dumps(x) for t in(\"Wolves\",\"Wolverhampton\")): print({k:x.get(k) for k in(\"ticker\",\"title\",\"yes_sub_title\",\"yes_bid_dollars\",\"yes_ask_dollars\",\"last_price_dollars\",\"volume_fp\",\"open_interest_fp\",\"rules_primary\")})\n    except Exception as e: print(s,e)\nfor q in [\"Wolverhampton Everton\",\"Wolves Everton FA Cup\"]:\n    try:\n        r=requests.get(\"https://gamma-api.polymarket.com/public-search\",params={\"q\":q,\"limit_per_type\":20},timeout=20).json()\n        for e in r.get(\"events\",[])or[]:\n            print(e.get(\"title\"),e.get(\"endDate\"),e.get(\"closed\"),e.get(\"volume\"),[(m.get(\"question\"),m.get(\"outcomePrices\"),m.get(\"volume\")) for m in e.get(\"markets\",[])][:4])\n    except Exception as e: print(q,e)\nE\npython3 k.py\nfor y in 2022-23 2023-24 2024-25 2025-26; do curl -s -m 30 -A \"Mozilla/5.0 research\" \"https://en.wikipedia.org/w/index.php?title=${y% [..]",
+     "output": "KXFACUPGAME 200 0\nKXFACUP 200 24\n{'ticker': 'KXFACUP-27-WOL', 'title': 'Will Wolverhampton win the 2026-27 FA Cup?', 'yes_sub_title': 'Wolverhampton', 'yes_bid_dollars': '0.0000', 'yes_ask_dollars': '0.0100', 'last_price_dollars': '0.0100', 'volume_fp': '1437.48', 'open_interest_fp': '1370.48', 'rules_primary': 'If Wolverhampton is the 2026-2027 FA Cup Winner, then the market resolves to Yes.'}\nWolverhampton vs. Everton 2025-09-25T03:59:59Z True 1166.196866 [('Will Wolverhampton win on 2025-09-23?', '[\"1\", \"0\"]', '405.665192'), ('Will Wolverhampton vs. Everton end in a draw?', '[\"0\", \"1\"]', '78.078158'), ('Will Everton win on 2025-09-23?', '[\"0\", \"1\"]', '682.453516')]\nEverton FC vs. Wolverhampton Wanderers FC 2026-09-16T18:45:00Z True 431766.4338140001 [('Will Everton FC win on 2026-0 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > b.py <<'E'\nimport re\ntot={'H':0,'D':0,'A':0}\nfor y in ['2022-23','2023-24','2024-25','2025-26']:\n    t=open(f'fa_{y}.txt').read()\n    i=re.search(r'==\\s*Third round( proper)?\\s*==',t); j=re.search(r'==\\s*Fourth round( proper)?\\s*==',t)\n    s=t[i.end():j.start()]\n    b=s.split('ootball box')[1:]\n    c={'H':0,'D':0,'A':0}\n    for x in b:\n        g=lambda k:(re.search(r'\\|\\s*'+k+r'\\s*=\\s*(.*)',x) or [None,''])[1]\n        a,h,sc=g('team1'),g('team2'),g('score')\n        if '(2)' in a and '(1)' in h and not 'eplay' in x[:50]:\n            m=re.search(r'(\\d+)\\s*[–-]\\s*(\\d+)',sc); aet=bool(re.search(r'aet\\s*=\\s*y',x) or 'a.e.t' in sc or 'aet' in sc)\n            r='D' if aet else ('H' if m[1]>m[2] else 'A' if m[1]<m[2] else 'D')\n            c[r]+=1;print(y,re.sub(r'[\\[\\]]','',a)[:40],sc[:30],re.sub(r'[\\[\\]]','',h)[:40],r)\n    print(y,len(b),c)\n    for k in c: tot[k]+=c[k]\nprint(tot)\nE\npython3 b.py; python3 - <<'E'\nimport requests\nr=requests.get(\"https://gamma-api.polymarket.com/public-search\",params={\"q\":\"Wolverhampton Everton\",\"limit_per_type\":20}).json()\nfor e in r[\"events\"]:\n    if \"2027-01-08\" in (e.get(\"endDate\")or\"\"):\n        d=requests.get(\"https://gamma-api.polymarket.com/ [..]",
+     "output": "2022-23 6 {'H': 0, 'D': 0, 'A': 0}\n2023-24 '''Sunderland A.F.C.|Sunderland (2)''' [[Tyne–Wear derby|0–3]] Newcastle United F.C.|Newcastle United ( A\n2023-24 '''Stoke City F.C.|Stoke City (2)''' 2–4 Brighton & Hove Albion F.C.|Brighton & H A\n2023-24 '''Queens Park Rangers F.C.|Queens Park  2–3 AFC Bournemouth|Bournemouth (1) A\n2023-24 '''Middlesbrough F.C.|Middlesbrough (2)' 0–1 Aston Villa F.C.|Aston Villa (1) A\n2023-24 Bristol City F.C.|Bristol City (2) 1–0 '''West Ham United F.C.|West Ham United  H\n2023-24 40 {'H': 1, 'D': 0, 'A': 4}\n2024-25 '''Bristol City F.C.|Bristol City (2)''' 1–2 Wolverhampton Wanderers F.C.|Wolverhampt A\n2024-25 '''Norwich City F.C.|Norwich City (2)''' 0–4 Brighton & Hove Albion F.C.|Brighton & H A\n2024-25 32 {'H': 0, 'D': 0, 'A': 2}\n2025-26 Wrexham A.F.C.|Wr [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 22,
+    "input": 14,
+    "cache_read": 232221,
+    "cache_write": 78552,
+    "cache_write_1h": 78552,
+    "output": 6585,
+    "thinking": 629,
+    "web_search": 7,
+    "cost_usd_envelope": 0.8895609,
+    "duration_api_ms": 93146,
+    "refused": 0,
+    "fetch_raw": 8,
+    "fetch_raw_failed": 3,
+    "fetch_raw_sharp_failed": 2,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_text": 7,
+    "fetch_raw_empty": 1,
+    "fetch_raw_render_requested": 1,
+    "fetch_raw_browser": 1,
+    "bash": 2
+   },
+   "estimate": {
+    "Wolverhampton Wanderers win in 90 minutes": 0.345,
+    "Level after 90 minutes — tie goes to extra time": 0.275,
+    "Everton win in 90 minutes": 0.38
+   },
+   "reasoning": "Prior: Premier League sides away to Championship clubs in the third round usually win (10 of 12 in 2023-24 to 2025-26, one of the 12 a replay), but most of those hosts were far weaker than a promotion-chasing, recently relegated Wolves. Wolves are strong at home (7W-4D-1L in the league) and have 7 days' rest. Everton are seven league games without a win, poor away, and play on 1 and 5 January before the Carabao Cup semi-final first leg on 12 January. Against that, Everton have the stronger squad, won 4-0 at Fleetwood in the last cup tie and beat Wolves 1-0 in September, and Wolves are winless in three with several defenders out. Human markets: bookmaker 1X2 of about 2.89/3.35/2.35 de-vigs to about 32/28/40. Polymarket (same 90-minute contract, no trades yet, under $1k liquidity) has mids of about 33/28/38. Kalshi has no match market. I shade slightly to Wolves for Everton's congestion and rotation incentive.",
+   "sources": [
+    "https://www.wincomparator.com/predictions/wolves-everton-8964289/",
+    "https://gamma-api.polymarket.com/events/slug/efa-wol-eve-2027-01-08",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXFACUP",
+    "https://www.fotmob.com/matches/wolverhampton-wanderers-vs-everton/2gso21",
+    "https://www.wolves.co.uk/news/mens-first-team/20261214-everton-cup-tie-information-confirmed/",
+    "https://en.wikipedia.org/wiki/2026–27_Wolverhampton_Wanderers_F.C._season",
+    "https://en.wikipedia.org/wiki/2025–26_FA_Cup",
+    "https://en.wikipedia.org/wiki/2024–25_FA_Cup",
+    "https://en.wikipedia.org/wiki/2023–24_FA_Cup"
+   ],
+   "facts": "- Resolves on the score at the end of 90 minutes plus stoppage time at Molineux, Fri 8 Jan 2027, 19:30 GMT; no replays; annulled if not completed by 23:59 GMT on 9 Jan. The match has not been played as of 28 Dec 2026.\n- Bookmaker 1X2 (Wincomparator, read 28 Dec): most books about 2.89 Wolves / 3.35 draw / 2.35 Everton, which de-vigs to about 32/28/40; best prices 2.95/3.50/2.35; over/under 2.5 goals about even.\n- Polymarket efa-wol-eve-2027-01-08 (28 Dec, 04:16 UTC): Wolves 0.31-0.35, draw 0.26-0.30, Everton 0.36-0.40; under $1k liquidity, no trades recorded; the contract is also 90 minutes plus stoppage time only.\n- Kalshi: only an outright FA Cup winner market found, no match market (28 Dec).\n- Wolves drew 2-2 at home with Swansea on 26 Dec, conceding in added time; 43 points from 23 games (12W-7D-4L, 40-26), two behind Middlesbrough. Previous results: 1-3 Norwich, 1-1 Millwall, 1-0 QPR, 4-1 Southampton (Wikipedia, Wincomparator).\n- Everton lost 0-2 at home to Sunderland on 26 Dec (18 shots, 2 on target), making seven league games without a win; lost 1-2 at Forest on 20 Dec, won 4-0 at Fleetwood in the Carabao Cup on 17 Dec, lost 1-2 at Brighton on 13 Dec.\n- Schedule: Wolves play Watford away 29 Dec and Millwall away 1 Jan, then have no game until the tie; their next league game is 16 Jan (Wikipedia). Everton play Leeds away about 1 Jan and Aston Villa at home 5 Jan, then the tie on 8 Jan and Man City in the Carabao Cup semi-final on 12 Jan.\n- Absences (FotMob, 28 Dec): Wolves - Krejci, Djiga, Jordan James, Jimenez, all listed as early January returns; Everton - Norgaard. Garner's one-match ban was served on 26 Dec.\n- Recent meetings: Everton 1-0 Wolves (Carabao Cup, Sep 2026), 1-1 (Jan 2026), Wolves 2-0 Everton (Carabao Cup, Sep 2025), Wolves 2-3 Everton (Aug 2025).\n- Base rate counted from Wikipedia: Premier League side away to a Championship side in the third round, 2023-24 to 2025-26: 10 away wins, 1 level after 90, 1 home win (that one a replay), n=12; most hosts were mid or lower-table.\n- Across all third-round ties in the four no-replay seasons, 29 of 128 (22.7%) were level after 90 minutes (question background).\n- Searched for but not found: statements from Moyes or Peixoto on selection for this tie; Club Elo ratings (site timed out).",
+   "reference_class": "FA Cup third-round ties with a Premier League side away to a Championship side, 2023-24 to 2025-26 (n=12, Wikipedia results), shrunk towards the 22.7% level-after-90 rate for all third-round ties and towards evenly matched home ties"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0985,
+   "seconds": 15.3,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 82690,
+    "cache_write": 5606,
+    "cache_write_1h": 5606,
+    "output": 1857,
+    "thinking": 137,
+    "web_search": 0,
+    "cost_usd_envelope": 0.098534,
+    "duration_api_ms": 128449,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Wolverhampton Wanderers win in 90 minutes": 0.345,
+    "Level after 90 minutes — tie goes to extra time": 0.275,
+    "Everton win in 90 minutes": 0.38
+   },
+   "reasoning": "Base rate: Championship hosts v Premier League visitors in round three went 4 home / 8 level / 13 away at 90 minutes in my 25-tie count, and a colleague's 34-tie count gave 6/11/17, but Wolves (second in the Championship) are far stronger than the typical host. 90-minute prices: DraftKings +185/+235/+135 (de-vigged about 32.6/27.8/39.6, having moved toward Wolves from +210 and Everton +120), European books about 32/28/40 de-vigged, Polymarket 0.33/0.28/0.38 on the same 90-minute terms but with only about $880 liquidity. No Kalshi market for the tie was found. I shift about 1.5 points from Everton to Wolves: Wolves have seven days' rest, while Everton play Aston Villa on 5 January and a Carabao Cup semi-final on 12 January, and are winless in seven league games. Wolves' recent results also understate their shot dominance. Counterarguments: Everton have the better squad and fielded a strong side at Fleetwood, Wolves prioritise promotion and may rotate too, and Wolves have several absences.",
+   "sources": [
+    "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/summary?event=401939110",
+    "https://www.wincomparator.com/predictions/wolves-everton-8964289/",
+    "https://gamma-api.polymarket.com/events?slug=efa-wol-eve-2027-01-08",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXFACUPGAME&status=open&limit=100",
+    "https://www.bbc.com/sport/football/teams/everton/scores-fixtures/2027-01",
+    "https://www.bbc.com/sport/football/teams/wolverhampton-wanderers/scores-fixtures/2027-01",
+    "https://www.skysports.com/football/news/13626794/everton-0-2-sunderland-pressure-grows-on-david-moyes-as-toffees-continue-worrying-slide",
+    "https://www.sportsmole.co.uk/football/wolves/preview/watford-vs-wolves-prediction-team-news-lineups_611871.html",
+    "https://www.wolves.co.uk/news/mens-first-team/20261226-peixoto-i-felt-the-team-had-too-many-emotions/",
+    "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
+    "https://www.football-data.co.uk/mmz4281/2627/E1.csv",
+    "Wikipedia FA Cup season articles, 2018-19 to 2025-26 (raw wikitext)"
+   ],
+   "reference_class": "FA Cup third-round ties with a Championship side at home to a Premier League side, 2018-19 to 2025-26 excluding 2022-23 (n=25), result at 90 minutes"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.092,
+   "seconds": 12.9,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 92227,
+    "cache_write": 5225,
+    "cache_write_1h": 5225,
+    "output": 1588,
+    "thinking": 172,
+    "web_search": 0,
+    "cost_usd_envelope": 0.092013,
+    "duration_api_ms": 129009,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Wolverhampton Wanderers win in 90 minutes": 0.345,
+    "Level after 90 minutes — tie goes to extra time": 0.275,
+    "Everton win in 90 minutes": 0.38
+   },
+   "reasoning": "Reference class: Championship hosts v Premier League visitors in FA Cup R3 since 2017-18 (n=34, my count from Wikipedia): host 18%, level 32%, visitor 50%. Wolves are far stronger than the typical host (second in the Championship, third-best market-implied rating) and Everton are a below-average PL side without a win in seven league games, so the host share rises a lot. Bookmakers (typically 2.89/3.35/2.35) de-vig to about 32/28/40; DraftKings at +185/+235/+135 gives about 33/28/40 after moving towards Wolves from +210 and +120 on Everton. Polymarket, on matching 90-minute terms, has mids 33/28/38 but under $1k liquidity; no Kalshi match market found. I shade slightly to Wolves because Everton play Aston Villa three days before and a Carabao Cup semi-final four days after, while Wolves have a clear week beforehand. Main counterpoints: this schedule is probably mostly priced in, Wolves have centre-back injuries and are winless in three, and they may also rotate with promotion the priority.",
+   "sources": [
+    "https://www.wincomparator.com/predictions/wolves-everton-8964289/",
+    "https://gamma-api.polymarket.com/events?slug=efa-wol-eve-2027-01-08",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXFACUPGAME",
+    "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
+    "https://www.football-data.co.uk/mmz4281/2627/E1.csv",
+    "https://britbrief.co.uk/sports/football/moyes-keeps-everton-backing-despite-seven-game-winless-run.html",
+    "https://hayters.com/peixoto-on-another-defensive-injury-blow-and-wolves-draw-with-swansea/",
+    "https://www.sportinglife.com/football/news/fa-cup-tips-outright-predictions-best-bets-and-preview-for-202627/236165",
+    "https://lastwordonsports.com/football/2026/12/26/wolves-vs-swansea-lineups/",
+    "Wikipedia FA Cup season pages 2017-18 to 2025-26 (raw wikitext)"
+   ],
+   "reference_class": "FA Cup third-round ties 2017-18 to 2025-26 with a Championship host and a Premier League visitor (n=34 first matches, 90-minute result)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0876,
+   "seconds": 13.0,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 78552,
+    "cache_write": 5110,
+    "cache_write_1h": 5110,
+    "output": 1551,
+    "thinking": 155,
+    "web_search": 0,
+    "cost_usd_envelope": 0.087618,
+    "duration_api_ms": 104743,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Wolverhampton Wanderers win in 90 minutes": 0.345,
+    "Level after 90 minutes — tie goes to extra time": 0.28,
+    "Everton win in 90 minutes": 0.375
+   },
+   "reasoning": "Prior: in third-round ties with a Championship host and a Premier League visitor, colleagues' counts give 6 host wins, 11 level and 17 visitor wins (n=34), and 4/8/13 in an overlapping n=25 sample. Visitors win about half and roughly a third are level, but Wolves are much stronger than the typical host: second in the Championship, one home league defeat, good underlying shot numbers. Everton are seven league games without a win, poor away, and play Man City, Leeds and Aston Villa from 29 December to 5 January, then the Carabao Cup semi-final on 12 January; Wolves have a week's rest. Against that, Everton have the stronger squad, started seven full internationals in the 4-0 win at Fleetwood and beat Wolves in September, while Wolves are winless in three, have defenders out and may also rotate with promotion the priority. Markets agree: European books and DraftKings de-vig to about 32-33/28/40, DraftKings has moved towards Wolves since opening, and a thin Polymarket book on the same 90-minute terms is about 33/28/38. I shade slightly to Wolves for Everton's congestion and rotation incentive.",
+   "sources": [
+    "https://www.wincomparator.com/predictions/wolves-everton-8964289/",
+    "https://gamma-api.polymarket.com/events/slug/efa-wol-eve-2027-01-08",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXFACUP",
+    "https://www.fotmob.com/matches/wolverhampton-wanderers-vs-everton/2gso21",
+    "https://www.wolves.co.uk/news/mens-first-team/20261214-everton-cup-tie-information-confirmed/",
+    "https://en.wikipedia.org/wiki/2026–27_Wolverhampton_Wanderers_F.C._season",
+    "https://en.wikipedia.org/wiki/2025–26_FA_Cup",
+    "https://en.wikipedia.org/wiki/2024–25_FA_Cup",
+    "https://en.wikipedia.org/wiki/2023–24_FA_Cup"
+   ],
+   "reference_class": "FA Cup third-round ties with a Championship side at home to a Premier League side, 2017-18 to 2025-26 (n=34, colleague's count from Wikipedia; replays not separated out)"
+  }
+ ]
+}
