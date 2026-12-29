@@ -1,0 +1,369 @@
+{
+ "record_id": "2026-12-29-bcdb0850",
+ "question": "Will the number of migrants prevented by French authorities exceed the number of migrants detected arriving by small boat in the week ending 3 January 2027?",
+ "question_id": 47625,
+ "url": "https://www.metaculus.com/questions/47380/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-29T00:43:53+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 2.5929,
+ "pools": {
+  "pooled_runs": 0.2662236423908196,
+  "phase1": 0.27572773378451937,
+  "spread_phase1": 0.07,
+  "phase2": 0.2662236423908196,
+  "spread_phase2": 0.04
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T00:43:53+00:00",
+  "values_sha256": "b33360f7aa26645bf831ac632a8c5be6b550b1ccdda915501b1a2a1f7ccf2520",
+  "spot_scoring_time": "2026-12-29T03:40:51+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.2662236423908196
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.8085,
+   "seconds": 103.2,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat skills/forecast/references/research.md | head -150; curl -sL https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats -A \"Mozilla/5.0\" | grep -oE 'https://assets[^\"]+' | sort -u",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p dl; curl -sL -o dl/ts.ods \"https://assets.publishing.service.gov.uk/media/6b252ba179d576f302ed2975/18_December_2026_Small_boats_-_time_series.ods\"; ls -la dl; pip install --target ./lib odfpy -q 2>&1 | tail -1; PYTHONPATH=lib python3 -c \"\nimport pandas as pd\nx=pd.read_excel('dl/ts.ods',sheet_name=None,engine='odf',header=None)\nfor k,v in x.items(): print(k,v.shape); print(v.head(8).to_string()); print(v.tail(4).to_string())\"",
+     "output": "total 88\ndrwxr-xr-x 2 runner runner  4096 Dec 29 00:42 .\ndrwx------ 8 runner runner  4096 Dec 29 00:42 ..\n-rw-r--r-- 1 runner runner 77851 Dec 29 00:42 ts.ods\n[notice] To update, run: pip install --upgrade pip\nCover_sheet (7, 1)\n                                                               0\n0                                                            NaN\n1                                                            NaN\n2  Migrants detected crossing the English Channel in small boats\n3                                    Frequency: published weekly\n4               Email: MigrationStatsEnquiries@homeoffice.gov.uk\n5                                 Press enquiries: 0300 123 3535\n6                                         Crown copyright © 2026\n                                               [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -s \"https://marine-api.open-meteo.com/v1/marine?latitude=51.0&longitude=1.6&hourly=wave_height,wind_wave_height,swell_wave_height&forecast_days=8&past_days=25&timezone=GMT\" > dl/m.json; curl -s \"https://api.open-meteo.com/v1/forecast?latitude=51.0&longitude=1.6&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m&forecast_days=8&past_days=25&wind_speed_unit=kn&timezone=GMT\" > dl/w.json\npython3 -I -c \"\nimport json,collections\nm=json.load(open('dl/m.json'));w=json.load(open('dl/w.json'))\nprint(str(m)[:200],str(w)[:200])\nmm=dict(zip(m['hourly']['time'],m['hourly']['wave_height']))\nh=w['hourly']\nfor t,s,g,d,T in zip(h['time'],h['wind_speed_10m'],h['wind_gusts_10m'],h['wind_direction_10m'],h['temperature_2m']):\n  if t[11:13] in('00','06','12','18'): print(t,s,g,d,T,mm.get(t))\"",
+     "output": "{'latitude': 51.0, 'longitude': 1.5833435, 'generationtime_ms': 0.2803802490234375, 'utc_offset_seconds': 0, 'timezone': 'GMT', 'timezone_abbreviation': 'GMT', 'elevation': 0.0, 'hourly_units': {'time {'latitude': 50.9941, 'longitude': 1.5865326, 'generationtime_ms': 2.547144889831543, 'utc_offset_seconds': 0, 'timezone': 'GMT', 'timezone_abbreviation': 'GMT', 'elevation': 0.0, 'hourly_units': {'ti\n2026-12-04T00:00 5.6 7.4 188 10.0 0.5\n2026-12-04T06:00 7.6 10.1 116 9.8 0.38\n2026-12-04T12:00 6.6 8.6 112 10.3 0.3\n2026-12-04T18:00 7.0 9.3 112 10.3 0.3\n2026-12-05T00:00 7.2 10.3 128 8.3 0.26\n2026-12-05T06:00 6.2 9.3 112 8.3 0.22\n2026-12-05T12:00 3.7 6.4 160 7.0 0.2\n2026-12-05T18:00 8.6 12.2 62 8.9 0.18\n2026-12-06T00:00 9.9 14.0 78 7.6 0.2\n2026-12-06T06:00 11.9 15.7 114 6.7 0.26\n2026-12-06T [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > a.py <<'E'\nimport sys; sys.path.insert(0,'lib')\nimport pandas as pd,json,urllib.request\nx=pd.read_excel('dl/ts.ods',sheet_name='SB_02',engine='odf')\nx.columns=['we','arr','boats','unc','prev','ev','n']\nx['we']=pd.to_datetime(x.we); x=x[x.we>='2024-04-29'].copy()\nfor c in('arr','prev','ev'): x[c]=pd.to_numeric(x[c],errors='coerce')\ndef get(u): return json.load(urllib.request.urlopen(u))\na=get(\"https://archive-api.open-meteo.com/v1/archive?latitude=51.0&longitude=1.6&start_date=2024-04-22&end_date=2026-12-27&hourly=wind_speed_10m&wind_speed_unit=kn&timezone=GMT\")['hourly']\nw=pd.Series(a['wind_speed_10m'],index=pd.to_datetime(a['time']))\nm=get(\"https://marine-api.open-meteo.com/v1/marine?latitude=51.0&longitude=1.6&start_date=2024-04-22&end_date=2026-12-27&hourly=wave_height&timezone=GMT\")['hourly']\nh=pd.Series(m['wave_height'],index=pd.to_datetime(m['time']),dtype=float)\ndef st(we):\n    s=we-pd.Timedelta(days=6); e=we+pd.Timedelta(hours=23)\n    ww=w[s:e]; hh=h[s:e]\n    r=hh.rolling(9).mean()\n    return pd.Series(dict(meanw=ww.mean(),min9w=ww.rolling(9).mean().min(),meanh=hh.mean(),min9h=r.min(),hrs_lt06=(hh<.6).sum(),hrs_lt1=(hh<1).sum()))\nx=pd.concat([x,x.we.apply(st)],ax [..]",
+     "output": "we            0\narr           0\nboats         0\nunc           0\nprev          0\nev            0\nn           124\nmeanw         0\nmin9w         0\nmeanh         0\nmin9h         0\nhrs_lt06      0\nhrs_lt1       0\nyes           0\ndtype: int64\nall 137 0.22627737226277372\n/tmp/forecast-run-j1lt91ae/a.py:23: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.\n  print(x[(x.we.dt.month.isin([10,11,12,1,2,3]))|(x.arr==0)].drop(columns=['n','unc']).round(2).to_string())\n            we   arr  boats  prev  ev  meanw  min9w  meanh  min9h  hrs_lt06  hrs_lt1    yes\n334 2024-06-02     0      0    50   1  13.55   5.83   1.31   0.46      20.0     35.0   True\n352 2024-10-06  1368     24   826  31  10.73   3.67   1.16   0.35      37.0     82.0  Fal [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > b.py <<'E'\nimport sys; sys.path.insert(0,'lib')\nimport pandas as pd,numpy as np,json,urllib.request\nimport statsmodels.api as sm\nx=pd.read_pickle('x.pkl')\nfor lo in(.55,.6,.65,.7,.75,.8):\n  s=x[x.min9h>=lo]; print('min9h>=',lo,len(s),'yes',s.yes.sum(),'arr0',(s.arr==0).sum(),'yes|arr0',s[s.arr==0].yes.sum())\ns=x[x.hrs_lt1<=45]; print(s[['we','arr','prev','ev','meanw','min9w','meanh','min9h','hrs_lt1','yes']].to_string())\nj=json.load(open('dl/m2.json'));d=pd.DataFrame(j['hourly']).set_index('time').astype(float)\nprint(d.rolling(9).mean().min(),(d<1).sum(),d.mean())\nfor m in('ecmwf_wam025_ensemble','ecmwf_wam025','ncep_gefswave025','gfs_wave025','gwam'):\n  try:\n    k=json.load(urllib.request.urlopen(f\"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=51.0&longitude=1.6&hourly=wave_height&start_date=2026-12-28&end_date=2027-01-03&models={m}\"))\n    e=pd.DataFrame(k['hourly']).set_index('time').astype(float); r=e.rolling(9).mean().min(); print(m,e.shape,r.describe(),(r<.6).mean())\n  except Exception as ex: print(m,ex)\nE\npython3 b.py\ncurl -s \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=51.0&longitude=1.6&hourly=wind_speed_10m&start_date=2026-12-28&end_date= [..]",
+     "output": "min9h>= 0.55 20 yes 7 arr0 13 yes|arr0 4\nmin9h>= 0.6 15 yes 6 arr0 10 yes|arr0 4\nmin9h>= 0.65 9 yes 4 arr0 8 yes|arr0 3\nmin9h>= 0.7 6 yes 2 arr0 5 yes|arr0 1\nmin9h>= 0.75 6 yes 2 arr0 5 yes|arr0 1\nmin9h>= 0.8 3 yes 0 arr0 3 yes|arr0 0\n            we  arr  prev  ev      meanw     min9w     meanh     min9h  hrs_lt1    yes\n334 2024-06-02    0    50   1  13.554762  5.833333  1.310595  0.455556     35.0   True\n361 2024-12-08  289   291  16  15.714881  2.155556  1.815952  0.635556     31.0   True\n363 2024-12-22    0     1   3  16.377381  7.911111  1.641429  0.764444     24.0   True\n407 2025-10-26  220   124   4  15.251190  5.111111  1.597143  0.471111     20.0  False\n408 2025-11-02    0     0   3  14.455357  8.844444  1.531310  0.935556      8.0  False\n411 2025-11-23    0     0   0  12.7642 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 16,
+    "input": 12,
+    "cache_read": 171621,
+    "cache_write": 70294,
+    "cache_write_1h": 70294,
+    "output": 8218,
+    "thinking": 1113,
+    "web_search": 4,
+    "cost_usd_envelope": 0.8085060000000001,
+    "duration_api_ms": 88168,
+    "refused": 0,
+    "fetch_raw": 5,
+    "fetch_raw_text": 5,
+    "bash": 5
+   },
+   "estimate": 0.24,
+   "reasoning": "Arrivals were zero every day 9-27 Dec, and forecasts for 28 Dec-3 Jan show persistent 15-25 kn W/NW winds and 1-2.5 m waves, with only a possible lull late Sat/Sun. Zero arrivals is therefore the modal outcome (~85%), and the question becomes whether France reports a non-zero prevention figure; 0-0 resolves NO.\nIn the Home Office series, prevented exceeded arrived in 7 of 20 zero-arrival weeks since late April 2024, but only 1 of 5 since Oct 2026 and 1 of 5 when the calmest 9h wave window was >=0.7 m. The same week last year was 0 vs 0.\nIf a weekend lull produces a few arrivals, low-arrival winter weeks have often had prevented > arrived (61v140, 67v276, 32v92, but 17v0). Main counterargument: pent-up demand, extra French enforcement, and a single small beach interception is enough for YES (e.g. 0v50, 0v83, 0v438).\nNo matching human market found (only an unrelated, illiquid Manifold contract on returns policy before 2030).",
+   "sources": [
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/weekly-summary-of-small-boat-arrivals-and-preventions",
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/migrants-detected-crossing-the-english-channel-in-small-boats-last-7-days",
+    "https://assets.publishing.service.gov.uk/media/6b252ba179d576f302ed2975/18_December_2026_Small_boats_-_time_series.ods",
+    "https://boatwatch.uk/weekly",
+    "https://api.open-meteo.com/v1/forecast",
+    "https://marine-api.open-meteo.com/v1/marine",
+    "https://ensemble-api.open-meteo.com/v1/ensemble",
+    "https://archive-api.open-meteo.com/v1/archive",
+    "https://www.thenationalnews.com/news/europe/2026/12/08/france-calls-in-the-army-to-help-stop-small-boats-crisis/",
+    "https://manifold.markets/LukeShadwell/will-migrant-boats-from-france-to-t"
+   ],
+   "facts": "- Resolves off the Home Office weekly summary row for w/e 3 Jan 2027, due 8 Jan 2027; a 0-0 tie resolves NO; a placeholder 0 later replaced by a non-zero figure uses the later figure (question text).\n- Event window is Mon 28 Dec - Sun 3 Jan; about 1 of 7 days elapsed at 00:42 UTC 29 Dec.\n- gov.uk last-7-days page (updated 28 Dec 2026): 0 arrivals on each day 21-27 Dec; the question text gives 0 for every day 9-25 Dec.\n- Latest weekly row as of 28 Dec is w/e 13 Dec: 405 arrived, 463 prevented, 19 events. The w/e 20 Dec row is due in the 29 Dec release (gov.uk).\n- Home Office time series (18 Dec 2026 ODS, SB_02), all 137 weeks since w/e 5 May 2024: prevented > arrived in 31 (23%).\n- Same series, zero-arrival weeks: prevented > 0 in 7 of 20 (values 50, 1, 80, 438, 83, 46, 50); the other 13 were 0-0.\n- Zero-arrival weeks since Oct 2026: 1 of 5 had prevented > 0 (w/e 29 Nov, 50). Several 0-prevented weeks still logged 1-3 prevention events.\n- Low non-zero arrival weeks: 61v140 (w/e 5 Jan 2025), 67v276 (12 Jan 2025), 17v0 (28 Dec 2025), 32v92 (11 Jan 2026). W/e 4 Jan 2026 was 0v0.\n- Open-Meteo reanalysis joined to the series: zero-arrival weeks whose calmest 9h mean wave height off Calais was >=0.7 m had prevented > 0 in 1 of 5; with >=0.6 m, 4 of 10.\n- Open-Meteo forecast pulled 29 Dec for 51.0N 1.6E: winds about 15-25 kn W/SW through 1 Jan, NW at the weekend; waves about 1-2.5 m; calmest 9h window 0.80-0.99 m across ECMWF, GFS, MeteoFrance and EWAM (EWAM only runs to 31 Dec); the coarse GWAM model gives 0.50 m.\n- Ensemble share with a 9h spell of mean wind <10 kn: ECMWF 0% 28-31 Dec, 8% 1 Jan, 14% 2 Jan, 35% 3 Jan; GFS 0%, 0%, 3%, 13%.\n- French Sentinelle soldiers were deployed near Loon-Plage in early Dec 2026, joining 1,100 police and gendarmes (The National, 8 Dec 2026).\n- Searched for French or UK reports of interceptions or rescues in late Dec 2026: none found.\n- Searched for Polymarket, Kalshi and Manifold markets on this event: none found.",
+   "reference_class": "Weeks with zero detected small-boat arrivals since prevention data began (w/e 5 May 2024 to 13 Dec 2026), share with Migrants prevented > 0"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.8078,
+   "seconds": 96.8,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-wef14ii_; curl -s \"https://www.gov.uk/api/content/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats\" | python3 -c \"\nimport json,sys\nd=json.load(sys.stdin);print(d['public_updated_at'],d['updated_at'])\nfor a in d['details'].get('attachments',[]):print(a.get('title'),a.get('url'))\"\ncurl -s \"https://api.open-meteo.com/v1/forecast?latitude=50.95&longitude=1.6&daily=wind_speed_10m_max,wind_gusts_10m_max,wind_speed_10m_min,wind_direction_10m_dominant&hourly=wind_speed_10m&forecast_days=8&past_days=5&timezone=UTC\" | head -c 6000\necho; curl -s \"https://marine-api.open-meteo.com/v1/marine?latitude=51.0&longitude=1.5&daily=wave_height_max&hourly=wave_height&forecast_days=8&past_days=20&timezone=UTC\" | head -c 9000",
+     "output": "2026-12-28T09:42:44+00:00 2026-12-28T09:42:46+00:00\nSmall boat arrivals: last 7 days /government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/migrants-detected-crossing-the-english-channel-in-small-boats-last-7-days\nWeekly summary of small boat arrivals and preventions /government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/weekly-summary-of-small-boat-arrivals-and-preventions\nMigrants detected crossing the English Channel in small boats – time series https://assets.publishing.service.gov.uk/media/6b252ba179d576f302ed2975/18_December_2026_Small_boats_-_time_series.ods\n{\"latitude\":50.958233,\"longitude\":1.6077474,\"generationtime_ms\":2.0329952239990234,\"utc_offset_seconds\":0,\"timezone\":\"GMT\",\"timezone_abbreviation\":\"GMT\",\"eleva [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-wef14ii_; mkdir -p dl work; curl -s -o dl/ts.ods \"https://assets.publishing.service.gov.uk/media/6b252ba179d576f302ed2975/18_December_2026_Small_boats_-_time_series.ods\"; pip list 2>/dev/null | grep -i odf || pip install -q --target ./lib odfpy\ncat > work/wx.py <<'E'\nimport json,urllib.request\ndef g(u): return json.load(urllib.request.urlopen(u))\nfor model in [\"best_match\",\"ecmwf_ifs025\",\"gfs_seamless\",\"icon_seamless\",\"ukmo_seamless\",\"meteofrance_seamless\"]:\n    try:\n        d=g(f\"https://api.open-meteo.com/v1/forecast?latitude=51.0&longitude=1.55&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_days=8&past_days=22&timezone=UTC&wind_speed_unit=kn&models={model}\")['hourly']\n        print(model)\n        for i in range(0,len(d['time']),6):\n            if d['time'][i]>='2026-12-27' or (model=='best_match'):\n                w=[x for x in d['wind_speed_10m'][i:i+6] if x is not None]; q=[x for x in d['wind_gusts_10m'][i:i+6] if x is not None]\n                if w: print(d['time'][i],round(sum(w)/len(w)),d['wind_direction_10m'][i], 'g',max(q) if q else None, end=' | ')\n                if i%24==18: print()\n    except Exception as e: print(model,e)\nd [..]",
+     "output": "[notice] A new release of pip is available: 25.0.1 -> 26.3.1\n[notice] To update, run: pip install --upgrade pip\nbest_match\n2026-12-07T00:00 9 108 g 14.4 | 2026-12-07T06:00 9 112 g 14.4 | 2026-12-07T12:00 6 130 g 11.3 | 2026-12-07T18:00 6 144 g 11.3 | \n2026-12-08T00:00 9 212 g 15.9 | 2026-12-08T06:00 11 298 g 17.3 | 2026-12-08T12:00 9 286 g 15.7 | 2026-12-08T18:00 15 254 g 23.1 | \n2026-12-09T00:00 19 258 g 27.2 | 2026-12-09T06:00 17 272 g 25.5 | 2026-12-09T12:00 14 274 g 20.0 | 2026-12-09T18:00 13 278 g 19.6 | \n2026-12-10T00:00 18 262 g 31.1 | 2026-12-10T06:00 23 252 g 38.3 | 2026-12-10T12:00 20 268 g 29.7 | 2026-12-10T18:00 19 288 g 28.8 | \n2026-12-11T00:00 18 324 g 25.1 | 2026-12-11T06:00 16 336 g 22.2 | 2026-12-11T12:00 14 332 g 20.2 | 2026-12-11T18:00 10 328 g 17.1 | \n2026-12-12T00 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-wef14ii_; cat > work/a.py <<'E'\nimport sys; sys.path.insert(0,'/tmp/forecast-run-wef14ii_/lib')\nimport pandas as pd\nx=pd.read_excel('/tmp/forecast-run-wef14ii_/dl/ts.ods',engine='odf',sheet_name=None,header=None)\nfor k,v in x.items(): print(k,v.shape); print(v.head(8).to_string()[:1500]); print(v.tail(3).to_string()[:800])\nE\nsleep 5; python3 work/a.py",
+     "output": "Cover_sheet (7, 1)\n                                                               0\n0                                                            NaN\n1                                                            NaN\n2  Migrants detected crossing the English Channel in small boats\n3                                    Frequency: published weekly\n4               Email: MigrationStatsEnquiries@homeoffice.gov.uk\n5                                 Press enquiries: 0300 123 3535\n6                                         Crown copyright © 2026\n                                                  0\n4  Email: MigrationStatsEnquiries@homeoffice.gov.uk\n5                    Press enquiries: 0300 123 3535\n6                            Crown copyright © 2026\nNotes (14, 1)\n                                   [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-wef14ii_; cat > work/b.py <<'E'\nimport sys; sys.path.insert(0,'/tmp/forecast-run-wef14ii_/lib')\nimport pandas as pd,json,urllib.request\nw=pd.read_excel('dl/ts.ods',engine='odf',sheet_name='SB_02')\nw.columns=['we','arr','boats','unc','prev','ev','notes']\nw['we']=pd.to_datetime(w.we); \nfor c in ['arr','boats','prev','ev']: w[c]=pd.to_numeric(w[c],errors='coerce')\nw=w.dropna(subset=['prev']).reset_index(drop=True)\ndef g(u): return json.load(urllib.request.urlopen(u))\nd=g(\"https://archive-api.open-meteo.com/v1/archive?latitude=51.0&longitude=1.55&hourly=wind_speed_10m&start_date=2024-04-22&end_date=2026-12-27&wind_speed_unit=kn\")['hourly']\ns=pd.Series(d['wind_speed_10m'],index=pd.to_datetime(d['time']))\nm=g(\"https://marine-api.open-meteo.com/v1/marine?latitude=51.0&longitude=1.5&hourly=wave_height&start_date=2024-04-22&end_date=2027-01-03\")['hourly']\nh=pd.Series(m['wave_height'],index=pd.to_datetime(m['time']))\nsr=s.rolling(6).mean(); hr=h.rolling(6).mean()\ndef f(e):\n    a,b=e-pd.Timedelta(days=6),e+pd.Timedelta(hours=23)\n    return pd.Series(dict(minw=sr[a:b].min(),minh=hr[a:b].min(),h06=(h[a:b]<.6).sum(),h08=(h[a:b]<.8).sum(),meanh=h[a:b].mean()))\nw=pd.conca [..]",
+     "output": "/tmp/forecast-run-wef14ii_/work/b.py:17: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.\n  w=pd.concat([w,w.we.apply(f)],axis=1).round(2)\n            we   arr  boats    prev    ev    notes  minw  minh    h06    h08  meanh\n0   2024-05-05  1409     28   849.0  30.0      NaN  1.95  0.20  111.0  127.0   0.69\n1   2024-05-12   879     17   484.0  19.0      NaN  1.57  0.14  143.0  161.0   0.43\n2   2024-05-19   419     10   514.0  18.0      NaN  1.33  0.33  154.0  165.0   0.46\n3   2024-05-26   574     11   214.0   7.0      NaN  2.82  0.21   68.0   97.0   0.73\n4   2024-06-02     0      0    50.0   1.0      NaN  4.47  0.42   21.0   27.0   1.26\n5   2024-06-09   799     15   765.0  18.0      NaN  3.45  0.36   86.0  137.0   0.63\n6   2 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-wef14ii_; python3 - <<'E'\nimport json,urllib.request,collections\nfor m in [\"ecmwf_ifs025\",\"gfs_seamless\",\"icon_seamless\"]:\n    try:\n        d=json.load(urllib.request.urlopen(f\"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=51.0&longitude=1.55&hourly=wind_speed_10m&forecast_days=7&timezone=UTC&wind_speed_unit=kn&models={m}\"))['hourly']\n        t=d['time']; ks=[k for k in d if k!='time']\n        out=[]\n        for day in ['2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03']:\n            n8=n10=0\n            for k in ks:\n                v=[x for x,y in zip(d[k],t) if y[:10]==day and x is not None]\n                r=[sum(v[i:i+9])/9 for i in range(len(v)-8)]\n                if r: n8+=min(r)<8; n10+=min(r)<11\n            out.append((day,n8,n10))\n        print(m,len(ks),out)\n    except Exception as e: print(m,e)\nE\ncurl -s -m 20 https://www.premar-manche.gouv.fr/communiques-presse | sed 's/<[^>]*>/ /g' | tr -s ' \\n' | grep -iE \"2026|migr|sauvet|bilan\" | head -30\ncurl -s \"https://www.gov.uk/api/content/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/migrants-detected-crossing-the-english-channel-in-smal [..]",
+     "output": "ecmwf_ifs025 51 [('2026-12-30', 0, 0), ('2026-12-31', 0, 0), ('2027-01-01', 1, 8), ('2027-01-02', 0, 9), ('2027-01-03', 8, 22)]\ngfs_seamless 31 [('2026-12-30', 0, 1), ('2026-12-31', 0, 0), ('2027-01-01', 0, 0), ('2027-01-02', 0, 0), ('2027-01-03', 1, 3)]\nicon_seamless 40 [('2026-12-30', 0, 0), ('2026-12-31', 0, 0), ('2027-01-01', 1, 4), ('2027-01-02', 7, 15), ('2027-01-03', 15, 27)]\n BILANS \n 2026 \n 25 déc. 2026 \n CP N°212/2026\n 23 déc. 2026 \n CP N°211/2026\n 22 déc. 2026 \n CP N°210/2026\n 18 déc. 2026 \n CP N°209/2026\n 18 déc. 2026 \n CP N°208/2026\n 16 déc. 2026 \n CP N°207/2026\n 15 déc. 2026 \n CP N°206/2026\n 10 déc. 2026 \n CP N°205/2026\n Bilan des opérations maritimes dans la Manche du 04 au 07 décembre 2026 : trois personnes décédées en Search and Rescue Region (SRR) britannique et 84 p [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 12,
+    "input": 12,
+    "cache_read": 196234,
+    "cache_write": 72752,
+    "cache_write_1h": 72752,
+    "output": 6935,
+    "thinking": 569,
+    "web_search": 4,
+    "cost_usd_envelope": 0.8077981999999999,
+    "duration_api_ms": 78158,
+    "refused": 0,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1,
+    "bash": 5
+   },
+   "estimate": 0.28,
+   "reasoning": "Status quo is zero arrivals (none 9-27 Dec), so the question mostly turns on whether French preventions are non-zero in a stormy week. Home Office series: prevented > arrived in 31/137 weeks (23%), 7/20 zero-arrival weeks (35%), 4/11 weeks with comparably rough seas (36%), 2/8 of the roughest zero-arrival weeks. The forecast for 29 Dec-3 Jan is persistent W/NW 15-28 kn and 1-2 m waves, with only a marginal lull on 2-3 Jan. P(arrivals=0) ~0.8 with P(prevented>0) ~0.27, plus ~0.2 x ~0.37 if some boats cross, gives ~0.28. Main counterargument: 3+ weeks of pent-up demand and land-side finds can yield non-zero preventions with no crossings (438 in w/e 7 Dec 2025, 50 in w/e 29 Nov 2026). No human market found.",
+   "sources": [
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/weekly-summary-of-small-boat-arrivals-and-preventions",
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/migrants-detected-crossing-the-english-channel-in-small-boats-last-7-days",
+    "https://assets.publishing.service.gov.uk/media/6b252ba179d576f302ed2975/18_December_2026_Small_boats_-_time_series.ods",
+    "https://boatwatch.uk/weekly",
+    "https://api.open-meteo.com/v1/forecast",
+    "https://marine-api.open-meteo.com/v1/marine",
+    "https://ensemble-api.open-meteo.com/v1/ensemble",
+    "https://www.premar-manche.gouv.fr/communiques-presse"
+   ],
+   "facts": "- Resolves off the Home Office weekly summary row for w/e 3 Jan 2027 (Mon 28 Dec-Sun 3 Jan), due 8 Jan; ties including 0-0 resolve NO. As of 29 Dec 00:42 UTC, one of the seven days has passed.\n- Home Office last-7-days page (updated 28 Dec 2026): 0 arrivals every day 21-27 Dec; the daily series shows none since 8 Dec. The 28 Dec figure was not yet published.\n- Home Office time series (18 Dec 2026 file), 137 weeks from w/e 5 May 2024 to 13 Dec 2026: prevented > arrived in 31 (23%).\n- Same file, zero-arrival weeks: 20, of which 7 had prevented > 0 (50, 1, 80, 438, 83, 46, 50) and 13 were 0-0.\n- Several 0-0 weeks still recorded 1-3 prevention events, e.g. w/e 18 Oct 2026 (3 events) and 22 Nov 2026 (2 events).\n- Weeks where the lowest 6-hour mean wave height was >=0.6 m (Open-Meteo marine, 51.0N 1.5E): 11, of which 4 had prevented > arrived. The w/e 3 Jan 2027 forecast minimum is about 0.71 m.\n- Zero-arrival weeks with mean wave height above 1.3 m: 8, of which 2 had prevented > 0 (1 and 438). The w/e 3 Jan 2027 forecast mean is about 1.31 m.\n- Same-season weeks, arrived vs prevented: w/e 29 Dec 2024 1,776 vs 1,134; 5 Jan 2025 61 vs 140; 28 Dec 2025 17 vs 0; 4 Jan 2026 0 vs 0; 11 Jan 2026 32 vs 92.\n- Open-Meteo multi-model forecast (29 Dec): W/NW winds mostly 15-28 kn from 29 Dec to 3 Jan, gusts 25-50 kn; waves 1-2.3 m, dipping to 0.7-0.8 m around midday 2 Jan.\n- Ensemble members with a 9-hour mean wind below 8 kn: 2 Jan ECMWF 0/51, GFS 0/31, ICON 7/40; 3 Jan ECMWF 8/51, GFS 1/31, ICON 15/40.\n- Weeks ending 20 and 27 Dec 2026 are due for release on 29 Dec and 4 Jan; their prevention figures were not available when checked.\n- Prefecture maritime press list: latest Channel operations summary found covers 4-7 Dec 2026. No reports found of attempts or beach interventions around 27-28 Dec.\n- No Polymarket, Kalshi or Manifold market found by web search (29 Dec 2026).",
+   "reference_class": "Weeks since April 2024 with zero detected arrivals or comparably rough Channel conditions, share with migrants prevented > migrants arrived"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.7257,
+   "seconds": 90.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-vdjofans; mkdir -p dl; curl -sL -A \"Mozilla/5.0\" https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/weekly-summary-of-small-boat-arrivals-and-preventions | python3 -I -c \"\nimport sys,bs4;print(bs4.BeautifulSoup(sys.stdin.read(),'lxml').get_text('|',strip=True)[:6000])\"\necho; curl -sL https://www.gov.uk/api/content/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats | grep -oE 'https://assets[^\"\\\\]*' | sort -u\ncurl -sL -A \"Mozilla/5.0\" https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/migrants-detected-crossing-the-english-channel-in-small-boats-last-7-days | python3 -I -c \"\nimport sys,bs4;print(bs4.BeautifulSoup(sys.stdin.read(),'lxml').get_text('|',strip=True)[:4000])\"\necho ==WX\ncurl -s \"https://marine-api.open-meteo.com/v1/marine?latitude=50.95&longitude=1.6&daily=wave_height_max,wind_wave_height_max&hourly=wave_height&past_days=7&forecast_days=8&timezone=UTC\"\necho\ncurl -s \"https://api.open-meteo.com/v1/forecast?latitude=50.95&longitude=1.6&daily=wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,te [..]",
+     "output": "Weekly summary of small boat arrivals and preventions - GOV.UK|Cookies on GOV.UK|We use some essential cookies to make this website work.|We’d like to set additional cookies to understand how you use GOV.UK, remember your settings and improve government services.|We also use cookies set by other sites to help us deliver content from their services.|You have accepted additional cookies.|You can|change your cookie settings|at any time.|You have rejected additional cookies.|You can|change your cookie settings|at any time.|Accept additional cookies|Reject additional cookies|View cookies|Hide cookie message|Skip to main content|GOV.UK|Navigation menu|Menu|Menu|Services and information|Benefits|Births, death, marriages and care|Business and self-employed|Childcare and parenting|Citizenship  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-vdjofans/dl; curl -sLO https://assets.publishing.service.gov.uk/media/6b252ba179d576f302ed2975/18_December_2026_Small_boats_-_time_series.ods; pip list 2>/dev/null | grep -i odf || pip install -q --target ../lib odfpy; cat > ../a.py <<'E'\nimport sys; sys.path.insert(0,'/tmp/forecast-run-vdjofans/lib')\nimport pandas as pd\nx=pd.read_excel('/tmp/forecast-run-vdjofans/dl/18_December_2026_Small_boats_-_time_series.ods',sheet_name=None,header=None,engine='odf')\nfor k,v in x.items(): print(k,v.shape); print(v.head(12).to_string()[:1800])\nE\npython3 -I ../a.py",
+     "output": "[notice] A new release of pip is available: 25.0.1 -> 26.3.1\n[notice] To update, run: pip install --upgrade pip\nCover_sheet (7, 1)\n                                                               0\n0                                                            NaN\n1                                                            NaN\n2  Migrants detected crossing the English Channel in small boats\n3                                    Frequency: published weekly\n4               Email: MigrationStatsEnquiries@homeoffice.gov.uk\n5                                 Press enquiries: 0300 123 3535\n6                                         Crown copyright © 2026\nNotes (14, 1)\n                                                                                                                                   [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-vdjofans/dl; \ncurl -s \"https://archive-api.open-meteo.com/v1/archive?latitude=50.95&longitude=1.6&start_date=2024-04-29&end_date=2026-12-27&hourly=wind_speed_10m,wind_direction_10m&timezone=UTC\" -o wind.json\ncurl -s \"https://marine-api.open-meteo.com/v1/marine?latitude=50.95&longitude=1.6&start_date=2024-04-29&end_date=2027-01-05&hourly=wave_height&timezone=UTC\" -o wave.json\ncurl -s \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=50.95&longitude=1.6&hourly=wind_speed_10m&models=ecmwf_ifs025,gfs_seamless,icon_seamless&forecast_days=8&timezone=UTC\" -o ens.json\nfor m in ecmwf_ifs025 gfs_seamless icon_seamless ukmo_seamless meteofrance_seamless; do echo $m; curl -s \"https://api.open-meteo.com/v1/forecast?latitude=50.95&longitude=1.6&hourly=wind_speed_10m,wind_direction_10m&forecast_days=7&timezone=UTC&models=$m\" -o fc_$m.json; done\nfor m in ecmwf_wam ncep_gfswave025 meteofrance_wave ewam; do curl -s \"https://marine-api.open-meteo.com/v1/marine?latitude=50.95&longitude=1.6&hourly=wave_height&forecast_days=8&timezone=UTC&models=$m\" -o wv_$m.json; done\nls -la\ncat > ../b.py <<'E'\nimport sys; sys.path.insert(0,'/tmp/forecast-run-vdjofans/lib')\nimport pand [..]",
+     "output": "ecmwf_ifs025\ngfs_seamless\nicon_seamless\nukmo_seamless\nmeteofrance_seamless\ntotal 1480\ndrwxr-xr-x 2 runner runner   4096 Dec 29 00:42 .\ndrwx------ 9 runner runner   4096 Dec 29 00:42 ..\n-rw-r--r-- 1 runner runner  77851 Dec 29 00:42 18_December_2026_Small_boats_-_time_series.ods\n-rw-r--r-- 1 runner runner 131997 Dec 29 00:42 ens.json\n-rw-r--r-- 1 runner runner   5002 Dec 29 00:42 fc_ecmwf_ifs025.json\n-rw-r--r-- 1 runner runner   5019 Dec 29 00:42 fc_gfs_seamless.json\n-rw-r--r-- 1 runner runner   5010 Dec 29 00:42 fc_icon_seamless.json\n-rw-r--r-- 1 runner runner   5086 Dec 29 00:42 fc_meteofrance_seamless.json\n-rw-r--r-- 1 runner runner   5028 Dec 29 00:42 fc_ukmo_seamless.json\n-rw-r--r-- 1 runner runner 565888 Dec 29 00:42 wave.json\n-rw-r--r-- 1 runner runner 643662 Dec 29 00:42 wind.j [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 10,
+    "input": 10,
+    "cache_read": 132741,
+    "cache_write": 64278,
+    "cache_write_1h": 64278,
+    "output": 7479,
+    "thinking": 1249,
+    "web_search": 3,
+    "cost_usd_envelope": 0.7257431,
+    "duration_api_ms": 76145,
+    "refused": 0,
+    "fetch_raw": 2,
+    "fetch_raw_text": 2,
+    "bash": 3
+   },
+   "estimate": 0.31,
+   "reasoning": "Base rate: prevented > arrived in 31/137 weeks since Apr 2024 (23%), 8/50 in 2026. In zero-arrival weeks prevented was >0 in 7/20 (3/11 in 2026); in weeks with mean wave height >1.2 m it was 7/22; in winter weeks with mean waves about >=1.1 m roughly 7/17. The target week forecast is rough (mean wave ~1.4 m, gales Mon-Fri) with an uncertain weekend easing, so 0-0 (resolves NO) is the modal outcome. Split: ~68% zero arrivals x ~30% + ~32% some arrivals x ~40% = ~0.32. Pent-up demand after no arrivals since 8 Dec and possible late-Sunday attempts help YES; frequent 0-0 ties and arrivals usually beating preventions in calm weeks help NO. No matching Kalshi/Polymarket/Manifold market found.",
+   "sources": [
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/weekly-summary-of-small-boat-arrivals-and-preventions",
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/migrants-detected-crossing-the-english-channel-in-small-boats-last-7-days",
+    "https://assets.publishing.service.gov.uk/media/6b252ba179d576f302ed2975/18_December_2026_Small_boats_-_time_series.ods",
+    "https://boatwatch.uk/weekly",
+    "https://marine-api.open-meteo.com/v1/marine",
+    "https://ensemble-api.open-meteo.com/v1/ensemble",
+    "https://archive-api.open-meteo.com/v1/archive",
+    "https://www.premar-manche.gouv.fr/communiques-presse"
+   ],
+   "facts": "- Event window is Mon 28 Dec 2026 to Sun 3 Jan 2027; as of 29 Dec 00:42 UTC one of seven days has passed. Resolves off the Home Office weekly row due 8 Jan 2027; equal values, including 0-0, resolve NO.\n- Home Office last-7-days page (updated 28 Dec): zero arrivals every day 21-27 Dec. The question text gives the last arrival as 8 Dec.\n- The weekly page still shows w/e 13 Dec (405 arrived, 463 prevented); delayed releases are due 29 Dec and 4 Jan (gov.uk).\n- Home Office time series (18 Dec 2026 ODS), 137 weeks since w/e 5 May 2024: prevented > arrived in 31 (23%); 2024 12/35, 2025 11/52, 2026 8/50.\n- Zero-arrival weeks in the same series: prevented >0 in 7/20 (values 50, 1, 80, 438, 83, 46, 50); in 2026 alone 3/11.\n- Several 0-0 weeks still logged 1-3 prevention events with 0 migrants prevented (e.g. w/e 18 Oct and 22 Nov 2026).\n- Weeks with 1-150 arrivals: prevented higher in 4/8, including w/e 5 Jan 2025 (61 v 140), 12 Jan 2025 (67 v 276) and 11 Jan 2026 (32 v 92); w/e 28 Dec 2025 was 17 v 0.\n- Weeks with mean wave height >1.2 m at 50.95N 1.6E (Open-Meteo joined to Home Office data): prevented higher in 7/22; zero arrivals in 11/22.\n- Weeks whose calmest 6-hour wave average was >0.6 m: prevented higher in 5/10; zero arrivals in 8/10.\n- Open-Meteo wave forecast retrieved 29 Dec: week mean about 1.4 m; calmest 6-hour averages by day 28 Dec-3 Jan 1.06, 1.02, 1.47, 1.44, 1.41, 0.82, 0.84 m; 4 Jan 0.57 m.\n- 122-member wind ensemble (29 Dec): median calmest 6-hour wind about 20 km/h on 29-31 Dec, 17 on 2 Jan, 13 on 3 Jan, 10 on 4 Jan; models diverge on the weekend (ECMWF 6 km/h on 3 Jan, GFS 38).\n- Premar Manche issued a strong wind/gale warning on 25 Dec 2026; no migrant rescue communique listed after 7 Dec.\n- Searched and not found: news of French interceptions or crossing attempts after mid-December 2026.\n- Searched and not found: any Kalshi, Polymarket or Manifold market on this weekly comparison.",
+   "reference_class": "Home Office weekly rows since Apr 2024 with rough seas (mean wave height >1.2 m) or zero arrivals"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0853,
+   "seconds": 11.7,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 70294,
+    "cache_write": 5254,
+    "cache_write_1h": 5254,
+    "output": 1460,
+    "thinking": 50,
+    "web_search": 0,
+    "cost_usd_envelope": 0.085299,
+    "duration_api_ms": 98710,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.24,
+   "reasoning": "Arrivals were zero every day 9-27 Dec, and forecasts for 28 Dec-3 Jan show persistent 15-25 kn W/NW winds and 1-2.3 m waves, with only a possible lull on 2-3 Jan (ensembles disagree: about a third of ECMWF and ICON members calm on Sunday, few GFS members). Zero arrivals is the modal outcome (~85%), so the question becomes whether France reports a non-zero prevention figure; 0-0 resolves NO.\nPrevented exceeded arrived in 31 of 137 weeks overall and 7 of 20 zero-arrival weeks, but only 1 of 5 zero-arrival weeks since Oct 2026. Rough-sea subsets give roughly 20-50% on very small samples. Several 0-0 weeks still logged prevention events with no migrants counted, and the same week last year was 0 v 0.\nIf a weekend lull produces a few arrivals, low-arrival weeks split about evenly (4 of 8 with prevented higher). Main counterargument: pent-up demand, extra French enforcement, and one small beach interception is enough for YES.\nNo matching human market was found on Polymarket, Kalshi or Manifold.",
+   "sources": [
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/weekly-summary-of-small-boat-arrivals-and-preventions",
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/migrants-detected-crossing-the-english-channel-in-small-boats-last-7-days",
+    "https://assets.publishing.service.gov.uk/media/6b252ba179d576f302ed2975/18_December_2026_Small_boats_-_time_series.ods",
+    "https://boatwatch.uk/weekly",
+    "https://api.open-meteo.com/v1/forecast",
+    "https://marine-api.open-meteo.com/v1/marine",
+    "https://ensemble-api.open-meteo.com/v1/ensemble",
+    "https://archive-api.open-meteo.com/v1/archive",
+    "https://www.thenationalnews.com/news/europe/2026/12/08/france-calls-in-the-army-to-help-stop-small-boats-crisis/",
+    "https://manifold.markets/LukeShadwell/will-migrant-boats-from-france-to-t"
+   ],
+   "reference_class": "Weeks with zero detected small-boat arrivals since prevention data began (w/e 5 May 2024 to 13 Dec 2026), share with Migrants prevented > 0"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0785,
+   "seconds": 11.4,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 72752,
+    "cache_write": 4924,
+    "cache_write_1h": 4924,
+    "output": 1226,
+    "thinking": 22,
+    "web_search": 0,
+    "cost_usd_envelope": 0.07847,
+    "duration_api_ms": 88301,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.28,
+   "reasoning": "Status quo is zero arrivals (none 9-27 Dec), so the question mostly turns on whether French preventions are non-zero in a stormy week; a 0-0 tie resolves NO. Home Office series: prevented > arrived in 31/137 weeks (23%), 7/20 zero-arrival weeks (35%), but only 3/11 zero-arrival weeks in 2026 and 1/5 since October. In comparably rough weeks it was about 4/11. The forecast is persistent W/NW 15-28 kn with 1-2 m waves through 1 Jan and a marginal, model-dependent lull on 2-3 Jan. P(arrivals=0) ~0.8 with P(prevented>0) ~0.25, plus ~0.2 x ~0.4 if a few boats cross (prevented was higher in 4/8 weeks with 1-150 arrivals), gives ~0.28. Main counterargument: 3+ weeks of pent-up demand and land-side finds can yield non-zero preventions with no crossings (438 in w/e 7 Dec 2025, 50 in w/e 29 Nov 2026). No human market found.",
+   "sources": [
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/weekly-summary-of-small-boat-arrivals-and-preventions",
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/migrants-detected-crossing-the-english-channel-in-small-boats-last-7-days",
+    "https://assets.publishing.service.gov.uk/media/6b252ba179d576f302ed2975/18_December_2026_Small_boats_-_time_series.ods",
+    "https://boatwatch.uk/weekly",
+    "https://api.open-meteo.com/v1/forecast",
+    "https://marine-api.open-meteo.com/v1/marine",
+    "https://ensemble-api.open-meteo.com/v1/ensemble",
+    "https://www.premar-manche.gouv.fr/communiques-presse"
+   ],
+   "reference_class": "Weeks since April 2024 with zero detected arrivals or comparably rough Channel conditions, share with migrants prevented > migrants arrived"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.087,
+   "seconds": 11.3,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 64278,
+    "cache_write": 5899,
+    "cache_write_1h": 5899,
+    "output": 1349,
+    "thinking": 54,
+    "web_search": 0,
+    "cost_usd_envelope": 0.087036,
+    "duration_api_ms": 86471,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.28,
+   "reasoning": "Base rate: prevented > arrived in 31/137 weeks since Apr 2024 (23%), 8/50 in 2026. The target week is forecast rough (mean waves ~1.3-1.4 m, strong winds through 1 Jan, calmest spell ~0.7-0.8 m at the weekend), so zero arrivals is the modal case and a 0-0 tie resolves NO. Zero-arrival weeks had prevented >0 in 7/20 overall, 3/11 in 2026, 1/5 since October 2026, and 2/8 when mean waves exceeded 1.3 m. Split: ~70% zero arrivals x ~26% + ~30% some arrivals x ~37% = ~0.29. For YES: pent-up demand after no arrivals since 8 Dec, small-arrival weeks often favouring preventions, and possible stopped attempts late on Sunday as winds may ease. For NO: frequent 0-0 ties in rough weeks, and arrivals usually exceeding preventions if a real calm window opens. No matching Kalshi, Polymarket or Manifold market was found.",
+   "sources": [
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/weekly-summary-of-small-boat-arrivals-and-preventions",
+    "https://www.gov.uk/government/publications/migrants-detected-crossing-the-english-channel-in-small-boats/migrants-detected-crossing-the-english-channel-in-small-boats-last-7-days",
+    "https://assets.publishing.service.gov.uk/media/6b252ba179d576f302ed2975/18_December_2026_Small_boats_-_time_series.ods",
+    "https://boatwatch.uk/weekly",
+    "https://marine-api.open-meteo.com/v1/marine",
+    "https://ensemble-api.open-meteo.com/v1/ensemble",
+    "https://archive-api.open-meteo.com/v1/archive",
+    "https://www.premar-manche.gouv.fr/communiques-presse"
+   ],
+   "reference_class": "Home Office weekly rows since Apr 2024 with rough seas (mean wave height >1.2 m) or zero arrivals"
+  }
+ ]
+}
