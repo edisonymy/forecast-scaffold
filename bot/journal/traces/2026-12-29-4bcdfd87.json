@@ -1,0 +1,425 @@
+{
+ "record_id": "2026-12-29-4bcdfd87",
+ "question": "Will the December 2026 jobs report show average hourly earnings up less than 3.2% from a year earlier?",
+ "question_id": 47636,
+ "url": "https://www.metaculus.com/questions/47391/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-29T07:17:47+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 2.9237,
+ "pools": {
+  "pooled_runs": 0.4966662715171231,
+  "phase1": 0.4999839163650541,
+  "spread_phase1": 0.07,
+  "phase2": 0.4966662715171231,
+  "spread_phase2": 0.04
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T07:17:47+00:00",
+  "values_sha256": "4d284cd9f488264e98f9599d95b93fe44012fcca92422769df9c8dfc5ca1bfdc",
+  "spot_scoring_time": "2026-12-29T10:08:35+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.4966662715171231
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.8405,
+   "seconds": 362.8,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-wmff9etk; curl -s -X POST -H 'Content-Type: application/json' -d '{\"seriesid\":[\"CES0500000003\",\"CES0500000002\",\"CEU0500000003\"],\"startyear\":\"2017\",\"endyear\":\"2026\"}' https://api.bls.gov/publicAPI/v2/timeseries/data/ -o bls.json; python3 -I -c \"\nimport json\nd=json.load(open('bls.json'));print(d['status'],d['message'])\nfor s in d['Results']['series']:\n  print(s['seriesID']);print([(x['year'][2:]+x['period'][1:],x['value']) for x in s['data']][::-1])\"",
+     "output": "REQUEST_SUCCEEDED []\nCES0500000003\n[('1701', '26.00'), ('1702', '26.07'), ('1703', '26.11'), ('1704', '26.18'), ('1705', '26.21'), ('1706', '26.26'), ('1707', '26.35'), ('1708', '26.37'), ('1709', '26.49'), ('1710', '26.50'), ('1711', '26.54'), ('1712', '26.63'), ('1801', '26.72'), ('1802', '26.74'), ('1803', '26.85'), ('1804', '26.91'), ('1805', '26.98'), ('1806', '27.03'), ('1807', '27.10'), ('1808', '27.21'), ('1809', '27.32'), ('1810', '27.37'), ('1811', '27.44'), ('1812', '27.56'), ('1901', '27.59'), ('1902', '27.69'), ('1903', '27.77'), ('1904', '27.79'), ('1905', '27.88'), ('1906', '27.97'), ('1907', '28.03'), ('1908', '28.14'), ('1909', '28.16'), ('1910', '28.24'), ('1911', '28.34'), ('1912', '28.38'), ('2001', '28.43'), ('2002', '28.54'), ('2003', '28.73'), ('2004', '30.04'), [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-wmff9etk; cat > a.py <<'E'\nimport json,datetime as dt,numpy as np,pandas as pd\nd=json.load(open('bls.json'))\ns={}\nfor x in d['Results']['series']:\n  s[x['seriesID']]=pd.Series({pd.Timestamp(int(o['year']),int(o['period'][1:]),1):float(o['value']) for o in x['data'] if o['value'] not in('-','')}).sort_index()\na=s['CES0500000003'];n=s['CEU0500000003']\ndf=pd.DataFrame({'sa':a,'nsa':n});df['mm']=a.pct_change()*100;df['c']=a.diff();df['yoy']=a.pct_change(12)*100;df['nyoy']=n.pct_change(12)*100\ndf['dow']=[pd.Timestamp(t.year,t.month,12).dayofweek for t in df.index]\nprint(df['2024':].round(2).to_string())\nr=df[(df.index>='2023-01')]\nprint(r.groupby('dow').mm.agg(['mean','std','count']).round(3),'\\n',r.c['2025':].describe())\nprint('dec nsa mm',(n.pct_change()*100)[n.index.month==12].round(2).to_dict())\nprint('nsa/sa ratio dec',(n/a)[n.index.month==12].round(4).to_dict())\nprint('nsa/sa ratio nov',(n/a)[n.index.month==11].round(4).to_dict())\nfor lab,q in(('2024+',df['2024':]),('2025+',df['2025':]),('2026',df['2026':])): print(lab,'share mm>=.2362% (9c/38.10)',(q.mm>=100*8.5/3810).mean(),q.mm.mean(),q.mm.std())\nprint('corr lag1',df['2024':].mm.autocorr())\nE\npython3 - [..]",
+     "output": "/tmp/forecast-run-wmff9etk/a.py:8: Pandas4Warning: Timestamp.dayofweek is deprecated and will be removed in a future version. Use Timestamp.day_of_week instead.\n  df['dow']=[pd.Timestamp(t.year,t.month,12).dayofweek for t in df.index]\n               sa    nsa    mm     c   yoy  nyoy  dow\n2024-01-01  34.47  34.64  0.52  0.18  4.39  3.71    4\n2024-02-01  34.52  34.57  0.15  0.05  4.13  4.13    0\n2024-03-01  34.65  34.65  0.38  0.13  4.15  4.18    1\n2024-04-01  34.76  34.86  0.32  0.11  3.98  3.26    4\n2024-05-01  34.89  34.81  0.37  0.13  4.15  4.07    6\n2024-06-01  35.01  34.99  0.34  0.12  3.92  4.70    2\n2024-07-01  35.08  34.93  0.20  0.07  3.63  2.98    4\n2024-08-01  35.22  35.02  0.40  0.14  3.92  3.89    0\n2024-09-01  35.34  35.46  0.34  0.12  3.91  4.48    3\n2024-10-01  35.46  3 [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-wmff9etk; cat > v.py <<'E'\nimport requests,io,pandas as pd,time,sys\nout={}\nvs=pd.date_range('2023-01-15','2026-12-15',freq='MS')+pd.Timedelta(days=0)\nfor v in vs:\n    t=(v+pd.Timedelta(days=27)).date()\n    for k in range(2):\n        try:\n            r=requests.get('https://alfred.stlouisfed.org/graph/alfredgraph.csv',params={'id':'CES0500000003','vintage_date':str(t),'cosd':'2021-01-01'},timeout=30)\n            x=pd.read_csv(io.StringIO(r.text),index_col=0).iloc[:,0].dropna(); out[str(t)]=x.astype(float);break\n        except Exception as e: print(t,e)\n    time.sleep(.4)\npd.DataFrame(out).to_csv('vint.csv')\nE\ntimeout 230 python3 -I v.py; cat > b.py <<'E'\nimport pandas as pd\nD=pd.read_csv('vint.csv',index_col=0)\nrows=[];prev=None\nfor c in D:\n    x=D[c].dropna()\n    if prev is not None and x.index[-1]!=prev.index[-1]:\n        l=x.index[-1];p=x.index[-2];l12=x.index[-13]\n        y=x.iloc[-1]/x.iloc[-13]*100-100\n        rows.append((c,l,x.iloc[-1],round(x.iloc[-1]-x.iloc[-2],2),round(x.iloc[-2]-prev.iloc[-1],2) if prev.index[-1]==p else None,round(y,2),pd.Timestamp(l).replace(day=12).day_name()))\n    prev=x\nR=pd.DataFrame(rows,columns='vint month lvl mmc revpri [..]",
+     "output": "Exit code 143\nCommand timed out after 2m 0s"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-wmff9etk; mkdir -p vt; time (for y in 2024 2025 2026; do ( for m in 01 02 03 04 05 06 07 08 09 10 11 12; do d=$y-$m-28; [ $d = 2026-12-28 ] && d=2026-12-20; curl -s -m 12 -o vt/$d.csv \"https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=CES0500000003&vintage_date=$d&cosd=2022-06-01\"; done ) & done; wait); wc -l vt/*.csv | tail -40",
+     "output": "Exit code 143\nCommand timed out after 1m 15s"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-wmff9etk; cat > c.py <<'E'\nimport json,numpy as np,pandas as pd,statsmodels.api as sm\nd=json.load(open('bls.json'));s={}\nfor x in d['Results']['series']:\n  s[x['seriesID']]=pd.Series({pd.Timestamp(int(o['year']),int(o['period'][1:]),1):float(o['value']) for o in x['data'] if o['value'] not in('-','')}).sort_index()\nl=np.log(s['CES0500000003'])*100\nfor start in('2021-06','2023-01'):\n  x=l[start:]\n  dow=pd.Series([pd.Timestamp(t.year,t.month,12).weekday() for t in x.index],index=x.index)\n  X=pd.get_dummies(dow).astype(float).sub(1/7)\n  X=X.iloc[:,:6].sub(pd.get_dummies(dow).astype(float).iloc[:,6],axis=0) # sum-to-zero approx\n  Dm=pd.get_dummies(dow).astype(float); Dc=Dm.iloc[:,:6].sub(Dm.iloc[:,6],axis=0)\n  dy=x.diff().dropna(); t=np.arange(len(dy))\n  Z=pd.concat([Dc.diff().dropna(),pd.DataFrame({'c':1.,'t':t-t[-1]-1,'t2':(t-t[-1]-1.)**2},index=dy.index)],axis=1)\n  m=sm.OLS(dy,Z).fit(); b=m.params; b6=-b.iloc[:6].sum()\n  print(start,'level effects Mon..Sun',list(b.iloc[:6].round(3)),round(b6,3),'trend now',round(b['c'],3),'resid sd',round(m.mse_resid**.5,3),'F p',round(m.f_pvalue,4))\n  print(' Dec26 (Thu->Sat) pred',round(b['c']+b.iloc[5]-b.iloc[3],3),'need [..]",
+     "output": "2021-06 level effects Mon..Sun [0.006, 0.014, 0.098, -0.032, -0.031, -0.047] -0.008 trend now 0.266 resid sd 0.102 F p 0.0\n Dec26 (Thu->Sat) pred 0.251 need .2231 (8.5c)\n se of Sat-Thu 0.035  resid nov -0.019 resid ac -0.27\n2023-01 level effects Mon..Sun [0.009, 0.0, 0.095, -0.026, -0.019, -0.063] 0.004 trend now 0.253 resid sd 0.102 F p 0.0094\n Dec26 (Thu->Sat) pred 0.215 need .2231 (8.5c)\n se of Sat-Thu 0.042  resid nov -0.011 resid ac -0.23"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-wmff9etk; wc -l vt/*.csv | head -40; tail -qn2 vt/*.csv | head -60",
+     "output": "   20 vt/2024-01-28.csv\n   21 vt/2024-02-28.csv\n   22 vt/2024-03-28.csv\n   23 vt/2024-04-28.csv\n   24 vt/2024-05-28.csv\n   25 vt/2024-06-28.csv\n   26 vt/2024-07-28.csv\n   32 vt/2025-01-28.csv\n   33 vt/2025-02-28.csv\n   34 vt/2025-03-28.csv\n   35 vt/2025-04-28.csv\n   36 vt/2025-05-28.csv\n   37 vt/2025-06-28.csv\n   38 vt/2025-07-28.csv\n   44 vt/2026-01-28.csv\n   45 vt/2026-02-28.csv\n   46 vt/2026-03-28.csv\n   47 vt/2026-04-28.csv\n   48 vt/2026-05-28.csv\n   49 vt/2026-06-28.csv\n   50 vt/2026-07-28.csv\n  735 total\n2023-11-01,34.12\n2023-12-01,34.27\n2023-12-01,34.36\n2024-01-01,34.55\n2024-01-01,34.52\n2024-02-01,34.57\n2024-02-01,34.57\n2024-03-01,34.69\n2024-03-01,34.68\n2024-04-01,34.75\n2024-04-01,34.77\n2024-05-01,34.91\n2024-05-01,34.90\n2024-06-01,35.00\n2024-11-01,35.59\n2024-12-01,35.69\n2024-12 [..]"
+    },
+    {
+     "ok": true,
+     "code": "for t in KXAHEMOM KXAHEG KXAHEYOY; do curl -s -m 15 \"https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=$t&limit=200\" | python3 -I -c \"\nimport json,sys\nfor m in json.load(sys.stdin).get('markets',[]):\n  if m['close_time']>'2026-10': print(m['ticker'],m['title'],m.get('yes_sub_title'),m['status'],m.get('result'),m.get('expiration_value'),'bid',m.get('yes_bid_dollars'),'ask',m.get('yes_ask_dollars'),'last',m.get('last_price_dollars'),'vol',m.get('volume_fp'),'oi',m.get('open_interest_fp'),m['close_time'],m['rules_primary'][:250])\"; done",
+     "output": "KXAHEMOM-27JAN08-T0.6 Will U.S. average hourly earnings growth for December 2026 be above 0.6%? Above 0.6% active   bid 0.0100 ask 0.1100 last 0.0000 vol 0.00 oi 0.00 2027-01-08T13:29:00Z If the U.S. average hourly earnings growth for December 2026, measured as the seasonally adjusted month-over-month percentage change for all employees on private nonfarm payrolls, is above 0.6%, then the market resolves to Yes.\nKXAHEMOM-27JAN08-T0.5 Will U.S. average hourly earnings growth for December 2026 be above 0.5%? Above 0.5% active   bid 0.0100 ask 0.1100 last 0.0000 vol 0.00 oi 0.00 2027-01-08T13:29:00Z If the U.S. average hourly earnings growth for December 2026, measured as the seasonally adjusted month-over-month percentage change for all employees on private nonfarm payrolls, is above 0. [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-wmff9etk; for y in 2024 2025 2026; do ( for m in 08 09 10 11 12; do d=$y-$m-28; [ $y$m = 202612 ] && d=2026-12-20; [ -s vt/$d.csv ] || curl -s -m 11 -o vt/$d.csv \"https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=CES0500000003&vintage_date=$d&cosd=2022-06-01\"; done ) & done; wait\ncat > b.py <<'E'\nimport glob,pandas as pd,os\nrows=[];pv={}\nfor f in sorted(glob.glob('vt/*.csv')):\n  try: x=pd.read_csv(f,index_col=0).iloc[:,0].dropna().astype(float)\n  except Exception: print('bad',f);continue\n  l=x.index[-1]\n  if l in pv: continue\n  p=x.index[-2]; rev=round(x.iloc[-2]-pv[p].iloc[-1],2) if p in pv else None\n  t=pd.Timestamp(l); rows.append((l,t.replace(day=12).day_name()[:3],x.iloc[-1],round(x.iloc[-1]-x.iloc[-2],2),rev,round((x.iloc[-1]/x.iloc[-2]-1)*100,3)))\n  pv[l]=x\nR=pd.DataFrame(rows,columns='month dow lvl mmc rev mmp'.split());R['tot']=R.mmc+R.rev;R['totp']=R.tot/R.lvl*100\nprint(R.to_string())\nq=R.dropna()\nfor n in(12,40): z=q.tail(n);print(len(z),'tot mean',z.totp.mean(),'sd',z.totp.std(),'share>=8.5c eq',(z.totp>=.2231).mean(),'mm share',(z.mmp>=.2231).mean(),'mean rev',z.rev.mean())\nE\npython3 -I b.py",
+     "output": "         month  dow    lvl   mmc   rev    mmp   tot      totp\n0   2023-12-01  Tue  34.27  0.15   NaN  0.440   NaN       NaN\n1   2024-01-01  Fri  34.55  0.19  0.09  0.553  0.28  0.810420\n2   2024-02-01  Mon  34.57  0.05 -0.03  0.145  0.02  0.057854\n3   2024-03-01  Tue  34.69  0.12  0.00  0.347  0.12  0.345921\n4   2024-04-01  Fri  34.75  0.07 -0.01  0.202  0.06  0.172662\n5   2024-05-01  Sun  34.91  0.14  0.02  0.403  0.16  0.458321\n6   2024-06-01  Wed  35.00  0.10 -0.01  0.287  0.09  0.257143\n7   2024-07-01  Fri  35.07  0.08 -0.01  0.229  0.07  0.199601\n8   2024-08-01  Mon  35.21  0.14  0.00  0.399  0.14  0.397614\n9   2024-09-01  Thu  35.36  0.13  0.02  0.369  0.15  0.424208\n10  2024-10-01  Sat  35.46  0.13 -0.03  0.368  0.10  0.282008\n11  2024-11-01  Tue  35.61  0.13  0.02  0.366  0.15 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 22,
+    "input": 16,
+    "cache_read": 315361,
+    "cache_write": 61211,
+    "cache_write_1h": 61211,
+    "output": 10770,
+    "thinking": 2370,
+    "web_search": 6,
+    "cost_usd_envelope": 0.8404556000000001,
+    "duration_api_ms": 117857,
+    "refused": 0,
+    "fetch_raw": 5,
+    "fetch_raw_text": 5,
+    "fetch_raw_failed": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 6,
+    "bash_failed": 2
+   },
+   "estimate": 0.46,
+   "reasoning": "Dec 2025 base is $37.02 and establishment data are not due for annual revision until the January report, so YES needs a December 2026 print of $38.18 or lower, a net gain of 8c or less from the published $38.10 including any November revision. First-print level vs previously published level cleared the NO cutoff in about 67% of the last 12 usable months and of 33 months since 2024; 2026 m/m changes in current data cleared it about 55% of the time. Calendar: the 12th falls on a Saturday, which my regressions associate with slightly soft prints; predicted m/m is 0.215-0.251% against a cutoff of about 0.223%, and calendar-adjusted y/y has recently averaged about 3.1-3.15%. Against YES: Aug-Oct gains of 0.3-0.4%, Continuum at 0.29% m/m and 3.2% y/y. Trading Economics' model says 3.0%. No exact-match market found; a thin Kalshi m/m market has 'above 0.2%' at 50-59c, which needs about 10c and ignores revisions. Net: near coin flip, slight NO lean.",
+   "sources": [
+    "https://www.bls.gov/news.release/empsit.nr0.htm",
+    "https://api.bls.gov/publicAPI/v2/timeseries/data/ (CES0500000003, CEU0500000003, CES0500000002)",
+    "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=CES0500000003 (monthly vintages 2024-2026)",
+    "https://continuumeconomics.com/a/ea53ed6d/preview-due-january-8-us-december-employment-non-farm-payrolls-a-rebound-after-a-weak-month",
+    "https://tradingeconomics.com/united-states/average-hourly-earnings-yoy",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXAHEMOM",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXAHEG",
+    "https://features.financialjuice.com/2026/01/05/us-nfp-prep-4/"
+   ],
+   "facts": "- Resolves off the first-published December 2026 12-month AHE change (all employees, private, SA), due Jan 8 2027 8:30 ET; not yet published as of Dec 29 2026 (BLS empsit, Dec 4 2026).\n- Current SA levels: Nov 2025 $37.00, Dec 2025 $37.02, Sep 2026 $37.88, Oct $38.02, Nov $38.10 (BLS API, Dec 29 2026). $38.18 gives 3.13% (prints 3.1); $38.19 gives 3.16% (prints 3.2).\n- The Dec 4 2026 BLS release says the Jan 8 release revises seasonally adjusted HOUSEHOLD data only; Continuum says historical payroll revisions come with January's report. October and November 2026 AHE can still get routine revisions.\n- Unrounded y/y: Jul 3.21, Aug 3.11, Sep 3.22, Oct 3.18, Nov 2.97 (computed from BLS API).\n- First-print level vs previously published level (ALFRED vintages): a rise of at least 0.223% (9c equivalent) in 8 of the last 12 usable months and 22 of 33 since Jan 2024; mean 0.275%, SD 0.16pp over the last 12. The Oct and Nov 2025 comparisons are missing because of the shutdown.\n- 2026 m/m in current data: mean 0.26%, SD 0.08pp; 6 of 11 months at or above the 9c equivalent (BLS API).\n- Last five first-print net changes including prior-month revision: Jul -2c, Aug +13c, Sep +6c, Oct +19c, Nov +10c (ALFRED).\n- Calendar: Dec 12 2026 is a Saturday, Nov 12 2026 was a Thursday, Dec 12 2025 was a Friday. Own regression on weekday of the 12th: Saturday months about 0.05-0.06% below average level, Wednesday months about 0.10% above; Dec 2026 m/m fitted at 0.251% (2021+ sample) and 0.215% (2023+ sample), residual SD 0.10pp.\n- For December 2025, a preview carried by FinancialJuice estimated AHE at 0.25% m/m citing negative calendar effects (Jan 5 2026).\n- Continuum Economics (Dec 17 2026): AHE +0.29% m/m unrounded, 3.2% y/y, payrolls +125k, unemployment 4.0%.\n- Trading Economics calendar (late Dec 2026): own model forecast 3.0% y/y for December; consensus field blank.\n- Kalshi KXAHEMOM Dec 2026 (Dec 29 2026): above 0.1% 75/85c, above 0.2% 50/59c (last 59c, 20 contracts), above 0.3% 22/32c. It is m/m on the rounded figure, so it differs from this question by about 1c and by November revisions.\n- Searched, not found: any Kalshi or Polymarket contract on December 2026 y/y AHE at this threshold; any broad sell-side consensus for the Jan 8 release.",
+   "reference_class": "Monthly first-print change in all-employee average hourly earnings versus the previously published level (ALFRED vintages, 2024-2026), share at or below the 8-cent-equivalent cutoff"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.804,
+   "seconds": 296.2,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-9xofcj5i; curl -s -m 60 \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003\" -o ahe.csv; tail -30 ahe.csv; curl -s -m 60 \"https://api.bls.gov/publicAPI/v2/timeseries/data/CES0500000003\" | head -c 3000",
+     "output": "2024-06-01,35.01\n2024-07-01,35.08\n2024-08-01,35.22\n2024-09-01,35.34\n2024-10-01,35.46\n2024-11-01,35.60\n2024-12-01,35.69\n2025-01-01,35.84\n2025-02-01,35.94\n2025-03-01,36.11\n2025-04-01,36.12\n2025-05-01,36.28\n2025-06-01,36.36\n2025-07-01,36.47\n2025-08-01,36.62\n2025-09-01,36.70\n2025-10-01,36.85\n2025-11-01,37.00\n2025-12-01,37.02\n2026-01-01,37.15\n2026-02-01,37.27\n2026-03-01,37.35\n2026-04-01,37.41\n2026-05-01,37.49\n2026-06-01,37.59\n2026-07-01,37.64\n2026-08-01,37.76\n2026-09-01,37.88\n2026-10-01,38.02\n2026-11-01,38.10\n{\"status\":\"REQUEST_SUCCEEDED\",\"responseTime\":21,\"message\":[],\"Results\":{\n\"series\":\n[{\"seriesID\":\"CES0500000003\",\"data\":[{\"year\":\"2026\",\"period\":\"M11\",\"periodName\":\"November\",\"latest\":\"true\",\"value\":\"38.10\",\"footnotes\":[{\"code\":\"P\",\"text\":\"preliminary\"}]},{\"year\":\"2026\",\"period\":\"M10\", [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-9xofcj5i; for s in CEU0500000003 CES0500000002 CES0500000008 CES0500000011; do curl -s -m 60 \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=$s\" -o $s.csv; head -c 60 $s.csv; done\ncat > a.py <<'E'\nimport pandas as pd,datetime as d\ns=pd.read_csv('ahe.csv',index_col=0,parse_dates=True).iloc[:,0]\nn=pd.read_csv('CEU0500000003.csv',index_col=0,parse_dates=True).iloc[:,0]\ndf=pd.DataFrame({'sa':s,'nsa':n}); df['ch']=s.diff();df['pct']=s.pct_change()*100;df['yy']=s.pct_change(12)*100;df['nyy']=n.pct_change(12)*100;df['nch']=n.diff()\ndf['wd']=[d.date(i.year,i.month,12).strftime('%a') for i in df.index]\ndf['rel']=df.pct-df.pct.rolling(13,center=True,min_periods=6).mean()\nprint(df.tail(30).round(3).to_string())\nx=df[(df.index<'2020-01')|(df.index>='2021-10')]\nprint(x.groupby('wd').rel.agg(['mean','std','count']))\nprint(df[df.index.month==12].round(3).to_string())\np=df.wd.map(lambda w:w)\nprint(x.groupby([p.shift(1).reindex(x.index),'wd']).rel.agg(['mean','std','count']))\nE\npython3 a.py; for v in w; do for x in 2026-12-04 2026-11-06 2026-10-02 2026-09-04 2026-08-07 2026-07-02 2026-01-09; do echo; echo $x; curl -s -m 60 \"https://alfred.stlouisfed.org/graph/alfredgra [..]",
+     "output": "observation_date,CEU0500000003\n2006-03-01,20.07\n2006-04-01,2<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n    <meta charset<!DOCTYPE html>\r\n<html lang=\"en\">\r\n<head>\r\n    <meta charsetobservation_date,CES0500000011\n2006-03-01,685.37\n2006-04-01,                     sa    nsa    ch    pct     yy    nyy   nch   wd    rel\nobservation_date                                                           \n2024-06-01        35.01  34.99  0.12  0.344  3.918  4.698  0.18  Wed  0.009\n2024-07-01        35.08  34.93  0.07  0.200  3.634  2.978 -0.06  Fri -0.141\n2024-08-01        35.22  35.02  0.14  0.399  3.924  3.886  0.09  Mon  0.077\n2024-09-01        35.34  35.46  0.12  0.341  3.911  4.478  0.44  Thu -0.006\n2024-10-01        35.46  35.41  0.12  0.340  4.049  3.417 -0.05  Sat  0.019\n2024-11-01        35.60 [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-9xofcj5i; mkdir -p vint; cat > g.sh <<'E'\ny=$1; m=$2\n# vintage as of 28th of the following month captures print for month y-m\nv=$(date -d \"$y-$m-01 +1 month +27 days\" +%F)\no=vint/$y-$m.csv\n[ -s $o ] || curl -s -m 25 \"https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=CES0500000003&vintage_date=$v&cosd=$((y-2))-06-01\" -o $o\nE\n(for y in $(seq 2011 2026); do for m in 01 02 03 04 05 06 07 08 09 10 11 12; do [ $y$m -le 202611 ] && echo $y $m; done; done) | timeout 100 xargs -P 5 -L1 bash g.sh; ls vint | wc -l; head -3 vint/2026-09.csv",
+     "output": "Exit code 1\n51\nhead: cannot open 'vint/2026-09.csv' for reading: No such file or directory"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-9xofcj5i; cat > m.py <<'E'\nimport subprocess,pandas as pd,sys,concurrent.futures as c\nms=pd.date_range('2016-01-01','2026-11-01',freq='MS')\nch=[ms[i:i+11] for i in range(0,len(ms),11)]\ndef f(k):\n    q=ch[k]; v=[(m+pd.offsets.MonthBegin(1)+pd.Timedelta(days=27)).strftime('%Y-%m-%d') for m in q]\n    n=len(q); u=f\"https://alfred.stlouisfed.org/graph/alfredgraph.csv?id={','.join(['CES0500000003']*n)}&vintage_date={','.join(v)}&cosd={','.join([(q[0]-pd.DateOffset(months=14)).strftime('%Y-%m-%d')]*n)}\"\n    r=subprocess.run(['curl','-s','-m','40',u,'-o',f'multi{k}.csv']); return k,r.returncode\nwith c.ThreadPoolExecutor(4) as e: print(list(e.map(f,range(len(ch)))))\nE\ntime timeout 58 python3 m.py; head -c 700 multi11.csv; wc -l multi*.csv; find vint -size +0 | wc -l",
+     "output": "[(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0)]\n\nreal\t0m32.549s\nuser\t0m0.631s\nsys\t0m0.099s\nobservation_date,CES0500000003_20260328,CES0500000003_20260428,CES0500000003_20260528,CES0500000003_20260628,CES0500000003_20260728,CES0500000003_20260828,CES0500000003_20260928,CES0500000003_20261028,CES0500000003_20261128,CES0500000003_20261228\n2024-12-01,35.69,35.69,35.69,35.69,35.69,35.69,35.69,35.69,35.69,35.69\n2025-01-01,35.84,35.84,35.84,35.84,35.84,35.84,35.84,35.84,35.84,35.84\n2025-02-01,35.94,35.94,35.94,35.94,35.94,35.94,35.94,35.94,35.94,35.94\n2025-03-01,36.11,36.11,36.11,36.11,36.11,36.11,36.11,36.11,36.11,36.11\n2025-04-01,36.12,36.12,36.12,36.12,36.12,36.12,36.12,36.12,36.12,36.12\n2025-05-01,36.28,36.28,36.28,36.28,36.28,36.28,36.2 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-9xofcj5i; cat > b.py <<'E'\nimport pandas as pd,glob,datetime as d,numpy as np\nV={}\nfor f in glob.glob('multi*.csv'):\n    x=pd.read_csv(f,index_col=0,parse_dates=True)\n    for c in x: \n        s=x[c].dropna(); s.name=None; V[s.index[-1]]=s\nfor f in glob.glob('vint/*.csv'):\n    try:\n        x=pd.read_csv(f,index_col=0,parse_dates=True); s=x.iloc[:,0].dropna(); V.setdefault(s.index[-1],s)\n    except Exception: pass\nr=[]\nfor m in sorted(V):\n    s=V[m]; p=m-pd.DateOffset(months=1); b=m-pd.DateOffset(months=12)\n    if p not in s or b not in s: continue\n    prev=V.get(p); \n    r.append(dict(m=m,lev=s[m],mom=(s[m]/s[p]-1)*100,c=s[m]-s[p],rev=(s[p]/prev[p]-1)*100 if prev is not None and p in prev else np.nan,yy=(s[m]/s[b]-1)*100,\n      dyy=((s[m]/s[b])-(prev[p]/prev[p-pd.DateOffset(months=12)]))*100 if prev is not None and p in prev and p-pd.DateOffset(months=12) in prev else np.nan,\n      w=d.date(m.year,m.month,12).strftime('%a'),pw=d.date(p.year,p.month,12).strftime('%a')))\nR=pd.DataFrame(r).set_index('m'); R['tot']=R.mom+R.rev\nR['tr']=R.yy.shift(1)/12\nR['ex']=R.tot-R.tr; R['exm']=R.mom-R.tr\nprint(R.tail(26).round(3).to_string())\nX=R[(R.index<'2020-03')|(R.index [..]",
+     "output": "              lev    mom     c    rev     yy    dyy    w   pw    tot     tr     ex    exm\nm                                                                                        \n2024-09-01  35.36  0.369  0.13  0.057  3.969  0.136  Thu  Mon  0.426  0.319  0.106  0.050\n2024-10-01  35.46  0.368  0.13 -0.085  3.988  0.019  Sat  Thu  0.283  0.331 -0.048  0.037\n2024-11-01  35.61  0.366  0.13  0.056  4.032  0.043  Tue  Sat  0.423  0.332  0.090  0.034\n2024-12-01  35.69  0.281  0.10 -0.056  3.931 -0.100  Thu  Tue  0.225  0.336 -0.111 -0.055\n2025-01-01  35.87  0.476  0.17  0.028  4.062  0.130  Sun  Thu  0.504  0.328  0.177  0.149\n2025-02-01  35.93  0.279  0.10 -0.112  4.024 -0.037  Wed  Sun  0.168  0.338 -0.171 -0.059\n2025-03-01  36.00  0.251  0.09 -0.056  3.836 -0.188  Wed  Wed  0.195  0.335 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-9xofcj5i; cat > c.py <<'E'\nimport pandas as pd,datetime as d\ns=pd.read_csv('ahe.csv',index_col=0,parse_dates=True).iloc[:,0]\nn=pd.read_csv('CEU0500000003.csv',index_col=0,parse_dates=True).iloc[:,0]\nt=pd.DataFrame({'sa':s.pct_change(12)*100,'nsa':n.pct_change(12)*100})\nt['w']=[d.date(i.year,i.month,12).strftime('%a') for i in t.index]\nt['gap']=t.sa-t.sa.rolling(7,center=True,min_periods=4).mean()\nt['ngap']=t.nsa-t.sa.rolling(7,center=True,min_periods=4).mean()\nx=t[(t.index<'2020-01')|(t.index>='2022-06')]\nprint(x.groupby('w')[['gap','ngap']].agg(['mean','std','count']).round(3).to_string())\nprint(x[x.w=='Sat'].round(2).to_string())\nE\npython3 c.py",
+     "output": "       gap                ngap             \n      mean    std count   mean    std count\nw                                          \nFri -0.025  0.144    29 -0.686  0.150    29\nMon  0.029  0.091    30  0.028  0.093    30\nSat -0.002  0.095    29 -0.170  0.323    29\nSun -0.008  0.102    29 -0.041  0.096    29\nThu -0.106  0.125    32  0.062  0.334    32\nTue  0.060  0.113    30  0.088  0.122    30\nWed  0.048  0.114    29  0.719  0.120    29\n                    sa   nsa    w   gap  ngap\nobservation_date                             \n2006-08-01         NaN   NaN  Sat   NaN   NaN\n2007-05-01        3.53  3.54  Sat  0.17  0.18\n2008-01-01        2.91  2.90  Sat -0.05 -0.06\n2008-04-01        2.84  2.10  Sat -0.10 -0.85\n2008-07-01        3.15  2.39  Sat  0.06 -0.71\n2009-09-01        2.49  2.40  Sat [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 20,
+    "input": 16,
+    "cache_read": 317577,
+    "cache_write": 60887,
+    "cache_write_1h": 60887,
+    "output": 9705,
+    "thinking": 2433,
+    "web_search": 5,
+    "cost_usd_envelope": 0.8039600000000001,
+    "duration_api_ms": 102068,
+    "refused": 0,
+    "fetch_raw": 7,
+    "fetch_raw_text": 6,
+    "fetch_raw_no_match": 1,
+    "bash": 5,
+    "bash_failed": 1
+   },
+   "estimate": 0.51,
+   "reasoning": "Base is $37.02 (Dec 2025). The Jan 8 annual revision is household-survey only, so the base should not move; Oct/Nov 2026 levels can. A level of 38.18 or lower prints 3.1% (YES), 38.19 or higher prints 3.2% (NO).\nApplying 148 historical first-print surprises plus prior-month revisions to a ~3.05%/yr trend gives a mean of about 38.20, SD 0.06-0.07, and P(YES) about 0.41; the 2024+ subset gives 0.43.\nDec 12, 2026 is a Saturday (early survey week). Those months have soft first prints (mean -0.06pp vs trend, n=21) and give P(YES) about 0.52.\nOn the year-over-year measure, Dec 2025 also had an early survey week (12th on a Friday), so the comparison is fairly clean. Underlying YoY is about 3.1-3.2%, on the threshold, with a year-long deceleration.\nPublished forecasts split: Continuum 3.2% (0.29% m/m unrounded), Admirals/TradingView table 3.1%. No matching market found; Kalshi KXAHEG is a different contract (any print above 3.7% through Jul 2027).",
+   "sources": [
+    "https://www.bls.gov/news.release/empsit.nr0.htm",
+    "https://api.bls.gov/publicAPI/v2/timeseries/data/CES0500000003",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CEU0500000003",
+    "ALFRED vintages of CES0500000003 (https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=CES0500000003)",
+    "https://continuumeconomics.com/a/5eaa7dac/preview-due-january-8-us-december-employment-non-farm-payrolls-a-rebound-after-a-weak-month",
+    "https://admiralmarkets.com/analytics/traders-blog/nonfarm-payrolls-preview-8-january-2027",
+    "https://admiralmarkets.com/analytics/traders-blog/week-ahead-4-january-2027",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXAHEG&limit=100"
+   ],
+   "facts": "- Resolves off the first-published Dec 2026 12-month AHE change (CES0500000003, SA) in the Jan 8, 2027 BLS release; the reference pay period has passed, the data are unpublished as of Dec 29, 2026.\n- Levels (BLS API, Dec 2026): Dec 2025 $37.02; Aug 2026 37.76, Sep 37.88, Oct 38.02 (p), Nov 38.10 (p). 38.18/37.02 = 3.13% prints 3.1; 38.19/37.02 = 3.16% prints 3.2.\n- BLS Nov release (Dec 4, 2026): the annual revision on Jan 8 covers household survey data only; Continuum notes payroll historical revisions come with January's report. Oct and Nov 2026 AHE remain open to normal monthly revision.\n- First-print m/m changes from ALFRED: Jul 2026 +2c, Aug +10c, Sep +5c, Oct +14c, Nov +8c. Sep was first printed at 37.81, later revised to 37.88; Oct first 38.00, now 38.02.\n- First-print YoY from ALFRED: Jun 2026 3.52, Jul 3.15, Aug 3.09, Sep 3.03, Oct 3.12, Nov 2.97.\n- Prior-month level revisions at the next release averaged slightly positive, 2011-2026 ex-pandemic (roughly +0.01 to +0.06% by calendar group).\n- Calendar: Dec 12, 2026 is a Saturday (survey week Dec 6-12). First-print m/m when the 12th is a Saturday averaged 0.06pp below the trailing 12-month trend (median -0.09, n=21, 2011-2026 ex-pandemic).\n- Dec 2025 also had an early survey week (12th on a Friday, Dec 7-13). On current-vintage SA YoY data, Saturday-12th months show about zero average gap versus the 7-month centred mean (n=29, SD 0.10).\n- Applying historical first-print surprises plus revisions to $38.10 at a 3.05%/yr trend: share of cases at or below 38.18 is 41% for all months (n=148), 43% for 2024+ (n=30), 52% for Saturday-12th months (n=21), 38% for Decembers (n=13).\n- Not-seasonally-adjusted YoY: Aug 2026 3.79, Sep 3.11, Oct 3.21, Nov 2.99 (FRED CEU0500000003).\n- Continuum Economics (Dec 17, 2026): AHE +0.3% m/m (0.29% unrounded), 3.2% y/y, payrolls +125k, unemployment 4.0%.\n- Admirals week-ahead table citing TradingView (read Dec 25, 2026): early forecast AHE 3.1% y/y, payrolls +70k, unemployment 4.1%.\n- Admirals (Dec 17, 2026): no December consensus published yet; usually available around Jan 6-7.\n- Markets: no contract on Dec 2026 AHE YoY found on Kalshi or Polymarket. Kalshi KXAHEG asks whether any print from Aug 2026 to Jul 2027 exceeds 3.7% (last 18c, volume about 1,800 contracts), which is a different contract.",
+   "reference_class": "First-print monthly AHE changes plus prior-month revisions relative to trailing 12-month trend, 2011-2026 excluding the pandemic period and Februaries (n=148), applied to the Nov 2026 level of $38.10"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.9823,
+   "seconds": 383.4,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "curl -s -m 60 \"https://api.bls.gov/publicAPI/v1/timeseries/data/CES0500000003\" | head -c 6000; echo; curl -s -m 60 \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003\" | tail -40",
+     "output": "{\"status\":\"REQUEST_SUCCEEDED\",\"responseTime\":17,\"message\":[],\"Results\":{\n\"series\":\n[{\"seriesID\":\"CES0500000003\",\"data\":[{\"year\":\"2026\",\"period\":\"M11\",\"periodName\":\"November\",\"latest\":\"true\",\"value\":\"38.10\",\"footnotes\":[{\"code\":\"P\",\"text\":\"preliminary\"}]},{\"year\":\"2026\",\"period\":\"M10\",\"periodName\":\"October\",\"value\":\"38.02\",\"footnotes\":[{\"code\":\"P\",\"text\":\"preliminary\"}]},{\"year\":\"2026\",\"period\":\"M09\",\"periodName\":\"September\",\"value\":\"37.88\",\"footnotes\":[{}]},{\"year\":\"2026\",\"period\":\"M08\",\"periodName\":\"August\",\"value\":\"37.76\",\"footnotes\":[{}]},{\"year\":\"2026\",\"period\":\"M07\",\"periodName\":\"July\",\"value\":\"37.64\",\"footnotes\":[{}]},{\"year\":\"2026\",\"period\":\"M06\",\"periodName\":\"June\",\"value\":\"37.59\",\"footnotes\":[{}]},{\"year\":\"2026\",\"period\":\"M05\",\"periodName\":\"May\",\"value\":\"37.49\",\"footnotes\":[{ [..]"
+    },
+    {
+     "ok": false,
+     "code": "mkdir -p d s; cat > s/v.py <<'E'\nimport requests,time,io,pandas as pd\nfrom datetime import date,timedelta\nimport json\n# get vintage list by monthly sampling: 20th of each month\nout={}\ns=requests.Session();s.headers['User-Agent']='Mozilla/5.0'\nvs=[f\"{y}-{m:02d}-20\" for y in range(2015,2027) for m in range(1,13)]+[]\nfor v in vs:\n    if v>\"2026-12-28\":continue\n    for t in range(2):\n        try:\n            r=s.get(\"https://alfred.stlouisfed.org/graph/alfredgraph.csv\",params=dict(id=\"CES0500000003\",vintage_date=v,cosd=\"2013-01-01\"),timeout=30)\n            d=pd.read_csv(io.StringIO(r.text));d.columns=['d','v'];out[v]=dict(zip(d.d,d.v.astype(float)));break\n        except Exception as e: err=repr(e)[:100];time.sleep(2)\n    else: print(v,err)\n    time.sleep(.4)\njson.dump(out,open('d/v.json','w'));print(len(out))\nE\ntimeout 235 python3 s/v.py; python3 -c \"\nimport json;o=json.load(open('d/v.json'))\nfor k in list(o)[-3:]:print(k,list(o[k].items())[-4:])\"",
+     "output": "Exit code 143\nCommand timed out after 2m 0s\n2015-01-20 ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='alfred.stlouisfed.org', port=443): Read time"
+    },
+    {
+     "ok": true,
+     "code": "cat > s/v2.py <<'E'\nimport requests,time,io,sys,pandas as pd,json\nt0=time.time()\ns=requests.Session();s.headers['User-Agent']='Mozilla/5.0'\nvs=[f\"{y}-{m:02d}-20\" for y in range(2016,2027) for m in range(1,13)];vs=[v for v in vs if v<\"2026-12-28\"]\nout={}\nfor i in range(0,len(vs),12):\n    b=vs[i:i+12]\n    try:\n        r=s.get(\"https://alfred.stlouisfed.org/graph/alfredgraph.csv\",params=dict(id=\",\".join([\"CES0500000003\"]*len(b)),vintage_date=\",\".join(b),cosd=\",\".join([\"2014-01-01\"]*len(b))),timeout=12)\n        d=pd.read_csv(io.StringIO(r.text),index_col=0)\n        print(b[0],r.status_code,d.shape,list(d.columns)[:2],round(time.time()-t0),flush=True)\n        for v,c in zip(b,d.columns): out[v]=pd.to_numeric(d[c],errors='coerce').dropna().to_dict()\n    except Exception as e: print(b[0],repr(e)[:120],flush=True)\n    json.dump(out,open('d/v.json','w'))\n    if time.time()-t0>60:break\nE\ntimeout 75 python3 s/v2.py",
+     "output": "2016-01-20 ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='alfred.stlouisfed.org', port=443): Read timed out. (read timeout\n2017-01-20 ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='alfred.stlouisfed.org', port=443): Read timed out. (read timeout\n2018-01-20 ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='alfred.stlouisfed.org', port=443): Read timed out. (read timeout\n2019-01-20 ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='alfred.stlouisfed.org', port=443): Read timed out. (read timeout\n2020-01-20 ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='alfred.stlouisfed.org', port=443): Read timed out. (read timeout"
+    },
+    {
+     "ok": true,
+     "code": "cd s; (curl -s -m 20 \"https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003,CES0500000003&vintage_date=2026-01-20,2025-12-20&cosd=2025-06-01,2025-06-01\" | head -20) & \n(curl -s -m 20 \"https://api.elections.kalshi.com/trade-api/v2/series?category=Economics\" -o ../d/ser.json; python3 -I -c \"\nimport json\nfor x in json.load(open('../d/ser.json'))['series']:\n  t=x['title'].lower()\n  if 'earning' in t or 'wage' in t: print(x['ticker'],x['title'])\") &\n(curl -s -m 25 -A \"Mozilla/5.0\" -o ../d/a.htm -w \"%{http_code}\\n\" https://www.bls.gov/news.release/archives/empsit_01092026.htm; grep -i -A6 \"hourly earnings for all\" ../d/a.htm | head -20) &\nwait",
+     "output": "403\nREALWAGES Real wage growth\nKXWAGESBEAT Wages vs. inflation\nKXWAGESAT Will wage satisfaction hit a new low in [year]?\nKXREALWAGES Real wage growth\nKXJPSHUNTO Japan spring wage negotiations\nKXCTMINWAGE Connecticut minimum wage on [date]\nKXCOWAGE Colombia wage growth minus inflation\nKXAHEMOM U.S. hourly earnings growth\nKXAHEG U.S. average hourly earnings growth\nobservation_date,CES0500000003\n2025-06-01,36.36\n2025-07-01,36.47\n2025-08-01,36.62\n2025-09-01,36.70\n2025-10-01,36.85\n2025-11-01,37.00\n2025-12-01,37.02\n2026-01-01,37.15\n2026-02-01,37.27\n2026-03-01,37.35\n2026-04-01,37.41\n2026-05-01,37.49\n2026-06-01,37.59\n2026-07-01,37.64\n2026-08-01,37.76\n2026-09-01,37.88\n2026-10-01,38.02\n2026-11-01,38.10"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-cgn8a52a\n(for t in KXAHEG KXAHEMOM KXWAGESBEAT; do curl -s -m 15 \"https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=$t&limit=200\" -o d/$t.json; sleep .3; done; python3 -I -c \"\nimport json\nfor t in ['KXAHEG','KXAHEMOM','KXWAGESBEAT']:\n  try:\n    for m in json.load(open('d/'+t+'.json'))['markets']: print({k:m.get(k) for k in ['ticker','status','title','yes_bid_dollars','yes_ask_dollars','last_price_dollars','volume_fp','open_interest_fp','result','expiration_value','close_time']})\n  except Exception as e: print(t,e)\n\") &\n(curl -s -m 25 \"https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=CES0500000003,CES0500000003&vintage_date=2026-01-20,2025-12-20&cosd=2025-06-01,2025-06-01\" -w \"\\nalfred %{http_code}\\n\"| head -20) &\nwait",
+     "output": "{'ticker': 'KXAHEG-27AUG06-T3.7', 'status': 'active', 'title': 'Will the 12-month percent change in average hourly earnings of all employees on private nonfarm payrolls for any reference month from August 2026 through July 2027 be above 3.7%?', 'yes_bid_dollars': '0.1600', 'yes_ask_dollars': '0.1900', 'last_price_dollars': '0.1800', 'volume_fp': '1797.75', 'open_interest_fp': '803.26', 'result': '', 'expiration_value': '', 'close_time': '2027-08-06T12:29:00Z'}\n{'ticker': 'KXAHEMOM-27JAN08-T0.6', 'status': 'active', 'title': 'Will U.S. average hourly earnings growth for December 2026 be above 0.6%?', 'yes_bid_dollars': '0.0100', 'yes_ask_dollars': '0.1100', 'last_price_dollars': '0.0000', 'volume_fp': '0.00', 'open_interest_fp': '0.00', 'result': '', 'expiration_value': '', 'close_time [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-cgn8a52a\ncat > s/v3.py <<'E'\nimport subprocess,io,json,time,pandas as pd\nt0=time.time();out={}\nvs=[f\"{y}-{m:02d}-20\" for y in range(2026,2015,-1) for m in range(12,0,-1)]\nfor i in range(0,len(vs),8):\n    b=vs[i:i+8]\n    c=lambda x:\",\".join([x]*len(b))\n    st=f\"{int(b[-1][:4])-2}-01-01\"\n    u=f\"https://alfred.stlouisfed.org/graph/alfredgraph.csv?id={c('CES0500000003')}&vintage_date={','.join(b)}&cosd={c(st)}\"\n    r=subprocess.run([\"curl\",\"-s\",\"-m\",\"15\",u],capture_output=True,text=True).stdout\n    try:\n        d=pd.read_csv(io.StringIO(r),index_col=0)\n        for k in d.columns:\n            v=k.split('_')[1];out[f\"{v[:4]}-{v[4:6]}\"]=pd.to_numeric(d[k],errors='coerce').dropna().to_dict()\n    except Exception as e: print(b[0],repr(e)[:80],r[:80])\n    if time.time()-t0>55:print('stop',b);break\njson.dump(out,open('d/v.json','w'));print(len(out),time.time()-t0)\nE\ntimeout 75 python3 s/v3.py\ncat > s/an.py <<'E'\nimport json,pandas as pd,numpy as np\no=json.load(open('d/v.json'));R=[]\nfor k in sorted(o):\n    s=o[k];ks=sorted(s);m=ks[-1]\n    pv=str(pd.Period(k,'M')-1)\n    p=o.get(pv)\n    if not p or sorted(p)[-1]!=ks[-2]: \n        print('skip',k,m);continue\n    y=str(i [..]",
+     "output": "stop ['2023-08-20', '2023-07-20', '2023-06-20', '2023-05-20', '2023-04-20', '2023-03-20', '2023-02-20', '2023-01-20']\n48 58.66979908943176\nskip 2023-01 2022-12-01\nskip 2025-10 2025-08-01\nskip 2025-12 2025-11-01\n          m    lvl    mom    rev    tot    yoy wd12  wd\n5   2023-06  33.58  0.359  0.060  0.419  4.351  Mon  11\n6   2023-07  33.74  0.417  0.060  0.476  4.361  Wed  10\n7   2023-08  33.82  0.237  0.000  0.237  4.286  Sat  11\n8   2023-09  33.88  0.207 -0.030  0.177  4.150  Tue  11\n9   2023-10  34.00  0.206  0.148  0.354  4.103  Thu  10\n10  2023-11  34.10  0.353 -0.059  0.294  3.963  Sun  11\n11  2023-12  34.27  0.440  0.059  0.499  4.101  Tue  11\n12  2024-01  34.55  0.553  0.263  0.817  4.475  Fri  11\n13  2024-02  34.57  0.145 -0.087  0.058  4.284  Mon  11\n14  2024-03  34.69  0.34 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-cgn8a52a\ncat > s/cal.py <<'E'\nimport pandas as pd,numpy as np,subprocess,io\nimport statsmodels.api as sm\nr=subprocess.run([\"curl\",\"-s\",\"-m\",\"20\",\"https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003\"],capture_output=True,text=True).stdout\ns=pd.read_csv(io.StringIO(r),index_col=0,parse_dates=True).iloc[:,0]\ng=100*s.pct_change()\nd=pd.DataFrame({'g':g});d['e']=[ {5:12,4:13,3:14,2:15,1:16,0:17,6:18}[(t+pd.Timedelta(days=11)).weekday()] for t in d.index]\nd['wd']=[len(pd.bdate_range(t,t+pd.Timedelta(days=14))) for t in d.index]\nd['de']=d.e.diff();d['dwd']=d.wd.diff()\nd['x']=d.g-d.g.rolling(13,center=True,min_periods=7).mean()\nd['gap5']=[(((t+pd.Timedelta(days=int(e)-1))-(t-pd.DateOffset(months=1)+pd.Timedelta(days=int(p)-1))).days//7) if p==p else np.nan for t,e,p in zip(d.index,d.e,d.e.shift())]\nm=(d.index>='2010-01')&~((d.index>='2020-02')&(d.index<'2021-10'))\nq=d[m].dropna()\nprint(q.groupby('e').x.agg(['mean','std','count']));print(q.groupby('wd').x.agg(['mean','std','count']));print(q.groupby('gap5').x.agg(['mean','std','count']))\nprint(sm.OLS(q.x,sm.add_constant(q[['de','dwd']])).fit().summary().tables[1])\nD=d[d.index.month==12];print(D.tail(17) [..]",
+     "output": "        mean       std  count\ne                            \n12 -0.105691  0.116826     25\n13 -0.093038  0.131426     26\n14 -0.038360  0.091483     27\n15  0.110024  0.119853     25\n16  0.056432  0.102487     28\n17  0.053237  0.109826     25\n18 -0.026952  0.094264     27\n        mean       std  count\nwd                           \n10  0.032978  0.128960     52\n11 -0.021969  0.129621    131\n          mean       std  count\ngap5                           \n4.0  -0.019897  0.140698    119\n5.0   0.018823  0.108850     64\n==============================================================================\n                 coef    std err          t      P>|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nconst         -0.0069      0.009     -0. [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-cgn8a52a\ncat >> s/cal.py <<'E'\nprint('----')\nz=d[m].dropna()\nfor n,c in [('e12&dwd+1',(z.e==12)&(z.dwd==1)),('e<=13&dwd+1',(z.e<=13)&(z.dwd==1)),('dwd+1',z.dwd==1)]:\n    w=z[c];print(n,len(w),w.x.mean(),w.x.std(),'share x<0:',(w.x<0).mean());print(w.x.tail(12).round(3).to_dict())\nX=pd.get_dummies(z.e).astype(float);X['dwd']=z.dwd\nf=sm.OLS(z.x,X).fit();print(f.params,f.resid.std())\nr=pd.read_csv('d/r.csv').set_index('m')\nr['e']=[d.e[pd.Timestamp(k+'-01')] for k in r.index];r['dwd']=[d.dwd[pd.Timestamp(k+'-01')] for k in r.index]\nr['c']=[f.params[a]+f.params['dwd']*b for a,b in zip(r.e,r.dwd)]\nr=r[r.index>='2023'];r['t']=np.arange(len(r))\nfor y in ['tot','mom']:\n    g=sm.OLS(r[y],sm.add_constant(r[['c','t']])).fit();print(y,g.params.to_dict(),g.bse.to_dict(),g.resid.std())\n    cc=f.params[12]+f.params['dwd'];p=g.params['const']+g.params['c']*cc+g.params['t']*len(r);\n    from scipy.stats import norm;print('dec c',cc,'pred',p,'P(<.2231)',norm.cdf((.2231-p)/g.resid.std()))\nprint(r.tail(14).round(3).to_string())\nE\npython3 s/cal.py | sed -n '/----/,$p'",
+     "output": "------------------------------------------------------------------------------\nconst         -0.0069      0.009     -0.785      0.434      -0.024       0.010\nde             0.0104      0.003      3.684      0.000       0.005       0.016\ndwd           -0.0781      0.013     -6.165      0.000      -0.103      -0.053\n==============================================================================\n                      g   e  wd   de  dwd      x  gap5\nobservation_date                                      \n2009-12-01        0.134  12  11 -2.0  1.0 -0.007   4.0\n2010-12-01        0.132  18  11  5.0  0.0 -0.034   5.0\n2011-12-01        0.129  17  11  5.0  0.0 -0.033   5.0\n2012-12-01        0.381  15  10 -2.0 -1.0  0.202   4.0\n2013-12-01        0.083  14  10 -2.0 -1.0 -0.099   4.0\n2014-12-01      [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 23,
+    "input": 20,
+    "cache_read": 446193,
+    "cache_write": 72733,
+    "cache_write_1h": 72733,
+    "output": 11992,
+    "thinking": 2788,
+    "web_search": 6,
+    "cost_usd_envelope": 0.9823445000000002,
+    "duration_api_ms": 128104,
+    "refused": 0,
+    "fetch_raw": 7,
+    "fetch_raw_text": 7,
+    "bash": 7,
+    "bash_failed": 1
+   },
+   "estimate": 0.53,
+   "reasoning": "YES needs December 2026 AHE at $38.18 or lower against a fixed $37.02 base, i.e. monthly change plus November revision under about 0.223%. Unconditional share of first-print months below that is 30% since June 2023 and 36-38% in 2025-26 (mean about 0.26-0.29%, SD about 0.15). Key update: the 12th falls on a Saturday (earliest reference week) and weekdays in the 1st-15th go from 10 to 11; in 22 non-pandemic months with that setup growth averaged 0.12pp below trend and was below trend 86% of the time. The effect is weaker in first-print data, so I discount it and centre near 0.20-0.21%. Against: Continuum forecasts 0.29% m/m and 3.2% y/y, August-October gains were firm, and Kalshi's thin m/m contract (above 0.2%: 50 bid/59 ask, 20 contracts) leans slightly to 0.3%+. That contract differs because it ignores November revisions and a 9-cent gain rounds to 0.2% m/m but gives 3.2% y/y. No market on the y/y threshold itself was found.",
+   "sources": [
+    "https://api.bls.gov/publicAPI/v1/timeseries/data/CES0500000003",
+    "https://www.bls.gov/news.release/empsit.nr0.htm",
+    "https://www.bls.gov/news.release/archives/empsit_01092026.htm",
+    "https://www.bls.gov/news.release/archives/empsit_01102025.htm",
+    "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=CES0500000003",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003",
+    "https://continuumeconomics.com/a/ea53ed6d/preview-due-january-8-us-december-employment-non-farm-payrolls-a-rebound-after-a-weak-month",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXAHEMOM",
+    "https://public.com/prediction-markets/us-hourly-earnings-growth-in-december-q9rg2wx",
+    "https://fattail.ai/adp-new-hire-pay-growth-holiday-hiring-inflation/",
+    "https://admiralmarkets.com/education/articles/fundamental-analysys/nonfarm-payrolls-preview-4-december-2026"
+   ],
+   "facts": "- Resolves off the first-published 12-month change in the BLS December 2026 Employment Situation, due Jan 8, 2027, 8:30 ET; no December wage figure is published yet (BLS release, Dec 4, 2026).\n- November 2026 AHE $38.10 (+8c, +0.2%), 3.0% y/y (2.97% unrounded); October $38.02; December 2025 base $37.02 (BLS API, pulled Dec 29, 2026).\n- Arithmetic: $38.18/$37.02 = 3.13% (prints 3.1%); $38.19/$37.02 = 3.16% (prints 3.2%). Monthly change plus November revision must be 8c or less for YES.\n- The BLS notice says the December release revises seasonally adjusted HOUSEHOLD survey data; Continuum says historical payroll (establishment) revisions come with the January report. That suggests the $37.02 base will not move, while October and November can be revised.\n- First-print monthly change plus prior-month revision (ALFRED vintages): mean 0.314%, SD 0.159 for 40 months since June 2023; mean 0.262%, SD 0.162 for 11 months of 2026. Share below 0.223%: 30% since June 2023, 38% in 2025-26, 36% in 2026.\n- Prior-month revisions alone: mean about 0.00-0.01%, SD about 0.075% (about 3c), same vintages.\n- First-print December monthly changes: Dec 2023 +0.4%, Dec 2024 +0.3% (+10c), Dec 2025 +0.3% (+12c, later revised to +2c as November was revised up) (BLS archives, ALFRED).\n- Calendar: Dec 12, 2026 is a Saturday, so the reference week is Dec 6-12, the earliest possible; weekdays in the 1st-15th are 11 versus 10 in November.\n- In 22 non-pandemic months since 2010 with the 12th on a Saturday and weekdays rising from 10 to 11, revised AHE growth averaged 0.12pp below its centred 13-month mean, below it in 86% of cases (own calculation, FRED). Counterexamples near or above trend: Nov 2022, Oct 2024, Jul 2025, Sep 2026.\n- In first-print data since 2023 the same calendar effect is weaker and statistically noisy (regression coefficient about 0.27 versus 1.0 for full pass-through).\n- Continuum Economics (Dec 17, 2026) forecasts +0.3% m/m (0.29% before rounding), 3.2% y/y, payrolls +125k. Its November preview had +0.2% m/m and 2.9% y/y versus actual 0.2% and 3.0%.\n- Kalshi KXAHEMOM December 2026 m/m above 0.2%: 50c bid/59c ask, last 59c, 20 contracts; above 0.3%: 22c/32c, no volume (Dec 29, 2026). It ignores November revisions and is not the y/y threshold. The November contract above 0.2% last traded at 69c and resolved No.\n- ADP November median base pay: all workers 3.3%, job-stayers 3.0%; ECI private wages and salaries 3.1% in Q3 2026 (FatTail, Dec 8, 2026).\n- Searched for but not found: a broad economist consensus for December AHE, and any Kalshi, Polymarket or other market on the December 12-month AHE threshold.",
+   "reference_class": "First-print monthly AHE change plus revision to the prior month, ALFRED vintages, 2025-2026 (21 months), share below 0.223%"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.113,
+   "seconds": 21.0,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 74146,
+    "cache_write": 6171,
+    "cache_write_1h": 6171,
+    "output": 2440,
+    "thinking": 898,
+    "web_search": 0,
+    "cost_usd_envelope": 0.113005,
+    "duration_api_ms": 137694,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.52,
+   "reasoning": "The Dec 2025 base of $37.02 should hold, since only household data are revised on Jan 8. YES therefore needs $38.18 or lower, a net gain of 8c or less from $38.10 including any November revision. Base rate: only about 33-41% of first prints, counting prior-month revisions, fall at or below that cutoff, which favors NO. Calendar evidence pulls the other way: Dec 12 is a Saturday and first-half weekdays rise from 10 to 11. Similar months averaged 0.12pp below trend in revised data, though the effect is weaker in first prints, where 52% of Saturday months fell at or below the cutoff. The same 10-to-11 weekday pattern held in Nov-Dec 2025, so the soft December 2025 base may be partly a calendar effect that repeats. Recent first-print y/y readings of 3.15, 3.09, 3.03, 3.12 and 2.97 sit near or below the roughly 3.15% cutoff. Forecasts are split: Continuum 3.2%, TradingView early figure 3.1%, Trading Economics model 3.0%. No matching market was found; a thin Kalshi m/m contract has 'above 0.2%' at 50-59c. Net: a coin flip with a very slight YES lean.",
+   "sources": [
+    "https://www.bls.gov/news.release/empsit.nr0.htm",
+    "https://api.bls.gov/publicAPI/v2/timeseries/data/ (CES0500000003, CEU0500000003, CES0500000002)",
+    "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=CES0500000003 (monthly vintages 2024-2026)",
+    "https://continuumeconomics.com/a/ea53ed6d/preview-due-january-8-us-december-employment-non-farm-payrolls-a-rebound-after-a-weak-month",
+    "https://tradingeconomics.com/united-states/average-hourly-earnings-yoy",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXAHEMOM",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXAHEG",
+    "https://features.financialjuice.com/2026/01/05/us-nfp-prep-4/"
+   ],
+   "reference_class": "Monthly first-print change in all-employee average hourly earnings versus the previously published level (ALFRED vintages, 2024-2026), share at or below the 8-cent-equivalent cutoff"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0918,
+   "seconds": 15.5,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 73822,
+    "cache_write": 5380,
+    "cache_write_1h": 5380,
+    "output": 1698,
+    "thinking": 283,
+    "web_search": 0,
+    "cost_usd_envelope": 0.091772,
+    "duration_api_ms": 116133,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.48,
+   "reasoning": "Base is $37.02 (Dec 2025) and should not move, because the Jan 8 annual revision covers household data only. From $38.10, a net gain (December change plus November revision) of 8c or less prints 3.1% or lower (YES); 9c or more prints 3.2% or higher (NO).\nBase rate: first-print surprises plus revisions applied to a ~3.05%/yr trend give a mean level of about 38.20, SD 0.06-0.07, and P(YES) about 0.41. Net first-print gains were below the 9c equivalent in roughly 30-38% of recent months.\nToward YES: Dec 12, 2026 is a Saturday, giving the earliest possible survey week. Such months run about 0.05-0.12pp below trend, though the effect is weaker in recent first prints; with it P(YES) is about 0.50-0.55. Wage growth has also slowed through 2026.\nToward NO: Kalshi's m/m contract above 0.2% is quoted 50/59c, implying roughly 60% for 9c or more. It is very thin, ignores November revisions, and its November equivalent traded at 69c and resolved No, so it gets little weight.\nPublished forecasts split: Continuum 3.2%, Admirals/TradingView table 3.1%, Trading Economics model 3.0%. No market on the exact y/y threshold was found.",
+   "sources": [
+    "https://www.bls.gov/news.release/empsit.nr0.htm",
+    "https://api.bls.gov/publicAPI/v2/timeseries/data/CES0500000003",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CEU0500000003",
+    "ALFRED vintages of CES0500000003 (https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=CES0500000003)",
+    "https://continuumeconomics.com/a/5eaa7dac/preview-due-january-8-us-december-employment-non-farm-payrolls-a-rebound-after-a-weak-month",
+    "https://admiralmarkets.com/analytics/traders-blog/nonfarm-payrolls-preview-8-january-2027",
+    "https://admiralmarkets.com/analytics/traders-blog/week-ahead-4-january-2027",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXAHEG&limit=100"
+   ],
+   "reference_class": "First-print monthly AHE changes plus prior-month revisions relative to trailing 12-month trend, 2011-2026 excluding the pandemic period and Februaries (n=148), applied to the Nov 2026 level of $38.10"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0921,
+   "seconds": 13.6,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 85668,
+    "cache_write": 5563,
+    "cache_write_1h": 5563,
+    "output": 1524,
+    "thinking": 138,
+    "web_search": 0,
+    "cost_usd_envelope": 0.092126,
+    "duration_api_ms": 140365,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.49,
+   "reasoning": "YES needs December 2026 AHE at $38.18 or lower against a $37.02 base that should not be revised, i.e. monthly change plus November revision under about 0.223%. Base rate: 36-41% of months fall below that, depending on sample. The main push toward YES is the calendar: the 12th is a Saturday (earliest survey week) and weekdays in the 1st-15th rise from 10 to 11. Growth in such months ran about 0.12pp below trend in revised data but only about 0.06pp below in first prints, and historical surprises plus revisions in Saturday-12th months give 52% YES (n=21). Regressions put the December monthly change near 0.215-0.25%, right at the threshold, and prior-month revisions average slightly positive, which leans to NO. Forecasts are split: Continuum 0.29% m/m and 3.2% y/y, an early TradingView figure 3.1%, Trading Economics' model 3.0%. Kalshi's thin m/m contract (above 0.2%: 50/59c, 20 contracts) leans slightly to NO but differs on rounding and November revisions. No market on the y/y threshold was found. Net: close to a coin flip.",
+   "sources": [
+    "https://api.bls.gov/publicAPI/v1/timeseries/data/CES0500000003",
+    "https://www.bls.gov/news.release/empsit.nr0.htm",
+    "https://www.bls.gov/news.release/archives/empsit_01092026.htm",
+    "https://www.bls.gov/news.release/archives/empsit_01102025.htm",
+    "https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=CES0500000003",
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003",
+    "https://continuumeconomics.com/a/ea53ed6d/preview-due-january-8-us-december-employment-non-farm-payrolls-a-rebound-after-a-weak-month",
+    "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXAHEMOM",
+    "https://public.com/prediction-markets/us-hourly-earnings-growth-in-december-q9rg2wx",
+    "https://fattail.ai/adp-new-hire-pay-growth-holiday-hiring-inflation/",
+    "https://admiralmarkets.com/education/articles/fundamental-analysys/nonfarm-payrolls-preview-4-december-2026"
+   ],
+   "reference_class": "First-print monthly AHE change plus revision to the prior month, ALFRED vintages, share below 0.223% (all months and 2024-2026)"
+  }
+ ]
+}
