@@ -1,0 +1,507 @@
+{
+ "record_id": "2026-12-29-a6bfc29b",
+ "question": "Will the JMA's 8 January 2027 Nankai Trough monthly assessment report list a deep low-frequency tremor / short-term slow slip episode in the Tokai region?",
+ "question_id": 47642,
+ "url": "https://www.metaculus.com/questions/47397/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-29T11:15:07+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 4.7427,
+ "pools": {
+  "pooled_runs": 0.9006875862979663,
+  "phase1": 0.8383474008876783,
+  "spread_phase1": 0.25,
+  "phase2": 0.9006875862979663,
+  "spread_phase2": 0.1
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T11:15:08+00:00",
+  "values_sha256": "5e5bbcb4e70a591cd3fd2d4072eb694e9accb68268c98563b89c4d2bd306bc11",
+  "spot_scoring_time": "2026-12-29T13:44:36+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.9006875862979663
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.3461,
+   "seconds": 368.7,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; curl -s https://www.jma.go.jp/jma/press/hantei.html | head -c 6000; echo; curl -s -I \"https://www.hinet.bosai.go.jp/\" | head -5; curl -s https://www.data.jma.go.jp/eew/data/nteq/index.html | head -c 5000",
+     "output": "<!DOCTYPE html>\n<html lang=\"ja\">\n<head>\n<meta charset=\"UTF-8\">\n<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n<meta name=\"Author\" content=\"気象庁 Japan Meteorological Agency\">\n<meta name=\"keywords\" content=\"気象庁 Japan Meteorological Agency\">\n<meta name=\"description\" content=\"description\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cov"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; mkdir -p dl; curl -s https://www.jma.go.jp/jma/press/hantei.html | grep -oE 'href=\"[^\"]*(nt|hantei)[^\"]*\"' | head -150; for d in 20261226 20261227 20261228; do curl -s -o dl/$d.html -w \"%{http_code} %{size_download}\\n\" https://www.data.jma.go.jp/eqev/data/daily_map/$d.html; done; sed 's/<[^>]*>//g' dl/20261226.html | head -60",
+     "output": "href=\"/jma/cms/lib/fontawesome/css/all.min.css\"\nhref=\"hantei.html\"\nhref=\"/jma/press/2612/07a/nt20261207.html\"\nhref=\"/jma/press/2611/09a/nt20261109.html\"\nhref=\"/jma/press/2610/07b/nt20261007.html\"\nhref=\"/jma/press/2609/07b/nt20260907.html\"\nhref=\"/jma/press/2608/07a/nt20260807.html\"\nhref=\"/jma/press/2607/07b/nt20260707.html\"\nhref=\"/jma/press/2606/05b/nt20260605.html\"\nhref=\"/"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; python3 - <<'E'\nimport re,html\nt=open('dl/20261227.html',encoding='utf8').read()\ni=t.find('低周波');print(t[i-1500:i+400])\ns=html.unescape(re.sub(r'<[^>]+>','',t))\nprint([l for l in s.split('\\n') if '低周波' in l or '東海' in l][:10]); print(s[:2500])\nE\ncurl -s https://www.jma.go.jp/jma/press/hantei.html | grep -oE '/jma/press/[0-9]+/[0-9a-z]+/nt20[0",
+     "output": "[]\n\n\n\n\n気象庁｜2026年12月27日の震源リスト\n\n\n\n\n\n\n\n\n\n\nすべての機能をご利用いただくにはJavascriptを有効にしてください。\n\nvar gnaviIndex = 3;\n\n\t\n\t\t\n\t\n\n\n\n\n\n\t\n\n\t\t\n\t\t\tホーム > \n\t\t\t各種データ・資料 > \n\t\t\t震源リスト > 2026年12月27日の震源リスト\n\n\t\t\n\n\n\n\t\t\n\n2026年12月27日の震源リスト\n\n前日 翌日 戻る\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n震源リスト\nクリックするとリストが開閉します\n\n\n\n年   月 日 時 分 秒    緯度       経度       深さ(km)  Ｍ   震央地名\n---------------------------------------------------------------------"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; python3 - <<'E'\nimport subprocess,datetime,time,os\nd=datetime.date(2026,9,20)\nwhile d<=datetime.date(2026,12,28):\n    f=f'dl/{d:%Y%m%d}.html'\n    if not os.path.exists(f):\n        subprocess.run(['curl','-s','-o',f,f'https://www.data.jma.go.jp/eqev/data/daily_map/{d:%Y%m%d}.html']);time.sleep(0.4)\n    d+=datetime.timedelta(1)\nprint(len(os.lis",
+     "output": "100"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; mkdir -p scr; cat > scr/lfe.py <<'E'\nimport re,html,glob,os,sys\nfrom collections import defaultdict\nrows=defaultdict(list)\nfor f in sorted(glob.glob('dl/*.html')):\n    s=html.unescape(re.sub(r'<[^>]+>','',open(f,encoding='utf8',errors='ignore').read()))\n    day=os.path.basename(f)[:8]; rows[day]\n    for l in s.split('\\n'):\n        m=re.match(",
+     "output": "20171127 NOSEC 2647\n20171225 NOSEC 2744\n20180129 NOSEC 2674\n20180226 NOSEC 2791\n20180326 NOSEC 2811\n20180406 NOSEC 2829\n20180509 NOSEC 2852\n20180607 NOSEC 2544\n20180706 NOSEC 3017\n20180807 NOSEC 2952\n20180907 NOSEC 2998\n20181005 NOSEC 3047\n20181107 NOSEC 3554\n20181207 NOSEC 3498\n20190110 NOSEC 3425\n20190207 NOSEC 3399\n20190307 NOSEC 3559\n20190405 NOSEC 3837\n20190513 NOSEC "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; g(){ curl -s -m 25 -L \"$1\"; }\n(g \"https://www.hinet.bosai.go.jp/researches/web_tremor/?LANG=ja\" > h1.html)&\n(g \"https://gbank.gsj.jp/wellweb/GSJ/index.shtml\" > g1.html)&\n(g \"https://www.data.jma.go.jp/eqev/data/gaikyo/index.html\" > j1.html)&\n(g \"https://www.data.jma.go.jp/nagoya/shosai/news/jishingaikyo/jishin_202611.pdf\" > nag.pdf; pdftotext",
+     "output": "Syntax Error: Missing language pack for 'Adobe-Japan1' mapping\nSyntax Error: Missing language pack for 'Adobe-Japan1' mapping\nSyntax Error: Unknown font tag 'MSPGothic'\nSyntax Error (268991): No font in show\nSyntax Error (269000): No font in show\nSyntax Error: No font in show\nSyntax Error: Missing language pack for 'Adobe-Japan1' mapping\nSyntax Error: Unknown font tag 'MSP"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; python3 -I scr/rep.py > rep.txt; sed -i 's/^20240207 -----/20240207 TOKAI/' rep.txt; python3 -I - <<'E'\nr=[l.split()[:2] for l in open('/tmp/forecast-run-au97esyq/rep.txt') if 'NOSEC' not in l]\nv=[(d,int(t=='TOKAI')) for d,t in r]\nprint(len(v),sum(x for _,x in v)/len(v))\nfor y in range(2019,2027):\n    w=[x for d,x in v if d[:4]==str(y)];print",
+     "output": "91 0.4175824175824176\n2019 5 7\n2020 6 12\n2021 5 12\n2022 6 12\n2023 4 12\n2024 4 12\n2025 4 12\n2026 4 12\n12 4\n24 8\n36 12\nCounter({(0, 0): 33, (1, 0): 20, (0, 1): 19, (1, 1): 18})\nCounter({(0, 0, 0): 18, (1, 0, 0): 15, (0, 0, 1): 15, (1, 1, 0): 10, (0, 1, 0): 10, (0, 1, 1): 9, (1, 1, 1): 8, (1, 0, 1): 4})\n[('20200110', 1), ('20210108', 0), ('20220111', 1), ('20230111', 0), ('20"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; grep -oiE \"[^\\\"' ]*(png|gif|jpg|\\.js|\\.csv|\\.txt|\\.php)[^\\\"' ]*\" h1.html | sort -u | head -40; grep -n -i 'tremor' h1.html | head -40\nfor u in \"https://www.gsj.jp/hazards/earthquake/\" \"https://eqdb.sakura.ne.jp/\" \"https://www.data.jma.go.jp/nagoya/shosai/news/jishingaikyo/jishin_202612.pdf\" \"https://www.data.jma.go.jp/eqev/data/gaikyo/weekly/",
+     "output": "../abstract.php?r=SCIENCE20020531&LANG=ja\n./image/HOUH.2003021505.png\n./image/OOZH.2003012121.png\n./image/SINH.2002101918.png\n./image/SJOH.2003011807.png\n./image/URSH.2002101517.png\n./js/web_tremor.js\n/image/appli.gif\n/image/banner/nied.gif\n/image/new1.gif\n/js/hinet_common.js?220621_1\n/js/jQuery/lib/jquery-3.6.0.min.js\n/js/jQuery/lightbox/0.50/js/jquery.lightbox-0.5.js\n/js"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; python3 -I - <<'E'\n# new-only Tokai: does the report contain a Tokai episode whose start is after the previous meeting (approx), i.e. not carried over\nimport re,ast,datetime as D\nz=str.maketrans('０１２３４５６７８９','0123456789')\nprev=None;res=[];eps={}\nfor l in open('/tmp/forecast-run-au97esyq/rep.txt'):\n    if 'NOSEC' in l: prev=l[:8];continue\n    ",
+     "output": "27 91\nsince23 13 48\n[('2019-05-05',), ('2019-06-12',), ('2019-06-23',), ('2019-08-01',), ('2019-08-03',), ('2019-11-10',), ('2019-12-17',), ('2020-01-11',), ('2020-06-29',), ('2020-08-02',), ('2020-09-02',), ('2021-02-14',), ('2021-04-29',), ('2021-05-22',), ('2021-09-15',), ('2021-11-02',), ('2021-12-08',), ('2021-12-16',), ('2022-01-14',), ('2022-03-17',), ('2022-10-14',"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; B=https://www.hinet.bosai.go.jp/researches/web_tremor; curl -s $B/js/web_tremor.js | iconv -f euc-jp -t utf8 -c | head -80; iconv -f euc-jp -t utf8 -c h1.html | sed -n '205,260p'\nsed 's/<[^>]*>//g' j1.html | sed -n 860,890p; grep -oE 'href=\"[^\"]*week[^\"]*\"' j1.html | head -8",
+     "output": "function initialize() {\n    switchTremorImg(cy);  \n}\n\nfunction switchTremorImg(ry) {\n    var rand = Math.floor(Math.random()*99999+1);\n    var png  = './DATA/tremor.year' + ry + '.ps.png?' + rand;\n    var html = '<img src=\"' + png;\n    html += ' alt=\"' + ry + '年\" title=\"' + ry + '年\" />';\n    var obj = document.getElementById('timg');\n    obj.innerHTML = html;\n    var oldY "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; B=https://www.hinet.bosai.go.jp/researches/web_tremor/DATA\nfor y in 2025 2026; do curl -s -o t$y.png -w \"%{http_code} %{size_download}\\n\" \"$B/tremor.year$y.ps.png\" & done\nfor w in 20261225_52 20261218_51 20261211_50 20261113_46; do (curl -s -o w$w.pdf https://www.data.jma.go.jp/eqev/data/gaikyo/weekly/zenkoku/zenkoku$w.pdf; python3 -I -c \"\nim",
+     "output": "Advanced encoding /EUC-H not implemented yet, using utf-16-be instead.\nAdvanced encoding /EUC-H not implemented yet, using utf-16-be instead.\nAdvanced encoding /EUC-H not implemented yet, using utf-16-be instead.\nAdvanced encoding /EUC-H not implemented yet, using utf-16-be instead.\nAdvanced encoding /EUC-H not implemented yet, using utf-16-be instead.\nAdvanced encoding /E"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-au97esyq; pip install -q --target ./lib pillow 2>&1 | tail -1; file t2026.png; PYTHONPATH=lib python3 -c \"\nfrom PIL import Image\nim=Image.open('t2026.png').convert('RGB');print(im.size)\nw,h=im.size\nim.crop((int(w*.7),0,w,h)).resize((int(w*.3)*4,h*4),0).save('c26.png')\"",
+     "output": "[notice] To update, run: pip install --upgrade pip\nt2026.png: PNG image data, 806 x 559, 8-bit grayscale, non-interlaced\n(806, 559)"
+    }
+   ],
+   "calculations_omitted": 4,
+   "usage": {
+    "num_turns": 30,
+    "input": 30,
+    "cache_read": 923643,
+    "cache_write": 100667,
+    "cache_write_1h": 100667,
+    "output": 14826,
+    "thinking": 3380,
+    "web_search": 5,
+    "cost_usd_envelope": 1.3461234,
+    "duration_api_ms": 167123,
+    "refused": 0,
+    "fetch_raw": 3,
+    "fetch_raw_text": 3,
+    "fetch_raw_render_requested": 1,
+    "fetch_raw_browser": 1,
+    "bash": 15,
+    "bash_failed": 1
+   },
+   "estimate": 0.94,
+   "reasoning": "Base rate: 38/91 monthly JMA reports since June 2019 (42%), 16/48 since Jan 2023 (33%), list a numbered episode labelled Tokai; no episode carries over from the 7 Dec 2026 report. Key update: NIED Hi-net's daily tremor chart (updated 2026-12-29, data to 28 Dec) shows a concentrated Tokai burst about 20-23 Dec, peaking near 12 tremor-hours in a day and then about 7. I digitised the 2019-2026 charts and matched them to JMA's lists: all 21 earlier Tokai bursts with a daily peak of 9 or more since June 2019 were listed with a Tokai label, including the short April 2025 burst (peak about 11). Counterpoints: bursts peaking at 8 or below were sometimes omitted (Apr 2020, Jul 2023, Jul 2026), no strainmeter confirmation was found, and NIED and JMA region boundaries may differ. About 10 more days of possible activity remain. No human market found.",
+   "sources": [
+    "https://www.hinet.bosai.go.jp/researches/web_tremor/?LANG=ja",
+    "https://www.hinet.bosai.go.jp/researches/web_tremor/DATA/tremor.year2026.ps.png",
+    "https://www.hinet.bosai.go.jp/researches/web_tremor/DATA/tremor.year2025.ps.png",
+    "https://www.jma.go.jp/jma/press/hantei.html",
+    "https://www.jma.go.jp/jma/press/2612/07a/nt20261207.html",
+    "https://www.jma.go.jp/jma/press/2505/09b/mate01.pdf",
+    "https://www.data.jma.go.jp/nagoya/shosai/news/jishingaikyo/jishin_202611.pdf",
+    "https://www.data.jma.go.jp/nagoya/shosai/news/jishingaikyo/jishin_202607.pdf",
+    "https://www.data.jma.go.jp/eqev/data/daily_map/20261227.html"
+   ],
+   "facts": "- Resolves off the numbered deep-tremor list in section 1 of the JMA report after the 8 Jan 2027 meeting; the 7 Dec 2026 report confirms that date (JMA nt20261207).\n- The 7 Dec 2026 report listed western Shikoku 3-7 Nov, western Shikoku 16-26 Nov and central-western Kii 21-29 Nov; no Tokai episode and none marked as continuing (JMA).\n- The new report should cover roughly early Dec 2026 to about 6 Jan 2027; about 10 days remain from 29 Dec.\n- NIED Hi-net daily tremor chart, updated 2026-12-29 with data to 28 Dec: the Tokai panel shows a burst about 20-23 Dec, peak about 12 tremor-hours in one day, then about 7, then about 1; also one isolated day of about 6 near 3 Dec. Image: hinet.bosai.go.jp/researches/web_tremor/DATA/tremor.year2026.ps.png (values read from pixels, dates good to about 1 day).\n- Same chart for December: Kii nearly quiet; Shikoku active in early-mid Dec and again in late Dec, peak about 18.\n- Base rate, all JMA reports June 2019-Dec 2026: 38 of 91 list a Tokai-labelled episode; since Jan 2023, 16 of 48; last 12 reports, 4. January reports 2020-2026: 3 of 7 (2020, 2022, 2024).\n- Matching Hi-net Tokai bursts to JMA lists since June 2019: 21 of 21 bursts with a daily peak of 9 or more were listed with a Tokai label.\n- Closest analogue: Hi-net Tokai peak about 11 hours in Apr 2025 over about 2 days; JMA listed 'Tokai: 9-11 April' with an Mw5.2 slip estimate (JMA May 2025 packet).\n- Small bursts that were listed: 25-26 Jun 2026 (peak about 4), 3-4 Sep 2026 (peak a",
+   "reference_class": "Monthly JMA Nankai Trough reports since January 2023 that list at least one numbered deep tremor episode with a Tokai label"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.9918,
+   "seconds": 439.9,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d; cd d; curl -s -o hantei.html -w \"%{http_code} %{size_download}\\n\" https://www.jma.go.jp/jma/press/hantei.html; curl -s -o idx.html -w \"%{http_code} %{size_download}\\n\" https://www.data.jma.go.jp/eew/data/nteq/index.html; grep -o 'href=\"[^\"]*\"[^<]*<' hantei.html | head -150; grep -o 'href=\"[^\"]*\"[^<]*<' idx.html | head -100",
+     "output": "200 50766\n200 35815\nhref=\"/jma/index.html\"><\nhref=\"/jma/indexe.html\">ENGLISH<\nhref=\"/jma/kokusai/multi.html\">Other Languages<\nhref=\"https://x.com/JMA_bousai\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"別ウィンドウで開きます\"><\nhref=\"https://x.com/JMA_kishou\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"別ウィンドウで開きます\"><\nhref=\"https://www.youtube.com/channel/UCODH6XDH1lL618u3pO"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; mkdir -p t; for u in $(grep -o 'teirei/[0-9]*_teirei.html' idx.html | sort -u); do curl -s -o t/$(basename $u) https://www.data.jma.go.jp/eew/data/nteq/$u; sleep 0.3; done; ls t | wc -l\ncat > ../p.py <<'E'\nimport sys,glob,re\nfrom bs4 import BeautifulSoup\nfor f in sorted(glob.glob('t/*.html')):\n    t=BeautifulSoup(open(f,'rb').read(),'lxml')",
+     "output": "109\n20171127 -1 \n\n20171225 -1 \n\n20180129 -1 \n\n20180226 -1 \n\n20180326 -1 \n\n20180406 -1 \n\n20180509 -1 \n\n20180607 -1 \n\n20180706 -1 \n\n20180807 -1 \n\n20180907 -1 \n\n20181005 -1 \n\n20181107 -1 \n\n20181207 -1 \n\n20190110 -1 \n\n20190207 -1 \n\n20190307 -1 \n\n20190405 -1 \n\n20190513 -1 \n\n20190607 1036  プレート境界付近を震源とする深部低周波地震（微動）のうち、主なものは以下のとおりです。 （１）四国中部から東部：５月１日から１２日 （２）東海：５月５日から１０日 （３）四国中部："
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; for u in https://www.hinet.bosai.go.jp/ https://www.hinet.bosai.go.jp/topics/ https://www.hinet.bosai.go.jp/hinet/lowfreq/ http://www-solid.eps.s.u-tokyo.ac.jp/~sloweq/ https://www.gsi.go.jp/cais/HANTEIKAI-index.html https://www.data.jma.go.jp/svd/eqev/data/bulletin/hypo.html https://gbank.gsj.jp/wellweb/GSJ_E/index.shtml; do echo \"== $u\"; ",
+     "output": "== https://www.hinet.bosai.go.jp/\n200 19924\n== https://www.hinet.bosai.go.jp/topics/\n200 34341\n== https://www.hinet.bosai.go.jp/hinet/lowfreq/\n404 236\n== http://www-solid.eps.s.u-tokyo.ac.jp/~sloweq/\n200 15661\n== https://www.gsi.go.jp/cais/HANTEIKAI-index.html\n000 0\n== https://www.data.jma.go.jp/svd/eqev/data/bulletin/hypo.html\n200 7800\n== https://gbank.gsj.jp/wellweb/GSJ_"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; mkdir -p dm; seq 0 57 | while read i; do date -d \"2026-11-01 +$i day\" +%Y%m%d; done | xargs -P 4 -I{} curl -s -m 20 -o dm/{}.html https://www.data.jma.go.jp/eqev/data/daily_map/{}.html; ls -la dm | tail -12; python3 -I - <<'E'\nfrom bs4 import BeautifulSoup\nt=BeautifulSoup(open('dm/20261215.html','rb').read(),'lxml').get_text()\nprint(len(t))",
+     "output": "-rw-r--r-- 1 runner runner  62882 Dec 29 10:59 20261217.html\n-rw-r--r-- 1 runner runner  57822 Dec 29 10:59 20261218.html\n-rw-r--r-- 1 runner runner  69074 Dec 29 10:59 20261219.html\n-rw-r--r-- 1 runner runner  65065 Dec 29 10:59 20261220.html\n-rw-r--r-- 1 runner runner  60623 Dec 29 10:59 20261221.html\n-rw-r--r-- 1 runner runner  65462 Dec 29 10:59 20261222.html\n-rw-r--r-"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; curl -sL -m 20 'http://www-solid.eps.s.u-tokyo.ac.jp/~sloweq/' | python3 -I -c \"\nimport sys;from bs4 import BeautifulSoup as B\ns=B(sys.stdin.buffer.read(),'lxml');print(s.get_text(' ',strip=True)[:2500]);print([a.get('href') for a in s.find_all('a')][:60]);print([a.get('src') for a in s.find_all(['script','img','iframe'])])\"",
+     "output": "Slow Earthquake Database Notice: This page is no longer maintained. Please refer to the current\n     version at: https://eqdb.sakura.ne.jp/ . Powered by Slow Earthquake Database User policy (brief summary) Refer designated references for any resultant production. Follow each catalog's individual policy. Use at your own risk. Data may be updated without any notice. Acknowle"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; cat > ../b.py <<'E'\nimport glob,re\nfrom bs4 import BeautifulSoup\nr=[]\nfor f in sorted(glob.glob('t/*.html')):\n    t=BeautifulSoup(open(f,'rb').read(),'lxml').get_text(' ')\n    i=t.find('（ゆっくりすべりに関係する現象）')\n    if i<0: continue\n    s=t[i:]; s=s[:s.find('地殻変動の観測状況')]\n    r.append((f[2:10],bool(re.search('（[０-９]+）\\s*[^：（]*東海[^：（]*：',s))))\nprint",
+     "output": "/tmp/forecast-run-y283tc8x/d/../b.py:9: SyntaxWarning: invalid escape sequence '\\s'\n  r.append((f[2:10],bool(re.search('（[０-９]+）\\s*[^：（]*東海[^：（]*：',s))))\n90 37\n['20190607', '20190705', '20190807', '20190906', '20191206', '20200110', '20200207', '20200707', '20200807', '20200907', '20201007', '20210305', '20210512', '20210607', '20211007', '20211207', '20220111', '20220207'"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; mkdir -p dm; seq 0 91 | while read i; do date -d \"2026-08-01 +$i day\" +%Y%m%d; done | xargs -P 4 -I{} sh -c '[ -s dm/{}.html ] || curl -s -m 20 -o dm/{}.html https://www.data.jma.go.jp/eqev/data/daily_map/{}.html'; cat > ../q.py <<'E'\nimport glob,re\nfrom bs4 import BeautifulSoup\nimport collections\nP=re.compile(r\"^(2026) +(\\d+) +(\\d+) (\\d\\d:",
+     "output": "2026  8  1 23:53 13.3  32°33.9'N 130°40.9'E    0     0.3  熊本県熊本地方                 \n2026  8  1 23:53 24.3  34°56.3'N 135°32.9'E   13    -0.3  京都府南部                   \n2026  8  1 23:53 33.1  32°26.2'N 130°32.4'E    2     0.3  熊本県天草・芦北地方              \n2026  8  1 23:53 40.2  36°52.6'N 139°21.2'E    6     0.1  群馬県北部                   \n2026  8  1 23:54 47.9  32°30.7'N 130°32.7'E"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; for u in https://www.hinet.bosai.go.jp/hypomap/?LANG=ja https://www.hinet.bosai.go.jp/hypomap/tremor.php https://eqdb.sakura.ne.jp/ https://www.data.jma.go.jp/eqev/data/nteq/index.html https://gbank.gsj.jp/wellweb/ https://www.data.jma.go.jp/nagoya/shosai/news/jishingaikyo/jishin_202611.pdf https://www.data.jma.go.jp/nagoya/shosai/news/jish",
+     "output": "== https://www.hinet.bosai.go.jp/hypomap/?LANG=ja\n200 15819 https://www.hinet.bosai.go.jp/hypomap/?LANG=ja\nhref=\"./css/hypomap.css\"\n== https://www.hinet.bosai.go.jp/hypomap/tremor.php\n404 236 https://www.hinet.bosai.go.jp/hypomap/tremor.php\n== https://eqdb.sakura.ne.jp/\n200 15349 https://eqdb.sakura.ne.jp/\nhref=\"http://en.slow-to-fast-eq.org/\"\nhref=\"http://en.slow-to-fast-"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; grep -oE '<(img|script|a)[^>]*(src|href)=\"[^\"]*\"' dm/20261220.html | grep -v 'www.jma\\|/jma/' | head -30; grep -c 低周波 dm/20261220.html\necho ---hypo; for d in 20261003 20261220 20261228; do for u in https://www.jma.go.jp/bosai/hypo/data/${d:0:4}/${d:4:2}/hypo$d.geojson; do curl -s -m 20 -o h$d.json -w \"%{http_code} %{size_download}\\n\" $u; he",
+     "output": "<script src=\"/com/js/jquery.js\"\n<script src=\"jabara.js\"\n<script src=\"/eqev/data/assets/default_header_footer.js\"\n<a href=\"#nheader\"\n0\n---hypo\n200 23002\n\u001f�\b\bI\u00133k\u0002�hypo20261003.geojson �}k�\\���_)��t.\u001f\u0011|Է�.�ҨG\u000b�b?4f�\u000b�fǆ�\u0015�\u0018�_\u0006�TgP��\u0018շ�L��Z���\u0011/��8q���\u001f������o~��������\u001f�������ǟ��\u001f��������?�=������/�_���������������\u000f��������_��o����Q�\rڪ���/W��\u0010�����K������O�ǟ�����["
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; curl -sL -m 15 'https://www.hinet.bosai.go.jp/hypomap/?LANG=ja' -o hm.html; grep -aiE 'script|option|img|trem|lfe|php|png|jpg' hm.html | cut -c1-300 | head -60; echo =====EQDB; curl -sL -m 15 https://eqdb.sakura.ne.jp/ -o eq.html; grep -aoE '(src|href|value)=\"[^\"]*\"' eq.html | head -80",
+     "output": "<meta http-equiv=\"content-script-type\" content=\"text/javascript\" />\n<meta name=\"Description\" lang=\"ja\" content=\"�ⴶ���Ͽ̴�¬�֡�Hi-net�ˤϡ���������������Ͽ̤��¬��������ˤ������줿�ǡ����並�����̤�������Ƥ��ޤ���\" />\n<script type=\"text/javascript\" src=\"/js/hinet_common.js?220621_1\" charset=\"euc-jp\"></script>\n<script type=\"text/javascript\" src=\"/js/jQuery/lib/jquery-3.6.0.min.js\" charset=\""
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; curl -s -m 60 -o n11.pdf https://www.data.jma.go.jp/nagoya/shosai/news/jishingaikyo/jishin_202611.pdf & curl -s -m 90 -o m2.pdf https://www.jma.go.jp/jma/press/2612/07a/mate02.pdf & curl -s -m 90 -o m1.pdf https://www.jma.go.jp/jma/press/2612/07a/mate01.pdf & curl -s -m 60 -o nk.pdf https://www.jma.go.jp/jma/press/2612/08b/2611nankai.pdf & ",
+     "output": "<persisted-output>\nOutput too large (157.5KB). Full output saved to: /tmp/forecast-run-y283tc8x/.claude-config/projects/-tmp-forecast-run-y283tc8x/8711562a-c2be-47d4-ba36-1f9d8b74d395/tool-results/bdrovud5z.txt\n\nPreview (first 2KB):\n-rw-r--r-- 1 runner runner 35146259 Dec 29 11:00 m1.pdf\n-rw-r--r-- 1 runner runner 20130103 Dec 29 11:00 m2.pdf\n-rw-r--r-- 1 runner runner  11"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-y283tc8x/d; mkdir -p hy; seq 0 58 | while read i; do d=$(date -d \"2026-11-01 +$i day\" +%Y%m%d); echo $d; done > ds; for i in $(seq 0 34); do date -d \"2026-09-28 +$i day\" +%Y%m%d; done >> ds; sort -u ds | xargs -P 4 -I{} sh -c 'd={}; y=$(echo $d|cut -c1-4); m=$(echo $d|cut -c5-6); curl -s --compressed -m 20 -o hy/$d.json https://www.jma.go.jp/bosai/hypo",
+     "output": "{'type': 'FeatureCollection'}\n{'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [142.201, 40.05]}, 'properties': {'date': '2026/09/28.00:00:00.64', 'dep': '43.9', 'mag': '0.5', 'mj': 'V', 'place': 'NE OFF IWATE PREF', 'si': ' ', 'aflag': '1', 'flag': 'A'}}\n{'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [136.324, 35.405]}, 'properties': {'da"
+    }
+   ],
+   "calculations_omitted": 15,
+   "usage": {
+    "num_turns": 37,
+    "input": 28,
+    "cache_read": 1342179,
+    "cache_write": 151107,
+    "cache_write_1h": 151107,
+    "output": 21602,
+    "thinking": 4690,
+    "web_search": 7,
+    "cost_usd_envelope": 1.9917889,
+    "duration_api_ms": 246937,
+    "refused": 0,
+    "fetch_raw": 2,
+    "fetch_raw_text": 2,
+    "bash": 27
+   },
+   "estimate": 0.69,
+   "reasoning": "Base rate: 37 of 90 regular reports (Jun 2019-Dec 2026) list a numbered Tokai deep-tremor item (41%); 8 of the last 24; 3 of 7 January reports; about 35% after a report with no Tokai item.\nKey update: JMA hypocentre GeoJSON shows a burst of about 332 low-frequency events under central Aichi on 21-23 Dec 2026 (252/49/31 per day), inside the coverage window of the 8 January report. The peak day exceeds any day of the listed October 2026 episode.\nCalibration: 14 of 15 Tokai bursts with >=180 events in 2019-2024 were listed. But listing tracks strainmeter detection, not counts: the very similar 13-17 July 2026 burst (about 349 events, same patch) was not listed, while 5-6 event episodes with strain signals in June and September 2026 were.\nDetection improved in Feb 2025, so older counts are not directly comparable, and no public strain data for 21-23 Dec was found. I put about 65% on this burst being listed, plus a small amount for a new episode before about 6 January.\nMarkets: no matching contract found on Polymarket, Kalshi or Manifold.",
+   "sources": [
+    "https://www.jma.go.jp/jma/press/hantei.html",
+    "https://www.data.jma.go.jp/eew/data/nteq/index.html",
+    "https://www.jma.go.jp/jma/press/2612/07a/nt20261207.html",
+    "https://www.jma.go.jp/jma/press/2612/07a/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2612/08b/2611nankai.pdf",
+    "https://www.jma.go.jp/jma/press/2608/07a/mate01.pdf",
+    "https://www.jma.go.jp/jma/press/2608/07a/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2607/07b/mate01.pdf",
+    "https://www.jma.go.jp/jma/press/2610/07b/mate01.pdf",
+    "https://www.jma.go.jp/jma/press/2409/06a/nt20240906.html",
+    "https://www.jma.go.jp/bosai/hypo/data/2026/12/hypo20261221.geojson",
+    "https://www.data.jma.go.jp/eqev/data/bulletin/hypo.html",
+    "https://www.data.jma.go.jp/nagoya/shosai/news/jishingaikyo/jishin_202611.pdf"
+   ],
+   "facts": "- Status quo: the 7 Dec 2026 report listed no Tokai item; its three items were 四国西部 (twice) and 紀伊半島中部から西部 (JMA, 7 Dec 2026).\n- Base rate: 37 of 90 regular reports from Jun 2019 to Dec 2026 have a numbered item with 東海 in the label; 8 of the last 24; January reports 3 of 7 (yes 2020, 2022, 2024; no 2021, 2023, 2025, 2026) (parsed from the JMA teirei pages; the Sep 2024 report is missing from that index).\n- Transitions: after a report without Tokai, the next listed Tokai in 18 of 52 cases; after a report with Tokai, in 18 of 37.\n- JMA hypocentre GeoJSON (jma.go.jp/bosai/hypo/data/YYYY/MM/hypoYYYYMMDD.geojson) appears to mark low-frequency events with flag 'a' or 'S' (inferred from matches to known episodes). Tokai counts: 21 Dec 252, 22 Dec 49, 23 Dec 31, centred near 35.02N 137.35E, running from about 03h on 21 Dec to 07h on 23 Dec JST.\n- Same source: no Tokai low-frequency events on 24-28 Dec 2026, while the wider southwest Japan total was 540-935 per day, so processing appears complete.\n- The Dec 2026 packet's activity table shows Tokai tremor '12月2日～（継続中）', not numbered as a main episode; GeoJSON counts were 8 on 2 Dec, 37 on 3 Dec, near zero on 4-6 Dec and 5 on 7 Dec.\n- 2019-2024 JMA bulletin catalogue: 14 of 15 Tokai bursts with >=180 events were listed in a report; the exception was 20-23 Feb 2020 (338 events, near 35.27N 137.84E).\n- Counter-example: 13-17 Jul 2026 had about 349 Tokai events in the same patch (daily peak 134) and was not listed on 7 Aug 2026; the packet",
+   "reference_class": "Regular monthly JMA Nankai Trough reports, June 2019-December 2026, whose numbered deep-tremor list includes a label containing 東海 (37 of 90)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.1015,
+   "seconds": 1042.5,
+   "attempts": 2,
+   "usage_envelopes": 1,
+   "search_count_incomplete": true,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8mb4c434; ls -la; ls /tmp/forecast-run-8mb4c434/* | head -50; curl -s -m 20 https://www.data.jma.go.jp/eew/data/nteq/index.html | head -c 6000; curl -s -m 20 https://www.jma.go.jp/jma/press/hantei.html | grep -o 'href=\"[^\"]*\"[^<]*<' | head -80",
+     "output": "total 540\ndrwx------ 11 runner runner    4096 Dec 29 11:12 .\ndrwxr-xr-x  5 runner runner     100 Dec 29 11:12 ..\ncrw-rw-rw-  1 nobody nogroup   1, 3 Dec 29 10:50 .bash_profile\ncrw-rw-rw-  1 nobody nogroup   1, 3 Dec 29 10:50 .bashrc\ndrwx------  2 runner runner    4096 Dec 29 11:12 .claude\ndrwxr-xr-x 11 runner runner    4096 Dec 29 11:12 .claude-config\ncrw-rw-rw-  1 nobody "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8mb4c434; for f in *.py *.txt; do echo \"=== $f\"; cat $f; done; ls dl/* | head -120; ls plt",
+     "output": "=== cnt.py\nimport re,glob,collections\nprint('day  tokai(deep) kiiN kiiC/W shikW | tokai mags')\nfor f in sorted(glob.glob('dl/day/*.html')):\n    t=re.sub(r'<[^>]*>','',open(f,encoding='utf-8').read())\n    c=collections.Counter();ms=[]\n    for l in t.splitlines():\n        m=re.match(r\"\\s*(\\d{4})\\s+(\\d+)\\s+(\\d+)\\s+(\\d+):\\s*(\\d+)\\s+([\\d.]+)\\s+(\\d+)°\\s*([\\d.]+)'N\\s+(\\d+)°\\s*([\\"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8mb4c434; ls dl/day | sort | tail -3; ls dl/rep | wc -l; ls dl/z | sed 's/.*_//;s/.zip//' | sort | uniq -c | awk '{print $2\":\"$1}' | grep -E '^202612(19|2)' | tr '\\n' ' '; ls dl/z | sed 's/_.*//' | sort | uniq -c; ls dl/s dl/w | head -30\ntimeout 100 python -I - <<'E'\nimport re,glob\nfrom bs4 import BeautifulSoup\nfor f in sorted(glob.glob('dl/rep/*.html'",
+     "output": "20261226.html\n20261227.html\n20261228.html\n109\n2026121902:8 2026121923:4 2026122002:8 2026122012:4 2026122014:4 2026122016:4 2026122018:4 2026122020:4 2026122022:4 2026122023:4 2026122100:4 2026122102:8 2026122104:4 2026122106:4 2026122108:4 2026122110:4 2026122112:4 2026122114:4 2026122116:4 2026122118:4 2026122120:4 2026122122:4 2026122123:4 2026122200:4 2026122202:8 2026"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8mb4c434; ls -la dl/s | tail -40; ls dl/png | head; ls dl/png | wc -l; python cnt.py | grep -E '^2026(09|100|101)|^2025' | cut -c1-20; file dl/s/*.png\ntimeout 110 python det2.py ASUH,STRH,TOEH,ASHH 2026122012 118 2 2>/dev/null",
+     "output": "-rw-r--r-- 1 runner runner    17117 Dec 29 10:59 a.html\n-rw-r--r-- 1 runner runner      582 Dec 29 10:59 b.html\n-rw-r--r-- 1 runner runner    33224 Dec 29 10:59 c.html\n-rw-r--r-- 1 runner runner     7800 Dec 29 10:59 d.html\n-rw-r--r-- 1 runner runner    15661 Dec 29 10:59 e.html\n-rw-r--r-- 1 runner runner    63022 Dec 29 10:59 g.html\n-rw-r--r-- 1 runner runner   138948 Dec"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-8mb4c434; ls dl/png | sed 's/\\.png//' | awk -F_ '{print $1, substr($2,1,8)}' | sort | uniq -c | awk '{print $2,$3,$1}' | sort -k2 | tr '\\n' ';'; \ncat > ps2.py <<'E'\nimport sys;sys.path.insert(0,'.')\nfrom ps1 import stat\nimport glob,numpy as np,collections\nfrom concurrent.futures import ProcessPoolExecutor\nif __name__=='__main__':\n    F=sorted(glob.glob",
+     "output": "Exit code 1\nASUH 20260523 3;STRH 20260523 3;TOEH 20260523 3;ASUH 20260524 12;STRH 20260524 12;TOEH 20260524 12;ASUH 20260525 9;STRH 20260525 9;TOEH 20260525 9;ASUH 20260624 3;STRH 20260624 3;TOEH 20260624 3;ASUH 20260625 12;STRH 20260625 12;TOEH 20260625 12;ASUH 20260626 12;STRH 20260626 12;TOEH 20260626 12;ASUH 20260627 3;STRH 20260627 3;TOEH 20260627 3;ASUH 20260708 1;ST"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8mb4c434; for d in 2026062520 2026090320 2026110100; do curl -s -m 30 -o /tmp/forecast-run-8mb4c434/dl/x_$d.zip \"https://www.hinet.bosai.go.jp/strace/waveout.php?orgid=01&netid=01&stcd=N.TOEH&tm=$d&comp=E&ext=ps&LANG=en\"; ls -la dl/x_$d.zip; head -c 2 dl/x_$d.zip; done; grep -o 'n2026[0-9]*' -r dl/s/st.html | head; for m in 08 09 10; do pdftotext -layo",
+     "output": "-rw-r--r-- 1 runner runner 0 Dec 29 11:13 dl/x_2026062520.zip\n-rw-r--r-- 1 runner runner 0 Dec 29 11:13 dl/x_2026090320.zip\n-rw-r--r-- 1 runner runner 0 Dec 29 11:13 dl/x_2026110100.zip\n                                                    名古屋地方気象台\n                  愛知県地震概況\n                令和８年（2026 年）８月\n           この資料は速報であり、後日の調査で修正することがあります。\n〇概況\n１．愛知県内で震度１以上を観測した地震の状況\n ８月"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8mb4c434; for m in dl/s/n20*.pdf dl/s/nov.pdf; do echo \"== $m\"; pdftotext -layout $m - | grep -A6 '深部低周波地震（微動）の活動状況' | head -7; done\nsed -i \"s#sys.path.insert(0,'.')#sys.path[:0]=['.','lib']#\" ps2.py; (time timeout 110 python ps2.py) > ps2.out 2>&1; tail -3 ps2.out\npython - <<'E'\nimport re,collections\nG=collections.OrderedDict()\nfor l in open('/tmp/for",
+     "output": "== dl/s/n202510.pdf\n== dl/s/n202511.pdf\n３.深部低周波地震（微動）の活動状況\n ・東海（領域ａ）\n   １日、４日～９日、12 日、30 日～12 月１日\n ・紀伊半島北部（領域ｂ）\n   ９日、11 日～16 日注１）、26 日\n 注１）国立研究開発法人防災科学技術研究所による解析では、11 月９日頃から微動活動が見ら\n    れた。\n== dl/s/n202512.pdf\n３.深部低周波地震（微動）の活動状況\n ・東海（領域ａ）\n    11 月 30 日～12 月１日\n ・紀伊半島北部（領域ｂ）\n    ８日～９日\n\n\n== dl/s/n202601.pdf\n３.深部低周波地震（微動）の活動状況\n ・東海（領域ａ）\n   ６日、27 日\n ・紀伊半島北部（領域ｂ）\n   ９日～10 日、20 日"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8mb4c434; cat > mt.py <<'E'\nimport sys;sys.path[:0]=['lib']\nfrom PIL import Image,ImageDraw\ndef m(L,o,s='TOEH'):\n    I=[Image.open(f'dl/png/{s}_{t}.png').convert('L') for t in L];w,h=I[0].size\n    W=Image.new('L',(w*3,h*((len(L)+2)//3)),255)\n    for i,x in enumerate(I): W.paste(x,((i%3)*w,(i//3)*h));ImageDraw.Draw(W).text(((i%3)*w+200,(i//3)*h+3),L[i],",
+     "output": "(2376, 1836)\n(2376, 1836)"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8mb4c434; grep -n -E '東海' dl/s/m01.txt | head -40; grep -n -E '微動' dl/s/m02.txt | head -40; mkdir -p dl/pk; for u in 2610/07b 2611/09a 2607/07b; do curl -s -m 60 -o dl/pk/$(echo $u|tr '/' _).pdf https://www.jma.go.jp/jma/press/$u/mate01.pdf; pdftotext -layout dl/pk/$(echo $u|tr '/' _).pdf - | grep -n -E '東海|短期的' | head -40; echo ----; done",
+     "output": "<persisted-output>\nOutput too large (295.8KB). Full output saved to: /tmp/forecast-run-8mb4c434/.claude-config/projects/-tmp-forecast-run-8mb4c434/5fc28a1b-fdc8-4ce1-b8f7-b5e76e084318/tool-results/b0mrtg89b.txt\n\nPreview (first 2KB):\n143:              四国                     紀伊半島                        東海\n320:   B       四国                        紀伊半島              東海         "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8mb4c434; sed -n 38,110p dl/s/m02.txt; for u in 2611/09a 2610/07b 2607/07b 2608/07a 2606/05b; do for k in mate02 mate01; do f=dl/pk/$(echo $u|tr '/' _)_$k.pdf; [ -s $f ] || curl -s -m 45 -o $f https://www.jma.go.jp/jma/press/$u/$k.pdf; pdftotext -layout $f - 2>/dev/null > $f.txt; if grep -q '活動期間' $f.txt; then echo \"##### $u $k\"; grep -n -A34 '○深部低周波地震",
+     "output": "  のは「フィリピン海プレート内部」   、それ以外は「フィリピン海プレート内」と表記している。\n※太平洋プレートの沈み込みに伴う震源が深い地震は除く。\n注）情報発表に用いた震央地名は「静岡県西部」である。\n\n○深部低周波地震（微動）活動期間\n              四国                     紀伊半島                        東海\n ■四国東部                     ■紀伊半島北部                   10 月 31 日～11 月１日\n 11 月５日～７日                 11 月６日～７日                 11 月９日～10 日\n 11 月 11 日～14 日            11 月 26 日              "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-8mb4c434; cat > m3.py <<'E'\nimport pickle,numpy as np\nP=pickle.load(open('P.pkl','rb'))\n# excess line-activity count: lines active at all 3 stations relative to each image's own median\nimport collections\nC=collections.Counter()\nfor t,d in P.items():\n    if len(d)<3: continue\n    r=np.array([v-np.median(v) for v in d.values()])\n    C[t[:8]]+=int((r.min(",
+     "output": "20260523 0\n20260524 16\n20260525 22\n20260624 2\n20260625 3\n20260626 18\n20260627 3\n20260708 6\n20260709 52\n20260710 39\n20260711 14\n20260902 18\n20260903 91\n20260904 35\n20261030 7\n20261031 5\n20261101 11\n20261108 3\n20261109 12\n20261110 7\n20261125 0\n20261126 3\n20261127 33\n20261220 0\n20261221 8\n20261222 13\n101"
+    }
+   ],
+   "usage": {
+    "num_turns": 23,
+    "input": 24,
+    "cache_read": 717520,
+    "cache_write": 93344,
+    "cache_write_1h": 93344,
+    "output": 9367,
+    "thinking": 2638,
+    "web_search": 2,
+    "cost_usd_envelope": 1.1014525,
+    "duration_api_ms": 108618,
+    "refused": 0,
+    "fetch_raw": 3,
+    "fetch_raw_text": 3,
+    "fetch_raw_browser": 1,
+    "bash": 10,
+    "bash_failed": 1
+   },
+   "validation_errors_first_attempt": [
+    "Command '['node', '/home/runner/work/forecast-scaffold/forecast-scaffold/bot/box/box.mjs', '/tmp/research-tools-r9k0jp9f/rules.json', '900', 'claude', '-p', '--model', 'claude-opus-5-6', '--effort', 'high', '--output-format', 'stream-json', '--allowed-tools', 'Read,Glob,Grep,WebSearch,WebFetch,mcp__"
+   ],
+   "estimate": 0.8,
+   "reasoning": "Base rate: 41 of 101 regular JMA reports from Jul 2018 to Dec 2026 list a numbered Tokai tremor episode; 8 of 24 in 2025-26. Key update: my envelope-correlation analysis of public Hi-net seismograms at four eastern Aichi stations (Asuke, Shitara, Toei, Asahi) shows coherent tremor from about 04h 21 Dec to 07h 22 Dec 2026 JST, with weaker bursts on 23 Dec. That is well above the rest of 29 Nov-29 Dec and visually stronger than the listed two-day episodes of 25-26 Jun and 3-4 Sep 2026. About 9 more days can still add activity. Main counterargument: JMA lists only 'main' episodes, usually with strainmeter changes, and most 1-3 day Tokai bursts in 2026 were not numbered (24-25 May, 9-11 Jul, 15-17 Jul, 22-24 Jul, 31 Oct-1 Nov, 9-10 Nov, 26-27 Nov). The burst's core lasted only about 26 hours and I could not get strain data. The seismogram analysis is my own, not an agency product. No market found in the harness title search or one web search.",
+   "sources": [
+    "https://www.data.jma.go.jp/eew/data/nteq/index.html",
+    "https://www.jma.go.jp/jma/press/hantei.html",
+    "https://www.jma.go.jp/jma/press/2612/07a/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2611/09a/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2610/07b/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2608/07a/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2607/07b/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2606/05b/mate02.pdf",
+    "https://www.data.jma.go.jp/eqev/data/daily_map/20261227.html",
+    "NIED Hi-net continuous waveform images (hinet.bosai.go.jp/strace), stations ASUH, STRH, TOEH, ASHH",
+    "Nagoya Local Meteorological Observatory monthly Aichi earthquake summaries, Nov 2025-Nov 2026"
+   ],
+   "facts": "- Resolves off the numbered deep-tremor list in section 1 of the JMA report after the 8 Jan 2027 meeting; 東海 must be in the episode's location label.\n- Base rate, counted from the JMA report archive: 41 of 101 regular reports from Jul 2018 to Dec 2026 list a numbered Tokai episode; 8 of 24 in 2025-26.\n- January reports with a Tokai label: 2020, 2022, 2024. Without: 2019, 2021, 2023, 2025, 2026 (JMA archive).\n- The 7 Dec 2026 packet (mate02) covers data to about 3 Dec, so the new window is roughly 4 Dec to 7 Jan; about 25 of 35 days had passed by 29 Dec.\n- That packet's activity table lists Tokai tremor on 31 Oct-1 Nov, 9-10 Nov, 26-27 Nov and from 2 Dec (continuing); none was numbered as a main episode.\n- NIED Hi-net seismograms, one forecaster's own envelope-correlation analysis: coherent tremor-like bursts at Asuke, Shitara, Toei and Asahi from about 04h 21 Dec to 07h 22 Dec 2026 JST, with shorter bursts around 04h and 22h on 23 Dec.\n- Same analysis, sampled hours: no comparable multi-hour burst on the other days from 29 Nov to 29 Dec. This is not an agency detection.\n- Short Tokai episodes that were numbered: 25-26 Jun 2026, 3-4 Sep 2026, 9-11 Apr 2025, 4-9 Nov 2025 (JMA reports).\n- Short Tokai episodes in JMA activity tables that were not numbered: 24-25 May, 9-11 Jul, 15-17 Jul, 22-24 Jul 2026 (JMA mate02, Jun and Aug 2026).\n- JMA tables include runs of 2+ days, or single days with several detections; tremor synchronous with strain change is marked in red, and 'main' epi",
+   "reference_class": "Regular monthly JMA Nankai Trough reports, Jul 2018-Dec 2026, with a numbered deep tremor episode whose label contains 東海"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0967,
+   "seconds": 14.5,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 113602,
+    "cache_write": 5275,
+    "cache_write_1h": 5275,
+    "output": 1587,
+    "thinking": 167,
+    "web_search": 0,
+    "cost_usd_envelope": 0.096668,
+    "duration_api_ms": 180493,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.93,
+   "reasoning": "Base rate: about 41% of monthly JMA reports since mid-2019, and 33% since Jan 2023, list a numbered episode labelled Tokai; nothing carries over from the 7 Dec 2026 report. Key update: a concentrated Tokai tremor burst on about 21-23 Dec 2026, inside the reporting window. NIED's Hi-net chart shows a daily peak near 12 tremor-hours, and JMA's hypocentre feed appears to show about 332 low-frequency events (252 on 21 Dec) centred near 35.02N 137.35E in Aichi, which largely removes the region-label risk. All 21 earlier Tokai bursts since June 2019 with a Hi-net daily peak of 9 or more were listed with a Tokai label, and much weaker episodes in Jun and Sep 2026 were listed too. Main counterargument: Jul 2026 (about 349 events, same patch) and Feb 2020 (338 events) were not listed, though both were more spread out with lower daily peaks (8 and 6 hours). Listing appears to depend on a matching strain change, and no strainmeter data for late December was found. About 10 more days of possible activity add slightly to YES. No human market found.",
+   "sources": [
+    "https://www.hinet.bosai.go.jp/researches/web_tremor/?LANG=ja",
+    "https://www.hinet.bosai.go.jp/researches/web_tremor/DATA/tremor.year2026.ps.png",
+    "https://www.hinet.bosai.go.jp/researches/web_tremor/DATA/tremor.year2025.ps.png",
+    "https://www.jma.go.jp/jma/press/hantei.html",
+    "https://www.jma.go.jp/jma/press/2612/07a/nt20261207.html",
+    "https://www.jma.go.jp/jma/press/2505/09b/mate01.pdf",
+    "https://www.data.jma.go.jp/nagoya/shosai/news/jishingaikyo/jishin_202611.pdf",
+    "https://www.data.jma.go.jp/nagoya/shosai/news/jishingaikyo/jishin_202607.pdf",
+    "https://www.data.jma.go.jp/eqev/data/daily_map/20261227.html"
+   ],
+   "reference_class": "Monthly JMA Nankai Trough reports since January 2023 that list at least one numbered deep tremor episode with a Tokai label"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1146,
+   "seconds": 17.9,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 164042,
+    "cache_write": 5814,
+    "cache_write_1h": 5814,
+    "output": 1763,
+    "thinking": 120,
+    "web_search": 0,
+    "cost_usd_envelope": 0.114588,
+    "duration_api_ms": 263780,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.83,
+   "reasoning": "Base rate: about 41% of regular reports since 2019 list a numbered Tokai deep-tremor item (37 of 90 by my count), and 8 of the last 24.\nKey update: a strong tremor burst under central Aichi on 21-23 Dec 2026 falls inside the coverage window. JMA GeoJSON shows about 332 low-frequency events (252 on 21 Dec); NIED Hi-net shows a daily peak of about 12 tremor-hours; a separate seismogram analysis also sees it.\nCalibration: all 21 Tokai bursts since June 2019 with a Hi-net daily peak of 9 or more were listed, and 14 of 15 bursts with >=180 JMA events in 2019-2024 were listed. The closest match, April 2025 (peak about 11 over about 2 days), was listed with an Mw5.2 slip estimate.\nMain counterargument: listing seems to need a strainmeter response, and no strain data for 21-23 Dec was found. The July 2026 burst had a similar JMA event count and was not listed, though it was more spread out and peaked lower on Hi-net (about 8). The cutoff of 9 may be post hoc.\nA new Tokai episode before about 6 January adds a little. No matching prediction market was found.",
+   "sources": [
+    "https://www.jma.go.jp/jma/press/hantei.html",
+    "https://www.data.jma.go.jp/eew/data/nteq/index.html",
+    "https://www.jma.go.jp/jma/press/2612/07a/nt20261207.html",
+    "https://www.jma.go.jp/jma/press/2612/07a/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2612/08b/2611nankai.pdf",
+    "https://www.jma.go.jp/jma/press/2608/07a/mate01.pdf",
+    "https://www.jma.go.jp/jma/press/2608/07a/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2607/07b/mate01.pdf",
+    "https://www.jma.go.jp/jma/press/2610/07b/mate01.pdf",
+    "https://www.jma.go.jp/jma/press/2409/06a/nt20240906.html",
+    "https://www.jma.go.jp/bosai/hypo/data/2026/12/hypo20261221.geojson",
+    "https://www.data.jma.go.jp/eqev/data/bulletin/hypo.html",
+    "https://www.data.jma.go.jp/nagoya/shosai/news/jishingaikyo/jishin_202611.pdf"
+   ],
+   "reference_class": "Regular monthly JMA Nankai Trough reports, June 2019-December 2026, whose numbered deep-tremor list includes a label containing 東海 (37 of 90)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.092,
+   "seconds": 12.9,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 4,
+    "cache_read": 116205,
+    "cache_write": 4884,
+    "cache_write_1h": 4884,
+    "output": 1486,
+    "thinking": 71,
+    "web_search": 0,
+    "cost_usd_envelope": 0.092049,
+    "duration_api_ms": 120405,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.92,
+   "reasoning": "Base rate: about 40% of regular JMA reports since 2018-19 list a numbered Tokai tremor episode (41 of 101 by my count), and 8 of the last 24. Key update: a concentrated Tokai tremor burst on 21-23 Dec 2026 falls inside the coverage window and shows up in three separate analyses: my envelope correlation of Hi-net seismograms, the NIED daily tremor chart (peak about 12 tremor-hours in a day), and JMA hypocentre data (about 252, 49 and 31 flagged low-frequency events on 21, 22 and 23 Dec). Reported history for bursts this size is strong: 21 of 21 with a daily peak of 9+ hours were listed, 14 of 15 with 180+ events were listed, and the close analogue of Apr 2025 (about 11 hours, 2 days) was listed. Weaker two-day episodes in Jun and Sep 2026 were also listed. Main counterarguments: the Jul 2026 activity (about 349 events, but more spread out with a lower daily peak) and Feb 2020 (338 events) were not listed; JMA selects 'main' episodes, usually with strain changes, and no late-December strain data was found. More activity before about 7 Jan could add a little. No prediction market was found.",
+   "sources": [
+    "https://www.data.jma.go.jp/eew/data/nteq/index.html",
+    "https://www.jma.go.jp/jma/press/hantei.html",
+    "https://www.jma.go.jp/jma/press/2612/07a/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2611/09a/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2610/07b/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2608/07a/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2607/07b/mate02.pdf",
+    "https://www.jma.go.jp/jma/press/2606/05b/mate02.pdf",
+    "https://www.data.jma.go.jp/eqev/data/daily_map/20261227.html",
+    "NIED Hi-net continuous waveform images (hinet.bosai.go.jp/strace), stations ASUH, STRH, TOEH, ASHH",
+    "Nagoya Local Meteorological Observatory monthly Aichi earthquake summaries, Nov 2025-Nov 2026"
+   ],
+   "reference_class": "Regular monthly JMA Nankai Trough reports, Jul 2018-Dec 2026, with a numbered deep tremor episode whose label contains 東海"
+  }
+ ],
+ "trace_text_cap": 1500
+}
