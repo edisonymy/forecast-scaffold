@@ -1,0 +1,458 @@
+{
+ "record_id": "2026-12-29-798ff2fa",
+ "question": "Will Taiwan's 2026 full-year headline CPI inflation be reported at 2.09% or higher?",
+ "question_id": 47630,
+ "url": "https://www.metaculus.com/questions/47385/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-29T04:20:38+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 5.0079,
+ "pools": {
+  "pooled_runs": 0.12205335928550337,
+  "phase1": 0.126667548308501,
+  "spread_phase1": 0.16,
+  "phase2": 0.12205335928550337,
+  "spread_phase2": 0.12
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T04:20:38+00:00",
+  "values_sha256": "99d0fa0b744aa8fc0c1cc4d7b6186f9b83f07c2befa8f645e495e5a6eae9c90f",
+  "spot_scoring_time": "2026-12-29T07:09:59+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.12205335928550337
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.136,
+   "seconds": 214.9,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p dl; cd dl; for f in newstotal11511.pdf t11511_1.xlsx t11511_2.xlsx t11511_9.xlsx; do curl -sS -m 60 -O https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236918/$f; done; ls -l; pdftotext -layout newstotal11511.pdf a.txt; head -c 30000 a.txt",
+     "output": "total 1676\n-rw-r--r-- 1 runner runner 1639750 Dec 29 04:12 newstotal11511.pdf\n-rw-r--r-- 1 runner runner   19237 Dec 29 04:12 t11511_1.xlsx\n-rw-r--r-- 1 runner runner   19432 Dec 29 04:12 t11511_2.xlsx\n-rw-r--r-- 1 runner runner   30540 Dec 29 04:12 t11511_9.xlsx\n                                                               新 聞 稿\n                               行政院主計總處\n公務預算處、基金預算處                   台北市忠孝東路1段1號 電話：(02) 3356-6500\n綜合規劃處、會計決算處、綜合統計處、國勢普查處、主計資訊處 台北市廣州街 2 號 電話︰(02) 2380-3400\n網址：https://www.dgbas.gov.tw               傳真：(02) 2380-3465\n                                   中華民國 115 年 12 月 8 日下午 4 時發布，並透過網際網路同步發送\n                                   主 辦 單 位 ： 綜合統計處\n                                   新聞聯繫人： 物價統計科 蔡秀慧簡任視察 電話：(02)2380-3449\n"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mpsqnper/dl; for f in cpispl cpisplsa cpispleym cpisplexvfe; do curl -sS -m 60 -O https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/$f.xls; done; curl -sS -m 60 -O https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpi17item.xlsx\ncat > ../a.py <<'E'\nimport pandas as pd\nfor f in ['cpispl.xls','cpisplsa.xls','cpispleym.xls']:\n    d=pd.read_excel(f,header=None,sheet_name=None)\n    for k,v in d.items():\n        print(f,k,v.shape); print(v.head(4).to_string()); print(v.tail(22).to_string())\nd=pd.read_excel('cpi17item.xlsx',header=None,sheet_name=None)\nfor k,v in d.items(): print(k,v.shape); print(v.head(3).to_string()[:600])\nE\npython3 -I ../a.py",
+     "output": "/tmp/forecast-run-mpsqnper/dl/../a.py:3: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.\n  d=pd.read_excel(f,header=None,sheet_name=None)\n/tmp/forecast-run-mpsqnper/dl/../a.py:3: Pandas4Warning: The xlrd engine is deprecated and will be removed in a future version. Use the calamine engine instead, by setting engine='calamine'.\n  d=pd.read_excel(f,header=None,sheet_name=None)\ncpispl.xls CPI (73, 14)\n    0           1     2      3      4      5      6      7      8     9      10                11     12     13\n0  NaN         NaN   NaN    NaN    NaN    NaN    NaN    NaN    NaN   NaN    NaN               NaN    NaN    NaN\n1  NaN  消費者物價指數銜接表   N"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mpsqnper/dl; cat > ../b.py <<'E'\nimport pandas as pd, numpy as np\nd=pd.read_excel('cpispl.xls',header=None,sheet_name=0)\nD={}\nfor r in d.values[3:]:\n    try: D[int(r[0])+1911]=[float(x) for x in r[1:]]\n    except: pass\na25=np.mean(D[2025][:12]);print('25 mean',a25)\ns=sum(D[2026][:11]);print(s/11, s/11/np.mean(D[2025][:11])*100-100)\ndef yr(dec,mode): \n    m=(s+dec)/12\n    if mode==0: return (m/a25-1)*100\n    if mode==1: return (round(m,2)/round(a25,2)-1)*100\nfor x in np.arange(112.5,113.6,.05):\n    print(round(x,2), round((x/D[2026][10]-1)*100,2), round((x/D[2025][11]-1)*100,2), round(yr(x,0),4), round(yr(x,1),4))\n# does published yoy match exact or rounded?\nY=pd.read_excel('cpispl.xls',header=None,sheet_name=1)\nP={}\nfor",
+     "output": "25 mean 109.60083333333334\n111.7690909090909 2.0324157447903133\n112.5 -0.4 2.05 2.0339 2.0347\n112.55 -0.35 2.1 2.0377 2.0347\n112.6 -0.31 2.14 2.0415 2.0438\n112.65 -0.27 2.19 2.0453 2.0438\n112.7 -0.22 2.23 2.0491 2.0529\n112.75 -0.18 2.28 2.0529 2.0529\n112.8 -0.13 2.32 2.0567 2.062\n112.85 -0.09 2.37 2.0605 2.062\n112.9 -0.04 2.41 2.0643 2.062\n112.95 -0.0 2.46 2.0681 2.0712\n113.0 0.04 2.5 2.0719 2.0712\n113.05 0.09 2.55 2.0757 2.0803\n113.1 0.13 2.59 2.0795 2.0803\n113.15 0.18 2.64 2.0833 2.0803\n113.2 0.22 2.69 2.0871 2.0894\n113.25 0.27 2.73 2.0909 2.0894\n113.3 0.31 2.78 2.0947 2.0985\n113.35 0.35 2.82 2.0985 2.0985\n113.4 0.4 2.87 2.1023 2.0985\n113.45 0.44 2.91 2.1061 2.1077\n113.5 0.49 2.96 2.1099 2.1077\n113.55 0.53 3.0 2.1137 2.1168\n2007 pub 1.79 "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mpsqnper/dl; curl -sS -m 60 \"https://data.moa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx?\\$top=5&\\$skip=0&StartDate=115.12.28&EndDate=115.12.28\" | head -c 1500; echo; curl -sS -m 60 \"https://data.moa.gov.tw/api/v1/AgriProductsTransType/?Start_time=115.12.28&End_time=115.12.28&MarketName=%E5%8F%B0%E5%8C%97%E4%B8%80\" | head -c 1500",
+     "output": "[\r\n  {\r\n    \"交易日期\": \"115.12.28\",\r\n    \"種類代碼\": \"N04\",\r\n    \"作物代號\": \"rest\",\r\n    \"作物名稱\": \"休市\",\r\n    \"市場代號\": \"104\",\r\n    \"市場名稱\": \"台北二\",\r\n    \"上價\": 0.0,\r\n    \"中價\": 0.0,\r\n    \"下價\": 0.0,\r\n    \"平均價\": 0.0,\r\n    \"交易量\": 0.0\r\n  },\r\n  {\r\n    \"交易日期\": \"115.12.28\",\r\n    \"種類代碼\": \"N06\",\r\n    \"作物代號\": \"rest\",\r\n    \"作物名稱\": \"休市\",\r\n    \"市場代號\": \"104\",\r\n    \"市場名稱\": \"台北二\",\r\n    \"上價\": 0.0,\r\n    \"中價\": 0.0,\r\n    \"下價\": 0.0,\r\n    \"平均價\": 0.0,\r\n    \"交易量\": 0.0\r\n  },\r\n  {\r\n    \"交易日期\": \"115.12.28\",\r\n    \"種類代碼\": \"N06\",\r\n    \"作物代號\": \"FA800\",\r\n    \"作物名稱\": \"康乃馨-多朵(混色)\",\r\n    \"市場代號\": \"105\",\r\n    \"市場名稱\": \"台北市場\",\r\n    \"上價\": 30.0,\r\n    \"中價\": 30.0,\r\n    \"下價\": 28.0,\r\n    \"平均價\": 29.3,\r\n    \"交易量\": 108.0\r\n  },\r\n  {\r\n    \"交易日期\": \"115.12.28\",\r\n    \"種類代碼\": \"N06\",\r\n    \"作物代號\": \"FA840\",\r\n    "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mpsqnper/dl; cat > ../c.py <<'E'\nimport requests, collections, concurrent.futures as cf, datetime as dt\nU=\"https://data.moa.gov.tw/api/v1/AgriProductsTransType/\"\ndef day(d):\n    s=f\"{d.year-1911}.{d.month:02d}.{d.day:02d}\"\n    out=[]\n    for t in (\"N04\",\"N05\"):\n        try:\n            r=requests.get(U,params=dict(Start_time=s,End_time=s,MarketName=\"台北一\",TcType=t),timeout=15).json()\n            out+=[x for x in r[\"Data\"] if x[\"Trans_Quantity\"]>0]\n        except Exception as e: out.append(dict(err=str(e)[:80]))\n    return d,out\ndays=[]\nfor y in (2025,2026):\n    for m in (10,11,12):\n        for k in range(1,31,3):\n            d=dt.date(y,m,k)\n            if d<=dt.date(2026,12,28): days.append(d)\nA=collections.defaultdict(",
+     "output": "err 0 {(2025, 10): 8, (2025, 11): 8, (2025, 12): 8, (2026, 10): 8, (2026, 11): 9, (2026, 12): 8}\n('N04', 2025, 10) 40.49 7049 t\n('N04', 2025, 11) 36.77 8002 t\n('N04', 2025, 12) 31.48 7670 t\n('N04', 2026, 10) 40.82 6880 t\n('N04', 2026, 11) 42.69 8198 t\n('N04', 2026, 12) 35.91 8136 t\n('N05', 2025, 10) 56.82 2392 t\n('N05', 2025, 11) 63.75 2586 t\n('N05', 2025, 12) 66.63 2272 t\n('N05', 2026, 10) 59.18 2316 t\n('N05', 2026, 11) 60.24 2882 t\n('N05', 2026, 12) 63.74 2550 t\n('甘藍', 2025, 10) 19.75 1466 t\n('甘藍', 2025, 11) 14.4 1778 t\n('甘藍', 2025, 12) 10.1 1350 t\n('甘藍', 2026, 10) 27.97 1336 t\n('甘藍', 2026, 11) 27.36 1576 t\n('甘藍', 2026, 12) 24.04 1431 t\n('香蕉', 2025, 10) 20.53 174 t\n('香蕉', 2025, 11) 29.27 152 t\n('香蕉', 2025, 12) 41.98 138 t\n('香蕉', 2026, 10)"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mpsqnper/dl; pdftotext -layout y114.pdf y114.txt; pdftotext -layout y113.pdf y113.txt; head -c 9000 y114.txt; grep -nE \"蔬 *菜|水 *果|成 *衣|娛 *樂|個人隨身|總 *指 *數\" y113.txt | head -30",
+     "output": "                       114年12月CPI重要民生物資價格變動概況\n                       113年    114年\n                權數     年增率     年增率              12月\n      項目群名稱\n                 ％      ％       ％         指數    較上年     較上月\n                                       110年=100 同月％      ％\n米               0.32    3.0     -0.1     106.8    2.4    -1.9\n                                                                部分品牌調漲售價或減少促銷。\n麵粉、調製麵粉         0.02    -0.2    1.3      110.3    1.0    0.1\n豬肉              0.91    3.5     6.5      131.7    8.2    -0.9\n                                                                受供需影響，價格較113年同月上漲。\n雞肉              0.87    1.4     2.3      114.6    1.5    0.2\n雞蛋              0.35   -16.4    -6.0     119.9   13.4    -2.7\n               "
+    }
+   ],
+   "usage": {
+    "num_turns": 24,
+    "input": 18,
+    "cache_read": 457027,
+    "cache_write": 93150,
+    "cache_write_1h": 93150,
+    "output": 9578,
+    "thinking": 2206,
+    "web_search": 9,
+    "cost_usd_envelope": 1.1359934000000003,
+    "duration_api_ms": 136807,
+    "refused": 0,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6,
+    "feed_lookups": 1,
+    "bash": 6
+   },
+   "estimate": 0.24,
+   "reasoning": "DGBAS's published annual rate matches the calculation from 2-decimal annual average indices in every year 2007-2025. With 2025=109.60 and Jan-Nov 2026 indices summing to 1229.46, 2.09% needs a December index of at least ~113.16, i.e. about +0.19% m/m and +2.65% y/y, stricter than the background's ~113.09.\nBase rate: December NSA m/m reached +0.19% in only 2 of the last 19 years; the 2019-2025 range is -0.20% to +0.15%. Current SA momentum of ~0.14-0.20%/month implies roughly +0.07 to +0.12% NSA.\nUpside: eggs, a lower gasoline base, dining-out price rises, a 3-day Christmas weekend. Downside: fuel surcharge cut, gas base effect, DGBAS guidance of December y/y similar to November and full year about 2.07%. Wholesale vegetables fell about as much as last December, so roughly neutral for y/y.\nCentre ~2.55-2.58% y/y with a judgmental SD of ~0.13pp, against the 2.65% needed. No prediction market found on Polymarket, Kalshi or Manifold; no bookmaker price turned up.",
+   "sources": [
+    "https://www.stat.gov.tw/News_Content.aspx?n=2668&s=236918",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236918/newstotal11511.pdf",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpispl.xls",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpisplsa.xls",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/114年.pdf",
+    "https://money.udn.com/money/story/10869/9927772",
+    "https://n.yam.com/Article/20261208946139",
+    "https://www.cna.com.tw/news/afe/202612290084.aspx",
+    "https://data.moa.gov.tw/api/v1/AgriProductsTransType/"
+   ],
+   "facts": "- Resolves on the DGBAS release due 8 Jan 2027 16:00 Taipei; the December price month is almost over (as of 29 Dec 2026). The Nov release confirms this date (DGBAS, 8 Dec 2026).\n- 2026 CPI index Jan-Nov: 110.22, 110.91, 110.36, 111.21, 111.42, 111.96, 112.33, 112.33, 112.85, 112.92, 112.95 (sum 1229.46). 2025 average 109.60, Dec 2025 110.24 (DGBAS cpispl.xls).\n- The published annual rate matches the calculation from 2-decimal annual average indices in all years 2007-2025. On that method 2.09% needs a 2026 average of 111.89 (unrounded at least 111.885), so December of at least ~113.16 = +0.19% m/m, +2.65% y/y, before revisions. December at 113.10 gives 2.08%.\n- December NSA m/m: 2011 +0.22, 2012 +0.25, 2013 -0.10, 2014 -0.34, 2015 -0.75, 2016 -1.02, 2017 -0.15, 2018 -0.50, 2019 +0.06, 2020 +0.01, 2021 -0.20, 2022 +0.15, 2023 -0.04, 2024 -0.02, 2025 +0.07. At least +0.19 in 2 of 19 years 2007-2025 (computed from DGBAS cpispl.xls).\n- Seasonally adjusted m/m Jun-Nov 2026: 0.17, 0.19, 0.14, 0.20, 0.20, 0.17. December 2025 SA was +0.14 against NSA +0.07 (DGBAS cpisplsa.xls).\n- DGBAS official on 8 Dec 2026: December y/y expected similar to November's 2.53%, full year close to 2.07%; dining-out rise to widen, fuel y/y similar, fruit/vegetable and gas rises to narrow (Economic Daily News).\n- The Premier repeated the 2.07% estimate for 2026 on 29 Dec 2026 (CNA).\n- Taipei First wholesale market, volume-weighted sample of every third day (8-9 trading days a month): vegetables Nov 2026 42.7 to Dec 35.9 NT$/kg (-16%), against 36.8 to 31.5 (-14%) in 2025; fruit 60.2 to 63.7 (+6%) against 63.8 to 66.6 (+5%) in 2025 (MOA open data to 28 Dec 2026).\n- Eggs: Taipei wholesale raised from NT$50 to 52 per catty on 7 Dec 2026, held on 14 Dec (search summary of TVBS/Global Views reports). The egg CPI fell 2.7% m/m in Dec 2025 (DGBAS).\n- 95 gasoline frozen at NT$32.7 through 3 Jan 2027. In Dec 2025 it went 28.6, 28.7, 28.3, 27.9, 28.3 (search summaries of CPC price notices).\n- International fuel surcharge cut by nearly 20% from 7 Dec 2026, back to September's level (search summary of a report on the civil aviation regulator's announcement).\n- Feast buffet raised prices 1 Dec and Fu Sheng Ting 7 Dec 2026 (search summary).\n- 25 December fell on a Friday in 2026 and a Thursday in 2025 (calendar).\n- DGBAS says the latest three months may be revised; Oct 2026 y/y went from 2.33% to 2.35%.\n- Searched, not found: a December-specific market consensus; any Polymarket, Kalshi or Manifold contract on this figure.",
+   "reference_class": "Taiwan December NSA CPI m/m changes 2007-2025 reaching +0.19%, adjusted for the current seasonally adjusted trend"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.3457,
+   "seconds": 339.4,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "ls /tmp/forecast-run-q48_hss0/ /tmp/forecast-run-q48_hss0/skills/forecast/references; cat /tmp/forecast-run-q48_hss0/skills/forecast/references/research.md | head -120",
+     "output": "/tmp/forecast-run-q48_hss0/:\nskills\n\n/tmp/forecast-run-q48_hss0/skills/forecast/references:\naggregate.md\ndecompose.md\nquestion-hygiene.md\nquestion-types.md\nreasoning.md\nresearch-angles.md\nresearch.md\n# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs."
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p d && cd d; for i in 1 2 9 14; do curl -sSO https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236918/t11511_$i.xlsx; done; curl -sSO https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236918/newstotal11511.pdf; pdftotext -layout newstotal11511.pdf; ls -la; head -330 newstotal11511.txt",
+     "output": "total 1944\ndrwxr-xr-x 2 runner runner    4096 Dec 29 04:12 .\ndrwx------ 8 runner runner    4096 Dec 29 04:12 ..\n-rw-r--r-- 1 runner runner 1639750 Dec 29 04:12 newstotal11511.pdf\n-rw-r--r-- 1 runner runner  176723 Dec 29 04:12 newstotal11511.txt\n-rw-r--r-- 1 runner runner   19237 Dec 29 04:12 t11511_1.xlsx\n-rw-r--r-- 1 runner runner   82940 Dec 29 04:12 t11511_14.xlsx\n-rw-r--r-- 1 runner runner   19432 Dec 29 04:12 t11511_2.xlsx\n-rw-r--r-- 1 runner runner   30540 Dec 29 04:12 t11511_9.xlsx\n                                                               新 聞 稿\n                               行政院主計總處\n公務預算處、基金預算處                   台北市忠孝東路1段1號 電話：(02) 3356-6500\n綜合規劃處、會計決算處、綜合統計處、國勢普查處、主計資訊處 台北市廣州街 2 號 電話︰(02) 2380-3400\n網址：https://www.dgbas.gov.tw "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-q48_hss0/d; python3 -I -c \"\nimport openpyxl\nfor i in (1,2):\n  wb=openpyxl.load_workbook(f't11511_{i}.xlsx',data_only=True)\n  for ws in wb:\n    print('##',ws.title,ws.dimensions)\n    for r in ws.iter_rows(values_only=True):\n      if any(c is not None for c in r): print('|'.join('' if c is None else str(c) for c in r))\n\"",
+     "output": "## Sheet1 A1:K77\n表1　消費者物價指數變動分析表||||||||||\n指數基期：民國110年=100||民國115年11月||||||||\n類                        別||權數\n(‰)①|本     月\n指     數|本月指數與各期比較||||本年前11月指數平均||\n||||與上月比較|對總指數影響|與上年同月比較|對總指數影響|指數\n|與上年同期比較|對總指數影響\n||||(％)|(百分點)|(％)|(百分點)||(％)|(百分點)\n|總指數|1000|112.95|0.03|0.03|2.53|2.53|111.77|2.04|2.04\n|一.食物類|255.74|121.86|0.58|0.15|2.48|0.65|118.97|1.4|0.37\n|     穀類及其製品|15.01|117.3|0.09|0|1.66|0.03|116.4|2.3|0.03\n|     肉類|22.21|124.74|-0.13|0|1.27|0.03|123.77|2.87|0.07\n|     蛋類|3.28|131.19|3.06|0.01|5.77|0.02|124.71|9.09|0.03\n|     水產品|11.04|120.31|-0.02|0|3.27|0.04|119.89|3.5|0.04\n基\n本\n分\n類|     蔬菜|15.8|127.56|3.4|0.06|4.08|0.07|111.41|-1.75|-0.03\n|     水果|21.19|134.57|2.57|0.05|0.07|0.01|125.06|-9.43|-0.21\n|     調理食品|8.69|121.76|-0.2|0|1.91|0.02|1"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-q48_hss0/d; for u in \"https://nstatdb.dgbas.gov.tw/dgbasall/webMain.aspx?sdmx/A030101015/1...M.&startTime=2010-M1&endTime=2026-M12\" \"https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2414/cpispl.xls\" \"https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2414/cpisplmonths.xls\"; do echo; echo \"$u\"; curl -sSL -m 60 \"$u\" | head -c 1500 | strings | head -20; done",
+     "output": "https://nstatdb.dgbas.gov.tw/dgbasall/webMain.aspx?sdmx/A030101015/1...M.&startTime=2010-M1&endTime=2026-M12\n{\"meta\":{\"id\": \"or96wa6y5+0wDtLd8z9HsepHKdg=\",\"test\":false,\"prepared\":\"2026-12-29 12:12:20 5309\",\"sender\":{\"id\":\"dgbas\",\"name\":\"\n\"},\"links\":[{\"href\":\"https://nstatdb.dgbas.gov.tw/dgbasall/webMain.aspx?sdmx/A030101015/1...M.&startTime=2010-M1&endTime=2026-M12\",\"rel\":\"request\"}]},\"data\":{\"dataSets\": [{\"action\":\"Information\",\"series\":{\"0\":{\"observations\": {\"0\":[89.27],\"1\":[89.74],\"2\":[88.89],\"3\":[89.64],\"4\":[89.49],\"5\":[89.8],\"6\":[90.08],\"7\":[90.09],\"8\":[90.18],\"9\":[90.78],\"10\":[90.95],\"11\":[90.26],\"12\":[90.25],\"13\":[90.93],\"14\":[90.13],\"15\":[90.8],\"16\":[90.98],\"17\":[91.54],\"18\":[91.27],\"19\":[91.3],\"20\":[91.42],\"21\":[91.91],\"22\":[91.89]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-q48_hss0/d; for f in cpispl cpisplsa cpisplexvfe; do curl -sSO https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/$f.xls; done; curl -sSO https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpi17item.xlsx\ncurl -sSL \"https://nstatdb.dgbas.gov.tw/dgbasall/webMain.aspx?sdmx/A030101015/1...M.&startTime=2000-M1&endTime=2026-M12\" -o s.json\ncat > /tmp/forecast-run-q48_hss0/a.py <<'E'\nimport json,pandas as pd,numpy as np\no=json.load(open('s.json'))['data']['dataSets'][0]['series']['0']['observations']\nv=[o[k][0] for k in sorted(o,key=int)]\ns=pd.Series(v,index=pd.period_range('2000-01',periods=len(v),freq='M'))\nprint(len(s),s.tail(24))\ny=s.unstack if 0 else None\nt=pd.DataFrame({'dec_mom':[ (s[f'{Y}-12']/s[f'{Y}-11']",
+     "output": "324 2025-01    109.44\n2025-02    109.00\n2025-03    109.05\n2025-04    109.33\n2025-05    109.03\n2025-06    109.17\n2025-07    109.57\n2025-08    110.07\n2025-09    109.82\n2025-10    110.33\n2025-11    110.16\n2025-12    110.24\n2026-01    110.22\n2026-02    110.91\n2026-03    110.36\n2026-04    111.21\n2026-05    111.42\n2026-06    111.96\n2026-07    112.33\n2026-08    112.33\n2026-09    112.85\n2026-10    112.92\n2026-11    112.95\n2026-12      0.00\nFreq: M, dtype: float64\n          2000   2001   2002   2003   2004   2005   2006   2007   2008   2009   2010   2011   2012   2013   2014   2015   2016   2017   2018   2019   2020   2021   2022   2023   2024   2025\ndec_mom -1.198 -1.744 -0.426 -0.024  0.072 -0.223  0.211 -1.198 -1.834 -0.480 -0.759  0.218  0.246 -"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-q48_hss0/d; cat > ../v.py <<'E'\nimport requests,datetime as D,collections,json\n# MOA open data: Taipei wholesale market veg transactions\ndef get(a,b,mk,off=0):\n  r=requests.get('https://data.moa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx',params={'$top':3000,'$skip':off,'StartDate':a,'EndDate':b,'Market':mk},timeout=60);return r.json()\ndef roc(d):return f'{d.year-1911}.{d.month:02d}.{d.day:02d}'\nfor d in ['2026-12-24','2026-11-12']:\n  d=D.date.fromisoformat(d);x=get(roc(d),roc(d),'台北一');print(len(x),x[:2])\nE\npython3 -I ../v.py",
+     "output": "321 [{'交易日期': '115.12.24', '種類代碼': 'N05', '作物代號': '11', '作物名稱': '椰子', '市場代號': '109', '市場名稱': '台北一', '上價': 16.0, '中價': 13.1, '下價': 10.0, '平均價': 13.0, '交易量': 721.0}, {'交易日期': '115.12.24', '種類代碼': 'N05', '作物代號': '22', '作物名稱': '棗子', '市場代號': '109', '市場名稱': '台北一', '上價': 188.1, '中價': 104.5, '下價': 61.2, '平均價': 112.6, '交易量': 2596.0}]\n2 [{'交易日期': '115.11.12', '種類代碼': 'N04', '作物代號': 'rest', '作物名稱': '休市', '市場代號': '109', '市場名稱': '台北一', '上價': 0.0, '中價': 0.0, '下價': 0.0, '平均價': 0.0, '交易量': 0.0}, {'交易日期': '115.11.12', '種類代碼': 'N06', '作物代號': 'rest', '作物名稱': '休市', '市場代號': '109', '市場名稱': '台北一', '上價': 0.0, '中價': 0.0, '下價': 0.0, '平均價': 0.0, '交易量': 0.0}]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-q48_hss0/d; cat > ../v2.py <<'E'\nimport requests,datetime as D,collections,json,time\nfrom concurrent.futures import ThreadPoolExecutor\nimport pandas as pd\nT=time.time()\ndef f(d):\n  if time.time()-T>75: return d,None\n  s=f'{d.year-1911}.{d.month:02d}.{d.day:02d}'\n  try:\n    r=requests.get('https://data.moa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx',params={'$top':3000,'$skip':0,'StartDate':s,'EndDate':s,'Market':'台北一'},timeout=20)\n    return d,r.json()\n  except Exception as e: return d,None\ndays=[]\nfor y in range(2022,2027):\n  for m in (10,11,12):\n    for dd in range(2,30,3):\n      d=D.date(y,m,dd)\n      if d<D.date(2026,12,29): days.append(d)\ndays.sort(reverse=True)\nwith ThreadPoolExecutor(5) as ex: R=list(ex.map",
+     "output": "/tmp/forecast-run-q48_hss0/d/../v2.py:33: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.\n  j=a.join(b,lsuffix='a',rsuffix='b',how='inner')\n/tmp/forecast-run-q48_hss0/d/../v2.py:33: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.\n  j=a.join(b,lsuffix='a',rsuffix='b',how='inner')\n/tmp/forecast-run-q48_hss0/d/../v2.py:33: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.\n  j=a.join(b,lsuffix='a',rsuffix='b"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-q48_hss0/d; cat > ../c.py <<'E'\nimport requests,re,json\nu='https://nstatdb.dgbas.gov.tw/dgbasall/webMain.aspx?sdmx/A030101015/{}...M.&startTime=2015-M10&endTime=2026-M12'\nr=requests.get(u.format('1+2+3+4+5+6+7+8+9+10+11+12+13+14+15+16+17+18+19+20+21+22+23+24+25+26+27+28+29+30+31+32+33+34+35+36+37+38+39+40+41+42+43+44+45+46+47+48+49+50+51+52+53+54+55+56+57+58+59+60+61+62+63+64+65+66+67+68+69+70+71+72+73+74+75+76+77+78+79+80'),timeout=60)\nt=r.text;print(len(t))\nj=json.loads(t)['data']\ndims=j['structure']['dimensions']['series'] if 'structure' in j else j['structures'][0]['dimensions']['series']\nnames=[v.get('name') for v in dims[0]['values']]\nys=range(2015,2026)\nprint('Dec m/m by year',list(ys),'then 2026 Nov yoy')\nfor k,",
+     "output": "156189\nDec m/m by year [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025] then 2026 Nov yoy\n總指數 [-0.75, -1.02, -0.15, -0.5, 0.06, 0.01, -0.2, 0.15, -0.04, -0.02, 0.07]\n一.食物類 [-1.71, -3.52, -0.8, -0.96, 0.12, 0.04, -0.39, 0.4, -0.48, -0.24, -0.45]\n1.穀類及其製品 [0.49, -0.26, 0.15, 0.11, 0.34, 0.09, -0.1, 0.0, 0.3, -0.29, -0.56]\n(1)米類及其製品 [-0.05, -0.49, -0.31, -0.6, 1.69, 0.13, -0.92, -0.21, 0.8, -2.02, -1.55]\n(2)其他穀類及其製品 [0.72, -0.15, 0.34, 0.35, -0.12, 0.07, 0.2, 0.08, 0.12, 0.28, -0.24]\n2.肉類 [0.39, 0.46, 0.67, 0.22, 0.28, 0.18, 0.49, 0.34, 0.28, 0.01, -0.24]\n(1)生鮮家畜 [-0.35, 0.24, -0.19, -0.34, 0.3, -0.05, 0.15, 0.7, 0.31, -0.31, -0.52]\n(2)生鮮家禽 [1.64, 0.83, 2.17, 1.07, 0.27, 0.51, 1.0, -0.22, 0.23, 0.5, 0.24]\n3.肉類製品 [-0.24, 0.26,"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-q48_hss0/d; cat > ../v3.py <<'E'\nimport requests,datetime as D,time,warnings;warnings.filterwarnings('ignore')\nfrom concurrent.futures import ThreadPoolExecutor\nimport pandas as pd\nT=time.time()\nC=['甘藍','花椰菜','小白菜','青江白菜','番茄','胡瓜','萵苣菜','青蔥']\ndef f(a):\n  y,m,c=a\n  if time.time()-T>50: return a,None,'budget'\n  try:\n    r=requests.get('https://data.moa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx',params={'$top':2000,'$skip':0,'StartDate':f'{y-1911}.{m:02d}.01','EndDate':f'{y-1911}.{m:02d}.28','Market':'台北一','Crop':c},timeout=12)\n    x=[q for q in r.json() if q['種類代碼']=='N04' and q['交易量']>0]\n    return a,(sum(q['平均價']*q['交易量'] for q in x)/sum(q['交易量'] for q in x),len(x)),''\n  except Exception as e: return a,None,type",
+     "output": "t 63 fail [((2026, 11, '甘藍'), 'ReadTimeout'), ((2026, 12, '甘藍'), 'ReadTimeout'), ((2025, 11, '甘藍'), 'ReadTimeout'), ((2025, 12, '甘藍'), 'ReadTimeout'), ((2026, 11, '花椰菜'), 'ReadTimeout'), ((2026, 12, '花椰菜'), 'ReadTimeout'), ((2025, 11, '花椰菜'), 'ReadTimeout'), ((2025, 12, '花椰菜'), 'ReadTimeout'), ((2026, 11, '小白菜'), 'ReadTimeout'), ((2026, 12, '小白菜'), 'ReadTimeout'), ((2025, 11, '小白菜'), 'ReadTimeout'), ((2025, 12, '小白菜'), 'ReadTimeout'), ((2026, 11, '青江白菜'), 'ReadTimeout'), ((2026, 12, '青江白菜'), 'budget'), ((2025, 11, '青江白菜'), 'budget'), ((2025, 12, '青江白菜'), 'budget'), ((2026, 11, '番茄'), 'budget'), ((2026, 12, '番茄'), 'budget'), ((2025, 11, '番茄'), 'budget'), ((2025, 12, '番茄'), 'budget'), ((2026, 11, '胡瓜'), 'budget'), ((2026, 12, '胡瓜'), 'budget')"
+    }
+   ],
+   "usage": {
+    "num_turns": 28,
+    "input": 20,
+    "cache_read": 547017,
+    "cache_write": 112566,
+    "cache_write_1h": 112566,
+    "output": 12013,
+    "thinking": 2281,
+    "web_search": 8,
+    "cost_usd_envelope": 1.3456764,
+    "duration_api_ms": 151299,
+    "refused": 0,
+    "fetch_raw": 8,
+    "fetch_raw_text": 8,
+    "fetch_raw_failed": 1,
+    "bash": 9
+   },
+   "estimate": 0.1,
+   "reasoning": "DGBAS appears to use two-decimal annual average indices (this reproduces the 2.04% Jan-Nov, 2012 1.93% and 2019 0.55% figures). A reported 2.09% needs a 2026 average >=111.89, i.e. December index about 113.16: +0.19% m/m, about 2.65% y/y, slightly stricter than the background's 113.09.\nNo December in 2015-2025 reached +0.19% m/m (max +0.15%); 3 of 26 did in 2000-2025.\nVegetables normally fall in December, and a thin Taipei wholesale sample (two days per month) shows about -23% vs November. Pump prices are frozen and fuel surcharges were cut about 19% on 7 December. DGBAS expects December y/y about equal to November's 2.53% and the full year near 2.07%.\nCounter: seasonally adjusted momentum of 0.14-0.20% a month, food-away-from-home and handset increases, and small upward revisions. I centre December m/m near +0.05% with SD about 0.11, giving roughly 10%.\nNo Polymarket, Kalshi or Manifold market found.",
+   "sources": [
+    "https://www.stat.gov.tw/News_Content.aspx?n=2668&s=236918",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236918/newstotal11511.pdf",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpispl.xls",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpisplsa.xls",
+    "https://nstatdb.dgbas.gov.tw/dgbasall/webMain.aspx (SDMX A030101015, CPI components)",
+    "https://www.stat.gov.tw/News.aspx?n=2668&sms=10980",
+    "https://www.cna.com.tw/news/afe/202612080251.aspx",
+    "https://udn.com/news/story/7238/9927772",
+    "https://udn.com/news/story/7238/9928965",
+    "https://data.moa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx (Taipei First Market, partial sample)"
+   ],
+   "facts": "- Resolves off the DGBAS December 2026 price release, scheduled 8 Jan 2027 16:00 Taipei (DGBAS release, 8 Dec 2026). The CPI reference year is almost complete; the December index is unpublished.\n- DGBAS index (2021=100): Oct 2026 112.92, Nov 112.95, Jan-Nov average 111.77; Dec 2025 110.24; 2025 average 109.60 (cpispl.xls).\n- Rounding: ratios of two-decimal average indices reproduce the published Jan-Nov 2026 2.04%, 2012 1.93% and 2019 0.55%; unrounded averages give 2.03%, 1.94% and 0.56%. On that method 111.88 gives 2.08% and 111.89 gives 2.09%.\n- With no revisions, 2.09% needs a December index of about 113.16: +0.19% m/m, about 2.65% y/y. An unchanged index gives 2.07%.\n- December m/m NSA, 2015-2025: -0.75, -1.02, -0.15, -0.50, +0.06, +0.01, -0.20, +0.15, -0.04, -0.02, +0.07; 0 of 11 at or above +0.19. For 2000-2025, 3 of 26 (2006, 2011, 2012) (DGBAS database).\n- Seasonally adjusted m/m, Jun-Nov 2026: 0.17, 0.19, 0.14, 0.20, 0.20, 0.17; December 2025 was 0.14 (cpisplsa.xls). Using the 2025 seasonal factor, the threshold equals about +0.26% SA.\n- CPI vegetables in December fell in 10 of the 11 years 2015-2025 (2025 -10.3%, 2024 -4.8%, 2023 -13.0%, 2022 +2.4%); weight 1.58%. Eating-out rose +0.05% to +0.30% in December 2022-2025; entertainment services +0.65% to +1.58%.\n- DGBAS on 8 Dec 2026: December y/y expected to be about the same as November's 2.53%, full year close to 2.07%; vegetable, fruit and gas y/y narrowing, fuel flat, eating-out slightly above November's 3.16% (CNA, UDN).\n- Taipei First Market average vegetable price, partial sample of two days per month: Nov 2026 NT$42.1/kg, Dec (8 and 11 Dec) NT$31.9/kg; fixed-weight Dec/Nov ratio 0.77 vegetables, 0.97 fruit (MOA open data; most other dates timed out).\n- A search summary cited Fengyuan market cabbage at NT$28.1/kg on 27 Dec versus about NT$18/kg in mid-December; page not opened.\n- CPC petrol and diesel prices are unchanged through 3 Jan 2027, 95 unleaded NT$32.7/litre (search results, 26-27 Dec 2026).\n- Airline fuel surcharges were cut from 7 Dec 2026: short-haul US$40 to 32.5, long-haul US$104 to 84.5 (search results citing the CAA).\n- November mobile phone prices rose 3.98% m/m on memory costs; communications equipment weight is 0.70% (DGBAS release).\n- Recent y/y prints were revised up: Aug 2.04 to 2.05, Sep 2.73 to 2.76, Oct 2.33 to 2.35. The latest three months remain open to revision (DGBAS).\n- Searched for and did not find: any Polymarket, Kalshi or Manifold market, a December-only consensus CPI forecast, or a full December wholesale produce series.",
+   "reference_class": "December m/m change in Taiwan headline CPI (NSA) reaching the required +0.19%, 2000-2025 (3 of 26) and 2015-2025 (0 of 11)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 2.1874,
+   "seconds": 513.7,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat /tmp/forecast-run-mu3uyjhw/skills/forecast/references/research.md | head -80",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, us"
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p dl && cd dl && for f in 10980/236918/newstotal11511 10980/235723/newstotal11412 10980/236836/newstotal11510 10862/236845/pricebook; do n=$(basename $f); curl -s -m 100 -A \"Mozilla/5.0\" -o $n.pdf https://ws.dgbas.gov.tw/001/Upload/46$([ $n = pricebook ] && echo 4 || echo 3)/relfile/$f.pdf; pdftotext -layout $n.pdf; done; ls -la; sed -n 1,330p newstotal11511.txt",
+     "output": "total 10348\ndrwxr-xr-x 2 runner runner    4096 Dec 29 04:12 .\ndrwx------ 8 runner runner    4096 Dec 29 04:12 ..\n-rw-r--r-- 1 runner runner 1546807 Dec 29 04:12 newstotal11412.pdf\n-rw-r--r-- 1 runner runner  178157 Dec 29 04:12 newstotal11412.txt\n-rw-r--r-- 1 runner runner 1676675 Dec 29 04:12 newstotal11510.pdf\n-rw-r--r-- 1 runner runner  175783 Dec 29 04:12 newstotal11510.txt\n-rw-r--r-- 1 runner runner 1639750 Dec 29 04:12 newstotal11511.pdf\n-rw-r--r-- 1 runner runner  176723 Dec 29 04:12 newstotal11511.txt\n-rw-r--r-- 1 runner runner 3716573 Dec 29 04:12 pricebook.pdf\n-rw-r--r-- 1 runner runner 1461286 Dec 29 04:12 pricebook.txt\n                                                               新 聞 稿\n                               行政院主計總處\n公務預"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mu3uyjhw/dl; grep -n \"表1\\b\\|表 *1、\\|總指數\" newstotal11511.txt | head -40; sed -n 330,480p newstotal11511.txt",
+     "output": "12:  一、 11 月消費者物價總指數(CPI)，較上(10)月漲 0.03％，經調整季節變動\n15:  二、 11 月生產者物價總指數(PPI)，較上月漲 1.09％，較上年同月漲 20.14\n17:  三、 11 月進口物價總指數(IPI)以美元計價，較上月跌 0.67％，較上年同月\n19:  四、 11 月出口物價總指數(EPI)以美元計價，較上月跌 0.16％，較上年同月\n58:                                                                              CPI總指數\n103:       再剔除能源後之總指數(即核心 CPI)，漲 2.31％。\n168:                                                                                                            CPI總指數\n244:     年同月漲 2.30％，1-11 月平均較上                                                                                                                  CPI總指數\n339:\f                                                 表1   消費者物價指數變動分析表\n343:      類           別                              與上月比較        對總指數影響       與上年同月比較 "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mu3uyjhw/dl; grep -n \"銜接表\\|歷年\" pricebook.txt | head -40; sed -n 330,420p newstotal11412.txt",
+     "output": "50:        1-8     消費者物價總指數銜接表（未經季節調                                                             1-8     Time Series of Consumer Price Indices\n52:        1-9     消費者物價總指數銜接表（經季節調整）.30                                                         1-9     Time Series of Consumer Price Indices\n91:      4-5   進口物價指數銜接表（未經季節調整） 88                                                         4-5     Time Series of Import Price Indices\n93:      4-6   進口物價指數銜接表（經季節調整） .... 90                                                     4-6     Time Series of Import Price Indices\n104:      5-5   出口物價指數銜接表（未經季節調整）110                                                         5-5     Time Series of Export Price Indices\n106:      5-6   出口物價指數銜接表（經季節調整） .. 112                "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mu3uyjhw/dl; sed -n 3100,3255p pricebook.txt",
+     "output": "Footnote : ①Weight is based on 2024.\nNote : 1.All data are subject to revision 3 months after original publication due to late reports and corrections by respondents.\n       2.Elderly Household refers to households that are comprised solely with persons aged 65 years and over.\n\f28   物價統計月報 115年 11月 671期\n\n                 表 1-8 消費者物價指數銜接表（未經季節調整）\n指數基期：民國110年=100                       總指數\n  月 MONTH   1月              2月         3月       4月        5月        6月\n\n年 YEAR         JAN.         FEB.      MAR.      APR.      MAY       JUNE\n 民國 51年          13.53        13.68     13.63     13.69    13.87      13.79\n 民國 52年          14.15        14.16     14.19     14.28    14.16      14.03\n 民國 53年          14.12        14.14     14.09     14.00    14.0"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mu3uyjhw/dl; awk '/表1 .*消費者物價指數變動分析表/{f=1} f' newstotal11510.txt | sed -n 1,20p; grep -n \"12 月\\|12月\" newstotal11412.txt | head -40; sed -n 420,470p newstotal11412.txt",
+     "output": "\f                                                 表1   消費者物價指數變動分析表\n指數基期：民國110年=100                                                民國115年10月\n                                                                  本月指數與各期比較                              本年前10月指數平均\n                          權數        本     月\n      類           別                               與上月比較        對總指數影響     與上年同月比較    對總指數影響               與上年同期比較     對總指數影響\n                         (‰)①       指     數                                                     指數\n                                                    (％)         (百分點)        (％)      (百分點)                  (％)       (百分點)\n     總指數                 1,000.00       112.90          0.06       0.06       2.33       2.33   111."
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mu3uyjhw; cat > calc.py <<'E'\nimport re\ny26=[110.22,110.91,110.36,111.21,111.42,111.96,112.33,112.33,112.85,112.92,112.95]\ny25=[109.44,109.00,109.05,109.33,109.03,109.17,109.57,110.07,109.82,110.33,110.16,110.24]\nprint(sum(y26)/11,sum(y25[:11])/11,sum(y25)/12, sum(y26)/sum(y25[:11]))\nfor i in range(10,60,2):\n    d=112.95*(1+(i-20)/1000*1)\n    a=(sum(y26)+round(d,2))/12\n    print(round(d,2), round((d/112.95-1)*100,2), round((d/110.24-1)*100,2), round(a,3), 'exact/109.60',round((round(a,2)/109.60-1)*100,3),'unr',round((a/(sum(y25)/12)-1)*100,3))\n# december m/m history\nrows=[]\nt=open('dl/pricebook.txt').read()\ni=t.index('Table 1-8 Time Series'); j=t.index('表 1-9 消費者物價指數銜接表（經季節調整）',i)\nfor l in t[i:j].splitlines():\n    n=[x ",
+     "output": "111.7690909090909 109.54272727272728 109.60083333333334 1.0203241574479032\n111.82 -1.0 1.43 111.773 exact/109.60 1.98 unr 1.982\n112.05 -0.8 1.64 111.793 exact/109.60 1.998 unr 2.0\n112.27 -0.6 1.84 111.811 exact/109.60 2.016 unr 2.016\n112.5 -0.4 2.05 111.83 exact/109.60 2.035 unr 2.034\n112.72 -0.2 2.25 111.848 exact/109.60 2.053 unr 2.051\n112.95 0.0 2.46 111.868 exact/109.60 2.071 unr 2.068\n113.18 0.2 2.66 111.887 exact/109.60 2.089 unr 2.086\n113.4 0.4 2.87 111.905 exact/109.60 2.108 unr 2.102\n113.63 0.6 3.07 111.924 exact/109.60 2.117 unr 2.12\n113.85 0.8 3.28 111.942 exact/109.60 2.135 unr 2.137\n114.08 1.0 3.48 111.962 exact/109.60 2.153 unr 2.154\n114.31 1.2 3.69 111.981 exact/109.60 2.172 unr 2.172\n114.53 1.4 3.89 111.999 exact/109.60 2.19"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-mu3uyjhw; cat > veg.py <<'E'\nimport requests,json,time,collections\nout={}\nmk={'台北一':1,'台中市':1}\nfor y in (112,113,114,115):\n  for m in (11,12):\n    for d in (4,5,6,14,15,16,17,24,25,26,28):\n      if (m==12 and y==115 and d>28): continue\n      dt=f\"{y}.{m:02d}.{d:02d}\"\n      try:\n        r=requests.get(\"https://data.moa.gov.tw/api/v1/AgriProductsTransType/\",params=dict(Start_time=dt,End_time=dt,MarketName='台北一'),timeout=60).json()\n        out[dt]=r.get('Data',[]) \n      except Exception as e: print(dt,e)\n      time.sleep(.3)\njson.dump(out,open('veg.json','w'))\nfor k,v in out.items():\n  s=[]\n  for t in ('N04','N05'):\n    q=sum(x['Trans_Quantity'] for x in v if x['TcType']==t); s.append(round(sum(x['Avg_Price']*x['Trans_Qua",
+     "output": "Exit code 143\nCommand timed out after 2m 0s"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mu3uyjhw/dl; sed -n 52,84p newstotal11412.txt; sed -n 140,215p newstotal11412.txt; grep -n \"核心\\|Core\\|不含蔬果\" pricebook.txt | head -20",
+     "output": "\f貳、物價變動詳情\n 一、消費者物價指數\n  (一) 12月 CPI 較上月漲0.07％：主因水果、個人隨身用品價格上漲，與\n       蔬菜、成衣與油料費等價格下跌，交互影響所致。\n    1. 七大類中變動影響較大者如下：\n       (1) 雜項類漲 1.08％：主因金飾及                     CPI月增率\n                                                 114年12月\n                              ％\n           珠寶等個人隨身用品上漲 2.60 1.5\n           ％，與美容及衛生用品上漲1.70      1.08\n                             1.0\n           ％所致。                       0.61           CPI總指數\n                                                       0.07％\n       (2) 教養娛樂類漲 0.61％：主因年  0.5\n                                           0.16\n                                                             交通\n                                                             通訊    衣著    食物\n           底節慶需求增加，旅館住宿費 0.00                 "
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mu3uyjhw; cat > veg2.py <<'E'\nimport requests,json,time,os\nT=time.time(); s=requests.Session()\nout=json.load(open('veg.json')) if os.path.exists('veg.json') else {}\nD=[f\"{y}.{m:02d}.{d:02d}\" for y in (115,114,113) for m in (11,12) for d in (5,15,16,24,25,26) ]+[\"115.11.28\",\"115.12.10\",\"115.12.20\",\"115.12.22\"]\nfor dt in D:\n  if dt in out: continue\n  if time.time()-T>50: print('budget');break\n  t=time.time()\n  try: out[dt]=s.get(\"https://data.moa.gov.tw/api/v1/AgriProductsTransType/\",params=dict(Start_time=dt,End_time=dt,MarketName='台北一'),timeout=15).json().get('Data',[])\n  except Exception as e: print(dt,type(e).__name__); continue\n  v=out[dt]; r=[]\n  for tc in ('N04','N05'):\n    w=[x for x in v if x['TcType']==tc]; q=su",
+     "output": "115.11.05 ReadTimeout\n115.11.15 ReadTimeout\n115.11.16 ReadTimeout\n115.11.24 ReadTimeout\nbudget"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-mu3uyjhw; timeout 50 curl -s -m 45 -w \"\\n%{http_code} %{time_total}\\n\" -o v1.json \"https://data.moa.gov.tw/api/v1/AgriProductsTransType/?Start_time=115.12.16&End_time=115.12.16&MarketName=%E5%8F%B0%E5%8C%97%E4%B8%80\"; ls -l v1.json; head -c 200 v1.json",
+     "output": "Exit code 1\n\n000 45.002139\nls: cannot access 'v1.json': No such file or directory\nhead: cannot open 'v1.json' for reading: No such file or directory"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-mu3uyjhw; for d in 115.12.16 114.12.16; do timeout 25 curl -s -m 22 -w \"$d %{http_code} %{time_total}\\n\" -o v_$d.json \"https://data.moa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx?\\$top=2000&\\$skip=0&StartDate=$d&EndDate=$d&Market=%E5%8F%B0%E5%8C%97%E4%B8%80\"; ls -l v_$d.json; done",
+     "output": "Exit code 2\n115.12.16 000 22.000724\nls: cannot access 'v_115.12.16.json': No such file or directory\n114.12.16 000 22.000952\nls: cannot access 'v_114.12.16.json': No such file or directory"
+    }
+   ],
+   "calculations_omitted": 5,
+   "usage": {
+    "num_turns": 48,
+    "input": 32,
+    "cache_read": 1481343,
+    "cache_write": 180331,
+    "cache_write_1h": 180331,
+    "output": 15234,
+    "thinking": 3252,
+    "web_search": 12,
+    "cost_usd_envelope": 2.1873828,
+    "duration_api_ms": 204545,
+    "refused": 0,
+    "fetch_raw": 14,
+    "fetch_raw_text": 14,
+    "feed_lookups": 1,
+    "fetch_raw_failed": 2,
+    "fetch_raw_sharp_failed": 2,
+    "fetch_raw_http_other": 2,
+    "bash": 14,
+    "bash_failed": 3
+   },
+   "estimate": 0.08,
+   "reasoning": "Published Jan-Nov 2026 indices sum to 1229.46 and the 2025 average is 109.60, so a reported 2.09% needs a December index of about 113.16, i.e. about +0.19% m/m and +2.65% y/y (tighter than the +0.1% m/m in the background, because DGBAS published a 111.77 YTD average, not 111.78). December m/m reached that in 3 of 21 years since 2005 and 0 of the last 7. DGBAS said on 8 Dec that December y/y should be about the same as November's 2.53% and the full year about 2.07%. My wholesale-price model implies CPI vegetables down about 9-11% m/m, a drag of about 0.16-0.19pp, so the rest of the basket would need about +0.35% versus +0.18% in Dec 2025 and +0.08% in Dec 2024. Pump prices are frozen, gold is slightly lower and the airline fuel surcharge was cut on 7 Dec. Upside: restaurant price hikes, handset/computer pass-through, year-end travel and small upward revisions. Central m/m about +0.03 to +0.07 with SD about 0.11-0.12. No matching prediction market found.",
+   "sources": [
+    "https://www.stat.gov.tw/News_Content.aspx?n=2668&s=236918",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236918/newstotal11511.pdf",
+    "https://ws.dgbas.gov.tw/001/Upload/464/relfile/10862/236845/pricebook.pdf",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/235723/newstotal11412.pdf",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236836/newstotal11510.pdf",
+    "https://money.udn.com/money/story/10869/9927772",
+    "https://www.cna.com.tw/news/afe/202612080251.aspx",
+    "https://money.udn.com/money/story/10869/9927784",
+    "https://hokhong.tw/crop/n04-00201002001/",
+    "https://hokhong.tw/today/",
+    "https://www.tapmc.com.tw/Pages/Trans/Signal",
+    "https://jyforex.com/tool/taiwan-gold/"
+   ],
+   "facts": "- Resolves off the DGBAS December 2026 price release, 8 Jan 2027 16:00 Taipei; first-published full-year average (DGBAS release, 8 Dec 2026).\n- Published 2026 indices Jan-Nov: 110.22, 110.91, 110.36, 111.21, 111.42, 111.96, 112.33, 112.33, 112.85, 112.92, 112.95; sum 1229.46, average 111.77; 2025 average 109.60; Dec 2025 now 110.24 (DGBAS monthly price bulletin no. 671).\n- Arithmetic: average 111.88 gives 2.08%, 111.89 gives 2.09%; the threshold is a Dec index of about 113.16, i.e. about +0.19% m/m and +2.65% y/y, before any revisions to recent months.\n- The latest 3 months are open to revision; October was revised from 112.90 to 112.92 (DGBAS).\n- December m/m, not seasonally adjusted: 2018 -0.50, 2019 +0.06, 2020 +0.01, 2021 -0.20, 2022 +0.15, 2023 -0.04, 2024 -0.02, 2025 +0.07; at or above +0.19 in 3 of 21 years 2005-2025 (2006, 2011, 2012).\n- DGBAS official, 8 Dec 2026: December y/y expected to be about the same as November's 2.53%, full year close to 2.07%; dining-out inflation to rise slightly above 3.16%, fruit/vegetable and gas y/y to narrow, fuel y/y flat (CNA, Economic Daily News).\n- Core CPI m/m was +0.20% in Dec 2025 and about +0.08% in Dec 2024 (computed from DGBAS index levels); core was 2.31% y/y in Nov 2026.\n- Dec 2025 m/m components: vegetables -10.29%, fruit +2.78%, personal effects/jewellery +2.60%, entertainment services +1.28%, gas +3.35% (DGBAS, Jan 2026).\n- National wholesale prices, Nov to Dec 2026 month-to-date, NT$/kg: cabbage 25.7 to 22.1 (Dec 2025: 9.2); bok choy 41.5 to 28.2 (14.2); tomato 77.5 to 33.3 (61.2); banana 36.4 to 48.5 (39.4); guava 58.8 to 51.3 (84.4) (hokhong.tw, agriculture ministry data, 29 Dec).\n- A 24-month fit of CPI vegetables on a wholesale composite gives December CPI vegetables of about -9% to -11% m/m, or about -0.16 to -0.19pp on headline (own calculation).\n- Cabbage wholesale rose 23% in the week to 29 Dec (hokhong.tw).\n- 95-octane petrol stays at NT$32.7 through 3 Jan 2027 (search-result summary of CPC news, 26 Dec); international airline fuel surcharge cut from 7 Dec after four straight rises (CNA related headline and search summary).\n- Retail gold NT$15,170 per qian on 29 Dec, -0.5% versus a month earlier and -14.9% y/y (jyforex.com).\n- Handset prices rose 3.98% m/m in November on memory costs (DGBAS); some restaurant chains announced December price rises (Economic Daily News, 8 Dec).\n- Searched, not found: any prediction market on Taiwan CPI, or a published consensus for the December print.",
+   "reference_class": "Taiwan headline CPI December m/m changes 2005-2025 (share reaching at least +0.19%)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1048,
+   "seconds": 16.9,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 106085,
+    "cache_write": 6156,
+    "cache_write_1h": 6156,
+    "output": 1718,
+    "thinking": 223,
+    "web_search": 0,
+    "cost_usd_envelope": 0.104833,
+    "duration_api_ms": 151971,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.2,
+   "reasoning": "On DGBAS's rounding method, 2.09% needs a 2026 average index of 111.89, so a December index of about 113.16: +0.19% m/m, about 2.65% y/y. Recent small upward revisions could ease that to roughly 113.12-113.14.\nBase rate: December NSA m/m reached +0.19% in 3 of 26 years (2006, 2011, 2012) and in none of 2015-2025. Current SA momentum of 0.14-0.20% a month implies only about +0.07 to +0.12% NSA in December.\nVegetables look set to fall about as much as last December (-10%), so roughly neutral for y/y. Upside: eggs, a softer late-2025 petrol base, dining-out and handset price rises, a 3-day Christmas weekend. Downside: jewellery (+2.6%) and gas (+3.35%) jumped in December 2025 while gold is now flat, and fuel surcharges were cut on 7 December.\nDGBAS guided to December y/y similar to November's 2.53% and a full year near 2.07%. Centre ~2.53-2.55% y/y with a judgmental SD of ~0.13pp, against 2.62-2.65% needed. No prediction market was found.",
+   "sources": [
+    "https://www.stat.gov.tw/News_Content.aspx?n=2668&s=236918",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236918/newstotal11511.pdf",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpispl.xls",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpisplsa.xls",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/114年.pdf",
+    "https://money.udn.com/money/story/10869/9927772",
+    "https://n.yam.com/Article/20261208946139",
+    "https://www.cna.com.tw/news/afe/202612290084.aspx",
+    "https://data.moa.gov.tw/api/v1/AgriProductsTransType/"
+   ],
+   "reference_class": "Taiwan December NSA CPI m/m changes 2000-2025 reaching +0.19%, adjusted for the current seasonally adjusted trend"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1094,
+   "seconds": 16.0,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 125501,
+    "cache_write": 6171,
+    "cache_write_1h": 6171,
+    "output": 1746,
+    "thinking": 313,
+    "web_search": 0,
+    "cost_usd_envelope": 0.109396,
+    "duration_api_ms": 165469,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.11,
+   "reasoning": "DGBAS's published annual rates match ratios of two-decimal average indices, so 2.09% needs a 2026 average of 111.89 and a December index of about 113.16: +0.19% m/m, about 2.65% y/y, before revisions.\nNo December in 2015-2025 reached that (max +0.15%); 3 of 26 did in 2000-2025.\nFuller wholesale data show vegetables about -16% and fruit about +6% vs November, close to December 2025, when headline CPI rose only 0.07%. Gold is flat, so last December's jewellery boost is unlikely to repeat; pump prices are frozen and airline fuel surcharges were cut about 19%.\nDGBAS expects December y/y about equal to November's 2.53% (roughly +0.07% m/m) and the full year near 2.07%.\nCounter: seasonally adjusted momentum of 0.14-0.20% a month, eating-out, egg and handset increases, and small upward revisions that could lower the bar slightly. I centre December near +0.06% m/m with SD about 0.10-0.11, giving roughly 11%. No prediction market was found.",
+   "sources": [
+    "https://www.stat.gov.tw/News_Content.aspx?n=2668&s=236918",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236918/newstotal11511.pdf",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpispl.xls",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10315/2729/cpisplsa.xls",
+    "https://nstatdb.dgbas.gov.tw/dgbasall/webMain.aspx (SDMX A030101015, CPI components)",
+    "https://www.stat.gov.tw/News.aspx?n=2668&sms=10980",
+    "https://www.cna.com.tw/news/afe/202612080251.aspx",
+    "https://udn.com/news/story/7238/9927772",
+    "https://udn.com/news/story/7238/9928965",
+    "https://data.moa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx (Taipei First Market, partial sample)"
+   ],
+   "reference_class": "December m/m change in Taiwan headline CPI (NSA) reaching the required +0.19%, 2000-2025 (3 of 26) and 2015-2025 (0 of 11)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1246,
+   "seconds": 15.8,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 193266,
+    "cache_write": 6788,
+    "cache_write_1h": 6788,
+    "output": 1582,
+    "thinking": 186,
+    "web_search": 0,
+    "cost_usd_envelope": 0.124605,
+    "duration_api_ms": 218583,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.08,
+   "reasoning": "Published Jan-Nov 2026 indices sum to 1229.46 and the 2025 average is 109.60. DGBAS's annual rate matches ratios of two-decimal average indices, so 2.09% needs a 2026 average of 111.89, i.e. a December index of about 113.16: about +0.19% m/m, +2.65% y/y, or roughly +0.26% seasonally adjusted versus 0.14-0.20% in each of the last six months. December m/m reached that in 3 of 21 years since 2005 and in none since 2012. DGBAS guided on 8 Dec to December y/y about equal to November's 2.53% and a full year near 2.07%. Wholesale vegetables fell about 14-16% from November, implying CPI vegetables down about 10% (a drag of about 0.16-0.19pp), similar to Dec 2025 when headline rose only 0.07%. Fuel is frozen, airline surcharges were cut nearly 20%, and gold is flat to lower instead of jumping as it did last December. Upside: restaurant price hikes, handset/computer pass-through, firmer eggs, year-end travel and small upward revisions. Central m/m about +0.05 with SD about 0.11. No matching prediction market found.",
+   "sources": [
+    "https://www.stat.gov.tw/News_Content.aspx?n=2668&s=236918",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236918/newstotal11511.pdf",
+    "https://ws.dgbas.gov.tw/001/Upload/464/relfile/10862/236845/pricebook.pdf",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/235723/newstotal11412.pdf",
+    "https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236836/newstotal11510.pdf",
+    "https://money.udn.com/money/story/10869/9927772",
+    "https://www.cna.com.tw/news/afe/202612080251.aspx",
+    "https://money.udn.com/money/story/10869/9927784",
+    "https://hokhong.tw/crop/n04-00201002001/",
+    "https://hokhong.tw/today/",
+    "https://www.tapmc.com.tw/Pages/Trans/Signal",
+    "https://jyforex.com/tool/taiwan-gold/"
+   ],
+   "reference_class": "Taiwan headline CPI December m/m changes 2005-2025 (share reaching at least +0.19%)"
+  }
+ ],
+ "trace_text_cap": 3000
+}
