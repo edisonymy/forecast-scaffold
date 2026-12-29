@@ -1,0 +1,399 @@
+{
+ "record_id": "2026-12-29-14dafd7e",
+ "question": "Sunderland v Middlesbrough, FA Cup third round (9 Jan 2027): will Sunderland advance to the fourth round?",
+ "question_id": 47644,
+ "url": "https://www.metaculus.com/questions/47399/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-29T13:44:55+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 3.7924,
+ "pools": {
+  "pooled_runs": 0.590024814354134,
+  "phase1": 0.5933420475192999,
+  "spread_phase1": 0.01,
+  "phase2": 0.590024814354134,
+  "spread_phase2": 0.02
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T13:44:56+00:00",
+  "values_sha256": "56d37bce63015be2e75a523eac181c7159c4f8a1b2182b4b25c71a16854dc84c",
+  "spot_scoring_time": "2026-12-29T16:37:40+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.590024814354134
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.0502,
+   "seconds": 144.6,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1jg469jo/skills/forecast/references; ls; cat research.md | head -150",
+     "output": "aggregate.md\ndecompose.md\nquestion-hygiene.md\nquestion-types.md\nreasoning.md\nresearch-angles.md\nresearch.md\n# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp; curl -s http://api.clubelo.com/2026-12-29 | grep -E \"ENG\" | head -60; curl -s \"https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20270109\" | python3 -I -c \"\nimport json,sys\nd=json.load(sys.stdin)\nfor e in d['events']:\n  print(e['name'],json.dumps(e['competitions'][0].get('odds'))[:1500])\"",
+     "output": "Burnley at Bolton Wanderers [{\"overUnder\": 2.5, \"link\": {\"language\": \"en-US\", \"rel\": [\"game\", \"desktop\", \"bets\"], \"href\": \"https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35242363\", \"text\": \"Game\", \"shortText\": \"Game\", \"isExternal\": true, \"isPremium\": false, \"isHidden\": false}, \"provider\": {\"id\": \"100\", \"name\": \"DraftKings\", \"priority\": 1, \"displayName\": \"DraftKings\", \"logos\": [{\"href\": \"https://a.espncdn.com/i/betting/Draftkings_Light.svg\", \"rel\": [\"light\"]}, {\"href\": \"https://a.espncdn.com/i/betting/Draftkings_Dark.svg\", \"rel\": [\"dark\"]}]}, \"drawOdds\": {\"moneyLine\": 245, \"link\": {\"language\": \"en-US\", \"rel\": [\"draw\", \"desktop\",  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1jg469jo; curl -s -m 30 \"https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20270109\" | python3 -I -c \"\nimport json,sys\nd=json.load(sys.stdin)\ndef p(o):\n  o=float(o); return 100/(o+100) if o>0 else -o/(100-o)\nfor e in d['events']:\n  o=(e['competitions'][0].get('odds') or [None])[0]\n  if not o: continue\n  m=o.get('moneyline') or {}\n  try:\n    r={k:(m[k].get('open',{}).get('odds'),m[k]['close']['odds']) for k in ('home','away','draw') if k in m}\n  except Exception as x: r=str(m)[:300]\n  print(e['id'],e['name'],r)\n  if 'Sunderland' in e['name']:\n    v=[p(m['home']['close']['odds']),p(o['drawOdds']['moneyLine']),p(m['away']['close']['odds'])]\n    s=sum(v); print('  devig H/D/A',[round(x/s,3) for x in v],'overround',s)\n\"",
+     "output": "401938988 Burnley at Bolton Wanderers {'home': ('+145', '+145'), 'away': ('+170', '+170'), 'draw': ('+245', '+245')}\n401938979 Swansea City at Newport County {'home': ('+450', '+450'), 'away': ('-205', '-205'), 'draw': ('+370', '+360')}\n401939120 Birmingham City at Shrewsbury Town {'home': ('+550', '+550'), 'away': ('-230', '-235'), 'draw': ('+370', '+380')}\n401939115 Middlesbrough at Sunderland {'home': ('+115', '+115'), 'away': ('+225', '+225'), 'draw': ('+240', '+240')}\n  devig H/D/A [0.436, 0.276, 0.288] overround 1.0669262338208987\n401939116 York City at Barnet {'home': ('+100', '+100'), 'away': ('+235', '+235'), 'draw': ('+265', '+265')}\n401939114 Queens Park Rangers at Blackpool {'home': ('+380', '+380'), 'away': ('-170', '-170'), 'draw': ('+340', '+340')}\n401939124 Rotherham U [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1jg469jo; curl -s -m 30 \"https://gamma-api.polymarket.com/public-search?q=Sunderland%20Middlesbrough\" | head -c 1500; echo; curl -s -m 30 \"https://api.elections.kalshi.com/trade-api/v2/events?series_ticker=KXFACUPGAME&status=open&limit=100\" | grep -oi '[^{}]*Sunderland[^{}]*' | head; echo; curl -s -m 30 \"https://api.manifold.markets/v0/search-markets?term=Sunderland%20Middlesbrough&limit=5\" | head -c 1000",
+     "output": "{\"events\":[{\"id\":\"1621925\",\"ticker\":\"efa-sun-mid-2027-01-09\",\"slug\":\"efa-sun-mid-2027-01-09\",\"title\":\"Sunderland AFC vs. Middlesbrough FC\",\"description\":\"In the upcoming FA Cup match between Sunderland AFC and Middlesbrough FC, originally scheduled for Saturday, January 9, 2027 at 7:15 AM ET (as of creation of the first market related to the event):\",\"resolutionSource\":\"https://www.thefa.com/competitions/thefacup\",\"startDate\":\"2026-12-26T19:00:36Z\",\"creationDate\":\"2026-12-26T19:02:18.591772Z\",\"endDate\":\"2027-01-09T12:15:00Z\",\"image\":\"https://polymarket-upload.s3.us-east-2.amazonaws.com/fa-cup-48b7f4b3c1.png\",\"icon\":\"https://polymarket-upload.s3.us-east-2.amazonaws.com/fa-cup-48b7f4b3c1.png\",\"active\":true,\"closed\":false,\"archived\":false,\"new\":false,\"featured\":false,\"restricted\":true,\"l [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1jg469jo; curl -s -m 30 \"https://gamma-api.polymarket.com/events?slug=efa-sun-mid-2027-01-09\" | python3 -I -c \"\nimport json,sys\nfor e in json.load(sys.stdin):\n  print(e.get('volume'),e.get('liquidity'),e.get('updatedAt'),e['description'][:600])\n  for m in e['markets']: print(m['question'],m.get('outcomePrices'),m.get('bestBid'),m.get('bestAsk'),m.get('lastTradePrice'),m.get('volume'),m.get('liquidity'))\n\"\ncurl -s -m 20 \"https://gamma-api.polymarket.com/public-search?q=Sunderland%20Middlesbrough%20advance&limit_per_type=20\" | python3 -I -c \"\nimport json,sys\nfor e in json.load(sys.stdin).get('events') or []: print(e['slug'],e['title'],e.get('volume'),e.get('closed'))\"",
+     "output": "None 1541.89 2026-12-29T13:42:09.962247Z In the upcoming FA Cup match between Sunderland AFC and Middlesbrough FC, originally scheduled for Saturday, January 9, 2027 at 7:15 AM ET (as of creation of the first market related to the event):\nWill Sunderland AFC win on 2027-01-09? [\"0.435\", \"0.565\"] 0.42 0.45 None None 552.476\nWill Sunderland AFC vs. Middlesbrough FC end in a draw? [\"0.275\", \"0.725\"] 0.26 0.29 None None 469.8939\nWill Middlesbrough FC win on 2027-01-09? [\"0.285\", \"0.715\"] 0.27 0.3 None None 519.5201\nefa-sun-mid-2027-01-09 Sunderland AFC vs. Middlesbrough FC None False\nelc-mid-bol-2026-12-29 Middlesbrough FC vs. Bolton Wanderers FC 4277.000632 False\nepl-mun-sun-2026-12-30 Manchester United FC vs. Sunderland AFC 15752.142649 False\nepl-sun-liv-2027-01-05 Sunderland AFC vs. Li [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1jg469jo; cat > base.py <<'E'\nimport requests,concurrent.futures as cf\nS=requests.Session()\ndef g(u):\n    for _ in range(2):\n        try: return S.get(u,timeout=15).json()\n        except Exception: pass\n    return {}\ndef st(lg,y):\n    d=g(f\"https://site.api.espn.com/apis/v2/sports/soccer/{lg}/standings?season={y}\")\n    r={}\n    for c in d.get('children',[]):\n        for e in c['standings']['entries']:\n            r[e['team']['id']]=next((int(s['value']) for s in e['stats'] if s['name']=='rank'),None)\n    return r\ndef yr(y):\n    p,c=st('eng.1',y),st('eng.2',y)\n    d=g(f\"https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates={y+1}0102-{y+1}0115&limit=200\")\n    out=[]\n    for e in d.get('events',[]):\n        k=e['competitions'][0]['competitors']\n        h=next(x for x in k if x['homeAway']=='home');a=next(x for x in k if x['homeAway']=='away')\n        out.append((y,p.get(h['id']),c.get(h['id']),p.get(a['id']),c.get(a['id']),h['team']['displayName'],a['team']['displayName'],h.get('score'),a.get('score'),h.get('shootoutScore'),a.get('shootoutScore'),e['status']['type']['name'],h.get('winner'),a.get('winner'),h.get('advance'),a.get('advance [..]",
+     "output": "2010 20 24 0\n2011 20 24 0\n2012 20 24 0\n2013 20 24 0\n2014 20 24 0\n2015 20 24 0\n2016 20 24 0\n2017 20 24 0\n2018 20 24 0\n2019 20 24 0\n2020 20 24 0\n2021 20 24 0\n2022 20 24 0\n2023 20 24 0\n2024 20 24 0\n2025 20 24 0\n0 [0, 0, 0]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-1jg469jo; for u in \"dates=20250111\" \"dates=20250109-20250114\" \"dates=20250109-20250114&limit=100\"; do curl -s -m 20 \"https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/scoreboard?$u\" | head -c 300; echo; done\nsed -i 's|    d=g(f\"https://site.api.espn.com/apis/site.*|    evs=[]\\n    for dd in range(2,16): evs+=g(f\"https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates={y+1}01{dd:02d}\").get(\"events\",[])|; s|for e in d.get(.events.,\\[\\]):|for e in evs:|' base.py\nsed -i 's/ThreadPoolExecutor(4)/ThreadPoolExecutor(6)/' base.py; timeout 90 python3 base.py",
+     "output": "{\"leagues\":[{\"id\":\"3918\",\"uid\":\"s:600~l:3918\",\"name\":\"English FA Cup\",\"abbreviation\":\"English FA Cup\",\"midsizeName\":\"ENG.FA\",\"slug\":\"eng.fa\",\"season\":{\"year\":2024,\"startDate\":\"2024-07-01T04:00Z\",\"endDate\":\"2025-07-01T03:59Z\",\"displayName\":\"2024-25 English FA Cup\",\"type\":{\"id\":\"8\",\"type\":12981,\"name\"\n\u001f�\b      ��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001   ��\u0003 �,\u0003�7   \n\u001f�\b      ��VJ�OIU�210�Q�M-.NL\u0007��\u00123sRS\u0014J�\u0015�SK\u0014R�R�J�\u0015R�R\n�3�J��j\u0001   ��\u0003 �,\u0003�7   \n2010 20 24 33\n   D 4 7 Arsenal Leeds United 1 1 None None STATUS_FULL_TIME\n   W 15 1 Blackburn Rovers Queens Park Rangers 1 0 None None STATUS_FULL_TIME\n   D 13 4 Stoke City Cardiff City 1 1 None None STATUS_FULL_TIME\n   W 20 17 West Ham United Barnsley 2 0 None None STATUS_FULL_TIME\n   W 2 13 Chelsea Ipswich Town 7 0 None None STAT [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 26,
+    "input": 14,
+    "cache_read": 328213,
+    "cache_write": 89922,
+    "cache_write_1h": 89922,
+    "output": 7850,
+    "thinking": 796,
+    "web_search": 9,
+    "cost_usd_envelope": 1.0501638000000002,
+    "duration_api_ms": 124014,
+    "refused": 0,
+    "fetch_raw": 8,
+    "fetch_raw_text": 8,
+    "fetch_raw_browser_failed": 1,
+    "bash": 7
+   },
+   "estimate": 0.59,
+   "reasoning": "Base rate: PL hosts v Championship visitors in FA Cup R3 since 2010-11 won 50, drew 7, lost 8 of 65 (hand-counted from ESPN); hosts finishing 11th or lower went 18-4-6, about 70% advancing with draws split.\nMiddlesbrough are Championship leaders, stronger than the typical visitor, so adjust down.\nMarkets (90-minute contracts, not to-qualify): DraftKings de-vigged 43.6/27.6/28.8; Polymarket mids 43.5/27.5/28.5 with thin liquidity and no trades; StatsUltra model 46/27/26. Allocating 53-55% of draws to Sunderland gives about 58-61%.\nCounterweights: Sunderland play 30 Dec, 2 Jan and 5 Jan with many injuries, while Boro have eight days' rest; but Boro's 18-goal striker Lankshear is doubtful and Sunderland's form has improved. No to-qualify market found.",
+   "sources": [
+    "https://www.bbc.co.uk/sport/football/fa-cup/scores-fixtures/2027-01",
+    "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20270109",
+    "https://gamma-api.polymarket.com/events?slug=efa-sun-mid-2027-01-09",
+    "https://statsultra.com/forecasts/clubs/sunderland/",
+    "https://www.sportsmole.co.uk/football/middlesbrough/preview/middlesbrough-vs-bolton-prediction-team-news-lineups_611869.html",
+    "https://www.gazettelive.co.uk/sport/football/football-news/kim-hellbergs-bullish-response-lankshears-35074124",
+    "https://manutdnews.com/man-united-handed-major-boost-as-sunderland-travel-to-old-trafford-with-major-injury-crisis"
+   ],
+   "facts": "- Status: tie unplayed as of 29 Dec 2026; BBC fixtures page lists Sunderland v Middlesbrough Sat 9 Jan 2027, 12:15. Resolves on who advances, including extra time and penalties; annulled if not completed by 11 Jan.\n- DraftKings via ESPN API (29 Dec): Sunderland +115, draw +240, Middlesbrough +225 (90 minutes); de-vigged 43.6/27.6/28.8; opening home and away prices unchanged.\n- Polymarket event efa-sun-mid-2027-01-09 (29 Dec): mids 43.5/27.5/28.5 for 90 minutes; about $1.5k liquidity, no recorded trades. No to-advance market found.\n- StatsUltra model (29 Dec): Sunderland 46%, draw 27%, Middlesbrough 26% in 90 minutes; ratings 70.9 v 68.0.\n- Base rate, hand-counted from ESPN results, R3 ties 2010-11 to 2025-26, PL host v Championship visitor: 50 wins, 7 draws, 8 losses in 65 (two of the wins came after extra time). Hosts finishing 11th or lower: 18-4-6 in 28.\n- Sunderland: 15th, 17 points from 17 games after a 2-0 win at Everton; last five league games W2 D2 L1 (StatsUltra, 29 Dec).\n- Sunderland schedule: Man Utd away 30 Dec, Hull home 2 Jan, Liverpool home 5 Jan, then this tie (StatsUltra).\n- Middlesbrough: top on 45 points from 23 games, two points clear; lost 1-0 at Sheffield United 26 Dec (Sports Mole, 27-28 Dec). Bolton home 29 Dec, Preston home 1 Jan, then no game until this tie.\n- Middlesbrough striker Will Lankshear (18 goals) has a hamstring injury; Hellberg hoped for the bench on 1 Jan, while Teesside Live called 16 Jan at Cardiff more realistic (18 Dec). Boro scored four goals in the five games he missed (Sports Mole).\n- Sunderland injuries (manutdnews.com, 29 Dec): Xhaka, Brobbey, Talbi, Browne out; Meunier possibly out until mid-January; Le Fee close to returning; Alderete due back in training soon; Rigg a doubt. Angulo's suspension is for the Man Utd game.\n- Searched, not found: any statement from either manager on rotation for this tie; any bookmaker to-qualify price; a Manifold market (search returned empty); a Kalshi market (one series queried, no match).",
+   "reference_class": "FA Cup third-round ties since 2010-11 with a Premier League host (finishing 11th or lower) against a Championship visitor"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.088,
+   "seconds": 187.2,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p dl && cd dl && for d in E0 E1; do curl -sL -o $d.csv https://www.football-data.co.uk/mmz4281/2627/$d.csv; done; cat > ../a.py <<'E'\nimport pandas as pd\nfor d,t in (('dl/E0.csv','Sunderland'),('dl/E1.csv','Middlesbrough')):\n    x=pd.read_csv(d,encoding='utf-8-sig'); print(d,len(x),x.Date.iloc[-1])\n    y=x[(x.HomeTeam==t)|(x.AwayTeam==t)]\n    print(y[[c for c in ['Date','HomeTeam','AwayTeam','FTHG','FTAG','HS','AS','HST','AST','AvgCH','AvgCD','AvgCA','AHCh','HxG','AxG'] if c in y]].to_string())\n    s={}\n    for _,r in x.iterrows():\n        for a,g,h in ((r.HomeTeam,r.FTHG,r.FTAG),(r.AwayTeam,r.FTAG,r.FTHG)):\n            q=s.setdefault(a,[0,0,0,0]);q[0]+=1;q[1]+=3 if g>h else (g==h);q[2]+=g;q[3]+=h\n    for k,v in sorted(s.items(),key=lambda z:(-z[1][1],-(z[1][2]-z[1][3]))):print(k,v)\nE\ncd ..; python3 -I a.py; timeout 40 curl -s http://api.clubelo.com/2026-12-28 | grep ENG | head -50",
+     "output": "dl/E0.csv 170 27/12/2026\n           Date     HomeTeam        AwayTeam  FTHG  FTAG  HS  AS  HST  AST  AvgCH  AvgCD  AvgCA  AHCh   HxG   AxG\n3    22/08/2026      Ipswich      Sunderland     2     1  10  11    3    4   2.83   3.22   2.52  0.00  1.80  0.66\n17   30/08/2026   Sunderland          Fulham     1     0  12  11    4    0   2.22   3.29   3.28 -0.25  2.02  0.95\n22   05/09/2026    Brentford      Sunderland     1     1  12  14    2    5   1.68   3.86   4.89 -0.75  1.20  1.71\n36   12/09/2026   Sunderland         Arsenal     0     2  12  11    3    5   5.89   3.72   1.62  0.75  1.80  1.88\n48   20/09/2026     Man City      Sunderland     5     3  16  17    6    9   1.34   5.19   8.50 -1.50  2.82  3.57\n54   10/10/2026   Sunderland        Brighton     0     2  12  13    3    4   2.96   3. [..]"
+    },
+    {
+     "ok": true,
+     "code": "(curl -s -m 15 \"https://api.elections.kalshi.com/trade-api/v2/events?series_ticker=KXFACUPGAME&with_nested_markets=true&limit=200\" | head -c 3000; echo) & (curl -s -m 15 \"https://gamma-api.polymarket.com/public-search?q=Sunderland%20Middlesbrough&limit_per_type=10\" | head -c 3000; echo) & (curl -s -m 15 \"https://api.manifold.markets/v0/search-markets?term=Sunderland%20Middlesbrough&limit=5\" | head -c 1500; echo) & (curl -s -m 20 http://api.clubelo.com/Sunderland | tail -2) & (curl -s -m 20 http://api.clubelo.com/Middlesbrough | tail -2) & wait",
+     "output": "[]\n{\"cursor\":\"\",\"events\":[{\"category\":\"Sports\",\"collateral_return_type\":\"MECNET\",\"event_ticker\":\"KXFACUPGAME-26DEC07GUINOC\",\"exchange_index\":0,\"last_updated_ts\":\"2026-12-07T21:24:40.979329Z\",\"markets\":[{\"can_close_early\":true,\"close_time\":\"2026-12-07T21:23:51Z\",\"created_time\":\"2026-12-03T00:27:04.606974Z\",\"custom_strike\":{\"soccer_team\":\"6f1a7fe9-8aa4-42e0-b54a-2aae2a011387\"},\"early_close_condition\":\"This market will close and expire after a winner is declared.\",\"event_ticker\":\"KXFACUPGAME-26DEC07GUINOC\",\"exchange_index\":0,\"expected_expiration_time\":\"2026-12-07T22:30:00Z\",\"expiration_value\":\"Reg Time: Notts\",\"last_price_dollars\":\"0.0100\",\"latest_expiration_time\":\"2026-12-09T19:30:00Z\",\"market_type\":\"binary\",\"no_ask_dollars\":\"1.0000\",\"no_bid_dollars\":\"0.0000\",\"no_sub_title\":\"Reg Time: G [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > pm.py <<'E'\nimport requests\nfor s in ('efa-sun-mid-2027-01-09','efa-sun-mid-2027-01-09-more-markets','efa-sun-mid-2027-01-09-to-advance'):\n    j=requests.get('https://gamma-api.polymarket.com/events',params={'slug':s},timeout=15).json()\n    for e in j:\n        for m in e['markets']: print(m['question'],m.get('outcomePrices'),m.get('bestBid'),m.get('bestAsk'),m.get('volume'),m.get('liquidity'),m.get('lastTradePrice'))\nE\ncat > ties.py <<'E'\nimport pandas as pd,requests,io\nfrom concurrent.futures import ThreadPoolExecutor as T\n# market bridge: devig avg closing odds for both teams, Sunderland home games & Boro away\ndef dv(r,p='AvgC'):\n    q=[1/r[p+x] for x in 'HDA'];s=sum(q);return [round(a/s,3) for a in q]\nx=pd.read_csv('dl/E0.csv',encoding='utf-8-sig')\nfor _,r in x[(x.HomeTeam=='Sunderland')|(x.AwayTeam=='Sunderland')].iterrows(): print(r.Date,r.HomeTeam,r.AwayTeam,dv(r))\nx['s']=0\nfor f in ('E0','E1'):\n    y=pd.read_csv(f'dl/{f}.csv',encoding='utf-8-sig'); t='Sunderland' if f=='E0' else 'Middlesbrough'\n    h=y[y.HomeTeam==t];a=y[y.AwayTeam==t]\n    print(t,'xG home',h.HxG.mean(),h.AxG.mean(),'away',a.AxG.mean(),a.HxG.mean())\no=[1/1.95,1/3.55,1/4];s=sum(o);o=[i/s for i in o [..]",
+     "output": "/tmp/forecast-run-32e4qld4/ties.py:8: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`\n  x['s']=0\n22/08/2026 Ipswich Sunderland [0.333, 0.293, 0.374]\n30/08/2026 Sunderland Fulham [0.425, 0.287, 0.288]\n05/09/2026 Brentford Sunderland [0.562, 0.245, 0.193]\n12/09/2026 Sunderland Arsenal [0.161, 0.255, 0.585]\n20/09/2026 Man City Sunderland [0.706, 0.182, 0.111]\n10/10/2026 Sunderland Brighton [0.317, 0.281, 0.402]\n18/10/2026 Bournemouth Sunderland [0.46, 0.294, 0.247]\n25/10/2026 Sunderland Leeds [0.357, 0.302, 0.34]\n31/10/2026 Coventry Sunderland [0.319, 0.28, 0.401 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > w.py <<'E'\nimport requests,re,sys\nfrom concurrent.futures import ThreadPoolExecutor\ndef g(y):\n    t=f\"{y}–{str(y+1)[2:]} FA Cup\"\n    r=requests.get('https://en.wikipedia.org/w/api.php',params=dict(action='parse',page=t,prop='wikitext',format='json',redirects=1),headers={'User-Agent':'research-script/1.0'},timeout=20)\n    w=r.json()['parse']['wikitext']['*']\n    i=re.search(r'==+\\s*Third round( proper)?\\s*==+',w); j=re.search(r'==+\\s*Fourth round( proper)?\\s*==+',w)\n    return y,w[i.end():j.start()] if i and j else w[:200]\nfor y in range(2018,2026):\n    try:\n        y,s=g(y); open(f'dl/r3_{y}.txt','w').write(s); print(y,len(s))\n    except Exception as e: print(y,repr(e)[:200])\nprint(open('dl/r3_2025.txt').read()[:2500])\nE\npython3 -I w.py",
+     "output": "2018 21668\n2019 24097\n2020 21973\n2021 21501\n2022 24211\n2023 24063\n2024 19933\n2025 22364\n\nA total of 64 clubs played in the third round: 20 winners from the second round, 20 from the [[Premier League]] (tier 1), and 24 from the [[EFL Championship|Championship]] (tier 2). Sixth tier sides [[Macclesfield F.C.|Macclesfield]] (National League North) and [[Weston-super-Mare A.F.C.|Weston-super-Mare]] (National League South) were the lowest-ranked teams in the draw.\n\nThe draw was made on 8 December 2025 by [[Joe Cole]] and [[Peter Crouch]], and took place at [[St James Park (Brackley)|St James Park]], [[Brackley]], prior to the second round tie between [[Brackley Town F.C.|Brackley Town]] and [[Burton Albion F.C.|Burton Albion]].<ref>{{cite news |title=Premier League and EFL Championship clu [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > c.py <<'E'\nimport re\nW=D=L=adv=n=0\nfor y in range(2018,2026):\n    s=open(f'dl/r3_{y}.txt').read()\n    a=[]\n    for b in re.split(r'\\{\\{\\s*[Ff]ootball ?box',s)[1:]:\n        t=[re.search(rf'\\|\\s*team{i}\\s*=(.*)',b) for i in(1,2)]; sc=re.search(r'\\|\\s*score\\s*=\\D*?(\\d+)\\s*[–-]\\s*(\\d+)',b)\n        if not(all(t) and sc): continue\n        t=[z.group(1) for z in t]; tier=[re.search(r'\\((\\d)\\)',z) for z in t]\n        if not all(tier): continue\n        if tier[0].group(1)=='1' and tier[1].group(1)=='2':\n            h,k=int(sc[1]),int(sc[2]); p=re.search(r'penaltyscore\\s*=\\s*(\\d+)\\D+(\\d+)',b); aet='aet=yes' in b.replace(' ','')\n            nm=[re.sub(r\"\\[\\[.*?\\||\\]\\]|'''\",'',z).strip() for z in t]\n            a.append((nm[0],nm[1],h,k,'aet' if aet else '',(p[1],p[2]) if p else ''))\n    print(y,len(a)); [print('  ',*z) for z in a]\nE\npython3 -I c.py",
+     "output": "2018 6\n   Manchester United (1) Reading (2) 2 0  \n   West Ham United (1) Birmingham City (2) 2 0  \n   Chelsea (1) Nottingham Forest (2) 2 0  \n   Southampton (1) Derby County (2) 2 2 aet ('3', '5')\n   Newcastle United (1) Blackburn Rovers (2) 1 1  \n   Manchester City (1) Rotherham United (2) 7 0  \n2019 8\n   Southampton (1) Huddersfield Town (2) 2 0  \n   Brighton & Hove Albion (1) Sheffield Wednesday (2) 0 1  \n   Leicester City (1) Wigan Athletic (2) 2 0  \n   Bournemouth (1) Luton Town (2) 4 0  \n   Chelsea (1) Nottingham Forest (2) 2 0  \n   Tottenham Hotspur (1) Middlesbrough (2) 2 1  \n   Crystal Palace (1) Derby County (2) 0 1  \n   Arsenal (1) Leeds United (2) 1 0  \n2020 3\n   Everton (1) Rotherham United (2) 2 1 aet \n   Manchester United (1) Watford (2) 1 0  \n   Manchester City (1) Bir [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 30,
+    "input": 18,
+    "cache_read": 413620,
+    "cache_write": 90165,
+    "cache_write_1h": 90165,
+    "output": 8833,
+    "thinking": 891,
+    "web_search": 9,
+    "cost_usd_envelope": 1.0879665,
+    "duration_api_ms": 136808,
+    "refused": 0,
+    "fetch_raw": 11,
+    "fetch_raw_text": 10,
+    "fetch_raw_failed": 3,
+    "fetch_raw_render_requested": 1,
+    "fetch_raw_browser": 1,
+    "fetch_raw_sharp_failed": 2,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_browser_failed": 2,
+    "fetch_raw_no_match": 1,
+    "bash": 5
+   },
+   "estimate": 0.59,
+   "reasoning": "Base rate: PL home sides v Championship sides in the third round advanced in about 27 of 34 ties (79%) from 2018-19 to 2025-26 (replay outcomes from background knowledge), but that class includes elite hosts and weak visitors; a lower-half host against the Championship leaders is nearer 60%.\nMarkets/models are 90-minute only, unlike this question: Polymarket 43.5/27.5/28.5 (about $1.5k liquidity, no recorded trades), StatsUltra 46/27/26, Oddspedia 1.95/3.55/4.00 (search summary only). Giving Sunderland about 53% of draws implies 58-63% to advance. No to-qualify price or Kalshi market found.\nFor Sunderland: home, 2-0 win at Everton, Isidor and Ballard back, Lankshear out for Boro. Against: Liverpool on 5 Jan versus eight days' rest for Boro, Xhaka and Brobbey injuries, rotation risk, Boro's strong xG.\nThese roughly offset, so I stay close to the thin market and model range.",
+   "sources": [
+    "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
+    "https://www.football-data.co.uk/mmz4281/2627/E1.csv",
+    "https://www.football-data.co.uk/fixtures.csv",
+    "https://gamma-api.polymarket.com/events?slug=efa-sun-mid-2027-01-09",
+    "https://statsultra.com/forecasts/clubs/sunderland/",
+    "https://www.gazettelive.co.uk/sport/football/football-news/peart-harris-mcgree-jones-middlesbrough-35108730",
+    "https://www.gazettelive.co.uk/sport/football/football-news/kim-hellbergs-verdict-middlesbroughs-fa-35055340",
+    "https://hayters.com/le-bris-praises-resolute-sunderland-but-confirms-another-injury-blow-after-beating-everton/",
+    "https://uk.sports.yahoo.com/news/brian-brobbey-sunderland-injury-training-170201788.html",
+    "https://manutdnews.com/man-united-handed-major-boost-as-sunderland-travel-to-old-trafford-with-major-injury-crisis",
+    "https://us.soccerway.com/game/middlesbrough-6F0lvLNC/sunderland-WSzc94ws/odds/",
+    "Wikipedia FA Cup season pages 2018-19 to 2025-26 (third-round sections, via API)"
+   ],
+   "facts": "- Resolution: YES if Sunderland advance in 90 minutes, extra time or penalties; BBC Sport page; annulled if not completed by 11 Jan 2027. Kick-off 12:15 GMT 9 Jan, no replay; the match has not started.\n- Sunderland: 17 points from 17 PL games, 15th, goals 16-25 (football-data.co.uk, to 27 Dec 2026). Home league xG averages 1.49 for, 1.25 against.\n- Middlesbrough: 45 points from 23 Championship games, top, two points clear, goals 41-25 (football-data.co.uk, to 26 Dec). Away xG averages 1.94 for, 0.96 against.\n- Recent results: Sunderland won 2-0 at Everton and Boro lost 1-0 at Sheffield United with 0 shots on target, both 26 Dec (football-data.co.uk).\n- Base rate: PL home sides v Championship sides in the third round, 2018-19 to 2025-26: 34 ties, about 27 advanced, counting replays and shootouts (Wikipedia listings; replay outcomes from background knowledge). Includes elite hosts.\n- Polymarket efa-sun-mid-2027-01-09, 29 Dec: Sunderland 0.42/0.45, draw 0.26/0.29, Boro 0.27/0.30 bid/ask; 90 minutes only; about $1.5k liquidity, no volume shown.\n- StatsUltra model: Sunderland 46%, draw 27%, Boro 26%, 90 minutes only. Oddspedia 1X2 odds 1.95/3.55/4.00, seen only in a search summary (page returned 403).\n- Sunderland injuries: Xhaka (calf, having treatment in Germany for a few weeks from 20 Dec), Brobbey (no timeframe), Talbi (thigh), Meunier (perhaps mid-January), Browne; Le Fee and Alderete nearing return (Northern Echo 20 Dec, manutdnews 29 Dec). Isidor and Ballard came on as substitutes on 26 Dec (Hayters).\n- Boro injuries: Lankshear (18 goals) targeted for Cardiff on 16 Jan; Peart-Harris may return for Sunderland or Cardiff; Alfie Jones back on the bench; McGree has a foot cut (Teesside Live 28 Dec).\n- Schedule: Sunderland play at Man United 30 Dec and host Liverpool 5 Jan; Boro host Bolton 29 Dec and Preston 1 Jan, then have eight days before the tie (football-data.co.uk, StatsUltra, Teesside Live).\n- Hellberg said on 14 Dec he had not yet considered his selection approach; a search summary says he fielded a strong side at Fulham in last season's third round, a tie Boro lost (Teesside Live, Yahoo).\n- Searched and not found: a bookmaker to-qualify price, a Kalshi market for this tie, or any Le Bris statement on cup selection.",
+   "reference_class": "FA Cup third-round ties with a Premier League side at home to a Championship side, 2018-19 to 2025-26, shaded for a lower-half host against the Championship leaders"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.3524,
+   "seconds": 105.8,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d; cd d; for p in 2021 2122 2223 2324 2425 2526; do echo; done; for s in 2022 2023 2024 2025; do :; done\nfor y in \"2021–22\" \"2022–23\" \"2023–24\" \"2024–25\" \"2025–26\"; do curl -s -A \"Mozilla/5.0 research\" \"https://en.wikipedia.org/w/index.php?title=$(python3 -c \"import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))\" \"${y}_FA_Cup\")&action=raw\" -o \"$y.txt\"; wc -c \"$y.txt\"; sleep 2; done\npython3 -I - <<'E'\nimport re,glob\nfor f in sorted(glob.glob('*.txt')):\n    t=open(f).read(); i=t.find('Third round proper'); i=[m.start() for m in re.finditer(r'==\\s*Third round',t)]\n    print(f,i); \n    if i: print(t[i[-1]:i[-1]+9000])\nE",
+     "output": "110725 2021–22.txt\n116872 2022–23.txt\n123727 2023–24.txt\n103146 2024–25.txt\n102012 2025–26.txt\n2021–22.txt [52385]\n== Third round proper ==\nThe third round featured all 44 clubs across the Premier League and the Championship, who entered the competition in this round, along with the 20 winners from the second round. The draw was held on 6 December 2021 at [[Wembley Stadium]], and was done by [[David Seaman]] and [[Faye White]].<ref>{{cite web|url= https://www.theguardian.com/football/live/2021/dec/06/fa-cup-third-round-draw-live|title= FA Cup third-round draw – as it happened|date=6 December 2021|work=Guardian|access-date=8 December 2021}}</ref>\nThe lowest-ranked team in the third round were [[Kidderminster Harriers F.C.|Kidderminster Harriers]] of the sixth-tier [[National League Nor [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > ../an.py <<'E'\nimport re,glob\ntot=[0,0]\nfor f in sorted(glob.glob('*.txt')):\n    t=open(f).read(); i=[m.start() for m in re.finditer(r'==\\s*Third round',t)][-1]\n    j=t.find('\\n==',i+10); s=t[i:j]\n    m={}\n    for b in re.split(r'\\{\\{[Ff]oot ?ball ?box collapsible',s)[1:]:\n        g=lambda k:(re.search(r'\\|\\s*'+k+r'\\s*=\\s*(.*)',b) or [0,''])[1]\n        T=[]\n        for k in('team1','team2'):\n            x=g(k); n=re.sub(r\"\\[\\[[^\\]|]*\\|([^\\]]*)\\]\\]\",r'\\1',x).replace(\"'\",'').replace('[[','').replace(']]','')\n            tier=re.search(r'\\((\\d)\\)',n); T.append((n.strip(),int(tier[1]) if tier else 0,\"'''\" in x))\n        sc=re.sub(r'.*\\|','',g('score')).replace(']]',''); pn=g('penaltyscore')\n        key=frozenset(x[0] for x in T)\n        m.setdefault(key,[T,[]])[1].append((T,sc,pn))\n    for k,(T,L) in m.items():\n        if T[0][1]==1 and T[1][1]==2:\n            T2,sc,pn=L[-1]\n            a,b=[int(x) for x in re.findall(r'\\d+',sc)[:2]]\n            if a==b and pn: a,b=[int(x) for x in re.findall(r'\\d+',pn)[:2]]\n            w=T2[0] if a>b else T2[1]\n            tot[w[1]==2]+=1\n            print(f[:7],T[0][0],'v',T[1][0],L[0][1],'adv:',w[0],'(replay)' if len(L)>1 else '')\nprint(t [..]",
+     "output": "2021–22 Burnley (1) v Huddersfield Town (2) 1–2 adv: Huddersfield Town (2) \n2021–22 Wolverhampton Wanderers (1) v Sheffield United (2) 3–0 adv: Wolverhampton Wanderers (1) \n2022–23 Bournemouth (1) v Burnley (2) 2–4 adv: Burnley (2) \n2023–24 Fulham (1) v Rotherham United (2) 1–0 adv: Fulham (1) \n2023–24 Chelsea (1) v Preston North End (2) 4–0 adv: Chelsea (1) \n2023–24 West Ham United (1) v Bristol City (2) 1–1 adv: Bristol City (2) (replay)\n2023–24 Manchester City (1) v Huddersfield Town (2) 5–0 adv: Manchester City (1) \n2024–25 Fulham (1) v Watford (2) 4–1 adv: Fulham (1) \n2024–25 Leicester City (1) v Queens Park Rangers (2) 6–2 adv: Leicester City (1) \n2024–25 Bournemouth (1) v West Bromwich Albion (2) 5–1 adv: Bournemouth (1) \n2024–25 Brentford (1) v Plymouth Argyle (2) 0–1 adv: Ply [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 23,
+    "input": 14,
+    "cache_read": 316103,
+    "cache_write": 132388,
+    "cache_write_1h": 132388,
+    "output": 6738,
+    "thinking": 567,
+    "web_search": 8,
+    "cost_usd_envelope": 1.3524010999999998,
+    "duration_api_ms": 105520,
+    "refused": 0,
+    "fetch_raw": 9,
+    "fetch_raw_text": 9,
+    "fetch_raw_failed": 2,
+    "fetch_raw_render_requested": 1,
+    "fetch_raw_browser": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 2
+   },
+   "estimate": 0.6,
+   "reasoning": "Base rate: Premier League home sides v Championship sides in the FA Cup third round advanced in 12 of 16 ties (75%) from 2021-22 to 2025-26, but the sample is small and most opponents were weaker than a Championship leader. One bookmaker's 90-minute price (+115/+240/+225) de-vigs to about 44/28/29, which implies about 58-59% to advance with a slight home edge in extra time and penalties. An earlier bet365 snapshot seen only in a search summary (-116/+240/+270) implies about 63%. StatsUltra's 46/27/26 implies about 60-61%. These contracts settle at 90 minutes, not on qualification. No Polymarket or Kalshi market and no to-qualify price was found. For Sunderland: home advantage, four league games unbeaten, and Boro's 18-goal striker Lankshear not expected back until 16 Jan. Against: about 10 Sunderland players were out in late December, including Xhaka and Brobbey, they have a weak home scoring record, and they host Liverpool on 5 Jan while Boro have been free since 1 Jan. Rotation is the main unknown.",
+   "sources": [
+    "https://www.bbc.co.uk/sport/football/fa-cup/scores-fixtures/2027-01",
+    "https://statsultra.com/forecasts/clubs/sunderland/",
+    "https://gainblers.com/us/bets/football/england/fa-cup/sunderland-middlesbrough/",
+    "https://www.gazettelive.co.uk/sport/football/football-news/peart-harris-mcgree-jones-middlesbrough-35108730",
+    "https://www.livescore.com/en/news/football/premier-league/le-bris-praises-resolute-sunderland-but-confirms-another-injury-blow-after-beating-everton-hayters/",
+    "https://www.goal.com/en-gb/news/sunderland-injury-blow-granit-xhaka-brian-brobbey-ruled-out/blt7267fff8dddc67e1",
+    "https://en.wikipedia.org/wiki/2026–27_Sunderland_A.F.C._season",
+    "https://en.wikipedia.org/wiki/2026–27_Middlesbrough_F.C._season",
+    "https://en.wikipedia.org/wiki/2021–22_FA_Cup",
+    "https://en.wikipedia.org/wiki/2022–23_FA_Cup",
+    "https://en.wikipedia.org/wiki/2023–24_FA_Cup",
+    "https://en.wikipedia.org/wiki/2024–25_FA_Cup",
+    "https://en.wikipedia.org/wiki/2025–26_FA_Cup"
+   ],
+   "facts": "- Resolution: which club advances, including extra time and penalties, per the BBC FA Cup page. BBC lists the tie for Sat 9 Jan 2027, 12:15 (checked 29 Dec 2026). The match has not been played; the question is annulled if the tie is not completed by 11 Jan.\n- Base rate, computed from the Wikipedia FA Cup season pages: Premier League home side v Championship side in the third round, 2021-22 to 2025-26: the Premier League side advanced in 12 of 16. The exceptions were Burnley v Huddersfield, Bournemouth v Burnley, West Ham v Bristol City (after a replay) and Brentford v Plymouth.\n- Bookmaker 90-minute price on Gainblers (one bookmaker, seen 29 Dec): Sunderland +115, draw +240, Middlesbrough +225; about 44/28/29 after removing the margin.\n- A search summary also cited older snapshots, not opened directly: Bet365 -116/+240/+270, and Oddspedia best prices 1.95/3.55/4.00 from about three weeks earlier.\n- StatsUltra model, updated 29 Dec, 90 minutes only: Sunderland 46%, draw 27%, Middlesbrough 26%; expected goals 1.7-1.2. Strength ratings 70.9 v 68.0.\n- A search summary cited a Predictlix model at 28.0/28.8/43.2 (Sunderland/draw/Middlesbrough); the page was not opened.\n- No Polymarket or Kalshi market for this tie was found, and no to-qualify price was found (searched 29 Dec).\n- Sunderland (Wikipedia, to 26 Dec): 15th, 17 points from 17 games, W4 D5 L8, 16-25 goals. Home league record W2 D3 L3, 6-10 goals. Last four league games: won 1-0 at Newcastle, drew 2-2 with Forest, drew 2-2 with Palace, won 2-0 at Everton.\n- Sunderland injuries (Goal.com, about 24 Dec): 10 first-team players out. Xhaka and Brobbey were ruled out of the Everton, Man Utd and Hull games, with mid-to-late January given as more realistic. Meunier has a muscle injury with no timeframe (LiveScore, after the 26 Dec game). Ballard and Isidor returned as substitutes at Everton.\n- Sunderland schedule: Man Utd away 30 Dec, Hull home 2 Jan, Liverpool home 5 Jan, then this tie, then Chelsea away 16 Jan.\n- Middlesbrough (Wikipedia, to 26 Dec): 1st in the Championship, 45 points from 23 games, 41-25 goals. Away record W5 D3 L4. Lost 1-0 at Sheffield United on 26 Dec, ending a three-game winning run.\n- Middlesbrough injuries (Teesside Live, 28 Dec): Lankshear (18 goals) has a most realistic return date of 16 Jan at Cardiff. Peart-Harris may be back for this tie or the week after. Alfie Jones was on the bench on 26 Dec. McGree has a foot cut with uncertain timing.\n- Middlesbrough schedule: Bolton home 29 Dec, Preston home 1 Jan, then no game until this tie.\n- A search summary said Strelec was left out of the squad on 26 Dec for transfer talks; the article was not opened.\n- Searched for but not found: any statement from either manager on rotation for this tie.",
+   "reference_class": "Premier League home side v Championship side, FA Cup third round, 2021-22 to 2025-26 (n=16)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.095,
+   "seconds": 12.9,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 89922,
+    "cache_write": 5688,
+    "cache_write_1h": 5688,
+    "output": 1574,
+    "thinking": 94,
+    "web_search": 0,
+    "cost_usd_envelope": 0.094976,
+    "duration_api_ms": 135747,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.59,
+   "reasoning": "Base rate: PL hosts v Championship visitors in FA Cup R3 since 2010-11 won 50, drew 7, lost 8 of 65 (hand-counted from ESPN); hosts finishing 11th or lower went 18-4-6, about 70% advancing with draws split. Colleagues' smaller counts (12 of 16; about 27 of 34) are consistent but include elite hosts.\nMiddlesbrough lead the Championship and have strong away xG, so adjust down from that class.\n90-minute prices agree: DraftKings de-vigged 43.6/27.6/28.8, thin untraded Polymarket mids 43.5/27.5/28.5, StatsUltra model 46/27/26. Giving Sunderland 53-55% of draws implies about 58-61% to advance. No to-qualify market found.\nFor Boro: eight days' rest against Sunderland's games on 30 Dec, 2 Jan and 5 Jan, Sunderland's long injury list, weak home record (W2 D3 L3) and possible price drift from about 1.95 to 2.15.\nFor Sunderland: home advantage, improved form, some players returning, and Boro's 18-goal striker Lankshear more realistically back on 16 Jan. These roughly offset and are largely priced in.",
+   "sources": [
+    "https://www.bbc.co.uk/sport/football/fa-cup/scores-fixtures/2027-01",
+    "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/scoreboard?dates=20270109",
+    "https://gamma-api.polymarket.com/events?slug=efa-sun-mid-2027-01-09",
+    "https://statsultra.com/forecasts/clubs/sunderland/",
+    "https://www.sportsmole.co.uk/football/middlesbrough/preview/middlesbrough-vs-bolton-prediction-team-news-lineups_611869.html",
+    "https://www.gazettelive.co.uk/sport/football/football-news/kim-hellbergs-bullish-response-lankshears-35074124",
+    "https://manutdnews.com/man-united-handed-major-boost-as-sunderland-travel-to-old-trafford-with-major-injury-crisis"
+   ],
+   "reference_class": "FA Cup third-round ties since 2010-11 with a Premier League host (finishing 11th or lower) against a Championship visitor"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0998,
+   "seconds": 14.3,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 90165,
+    "cache_write": 5909,
+    "cache_write_1h": 5909,
+    "output": 1723,
+    "thinking": 163,
+    "web_search": 0,
+    "cost_usd_envelope": 0.099773,
+    "duration_api_ms": 149848,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.58,
+   "reasoning": "Base rate: PL hosts v Championship sides in the FA Cup third round advanced in about 79% of 34 ties (2018-19 to 2025-26, replay outcomes from background knowledge). Hosts finishing 11th or lower went 18-4-6 in 28 ties since 2010-11 (a colleague's count), about 70% to advance. Facing the Championship leaders pulls that down to the low 60s.\nPrices agree: DraftKings +115/+240/+225 de-vigs to about 44/28/29 and Polymarket mids are 43.5/27.5/28.5, though Polymarket is thin. StatsUltra has 46/27/26. All are 90-minute contracts, unlike this question; giving Sunderland about 53% of draws implies 58-60% to advance. No to-qualify price was found.\nFor Sunderland: home advantage, improved form including a 2-0 win at Everton, and Lankshear probably out for Boro. Against: Xhaka and Brobbey doubtful in a long injury list, league games on 30 Dec, 2 Jan and 5 Jan versus eight days' rest for Boro, and rotation risk in a relegation fight.\nThe older Oddspedia price and an unopened Predictlix figure get little weight.",
+   "sources": [
+    "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
+    "https://www.football-data.co.uk/mmz4281/2627/E1.csv",
+    "https://www.football-data.co.uk/fixtures.csv",
+    "https://gamma-api.polymarket.com/events?slug=efa-sun-mid-2027-01-09",
+    "https://statsultra.com/forecasts/clubs/sunderland/",
+    "https://www.gazettelive.co.uk/sport/football/football-news/peart-harris-mcgree-jones-middlesbrough-35108730",
+    "https://www.gazettelive.co.uk/sport/football/football-news/kim-hellbergs-verdict-middlesbroughs-fa-35055340",
+    "https://hayters.com/le-bris-praises-resolute-sunderland-but-confirms-another-injury-blow-after-beating-everton/",
+    "https://uk.sports.yahoo.com/news/brian-brobbey-sunderland-injury-training-170201788.html",
+    "https://manutdnews.com/man-united-handed-major-boost-as-sunderland-travel-to-old-trafford-with-major-injury-crisis",
+    "https://us.soccerway.com/game/middlesbrough-6F0lvLNC/sunderland-WSzc94ws/odds/",
+    "Wikipedia FA Cup season pages 2018-19 to 2025-26 (third-round sections, via API)"
+   ],
+   "reference_class": "FA Cup third-round ties with a lower-half Premier League side at home to a Championship side, shaded for the visitor being the Championship leader"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1071,
+   "seconds": 14.4,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 132388,
+    "cache_write": 5611,
+    "cache_write_1h": 5611,
+    "output": 1786,
+    "thinking": 142,
+    "web_search": 0,
+    "cost_usd_envelope": 0.107094,
+    "duration_api_ms": 118809,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.6,
+   "reasoning": "Base rate: Premier League hosts v Championship visitors in the FA Cup third round advance about 75-80% of the time overall, and about 71% when the host finishes in the lower half (18-4-6 in 28, draws split evenly). Middlesbrough, as Championship leaders, are stronger than the typical visitor, so I adjust down. DraftKings (+115/+240/+225) and a thin Polymarket 90-minute market (about 43.5/27.5/28.5, about $1.5k liquidity, no recorded trades) agree on about 44/28/29. Splitting the draw slightly in favour of the home side gives about 58% to advance. StatsUltra's 46/27/26 implies about 60-61%. These contracts settle at 90 minutes, and no to-qualify price was found. For Sunderland: home advantage, four league games unbeaten, players returning, and Boro's 18-goal striker Lankshear probably out, with only four goals in the five games he missed. Against: Xhaka and Brobbey are out, Sunderland host Liverpool four days before the tie, and Boro have eight days' rest and strong away expected goals. Rotation is the main unknown.",
+   "sources": [
+    "https://www.bbc.co.uk/sport/football/fa-cup/scores-fixtures/2027-01",
+    "https://statsultra.com/forecasts/clubs/sunderland/",
+    "https://gainblers.com/us/bets/football/england/fa-cup/sunderland-middlesbrough/",
+    "https://www.gazettelive.co.uk/sport/football/football-news/peart-harris-mcgree-jones-middlesbrough-35108730",
+    "https://www.livescore.com/en/news/football/premier-league/le-bris-praises-resolute-sunderland-but-confirms-another-injury-blow-after-beating-everton-hayters/",
+    "https://www.goal.com/en-gb/news/sunderland-injury-blow-granit-xhaka-brian-brobbey-ruled-out/blt7267fff8dddc67e1",
+    "https://en.wikipedia.org/wiki/2026–27_Sunderland_A.F.C._season",
+    "https://en.wikipedia.org/wiki/2026–27_Middlesbrough_F.C._season",
+    "https://en.wikipedia.org/wiki/2021–22_FA_Cup",
+    "https://en.wikipedia.org/wiki/2022–23_FA_Cup",
+    "https://en.wikipedia.org/wiki/2023–24_FA_Cup",
+    "https://en.wikipedia.org/wiki/2024–25_FA_Cup",
+    "https://en.wikipedia.org/wiki/2025–26_FA_Cup"
+   ],
+   "reference_class": "Premier League home side v Championship side, FA Cup third round, with emphasis on lower-half Premier League hosts, 2010-11 to 2025-26 (n=28)"
+  }
+ ]
+}
