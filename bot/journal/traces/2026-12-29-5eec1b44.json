@@ -1,0 +1,381 @@
+{
+ "record_id": "2026-12-29-5eec1b44",
+ "question": "Will JMA record at least one counted eruption at Sakurajima's Minamidake crater between 7 and 9 January 2027?",
+ "question_id": 47646,
+ "url": "https://www.metaculus.com/questions/47401/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-29T17:23:34+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 2.2066,
+ "pools": {
+  "pooled_runs": 0.3932649595994849,
+  "phase1": 0.40944277004945473,
+  "spread_phase1": 0.09,
+  "phase2": 0.3932649595994849,
+  "spread_phase2": 0.03
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T17:23:35+00:00",
+  "values_sha256": "d052304f575b17ffe55020ac31780bece42239a740eca785dcc233c04531b9ac",
+  "spot_scoring_time": "2026-12-29T20:20:53+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.3932649595994849
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.6394,
+   "seconds": 80.7,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d; cd d; curl -s \"https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VG\" -o vg.html; wc vg.html; sed 's/<[^>]*>/ /g' vg.html | grep -v '^\\s*$' | head -80; for y in 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026; do curl -s -o e$y.html -w \"%{http_code} %{size_download}\\n\" https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_$y.html; done",
+     "output": "   8755   33427 1226633 vg.html\n 気象庁｜火山に関する情報の発表状況 \n<!--\nfunction show(inputData){\n\tvar objID=document.getElementById( \"layer_\" + inputData );\n\tvar buttonID=document.getElementById( \"category_\" + inputData );\n\tif(objID.className=='close') {\n\t\tobjID.style.display='block';\n\t\tobjID.className='open';\n\t}else{\n\t\tobjID.style.display='none';\n\t\tobjID.className='close';\n\t}\n}\nfunction changeVisibility(id){\n\tvar ele = document.getElementById(id);\n\tif (ele.style.display == 'none') {\n\t\tele.style.display = 'block';\n\t} else {\n\t\tele.style.display = 'none';\n\t}\n}\n//-->\n<!--\nfunction ConnectedSelect(selIdList) {\n\tfor(var i=0;selIdList[i];i++) {\n\t\tvar CS = new Object();\n\t\tvar obj = document.getElementById(selIdList[i]);\n\t\tif(i){\n\t\t\tCS.node=document.createElement('select');\n\t\t\tvar GR = obj.getElementsByTag [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd d; curl -s \"https://www.data.jma.go.jp/vois/data/report/activity_info/506.html\" | sed 's/<[^>]*>/ /g' | grep -v '^\\s*$' | head -80; curl -s https://www.data.jma.go.jp/kagoshima/vol/data/skr_erp_num.html | sed 's/<[^>]*>/ /g' | grep -v '^\\s*$' | tail -400 | tr -s ' \\n' ' ' | head -c 9000",
+     "output": "/bin/bash: line 1: cd: d: No such file or directory\n   火山活動の状況 \n     すべての機能をご利用いただくにはJavaScriptを有効にしてください。 \n            ホーム  \n            防災情報  \n            各種データ・資料  \n            地域の情報  \n            知識・解説  \n            各種申請・ご案内  \n            ホーム &nbsp;&gt;&nbsp; \n            火山登山者向けの情報提供ページ &nbsp;&gt;&nbsp; \n           火山活動の状況 \n 火山活動の状況（桜島） \n     関連リンク \n      火山の活動状況   火山観測データ    監視カメラ画像    噴火に関する火山観測報    降灰予報（定時）    \n 噴火警戒レベル（PDF）   リーフレット    判定基準表    \n 火山防災マップ等（外部リンク）   火山防災マップ（鹿児島市）    \n 知識・解説   火山の概要    過去の火山活動    観測点配置図    日本活火山総覧（第４版）    噴火警報等で用いる用語集    \n 関係官署   鹿児島地方気象台    \n 関連情報   桜島上空の風     \n   火山 ：  \n   知床硫黄山  羅臼岳  天頂山  摩周  アトサヌプリ  雄阿寒岳  雌阿寒岳  丸山  大雪山  十勝岳  利尻山  樽前山  恵庭岳  倶多楽  有珠山  羊蹄山  ニセコ  北海道駒ヶ岳  恵山  渡島大島  茂世路岳  散布山  指臼岳  小田萌山  択捉焼山  択捉阿登佐岳  ベルタルベ山  ルルイ岳  爺爺岳  羅臼山  泊山 \n  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-6fq16pdw/d; ls -la; python3 -I - <<'E'\nimport re\nt=open('e2026.html',encoding='utf8',errors='replace').read()\nx=re.sub(r'<[^>]*>','|',t); x=re.sub(r'[|\\s]*\\|[|\\s]*','|',x)\nprint(len(x)); print(x[:2500]); print(x[-3000:])\nE",
+     "output": "total 4996\ndrwxr-xr-x 2 runner runner    4096 Dec 29 17:22 .\ndrwx------ 8 runner runner    4096 Dec 29 17:21 ..\n-rw-r--r-- 1 runner runner  500186 Dec 29 17:22 e2017.html\n-rw-r--r-- 1 runner runner  582364 Dec 29 17:22 e2018.html\n-rw-r--r-- 1 runner runner  493651 Dec 29 17:22 e2019.html\n-rw-r--r-- 1 runner runner  529701 Dec 29 17:22 e2020.html\n-rw-r--r-- 1 runner runner  188945 Dec 29 17:22 e2021.html\n-rw-r--r-- 1 runner runner  292226 Dec 29 17:22 e2022.html\n-rw-r--r-- 1 runner runner  262641 Dec 29 17:22 e2023.html\n-rw-r--r-- 1 runner runner  138553 Dec 29 17:22 e2024.html\n-rw-r--r-- 1 runner runner  451379 Dec 29 17:22 e2025.html\n-rw-r--r-- 1 runner runner  412609 Dec 29 17:22 e2026.html\n-rw-r--r-- 1 runner runner 1226633 Dec 29 17:22 vg.html\n22122\n﻿|2026年　桜島噴火観測表|※小数点第2位を四捨五入し以下 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-6fq16pdw/d; grep -n \"2026年1[12]月\\|令和8年1[12]月\\|VG2026\" vg.html | head -40; grep -n -i \"href\" vg.html | sed -n '60,110p' | cut -c1-300",
+     "output": "141:<li><a onclick=\"changeVisibility('202612_vg_show')\" style=\"cursor:pointer;\">2026年12月</a></li>\n144:\t\t<li><A href=\"./VG20261229185400_506.html\" target=\"_blank\">噴火に関する火山観測報(桜島爆発) 2026年12月29日18時54分発表</A></li>\n145:\t\t<li><A href=\"./VG20261229184400_506.html\" target=\"_blank\">噴火に関する火山観測報(桜島爆発) 2026年12月29日18時44分発表</A></li>\n146:\t\t<li><A href=\"./VG20261201173300_506.html\" target=\"_blank\">噴火に関する火山観測報(桜島爆発) 2026年12月01日17時33分発表</A></li>\n147:\t\t<li><A href=\"./VG20261201172400_506.html\" target=\"_blank\">噴火に関する火山観測報(桜島爆発) 2026年12月01日17時24分発表</A></li>\n150:<li><a onclick=\"changeVisibility('202611_vg_show')\" style=\"cursor:pointer;\">2026年11月</a></li>\n153:\t\t<li><A href=\"./VG20261130143900_506.html\" target=\"_blank\">噴火に関する火山観測報(桜島噴火) 2026年11月30日14時39分発表</A></li>\n154:\t\t<li><A href=\"./VG20261123100000_506.ht [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-6fq16pdw/d; for i in VG20261229184400 VG20261229185400; do curl -s \"https://www.data.jma.go.jp/vois/data/report/volinfo/${i}_506.html\" | sed 's/<[^>]*>/ /g' | grep -v '^\\s*$' | tail -45 | cut -c1-600; echo =====; done; curl -s https://www.data.jma.go.jp/vois/data/report/volinfo/VK20261228160000_506.html | sed 's/<[^>]*>/ /g' | grep -v '^\\s*$' | tail -30 | cut -c1-1500",
+     "output": " 噴火に関する火山観測報(桜島爆発) \n火　　山：桜島\n日　　時：2026年12月29日18時39分（290939UTC） 第1報\n現　　象：爆発\n有色噴煙：火口上800m（海抜6200FT）で上昇中\n白色噴煙：\n流　　向：南東\n---\n火口：南岳山頂火口\n今年37回目\n=====\n 噴火に関する火山観測報(桜島爆発) \n火　　山：桜島\n日　　時：2026年12月29日18時39分（290939UTC） 第2報\n現　　象：爆発\n有色噴煙：火口上1200m（海抜7500FT）\n白色噴煙：\n流　　向：南東\n---\n火口：南岳山頂火口\n瀬戸空振計：12.2Pa\n弾道を描いて飛散する大きな噴石：7合目（南岳山頂火口より600から900m）\n噴煙量：中量\n今年37回目\n=====\n　昭和火口では、噴火及び火映は観測されていません。\n　火山性地震は少ない状態で経過しています。火山性微動は観測されていま\nせん。\n　ＧＮＳＳ連続観測では、桜島島内の一部の基線で２０２６年５月頃から山\n体膨張に伴うとみられるわずかな伸びが認められていましたが、９月頃から\n停滞しています。また、姶良カルデラ（鹿児島湾奥部）を挟む基線では長期\nにわたり姶良カルデラの地下深部の膨張を示す緩やかな伸びがみられていま\nす。\n　桜島では、姶良カルデラ（鹿児島湾奥部）の地下深部にマグマが長期にわ\nたり蓄積した状態であり、火山ガス（二酸化硫黄）の放出量も概ね多い状態\nであることから、今後も噴火活動が継続すると考えられます。今後の火山情\n報に注意してください。\n　火山性地震、爆発の回数は以下のとおりです。なお、火山性地震の回数は\n速報値であり、精査の結果、後日変更することがあります。\n　　　　　　　　　　　　　　　火山性地震　　　爆発\n　　　　１２月２５日　　　　　　　　７回　　　０回\n　　　　　　　２６日　　　　　 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-6fq16pdw/d; cat > ../a.py <<'E'\nimport re,datetime as D,collections as C,math,bisect\nev=[]\nfor y in range(2017,2027):\n    t=open(f'e{y}.html',encoding='utf8',errors='replace').read()\n    n=0\n    for r in re.findall(r'<tr.*?</tr>',t,re.S):\n        c=[re.sub(r'<[^>]*>|&nbsp;|\\s+',' ',x).strip() for x in re.findall(r'<td.*?</td>',r,re.S)]\n        s=' '.join(c); m=re.search(r'(20\\d\\d)[/-](\\d+)[/-](\\d+)\\s+(\\d+):(\\d+)',s)\n        if m:\n            ev.append((D.datetime(*map(int,m.groups())),'Ex' in s,'昭和' in s)); n+=1\n    print(y,n,sum(e[1] for e in ev if e[0].year==y),sum(e[2] for e in ev if e[0].year==y))\nev.append((D.datetime(2026,12,29,18,38),True,False))\nev=sorted(set(ev))\nmm=C.Counter((e[0].year,e[0].month) for e in ev)\nfor y in range(2017,2027): print(y,[mm[(y,m)] for m in range(1,13)])\ndays=C.Counter(e[0].date() for e in ev)\nd0=D.date(2017,4,1);d1=D.date(2026,12,28);N=(d1-d0).days\ndef cnt(a,b): return sum(days[a+D.timedelta(i)] for i in range(a_ if False else 0,(b-a).days))\ndef c(d,i,j): return sum(days[d+D.timedelta(k)] for k in range(i,j)) # [i,j)\ndef rep(name,cond,start=d0):\n    X=[]\n    d=start\n    while d+D.timedelta(12)<=d1:\n        if cond(d): X.a [..]",
+     "output": "2017 406 81 0\n2018 479 246 0\n2019 399 228 0\n2020 432 221 0\n2021 145 84 0\n2022 236 85 0\n2023 216 89 0\n2024 99 46 0\n2025 368 172 0\n2026 339 36 0\n2017 [0, 0, 2, 21, 49, 14, 7, 98, 170, 38, 6, 1]\n2018 [13, 7, 44, 69, 96, 35, 29, 64, 44, 8, 14, 56]\n2019 [8, 15, 29, 10, 15, 5, 9, 0, 32, 62, 143, 71]\n2020 [104, 129, 26, 51, 51, 28, 0, 1, 7, 2, 8, 25]\n2021 [21, 22, 31, 42, 11, 1, 1, 0, 4, 1, 4, 7]\n2022 [7, 2, 0, 0, 3, 3, 37, 71, 37, 39, 17, 20]\n2023 [14, 30, 30, 2, 28, 11, 9, 5, 4, 69, 11, 3]\n2024 [3, 10, 13, 1, 12, 1, 15, 14, 3, 5, 5, 17]\n2025 [50, 20, 25, 21, 153, 2, 16, 17, 0, 2, 34, 28]\n2026 [6, 1, 0, 15, 11, 7, 39, 62, 94, 94, 9, 2]\n-- 2017-04-01\nall 3547 episodes 1 hit 0.518\nlast30 1-4 709 episodes 36 hit 0.351\nlast28==1-2 463 episodes 37 hit 0.337\nlast28==0 185 episodes 15 hit 0.276\nev [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 10,
+    "input": 8,
+    "cache_read": 116573,
+    "cache_write": 59176,
+    "cache_write_1h": 59176,
+    "output": 5954,
+    "thinking": 594,
+    "web_search": 2,
+    "cost_usd_envelope": 0.6393778,
+    "duration_api_ms": 62394,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 6
+   },
+   "estimate": 0.45,
+   "reasoning": "Status quo: a quiet phase after the Sept-Oct 2026 peak, with 9 counted eruptions in Nov and 1 on 1 Dec. A new qualifying Minamidake explosion at 18:39 JST on 29 Dec broke a ~28-day gap.\nBase rate from JMA event tables 2017-2026: when an eruption breaks a gap of 14+ days, a counted eruption falls 9-11 days later in 45% of 47 cases (42% since 2021, 53% since 2024). With 1-4 eruptions in the last 30 days it is 35%; unconditional is 52%.\nUp: glow returned 25-28 Dec, the explosion was full-sized (12.2 Pa, blocks to the 7th station), and recent gap-breaks often led to renewed activity.\nDown: seismicity is very low (2-7 per day), no tremor, inflation stalled since Sept, SO2 down.\nNo human market found on this event.",
+   "sources": [
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VG",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229184400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229185400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VK20261228160000_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/activity_info/506.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2026.html",
+    "JMA Kagoshima annual eruption tables skr_exp_2017.html to skr_exp_2025.html"
+   ],
+   "facts": "- NEW since the question was written: JMA issued two reports for a Minamidake summit crater explosion at 18:39 JST on 29 Dec 2026: plume 1,200 m, amount 中量 (moderate), Seto air-shock 12.2 Pa, blocks to the 7th station (600-900 m), 37th explosion of 2026 (JMA VG20261229185400_506).\n- It was the first counted eruption since 1 Dec 17:17 JST, a gap of about 28 days (JMA VG listing, read 29 Dec).\n- JMA bulletin No. 114, 28 Dec 16:00 JST: very small eruptions at times at Minamidake; glow observed at night by high-sensitivity camera (No. 113 of 25 Dec had reported none); no tremor; Showa crater quiet.\n- Volcanic earthquakes: 7, 6, 2 and 7 (to 15:00) on 25-28 Dec, 0 explosions each day (same bulletin).\n- GNSS: slight inflation since about May 2026, stalled since about Sept; long-term deep Aira caldera inflation continues (same bulletin).\n- Next scheduled JMA bulletin: about 16:00 JST on 1 Jan 2027.\n- Last counted eruptions: 3, 5, 12 (x2), 21, 22, 23 (x2) and 30 Nov, 1 Dec, 29 Dec (JMA 2026 table and VG listing).\n- Computed from JMA event tables Apr 2017-Dec 2026: share of days with a counted eruption 9-11 days later is 52% overall and 46% since 2021.\n- Same measure when an eruption breaks a gap of 14+ days: 45% (47 cases since 2017), 42% (33 since 2021), 53% (17 since 2024). Gap of 27+ days: 40% (15 cases).\n- Same measure with 1-4 eruptions in the trailing 30 days: 35% since 2017, 31% since 2021, 40% since 2024 (overlapping days, 36 episodes since 2017).\n- Some past gap-breaks were followed by almost nothing (25 Feb 2026: no eruptions in 30 days; 2 Oct 2025: one), others by swarms (8 Nov 2025, 9 Apr 2026, 12 Jul 2026).\n- Resolves on JMA per-event reports with event time from 7 Jan 00:00 to before 10 Jan 00:00 JST; none of the window has passed as of 29 Dec.\n- Web search for a Polymarket, Kalshi or Manifold market on this event found none.",
+   "reference_class": "Three-day windows 9-11 days after a counted Sakurajima eruption that broke a gap of at least 14 days, JMA tables 2017-2026"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.6693,
+   "seconds": 92.6,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-x8m729gp; mkdir -p data; cd data; for y in 2026 2025 2024 2023 2022 2021 2020 2019 2018; do curl -s -m 30 -o $y.html -w \"$y %{http_code} %{size_download}\\n\" https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_$y.html; sleep 1; done; curl -s -m 30 -o vg.html -w \"%{http_code} %{size_download}\\n\" \"https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VG\"; curl -s -m 30 -o vk.html -w \"%{http_code} %{size_download}\\n\" \"https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VK\"; curl -s -m 30 -o num.html -w \"%{http_code} %{size_download}\\n\" https://www.data.jma.go.jp/kagoshima/vol/data/skr_erp_num.html; python3 -I -c \"\nimport re\nfor f in ['vg.html','vk.html','2026.html']:\n    t=open(f,encoding='utf8',errors='replace').read();print(f,re.sub(r'\\s+',' ',re.sub('<[^>]+>',' ',t))[:3000]);print(re.findall(r'href=\\\"([^\\\"]+)\\\"',t)[-25:])\n\"",
+     "output": "2026 200 412609\n2025 200 451379\n2024 200 138553\n2023 200 262641\n2022 200 292226\n2021 200 188945\n2020 200 529701\n2019 200 493651\n2018 200 582364\n200 1226633\n200 402147\n200 3713\nvg.html  気象庁｜火山に関する情報の発表状況 すべての機能をご利用いただくにはJavascriptを有効にしてください。 var gnaviIndex = 3; ホーム 防災情報 各種データ・資料 地域の情報 知識・解説 各種申請・ご案内 ホーム &nbsp;&gt;&nbsp; 各種データ・資料 &nbsp;&gt;&nbsp; 火山データ・資料 &nbsp;&gt;&nbsp; 火山に関する情報の発表状況 火山に関する情報の発表状況 桜島で発表した噴火に関する火山観測報 2026年12月 噴火に関する火山観測報(桜島爆発) 2026年12月29日18時54分発表 噴火に関する火山観測報(桜島爆発) 2026年12月29日18時44分発表 噴火に関する火山観測報(桜島爆発) 2026年12月01日17時33分発表 噴火に関する火山観測報(桜島爆発) 2026年12月01日17時24分発表 2026年11月 噴火に関する火山観測報(桜島噴火) 2026年11月30日14時39分発表 噴火に関する火山観測報(桜島噴火) 2026年11月23日10時00分発表 噴火に関する火山観測報(桜島噴火) 2026年11月23日09時01分発表 噴火に関する火山観測報(桜島噴火) 2026年11月22日13時55分発表 噴火に関する火山観測報(桜島爆発) 2026年11月21日14時48分発表 噴火に関する火山観測報(桜島爆 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-x8m729gp/data; B=https://www.data.jma.go.jp/vois/data/report/volinfo\ngrep -oE 'VG202612[0-9]+_506.html' vg.html | sort -u > l.txt; grep -oE 'VK202612(28|29)[0-9]+_506.html' vk.html | sort -u >> l.txt; cat l.txt\nfor f in $(cat l.txt); do curl -s -m 20 -o $f $B/$f; done\npython3 -I - <<'E'\nimport re\nfor f in open('l.txt').read().split():\n    t=open(f,encoding='utf8',errors='replace').read();t=re.sub(r'<script.*?</script>','',t,flags=re.S);print(f,re.sub(r'\\s+',' ',re.sub('<[^>]+>',' ',t))[150:2500],'\\n')\nE",
+     "output": "VG20261201172400_506.html\nVG20261201173300_506.html\nVG20261229184400_506.html\nVG20261229185400_506.html\nVK20261228160000_506.html\nVG20261201172400_506.html  \n\nVG20261201173300_506.html  噴煙量：中量 今年36回目  \n\nVG20261229184400_506.html  \n\nVG20261229185400_506.html 7合目（南岳山頂火口より600から900m） 噴煙量：中量 今年37回目  \n\nVK20261228160000_506.html ５時までの桜島の活動状況をお知らせします。 南岳山頂火口及び昭和火口から１ｋｍを超えて飛散する大きな噴石や小規模 な火砕流を伴う噴火が発生するおそれがあります。 ＊＊（本 文）＊＊ １．火山活動の状況 桜島では、噴火活動が続いています。 南岳山頂火口では、ごく小規模な噴火が時々発生しました。また同火口で は、夜間に高感度の監視カメラで火映を観測しました。 昭和火口では、噴火及び火映は観測されていません。 火山性地震は少ない状態で経過しています。火山性微動は観測されていま せん。 ＧＮＳＳ連続観測では、桜島島内の一部の基線で２０２６年５月頃から山 体膨張に伴うとみられるわずかな伸びが認められていましたが、９月頃から 停滞しています。また、姶良カルデラ（鹿児島湾奥部）を挟む基線では長期 にわたり姶良カルデラの地下深部の膨張を示す緩やかな伸びがみられていま す。 桜島では、姶良カルデラ（鹿児島湾奥部）の地下深部にマグマが長期にわ たり蓄積した状態であり、火山ガス（二酸化硫黄）の放出量も概ね多い状態 であることから、今後も噴火活動が継続 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-x8m729gp/data; cat > ../p.py <<'E'\nimport re,sys,pandas as pd,numpy as np\nfrom lxml import html\nev=[]\nfor y in range(2018,2027):\n    b=open(f'{y}.html','rb').read()\n    for enc in('utf-8-sig','cp932'):\n        try:t=b.decode(enc);break\n        except:pass\n    d=html.fromstring(re.sub(r'<\\?xml[^>]*>','',t).encode('utf8'),parser=html.HTMLParser(encoding='utf8'))\n    n=0\n    for tr in d.iter('tr'):\n        c=[' '.join(x.text_content().split()) for x in tr.iter('td')]\n        s=' '.join(c)\n        m=re.search(r'(\\d{4})/(\\d+)/(\\d+)\\s+(\\d+):(\\d+)',s)\n        if not m:continue\n        cr='B'\n        k=re.search(r'\\b(Ex|Er)\\b',s)\n        after=s[m.end():].split()\n        ab=[x for x in after if x in('A','B','AB')]\n        ev.append((pd.Timestamp(*map(int,m.groups())),k.group(1) if k else '?',ab[0] if ab else '?'));n+=1\n    print(y,n)\ne=pd.DataFrame(ev,columns=['t','k','c']);print(e.c.value_counts());print(e.groupby([e.t.dt.year,'c']).size().unstack())\nprint(e.tail(15))\nprint(re.sub(r'\\s+',' ',d.text_content())[-900:])\ndays=pd.date_range('2018-01-01','2026-12-28')\nfor lab,sub in(('all',e),('Ex+A only',e[e.c.isin(['A'])]),('A/AB',e[e.c.isin(['A','AB'])])):\n    x=sub [..]",
+     "output": "2018 479\n2019 399\n2020 432\n2021 145\n2022 236\n2023 216\n2024 99\n2025 368\n2026 339\nc\nB     1284\n?      919\nAB     289\nA      221\nName: count, dtype: int64\nc         ?     A     AB      B\nt                              \n2018  479.0   NaN    NaN    NaN\n2019  399.0   NaN    NaN    NaN\n2020    NaN  35.0  123.0  274.0\n2021    NaN  32.0   28.0   85.0\n2022    NaN  10.0   51.0  175.0\n2023   41.0  28.0   12.0  135.0\n2024    NaN  55.0    8.0   36.0\n2025    NaN  39.0   36.0  293.0\n2026    NaN  22.0   31.0  286.0\n                       t   k   c\n2698 2026-10-29 20:29:00  Er   B\n2699 2026-10-30 12:03:00  Er   B\n2700 2026-10-30 13:51:00  Er   B\n2701 2026-10-30 19:49:00  Ex   B\n2702 2026-10-30 20:02:00  Er   B\n2703 2026-11-03 11:11:00  Er   B\n2704 2026-11-05 22:17:00  Ex   A\n2705 2026-11-12 10:38:00  E [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-x8m729gp/data; for f in VG20261229184400_506.html VG20261229185400_506.html; do python3 -I -c \"\nimport re,sys;t=open('$f',encoding='utf8',errors='replace').read();i=t.find('現象');print(re.sub(r'\\n\\s*\\n+','\\n',re.sub('<[^>]+>','',t[i-600:i+900])))\"; done\ncat >> ../p.py <<'E'\nprint('=====')\nprint(e[(e.t.dt.year==2023)&(e.c=='?')].head(3))\nm=e[~((e.t.dt.year==2023)&(e.c=='?'))]\nx=m.t.dt.normalize().value_counts().reindex(days,fill_value=0).values\nw3=np.array([x[i:i+3].sum()>0 for i in range(N-2)])\nprint('excl showa', w3.mean(), w3[-730:].mean())\ndef lead(I,lo=5,hi=14):\n    r=[[w3[i+l] for l in range(lo,hi) if i+l<len(w3)] for i in I]; r=[np.mean(z) for z in r if z]\n    return len(I),round(np.mean(r),3),'lead9',round(np.mean([w3[i+9] for i in I if i+9<len(w3)]),3)\nfor g in(7,10,15,20,25,28):\n    print('event after',g,'quiet',lead([i for i in range(30,N-12) if x[i]>0 and x[i-g:i].sum()==0]),'single only',lead([i for i in range(30,N-12) if x[i]==1 and x[i-g:i].sum()==0]))\nI=[i for i in range(30,N-12) if x[i]>0 and x[i-27:i].sum()==0]\nfor i in I: print(days[i].date(),x[i],x[i+1:i+15],x[i-90:i-27].sum())\nprint('Ex after 15 quiet')\nexd=set(m[m.k=='Ex'].t.dt.normaliz [..]",
+     "output": "噴火に関する火山観測報(桜島爆発)\n火　　山：桜島\n日　　時：2026年12月29日18時39分（290939UTC） 第1報\n現　　象：爆発\n有色噴煙：火口上800m（海抜6200FT）で上昇中\n白色噴煙：\n流　　向：南東\n---\n火口：南岳山頂火口\n今年37回目\n\n\n噴火に関する火山観測報(桜島爆発)\n火　　山：桜島\n日　　時：2026年12月29日18時39分（290939UTC） 第2報\n現　　象：爆発\n有色噴煙：火口上1200m（海抜7500FT）\n白色噴煙：\n流　　向：南東\n---\n火口：南岳山頂火口\n瀬戸空振計：12.2Pa\n弾道を描いて飛散する大きな噴石：7合目（南岳山頂火口より600から900m）\n噴煙量：中量\n今年37回目\n\n=====\n                       t   k  c\n1708 2023-02-08 11:10:00  Er  ?\n1709 2023-02-08 14:25:00  Er  ?\n1710 2023-02-09 00:34:00  Er  ?\nexcl showa 0.5097501523461304 0.48356164383561645\nevent after 7 quiet (84, np.float64(0.413), 'lead9', np.float64(0.44)) single only (60, np.float64(0.381), 'lead9', np.float64(0.4))\nevent after 10 quiet (60, np.float64(0.415), 'lead9', np.float64(0.4)) single only (42, np.float64(0.368), 'lead9', np.float64(0.357))\nevent after 15 q [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-x8m729gp/data; curl -s -m 20 \"https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VG\" | grep -oE 'VG2026122[0-9]+_506|VG2026123[0-9]+_506' | sort -u; curl -s -m 20 https://www.data.jma.go.jp/vois/data/report/activity_info/506.html | sed 's/<[^>]*>//g' | grep -v '^\\s*$' | head -60",
+     "output": "VG20261229184400_506\nVG20261229185400_506\n  火山活動の状況\n    すべての機能をご利用いただくにはJavaScriptを有効にしてください。\n          ホーム\n          防災情報\n          各種データ・資料\n          地域の情報\n          知識・解説\n          各種申請・ご案内\n          ホーム&nbsp;&gt;&nbsp;\n          火山登山者向けの情報提供ページ&nbsp;&gt;&nbsp;\n          火山活動の状況\n火山活動の状況（桜島）\n    関連リンク\n    火山の活動状況火山観測データ監視カメラ画像噴火に関する火山観測報降灰予報（定時）\n噴火警戒レベル（PDF）リーフレット判定基準表\n火山防災マップ等（外部リンク）火山防災マップ（鹿児島市）\n知識・解説火山の概要過去の火山活動観測点配置図日本活火山総覧（第４版）噴火警報等で用いる用語集\n関係官署鹿児島地方気象台\n関連情報桜島上空の風\n  火山：\n  知床硫黄山羅臼岳天頂山摩周アトサヌプリ雄阿寒岳雌阿寒岳丸山大雪山十勝岳利尻山樽前山恵庭岳倶多楽有珠山羊蹄山ニセコ北海道駒ヶ岳恵山渡島大島茂世路岳散布山指臼岳小田萌山択捉焼山択捉阿登佐岳ベルタルベ山ルルイ岳爺爺岳羅臼山泊山\n  恐山岩木山八甲田山十和田秋田焼山八幡平岩手山秋田駒ヶ岳鳥海山栗駒山鳴子肘折蔵王山吾妻山安達太良山磐梯山沼沢燧ヶ岳\n  那須岳高原山男体山日光白根山赤城山榛名山草津白根山草津白根山（白根山（湯釜付近））草津白根山（本白根山）浅間山横岳新潟焼山妙高山弥陀ヶ原焼岳アカンダナ山乗鞍岳御嶽山白山富士山箱根山伊豆東部火山群\n  伊豆大島利島新島神津島三宅島御蔵島八丈島青ヶ島ベヨネース列岩須美寿島伊豆鳥島孀婦 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 9,
+    "input": 8,
+    "cache_read": 124396,
+    "cache_write": 60184,
+    "cache_write_1h": 60184,
+    "output": 6944,
+    "thinking": 400,
+    "web_search": 2,
+    "cost_usd_envelope": 0.6692891,
+    "duration_api_ms": 68509,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 5
+   },
+   "estimate": 0.36,
+   "reasoning": "Computed from JMA per-event tables 2018-2026: 51% of all 3-day windows had a counted eruption (48% over the last two years), but the current regime is quieter. Conditional on 1-2 counted eruptions in the past 28 days, a 3-day window about 9 days ahead hits ~29-30%; after an eruption that breaks a 15-25 day quiet spell, ~37-42% (single-event days only: 27-33%); a simple logistic model on recent counts gives ~41%. Key update: the quiet ended with a Minamidake explosion on 29 Dec 18:39 JST (moderate plume, 1200 m, blocks to the 7th station), and glow was seen again in the 25-28 Dec bulletin. Main counterargument: very low seismicity (2-7 quakes/day), no tremor, stalled inflation, and many isolated explosions followed by weeks of nothing. No matching human market found; Kalshi/Polymarket/Manifold volcano contracts cover other events (VEI thresholds, Mount Aso).",
+   "sources": [
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VG",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229184400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229185400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VK20261228160000_506.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2026.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2025.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2024.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2023.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2022.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2021.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2020.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2019.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2018.html",
+    "https://www.data.jma.go.jp/vois/data/report/activity_info/506.html"
+   ],
+   "facts": "- Resolves off JMA per-event reports (VG listing, id=506). Window is 7 Jan 00:00 JST to before 10 Jan 00:00 JST 2027; none of it had elapsed as of 29 Dec 2026.\n- NEW: JMA reported an explosion at Minamidake summit crater on 29 Dec 2026 18:39 JST: plume 1200 m, amount moderate, blocks to 7th station (600-900 m from crater), 12.2 Pa at Seto, 37th explosion of 2026 (VG20261229185400_506.html).\n- Before that, the last counted eruption was 1 Dec 17:17 JST, a gap of about 28 days (JMA VG listing and 2026 table).\n- JMA bulletin No.114 (28 Dec): very small eruptions at times; glow seen at night with high-sensitivity camera (No.113 on 25 Dec reported no glow); no tremor; earthquakes 7, 6, 2, 7 on 25-28 Dec; slight island inflation stalled since about September; SO2 described as generally high.\n- Next scheduled JMA bulletin: 1 Jan 2027 about 16:00 JST. Alert level remains 3.\n- Base rate, all 3-day windows with at least one counted eruption, JMA event tables Jan 2018-28 Dec 2026 (2023 rows without a crater-code match removed): 51%; last two years: 48%. By year (before that removal): 2024 40%, 2025 53%, 2026 43%.\n- Given 1-2 counted eruptions in the past 28 days (n=440 overlapping days): 3-day window starting 9 days later hit 30%; averaged over 5-13 day leads, 29%.\n- Given an eruption after at least 20 quiet days (n=26): 42% averaged over leads, 46% at the 9-day lead; single-eruption days only (n=21): 34% and 33%.\n- Given an eruption after at least 25 quiet days (n=19): 37% averaged, 42% at the 9-day lead; single-eruption days only (n=15): 27%.\n- Explosion after at least 15 quiet days (n=17): 42% averaged over leads, 35% at the 9-day lead.\n- Precedents both ways: 25 Feb 2026, 28 Jul 2021 and 9 Aug 2020 were each followed by at least 14 days with no counted eruption; 8 Nov 2025 was followed by a burst of about 5 per day starting 8 days later; 9 Apr 2026 was followed by near-daily eruptions.\n- November 2026: 9 counted eruptions, on 7 distinct days (JMA 2026 table).\n- Searched for a human prediction market on this event: none found; Kalshi, Polymarket and Manifold results were VEI-threshold or Mount Aso contracts.",
+   "reference_class": "3-day windows starting ~9 days after a day when Sakurajima had 1-2 counted eruptions in the prior 28 days, or had just broken a 15-25 day quiet spell (JMA tables 2018-2026)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.6592,
+   "seconds": 93.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p d; cd d; for y in 2026 2025 2024 2023 2022 2021 2020 2019 2018; do curl -s -m 30 \"https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_$y.html\" -o $y.html -w \"$y %{http_code} %{size_download}\\n\"; sleep 1; done; curl -s -m 30 \"https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VG\" -o vg.html -w \"%{http_code} %{size_download}\\n\"; curl -s -m 30 \"https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506\" -o vk.html -w \"%{http_code} %{size_download}\\n\"; python3 -I -c \"\nimport bs4,sys\nfor f in ['vg.html','vk.html','2026.html']:\n    print('=====',f); print(bs4.BeautifulSoup(open(f,'rb').read(),'lxml').get_text(' ',strip=True)[:3000])\"; tail -c 3000 2026.html",
+     "output": "2026 200 412609\n2025 200 451379\n2024 200 138553\n2023 200 262641\n2022 200 292226\n2021 200 188945\n2020 200 529701\n2019 200 493651\n2018 200 582364\n200 1226633\n200 4600\n===== vg.html\n気象庁｜火山に関する情報の発表状況 すべての機能をご利用いただくにはJavascriptを有効にしてください。 ホーム 防災情報 各種データ・資料 地域の情報 知識・解説 各種申請・ご案内 ホーム > 各種データ・資料 > 火山データ・資料 > 火山に関する情報の発表状況 火山に関する情報の発表状況 桜島で発表した噴火に関する火山観測報 2026年12月 噴火に関する火山観測報(桜島爆発) 2026年12月29日18時54分発表 噴火に関する火山観測報(桜島爆発) 2026年12月29日18時44分発表 噴火に関する火山観測報(桜島爆発) 2026年12月01日17時33分発表 噴火に関する火山観測報(桜島爆発) 2026年12月01日17時24分発表 2026年11月 噴火に関する火山観測報(桜島噴火) 2026年11月30日14時39分発表 噴火に関する火山観測報(桜島噴火) 2026年11月23日10時00分発表 噴火に関する火山観測報(桜島噴火) 2026年11月23日09時01分発表 噴火に関する火山観測報(桜島噴火) 2026年11月22日13時55分発表 噴火に関する火山観測報(桜島爆発) 2026年11月21日14時48分発表 噴火に関する火山観測報(桜島爆発) 2026年11月21日14時40分発表 噴火に関する火山観測報(桜島噴火) 2026年11月12日11時27分発表 噴火に関する火山観測 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-68q2tlz0/d; grep -o '<a [^>]*>[^<]*</a>' vg.html | grep -i 'VG\\|report' | head -8; cat > ../an.py <<'E'\nimport bs4,re,datetime as D,collections,sys\nev=[]\nfor y in range(2018,2027):\n    s=bs4.BeautifulSoup(open(f'{y}.html','rb').read(),'lxml')\n    n=0\n    for tr in s.find_all('tr'):\n        c=[t.get_text(' ',strip=True) for t in tr.find_all('td')]\n        for i,x in enumerate(c):\n            m=re.match(r'(\\d{4})/(\\d+)/(\\d+)\\s+(\\d+):(\\d+)',x)\n            if m:\n                a=list(map(int,m.groups()))\n                try: t=D.datetime(*a)\n                except Exception: t=D.datetime(*a[:3])\n                ev.append((t,c[i-1],c[i+1:i+6]));n+=1;break\n    print(y,n,collections.Counter(e[2][4] for e in ev if e[0].year==y))\nev=[e for e in ev if 'A' in e[2][4] or 'B' in e[2][4] or 1]\nmina=[e for e in ev if e[2][4]!='C' and '昭' not in e[2][4]]\ndays=collections.Counter(e[0].date() for e in mina)\nprint(sorted(days.items())[-40:])\nd0=D.date(2018,1,1);N=(D.date(2026,12,28)-d0).days+1\nx=[days.get(d0+D.timedelta(i),0) for i in range(N)]\nimport numpy as np\nx=np.array(x)\ndef w(i,a,b): return x[i+a:i+b].sum()\ndef rep(name,cond,lo=0):\n    r=[(i,w(i,9,12)>0) for i in ran [..]",
+     "output": "<a href=\"//www.jma.go.jp/jma/menu/menureport.html\" class=\"on\">各種データ・資料</a>\n<a href=\"//www.jma.go.jp/jma/menu/menureport.html\">各種データ・資料</a>\n<a onclick=\"changeVisibility('202612_vg_show')\" style=\"cursor:pointer;\">2026年12月</a>\n<a onclick=\"changeVisibility('202611_vg_show')\" style=\"cursor:pointer;\">2026年11月</a>\n<a onclick=\"changeVisibility('202610_vg_show')\" style=\"cursor:pointer;\">2026年10月</a>\n<a onclick=\"changeVisibility('202609_vg_show')\" style=\"cursor:pointer;\">2026年09月</a>\n<a onclick=\"changeVisibility('202608_vg_show')\" style=\"cursor:pointer;\">2026年08月</a>\n<a onclick=\"changeVisibility('202607_vg_show')\" style=\"cursor:pointer;\">2026年07月</a>\n2018 479 Counter({'M': 475, 'S': 4})\n2019 399 Counter({'M': 399})\n2020 432 Counter({'B': 274, 'AB': 123, 'A': 35})\n2021 145 Counter({'B': 85, 'A': [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-68q2tlz0/d; grep -o 'VG202612[0-9_]*[^\" ]*' vg.html | sort -u | head; b=https://www.data.jma.go.jp/vois/data/report/volinfo\ngrep -o \"href=[^>]*VG202612[^>]*\" vg.html | head -5\nfor f in VG20261229184400_506 VG20261229185400_506 VK20261228160000_506 VK20261229190000_506 VK20261229193000_506 VK20261229200000_506; do echo \"=== $f\"; curl -s -m 20 $b/$f.html -o r.html -w \"%{http_code}\\n\"; python3 -I -c \"\nimport bs4;print(bs4.BeautifulSoup(open('r.html','rb').read(),'lxml').get_text(' ',strip=True)[150:2600])\"; done\ncurl -s -m 20 \"https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VK\" -o vk.html; python3 -I -c \"\nimport bs4;print(bs4.BeautifulSoup(open('vk.html','rb').read(),'lxml').get_text(' ',strip=True)[150:700])\"",
+     "output": "VG20261201172400_506.html\nVG20261201173300_506.html\nVG20261229184400_506.html\nVG20261229185400_506.html\nhref=\"./VG20261229185400_506.html\" target=\"_blank\"\nhref=\"./VG20261229184400_506.html\" target=\"_blank\"\nhref=\"./VG20261201173300_506.html\" target=\"_blank\"\nhref=\"./VG20261201172400_506.html\" target=\"_blank\"\n=== VG20261229184400_506\n200\n\n=== VG20261229185400_506\n200\n噴石：7合目（南岳山頂火口より600から900m）\n噴煙量：中量\n今年37回目\n=== VK20261228160000_506\n200\n１５時までの桜島の活動状況をお知らせします。\n南岳山頂火口及び昭和火口から１ｋｍを超えて飛散する大きな噴石や小規模\nな火砕流を伴う噴火が発生するおそれがあります。\n\n＊＊（本　文）＊＊\n１．火山活動の状況\n　桜島では、噴火活動が続いています。\n　\n　南岳山頂火口では、ごく小規模な噴火が時々発生しました。また同火口で\nは、夜間に高感度の監視カメラで火映を観測しました。\n　\n　昭和火口では、噴火及び火映は観測されていません。\n　\n　火山性地震は少ない状態で経過しています。火山性微動は観測されていま\nせん。\n　\n　ＧＮＳＳ連続観測では、桜島島内の一部の基線で２０２６年５月頃から山\n体膨張に伴うとみられるわずかな伸びが認められていましたが、９月頃から\n停滞しています。また、姶良カルデラ（鹿児島湾奥部）を挟む基線では長 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-68q2tlz0/d; b=https://www.data.jma.go.jp/vois/data/report/volinfo\nfor f in VG20261229184400_506 VG20261229185400_506; do curl -s -m 20 $b/$f.html -o r.html; python3 -I -c \"\nimport bs4;print(bs4.BeautifulSoup(open('r.html','rb').read(),'lxml').get_text(' ',strip=True))\"; done\ncat >> ../an.py <<'E'\nprint('-----')\nimport math\nfor lo,l in((0,'2018+'),(1461,'2022+'),(N-730,'last2y')):\n  for g in (10,14,20,25):\n    for ks in((0,4),(0,2)):\n      r=[i for i in range(35,N-12) if i>=lo and x[i]>0 and w(i,-g,0)==0]\n    print(l,'ev after gap>=',g,len(r),'any d9-11:',np.mean([w(i,9,12)>0 for i in r]),'any d1-8',np.mean([w(i,1,9)>0 for i in r]))\n  exd=set(e[0].date() for e in mina if e[1]=='Ex')\n  r=[i for i in range(35,N-12) if i>=lo and (d0+D.timedelta(i)) in exd and w(i,-14,0)==0]\n  print(l,'Ex after 14d gap',len(r),np.mean([w(i,9,12)>0 for i in r]))\n  # smooth: any 3d window in d5-d16 \n  for g in (14,20):\n    r=[i for i in range(35,N-17) if i>=lo and x[i]>0 and w(i,-g,0)==0]\n    print(l,g,'avg 3d windows starting d4..d14',np.mean([[w(i,s,s+3)>0 for s in range(4,15)] for i in r]))\n  # logistic on features\nimport statsmodels.api as sm\nI=np.arange(60,N-12)\nF=lambda i:[ [..]",
+     "output": "噴火に関する火山観測報(桜島爆発) 火　　山：桜島\n日　　時：2026年12月29日18時39分（290939UTC） 第1報\n現　　象：爆発\n有色噴煙：火口上800m（海抜6200FT）で上昇中\n白色噴煙：\n流　　向：南東\n---\n火口：南岳山頂火口\n今年37回目\n噴火に関する火山観測報(桜島爆発) 火　　山：桜島\n日　　時：2026年12月29日18時39分（290939UTC） 第2報\n現　　象：爆発\n有色噴煙：火口上1200m（海抜7500FT）\n白色噴煙：\n流　　向：南東\n---\n火口：南岳山頂火口\n瀬戸空振計：12.2Pa\n弾道を描いて飛散する大きな噴石：7合目（南岳山頂火口より600から900m）\n噴煙量：中量\n今年37回目\n-----\n2018+ ev after gap>= 10 60 any d9-11: 0.4 any d1-8 0.6\n2018+ ev after gap>= 14 42 any d9-11: 0.42857142857142855 any d1-8 0.5714285714285714\n2018+ ev after gap>= 20 25 any d9-11: 0.48 any d1-8 0.48\n2018+ ev after gap>= 25 18 any d9-11: 0.4444444444444444 any d1-8 0.5\n2018+ Ex after 14d gap 20 0.45\n2018+ 14 avg 3d windows starting d4..d14 0.42857142857142855\n2018+ 20 avg 3d windows starting d4..d14 0.4109090909090909\n2022+ ev after gap>= 10 37 any d9-11: 0.45945 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 11,
+    "input": 10,
+    "cache_read": 169812,
+    "cache_write": 55806,
+    "cache_write_1h": 55806,
+    "output": 6572,
+    "thinking": 375,
+    "web_search": 4,
+    "cost_usd_envelope": 0.6592461000000001,
+    "duration_api_ms": 75912,
+    "refused": 0,
+    "fetch_raw": 1,
+    "fetch_raw_no_match": 1,
+    "bash": 4
+   },
+   "estimate": 0.42,
+   "reasoning": "Medium tier, single independent run (harness pools). Key update versus the background: JMA issued reports for a qualifying Minamidake explosion at 18:39 JST on 29 Dec 2026 (moderate plume, 1,200 m, 37th of 2026), ending a 28-day gap. I parsed JMA's 2018-2026 eruption tables: any 3-day window has a counted eruption about 47-52% of the time. After an eruption following >=14 quiet days, the window 9-11 days later was active in 43% (18/42) since 2018 and 50% (14/28) since 2022. With only 1-2 eruptions in the trailing 28 days it was 29-35%. A logit on recent activity gives 43-50%. My filter left in some 2023 Showa crater events, so these rates are slightly high.\nDownward: very low seismicity (2-7/day), no tremor, stalled inflation, lower SO2, and past isolated explosions often followed by weeks of quiet. Upward: the new explosion, renewed glow, and past reactivations that turned into clusters. No matching human market found.",
+   "sources": [
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VG",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229184400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229185400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VK20261228160000_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VK",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2026.html",
+    "JMA Sakurajima eruption tables 2018-2025 (https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_YYYY.html)"
+   ],
+   "facts": "- NEW since the question background: JMA reported a Minamidake summit crater explosion at 18:39 JST on 29 Dec 2026: plume 1,200 m, plume amount moderate, 12.2 Pa at Seto, blocks to the 7th station (600-900 m from the crater), 37th explosion of 2026 (JMA VG20261229185400_506, 29 Dec).\n- It is the only qualifying eruption since 1 Dec 17:17 JST; JMA's eruption table as of 28 Dec stood at 338 counted eruptions and 36 explosions (skr_exp_2026.html).\n- JMA bulletin No.114 (28 Dec 16:00 JST): very small eruptions at times at Minamidake; glow seen at night by high-sensitivity camera; no tremor; volcanic earthquakes 7, 6, 2, 7 on 25-28 Dec (28th to 15:00); inflation on the island stalled since about September; long-term Aira caldera inflation continues. Next bulletin 1 Jan 2027 about 16:00 JST.\n- Bulletin No.113 (25 Dec) had reported no glow; SO2 was 1,200 t/day on 22 Dec versus 2,400 t/day at the previous survey (as quoted in the question background).\n- November 2026 counted-eruption days: 3, 5, 12 (2 events), 21, 22, 23 (2 events), 30; then 1 Dec (JMA table).\n- Base rate computed from JMA tables: share of all 3-day windows with at least one counted eruption: 52% (2018-2026), 46% (2022-2026), 48% (last 2 years).\n- After an eruption that ended a gap of 14+ days, the window 9-11 days later had a counted eruption in 18 of 42 cases (2018+), 14 of 28 (2022+), 5 of 9 (last 2 years). For explosions only: 9 of 20 (2018+).\n- When the trailing 28 days held only 1-2 counted eruptions, the 3-day window 9-11 days ahead was active 31% (2018+), 35% (2022+), 29% (last 2 years).\n- These rates include some Showa crater eruptions, mainly in 2023, so Minamidake-only rates are slightly lower.\n- Isolated events followed by 14 quiet days: 2023-04-17, 2023-12-10, 2024-04-10, 2026-02-25. Reactivations that became clusters: 2024-12-20, 2025-05-15, 2025-11-08, 2026-04-09.\n- Event window is 00:00 JST 7 Jan to 00:00 JST 10 Jan 2027; none of it has elapsed. It resolves off JMA per-event eruption reports, which are issued within minutes.\n- Searched for a Sakurajima-specific market on Polymarket, Kalshi and Manifold: none found, only generic VEI-4+ type markets. No news coverage of the 29 Dec explosion found in search.",
+   "reference_class": "3-day windows 9-11 days after a counted Sakurajima eruption that ended a gap of at least 14 days (JMA tables, 2018-2026)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0789,
+   "seconds": 10.2,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 59176,
+    "cache_write": 5411,
+    "cache_write_1h": 5411,
+    "output": 1189,
+    "thinking": 46,
+    "web_search": 0,
+    "cost_usd_envelope": 0.078911,
+    "duration_api_ms": 71276,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.41,
+   "reasoning": "Status quo: a quiet phase after the Sept-Oct 2026 peak, with 9 counted eruptions in Nov and 1 on 1 Dec. A qualifying Minamidake explosion at 18:39 JST on 29 Dec then broke a ~28-day gap.\nBase rates from JMA event tables: an eruption breaking a gap of 14+ days is followed by a counted eruption 9-11 days later in about 43-45% of cases (50% since 2022). For single-eruption days after 20+ quiet days it is about 33%. With 1-2 eruptions in the last 28 days it is about 30-35%. Unconditional is about 46-52%.\nThese rates include some Showa crater events, mainly in 2023, so Minamidake-only rates are slightly lower.\nUp: glow returned 25-28 Dec, the explosion was full-sized (12.2 Pa, blocks to the 7th station), and several recent gap-breaks grew into clusters.\nDown: seismicity is very low (2-7 per day), no tremor, inflation stalled since Sept, SO2 down, and the last month was nearly empty.\nNo human market found on this event.",
+   "sources": [
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VG",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229184400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229185400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VK20261228160000_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/activity_info/506.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2026.html",
+    "JMA Kagoshima annual eruption tables skr_exp_2017.html to skr_exp_2025.html"
+   ],
+   "reference_class": "Three-day windows 9-11 days after a counted Sakurajima eruption that broke a gap of at least 14 days, JMA tables 2017-2026"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0838,
+   "seconds": 13.3,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 60184,
+    "cache_write": 5005,
+    "cache_write_1h": 5005,
+    "output": 1585,
+    "thinking": 0,
+    "web_search": 0,
+    "cost_usd_envelope": 0.083785,
+    "duration_api_ms": 80569,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.38,
+   "reasoning": "JMA event tables show about 46-52% of all 3-day windows had a counted Sakurajima eruption, but the current regime is quieter: two counted eruptions since 1 Dec. With only 1-2 (or 1-4) eruptions in the trailing month, a window 9-11 days ahead was active about 29-40% of the time. After an eruption ending a 14+ day gap the rate was about 42-45% (42-47 cases), and after a 27+ day gap about 33-40% (15 cases). Key update: a Minamidake explosion on 29 Dec 18:39 JST (moderate plume, 1200 m, blocks to the 7th station) ended the quiet, and glow was seen again in the 28 Dec bulletin. Main counterargument: single isolated eruptions after long gaps were followed by a hit in only about 23-33% of windows, earthquakes are at 2-7 per day, there is no tremor, inflation has stalled, and some base-rate counts include Showa crater events. No market on this event was found.",
+   "sources": [
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VG",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229184400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229185400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VK20261228160000_506.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2026.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2025.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2024.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2023.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2022.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2021.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2020.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2019.html",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2018.html",
+    "https://www.data.jma.go.jp/vois/data/report/activity_info/506.html"
+   ],
+   "reference_class": "3-day windows starting ~9 days after a day when Sakurajima had 1-2 counted eruptions in the prior 28 days, or had just broken a 14+ day quiet spell (JMA tables 2017-2026)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.076,
+   "seconds": 11.3,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 55806,
+    "cache_write": 4909,
+    "cache_write_1h": 4909,
+    "output": 1276,
+    "thinking": 59,
+    "web_search": 0,
+    "cost_usd_envelope": 0.075961,
+    "duration_api_ms": 86016,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.39,
+   "reasoning": "JMA reported a qualifying Minamidake explosion at 18:39 JST on 29 Dec 2026 (moderate plume, 1,200 m, 37th of 2026), ending a gap of about 28 days. In JMA's event tables about half of all 3-day windows contain a counted eruption. After an eruption that ends a gap of 14+ days, the window 9-11 days later is active about 42-50% of the time, and about 40% after gaps of 27+ days. The closest analogue, a gap-ending day with only one eruption, gives about 27-34%, and windows with only 1-4 eruptions in the trailing month give about 30-40%.\nDownward: earthquakes at 2-7/day, no tremor, inflation stalled since September, lower SO2, some Showa crater contamination in my own higher rates. Upward: the new explosion, renewed glow, and several recent reactivations (Nov 2025, Apr 2026) that became clusters. I moved from 0.42 to 0.39 because of the single-eruption-day split and the removal of Showa events. No matching human market was found.",
+   "sources": [
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VG",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229184400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VG20261229185400_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/VK20261228160000_506.html",
+    "https://www.data.jma.go.jp/vois/data/report/volinfo/volinfo.php?id=506&info=VK",
+    "https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_2026.html",
+    "JMA Sakurajima eruption tables 2018-2025 (https://www.data.jma.go.jp/kagoshima/vol/data/skr_exp_list/skr_exp_YYYY.html)"
+   ],
+   "reference_class": "3-day windows 9-11 days after a counted Sakurajima eruption that ended a gap of at least 14 days (JMA tables, 2018-2026)"
+  }
+ ]
+}
