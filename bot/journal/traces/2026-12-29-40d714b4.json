@@ -1,0 +1,409 @@
+{
+ "record_id": "2026-12-29-40d714b4",
+ "question": "Will MediaTek's Q4 2026 revenue land below, within, or above its NT$210.1–221.8bn guidance range?",
+ "question_id": 47635,
+ "url": "https://www.metaculus.com/questions/47390/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "multiple_choice",
+ "forecast_at": "2026-12-29T06:18:10+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_mc(shared_evidence, angles=P,P,P)",
+ "cost_usd": 5.1106,
+ "pools": {
+  "pooled_runs": {
+   "Below NT$210.1bn": 0.2114010910055556,
+   "Within NT$210.1–221.8bn (inclusive)": 0.47997643776363547,
+   "Above NT$221.8bn": 0.30862247123080894
+  },
+  "phase1": {
+   "Below NT$210.1bn": 0.22585793881116853,
+   "Within NT$210.1–221.8bn (inclusive)": 0.4766466035293371,
+   "Above NT$221.8bn": 0.2974954576594944
+  },
+  "spread_phase1": 0.06,
+  "phase2": {
+   "Below NT$210.1bn": 0.2114010910055556,
+   "Within NT$210.1–221.8bn (inclusive)": 0.47997643776363547,
+   "Above NT$221.8bn": 0.30862247123080894
+  },
+  "spread_phase2": 0.06
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T06:18:10+00:00",
+  "values_sha256": "2640d3478933e7cbaa2fb7db043074e17355d641f8277643b6ee6a5ced56d97a",
+  "spot_scoring_time": "2026-12-29T09:07:44+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probabilities": {
+   "Below NT$210.1bn": 0.2114010910055556,
+   "Within NT$210.1–221.8bn (inclusive)": 0.47997643776363547,
+   "Above NT$221.8bn": 0.30862247123080894
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.4522,
+   "seconds": 103.2,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "curl -s -A \"Mozilla/5.0\" \"https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=1y&interval=1d\" -o fx.json; python3 -I -c \"\nimport json,datetime as d,collections\nr=json.load(open('fx.json'))['chart']['result'][0]\nm=collections.defaultdict(list)\nfor t,c in zip(r['timestamp'],r['indicators']['quote'][0]['close']):\n    if c: m[d.datetime.utcfromtimestamp(t).strftime('%Y-%m')].append(c)\na={k:sum(v)/len(v) for k,v in m.items()}\nfor k,v in a.items(): print(k,round(v,3))\no,n,de=a['2026-10'],a['2026-11'],a['2026-12']\nu=55.026/o+71.505/n\nprint('usd oct,nov',55.026/o,71.505/n)\nfor g in (210.1,215.95,221.8): print(g,'usd dec needed on USD guide',g/31.7-u,(g/31.7-u)*de,'| NTD need usd',(g-126.531)/de)\nimport random\nrandom.seed(1)\n\"",
+     "output": "<string>:6: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).\n2025-12 31.314\n2026-01 31.481\n2026-02 31.471\n2026-03 31.857\n2026-04 31.645\n2026-05 31.496\n2026-06 31.638\n2026-07 32.198\n2026-08 32.008\n2026-09 31.718\n2026-10 32.208\n2026-11 32.89\n2026-12 33.016\nusd oct,nov 1.7084337840810444 2.174087103518266\n210.1 usd dec needed on USD guide 2.74523936476662 90.63632905832351 | NTD need usd 2.5311804974642595\n215.95 usd dec needed on USD guide 2.9297819515174086 96.7291539072928 | NTD need usd 2.708368281333468\n221.8 usd dec needed on USD guide 3.1143245382681983 102.82197875626211 | NTD need usd 2.8855560652 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 32,
+    "input": 16,
+    "cache_read": 426218,
+    "cache_write": 131100,
+    "cache_write_1h": 131100,
+    "output": 8738,
+    "thinking": 2274,
+    "web_search": 12,
+    "cost_usd_envelope": 1.4522181,
+    "duration_api_ms": 148750,
+    "refused": 0,
+    "fetch_raw": 17,
+    "fetch_raw_text": 17,
+    "fetch_raw_pdf": 1,
+    "bash": 1
+   },
+   "estimate": {
+    "Below NT$210.1bn": 0.26,
+    "Within NT$210.1–221.8bn (inclusive)": 0.51,
+    "Above NT$221.8bn": 0.23
+   },
+   "reasoning": "Base rate: MediaTek usually lands in the upper part of its quarterly range or above it (Q4 2025 top end, Q1 2026 just inside the top, Q3 2026 about 5% above). FX helps: guidance used 31.7 per USD, while Q4 monthly averages are about 32.2, 32.9 and 33.0, so December needs about US$2.53bn for the low end and US$2.89bn to exceed the high end. Management said it was confident of US$2.5bn of accelerator revenue in Q4, and two local brokers kept Q4 at NT$218-220bn after the November print. Against that, October and November reached only 58.6% of the midpoint, below one broker's estimate; December must grow at least 17% from a record month, consumer and phone demand is soft, and accelerator shipments could slip past year-end. My December distribution has a median of about NT$89bn and an SD of about NT$9bn. No human prediction market was found.",
+   "sources": [
+    "https://www.mediatek.com/investor-relations/financial-information",
+    "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q3/Transcript.pdf",
+    "https://www.ftnn.com.tw/news/604836",
+    "https://wantrich.chinatimes.com/news/20261216900001-420101",
+    "https://www.chinatimes.com/realtimenews/20261214001627-260410",
+    "https://www.chinatimes.com/realtimenews/20261210004143-260410",
+    "https://www.vlsi.kr/en/mediatek-november-revenue-flash-en/",
+    "https://uanalyze.com.tw/articles/6705163698",
+    "https://vocus.cc/article/6b2a314cfd8978000153a28a",
+    "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=1y&interval=1d"
+   ],
+   "facts": "- Resolves off October + November + December 2026 monthly revenue on MediaTek's site; the December figure is due 8 Jan 2027, 17:00-18:00 GMT+8. As of 29 Dec it is unpublished and about 28 of December's 31 days have passed.\n- October NT$55,026m and November NT$71,505m total NT$126,531m, or 58.6% of the guidance midpoint (MediaTek site). December needs NT$83,569m for the low end and more than NT$95,269m to exceed the high end.\n- FX: guidance assumed 31.7 per USD. Yahoo daily closes average about 32.21 in October, 32.89 in November and 33.02 in December to date. In USD, October was about 1.71bn and November about 2.17bn.\n- At December's average rate, the NT$ low end needs about US$2.53bn and the high end about US$2.89bn. Meeting the guidance range in USD terms would take about NT$90.6bn to NT$102.8bn in December (own calculation).\n- On the 30 Oct 2026 call the CEO said the company was confident of delivering US$2.5bn of accelerator revenue in Q4, against an earlier figure of slightly above US$2bn. He cited strong demand and secured substrate supply, and noted seasonal softness in consumer electronics (Q3 transcript).\n- Guidance record: Q1 2026 guide NT$141.2-150.2bn, actual 149.15bn; Q3 2026 guide 152.2-159.8bn at 32.0, actual 168.06bn; Q4 2025 actual 150.19bn, reported at the top of its range (search summaries of Taiwanese press plus the MediaTek table). Q2 2026 guidance comparison not found.\n- November-to-December change in monthly revenue: 2020 -3.3%, 2021 +2.6%, 2022 +7.1%, 2023 +1.4%, 2024 -7.9%, 2025 +9.3% (computed from the MediaTek table).\n- A broker cited by FTNN on 13 Dec kept Q4 revenue at NT$218.3bn. It said the 58% achievement rate was below its prior estimate because the phone stocking peak had ended and TPU volume was still small, and it expected TPU shipments to accelerate in December.\n- A second local broker, cited by Wantrich on 16 Dec, kept Q4 at NT$220bn and described December revenue of about NT$85bn as highly achievable; it noted weak consumer chip demand.\n- A US broker report cited by China Times on 14 Dec put Q4 TPU v8t revenue at US$2.5bn and named substrate supply as the main shipment constraint.\n- MediaTek does not disclose monthly accelerator revenue. Inventory was NT$153.5bn, or 127 days, at end-September, up from 102 days in Q2 (VLSI Korea, 10 Dec).\n- Searched and not found: any Polymarket, Kalshi or Manifold market; any late-December report of shipments being delayed or pulled in; the original Third Moment and Bernstein notes.",
+   "reference_class": "MediaTek quarterly revenue versus its own NT$ guidance range in recent quarters, widened for a quarter that depends on a back-loaded new-product ramp"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.706,
+   "seconds": 386.0,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-e13k7j_m; curl -s -m 40 \"https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=6mo&interval=1d\" -A \"Mozilla/5.0\" | python3 -c \"\nimport json,sys,datetime\nd=json.load(sys.stdin)['chart']['result'][0]\nfor t,c in zip(d['timestamp'],d['indicators']['quote'][0]['close']): print(datetime.date.fromtimestamp(t),c)\" | tail -70\ncurl -s -m 40 \"https://query1.finance.yahoo.com/v8/finance/chart/2454.TW?range=2mo&interval=1d\" -A \"Mozilla/5.0\" | python3 -c \"\nimport json,sys,datetime\nd=json.load(sys.stdin)['chart']['result'][0]\nfor t,c in zip(d['timestamp'],d['indicators']['quote'][0]['close']): print(datetime.date.fromtimestamp(t),c)\"",
+     "output": "2026-09-22 31.679500579833984\n2026-09-23 31.789499282836914\n2026-09-24 31.80620002746582\n2026-09-27 31.77869987487793\n2026-09-28 31.78219985961914\n2026-09-29 31.850000381469727\n2026-09-30 31.867900848388672\n2026-10-01 31.88680076599121\n2026-10-04 31.834400177001953\n2026-10-05 31.751399993896484\n2026-10-06 31.776899337768555\n2026-10-07 31.84830093383789\n2026-10-08 31.925399780273438\n2026-10-11 31.916099548339844\n2026-10-12 31.927799224853516\n2026-10-13 32.10499954223633\n2026-10-14 32.18989944458008\n2026-10-15 32.326900482177734\n2026-10-18 32.387001037597656\n2026-10-19 32.480201721191406\n2026-10-20 32.577598571777344\n2026-10-21 32.36589813232422\n2026-10-22 32.59700012207031\n2026-10-26 32.57080078125\n2026-10-27 32.5348014831543\n2026-10-28 32.425498962402344\n2026-10-29 32.3828010559082\n20 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-e13k7j_m; curl -s -m 60 -A \"Mozilla/5.0\" https://www.mediatek.com/investor-relations/financial-information -o fin.html; grep -oE 'href=\"[^\"]+\\.pdf[^\"]*\"' fin.html | grep -iE \"202[3-6]\" | head -150",
+     "output": "href=\"https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/ESG%20Reports/2025%20MediaTek%20ESG%20Highlights.pdf\"\nhref=\"https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/ESG%20Reports/2025%20MediaTek%20ESG%20Highlights.pdf\"\nhref=\"https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Financial%20Reports/2026/Q1%20Consolidated%20Report.pdf\"\nhref=\"https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Financial%20Reports/2026/Q2%20Consolidated%20Report.pdf\"\nhref=\"https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Financial%20Reports/2026/Q3%20Consolidated%20Report.pdf\"\nhref=\"https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Financial%20Reports/2025/Q1-Consolidated-Report.pdf\"\nhref=\"https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Financial%20Reports/2025/Q2%20Consolidated%20 [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-e13k7j_m; mkdir -p dl; grep -oE 'https://[^\"]+Quarterly%20Earnings%20Release-20(2[2-6])Q[1-4]/Transcript\\.pdf' fin.html | sort -u > urls.txt; wc -l urls.txt\nwhile read u; do q=$(echo \"$u\" | grep -oE '20[0-9]{2}Q[1-4]'|tail -1); curl -s -m 60 -A \"Mozilla/5.0\" \"$u\" -o dl/$q.pdf; pdftotext -layout dl/$q.pdf dl/$q.txt 2>/dev/null; echo \"=== $q\"; tr '\\n' ' ' < dl/$q.txt | tr -s ' ' | grep -oiE '.{0,200}(in the range of|to be in the range|exchange rate of|forecast exchange).{0,260}' | head -3; done < urls.txt",
+     "output": "Exit code 143\nCommand timed out after 2m 0s\n19 urls.txt\n=== 2022Q1\nthanks to the ramp of our flagship and high-end Dimensity 9000, 8100 and 8000 products. Robust 4G demand and growing WiFi business also support company growth. 3 \fWe expect our second quarter revenue to be in the range of NT$ 147 billion dollars to NT$ 157 billion dollars, up 3% to 10% sequentially, and up 17% to 25% year-over-year at a forecasted exchange rate of 28.5 NT dollars to 1 US dollar. Gross margin is forecasted at 49%, plus or minus 1.5 percentage points. Quarter\nin inventory reserve. And move back to our own end, on the MediaTek side, I think if you're judging from the DoI, days of inventory, we do believe actually the normal days, okay, \"normal days\" may be in the range of 90 days plus-minus. But consider  [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-e13k7j_m; for q in 2025Q4 2026Q1 2026Q2 2026Q3; do ( u=$(grep \"Release-$q/\" urls.txt|head -1); curl -s -m 45 -A \"Mozilla/5.0\" \"$u\" -o dl/$q.pdf; timeout 30 pdftotext -layout dl/$q.pdf dl/$q.txt ) & done; wait\nfor q in 2025Q4 2026Q1 2026Q2 2026Q3; do echo \"=== $q\"; tr '\\n' ' ' < dl/$q.txt | tr -s ' ' > dl/$q.flat; grep -oiE '.{0,250}(revenue to be in the range|exchange rate applied|exceeded our guidance|high end of our|guidance range).{0,300}' dl/$q.flat | head -5; done\necho; echo ---- Q3 detail; grep -oiE '.{0,500}(2\\.5 billion|December|back-end|fourth quarter).{0,500}' dl/2026Q3.flat | head -14",
+     "output": "Exit code 143\nCommand timed out after 2m 0s\n=== 2025Q4\n Now I would like to turn the call to our CFO, Mr. David Ku, for the fourth quarter financial results. David Ku, Chief Financial Officer Now let’s start with the 2025 fourth quarter financial results. The currency used here is NT dollar. The foreign exchange rate applied to the quarter was 31.1 NT dollar to 1 US dollar, compared with our fourth quarter guidance of 30.6 and the third quarter foreign exchange rate of 30. With that, revenue for the quarter was NT$150.2 billion dollars, up 5.7% sequentially, and up 8.8% year-over-year. Full year 2025 revenue totaled NT\n. Rick Tsai for prepared remarks. Dr. Rick Tsai, Chief Executive Officer Good afternoon, everyone. Thank you for joining us. I’m pleased to report that our fourth-quart [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-e13k7j_m; ls -la dl/2026*; cat > scan.py <<'E'\nimport sys\nfor q in ['2026Q1','2026Q2','2026Q3']:\n    try: t=' '.join(open(f'dl/{q}.txt',errors='ignore').read().split())\n    except Exception as e: print(q,e); continue\n    print('=====',q,len(t))\n    keys=['revenue to be in the range','exchange rate applied','guidance range','high end of our']\n    if q=='2026Q3': keys+=['2.5 billion','December','linear','back-end','each month','Q4 revenue']\n    last=-999\n    for k in keys:\n        i=-1;n=0\n        while n<4:\n            i=t.find(k,i+1)\n            if i<0: break\n            n+=1\n            print(f'[{k}]',t[max(0,i-250):i+350],'\\n')\nE\ntimeout 40 python3 -I scan.py",
+     "output": "-rw-r--r-- 1 runner runner  48856 Dec 29 06:16 dl/2026Q1.flat\n-rw-r--r-- 1 runner runner 405567 Dec 29 06:15 dl/2026Q1.pdf\n-rw-r--r-- 1 runner runner  49967 Dec 29 06:15 dl/2026Q1.txt\n-rw-r--r-- 1 runner runner 272654 Dec 29 06:15 dl/2026Q2.pdf\n-rw-r--r-- 1 runner runner  43975 Dec 29 06:15 dl/2026Q2.txt\n-rw-r--r-- 1 runner runner 316576 Dec 29 06:15 dl/2026Q3.pdf\n-rw-r--r-- 1 runner runner  44669 Dec 29 06:15 dl/2026Q3.txt\n===== 2026Q1 43801\n[revenue to be in the range] in the second quarter of 2026, we expect the revenue growth from Smart Edge Platforms to partially offset the weakness in our smartphone business. Quarterly gross margin is expected to be stable within the current range. We expect our second quarter revenue to be in the range of NT$140.2 billion dollars to NT$149.2 bi [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 36,
+    "input": 20,
+    "cache_read": 726406,
+    "cache_write": 148566,
+    "cache_write_1h": 148566,
+    "output": 10779,
+    "thinking": 2773,
+    "web_search": 13,
+    "cost_usd_envelope": 1.7060201000000002,
+    "duration_api_ms": 180564,
+    "refused": 0,
+    "fetch_raw": 16,
+    "fetch_raw_text": 16,
+    "fetch_raw_pdf": 1,
+    "bash": 3,
+    "bash_failed": 2
+   },
+   "estimate": {
+    "Below NT$210.1bn": 0.24,
+    "Within NT$210.1–221.8bn (inclusive)": 0.45,
+    "Above NT$221.8bn": 0.31
+   },
+   "reasoning": "Base rate: across 18 quarters (2Q22-3Q26) MediaTek never finished below its NT$ guidance range; about half finished inside and about half above, often helped by a favourable exchange rate. Key update up: guidance assumed NT$31.7/US$, while spot ran about 32.3 in October, 32.9 in November and 33.0 in December, so on-plan US$ midpoint revenue (about US$6.81bn) translates to roughly NT$223bn, slightly above the top. Key update down: Oct+Nov is only 57-60% of guidance, December must beat a record month by 17% or more, the gap depends on a first-time single-customer accelerator ramp with substrate constraints, and local analysts said November was below their expectations with TPU volume still small. Published local estimates after the November print were NT$218.3bn and NT$220bn, though one of those notes cited about NT$85bn for December, near the floor. No Polymarket, Kalshi or Manifold market was found. The 4Q23 guidance range in the track record is from memory because the hosted transcript file was a mis-filed copy.",
+   "sources": [
+    "https://www.mediatek.com/investor-relations/financial-information",
+    "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Monthly%20Reports/2026/Monthly%20Sales%20Revenue%20November%2c%202026.pdf",
+    "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q3/Transcript.pdf",
+    "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q2/Transcript.pdf",
+    "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q1/Transcript.pdf",
+    "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Quarterly%20Earnings%20Release/2025/Quarterly%20Earnings%20Release-2025Q4/Transcript.pdf",
+    "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=6mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/2454.TW?range=2mo&interval=1d",
+    "https://www.ftnn.com.tw/news/604836",
+    "https://wantrich.chinatimes.com/news/20261216900001-420101",
+    "https://www.aiposthub.com/mediatek-2454-nov-2026-revenue-715b-ai-asic-ramp-20261210/",
+    "https://uanalyze.com.tw/articles/6705163698",
+    "https://www.vlsi.kr/en/mediatek-november-revenue-flash-en/",
+    "https://finance.biggo.com/news/TW_2454.TW_2026-10-30",
+    "https://vocus.cc/article/6b2a314cfd8978000153a28a",
+    "https://theinference.org/article/mediatek-needs-november-and-december-to-jump-41-52-over-october-to-cash-its-q4-guide"
+   ],
+   "facts": "- Status at 2026-12-29: December revenue not published; MediaTek's table shows Oct 55,026 and Nov 71,505 (NT$m), sum 126,531. Release is scheduled for 8 Jan 2027, 17:00-18:00 GMT+8 (question text).\n- December needs 83,569 for the low end (+16.9% m/m) and at most 95,269 for the high end (+33.2% m/m).\n- Guidance assumed NT$31.7/US$ (3Q26 transcript, 30 Oct 2026). Yahoo TWD=X closes: roughly 31.8-32.6 in October, 32.6-33.2 in November, 32.9-33.1 in December to date. Management has said nearly all revenue is in US$ (2Q25 call) and that each 1% NT$ move shifts NT$ revenue by 1% (3Q25 call).\n- Arithmetic: guidance equals about US$6.63-7.00bn; at a revenue-weighted rate near 32.8 that is about NT$217-229bn.\n- Track record, 2Q22-3Q26 (18 quarters, company transcripts and monthly revenue table; 4Q23 range from memory): 0 below the range, about 9 inside, about 9 above. 3Q22 (142.2 vs 141.7 floor) and 4Q22 (108.2 vs 108.0 floor) only just cleared the low end.\n- Recent quarters: 4Q25 150.19 vs 142.1-150.1; 1Q26 149.15 vs 141.2-150.2; 2Q26 152.18 vs 140.2-149.2; 3Q26 168.06 vs 152.2-159.8 (NT$bn).\n- Nov-to-Dec changes in MediaTek's table: 2020 -3.3%, 2021 +2.6%, 2022 +7.1%, 2023 +1.4%, 2024 -7.9%, 2025 +9.3%; none reached +16.9%, but none included an accelerator ramp.\n- CEO on 30 Oct 2026: 'confident of delivering 2.5 billion US dollars' of accelerator revenue in Q4, raised from slightly above US$2bn; initial shipments began in September; cited solid supply outlook.\n- MediaTek's November filing note attributed the rise to the first large ramp of data-centre AI accelerator ASIC revenue (reported by aiposthub, 10 Dec 2026).\n- FTNN, 13 Dec 2026: a local broker said Oct+Nov at 58% of its Q4 estimate was below its expectation because flagship phone stocking had peaked and TPU shipments were still small; it expects December TPU shipments to accelerate and kept Q4 at NT$218.3bn.\n- China Times, 16 Dec 2026: another local broker kept Q4 at NT$220bn and cited December of about NT$85bn; those two figures do not reconcile, since NT$85bn implies about NT$211.5bn for Q4.\n- Inventory rose to NT$153.5bn at end-September from NT$98.4bn a quarter earlier (BigGo call summary).\n- Substrate supply is cited as the main shipment constraint in press coverage; no report was found of a December shipment delay or of a December pre-announcement.\n- Share price fell from 3,795 on 10 Dec to 3,485 on 11 Dec after the November print; it was 3,675 on 29 Dec (Yahoo).\n- Searched for and not found: any Polymarket, Kalshi or Manifold market; the original Bernstein and Third Moment notes.",
+   "reference_class": "MediaTek quarterly consolidated NT$ revenue versus its own guidance range, 2Q22-3Q26 (18 quarters)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.6131,
+   "seconds": 123.4,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-b6qcqflg; mkdir -p d; curl -s -m 30 -A \"Mozilla/5.0\" \"https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=6mo&interval=1d\" -o d/twd.json; head -c 200 d/twd.json; python3 -I -c \"\nimport json,datetime as D,collections\nr=json.load(open('d/twd.json'))['chart']['result'][0]\nm=collections.defaultdict(list)\nfor t,c in zip(r['timestamp'],r['indicators']['quote'][0]['close']):\n  if c: m[D.datetime.utcfromtimestamp(t).strftime('%Y-%m')].append(c)\nfor k,v in m.items(): print(k,sum(v)/len(v),len(v),v[-1])\"",
+     "output": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"TWD\",\"symbol\":\"USDTWD=X\",\"exchangeName\":\"CCY\",\"isCMEFuture\":false,\"fullExchangeName\":\"CCY\",\"instrumentType\":\"CURRENCY\",\"firstTradeDate\":1080086400,\"regularMark<string>:6: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).\n2026-06 31.84910011291504 3 31.834400177001953\n2026-07 32.19752259687944 22 32.39500045776367\n2026-08 32.00845449621027 22 31.687999725341797\n2026-09 31.718186465176668 22 31.867900848388672\n2026-10 32.20844759259905 21 32.566898345947266\n2026-11 32.88966660272507 21 32.987098693847656\n2026-12 33.01582012176514 20 33.055999755859375"
+    }
+   ],
+   "usage": {
+    "num_turns": 37,
+    "input": 18,
+    "cache_read": 561734,
+    "cache_write": 137099,
+    "cache_write_1h": 137099,
+    "output": 9400,
+    "thinking": 2023,
+    "web_search": 18,
+    "cost_usd_envelope": 1.6130556999999999,
+    "duration_api_ms": 196660,
+    "refused": 0,
+    "fetch_raw": 16,
+    "fetch_raw_text": 16,
+    "fetch_raw_pdf": 1,
+    "bash": 1
+   },
+   "estimate": {
+    "Below NT$210.1bn": 0.18,
+    "Within NT$210.1–221.8bn (inclusive)": 0.46,
+    "Above NT$221.8bn": 0.36
+   },
+   "reasoning": "Base rate: in the last ~8 quarters MediaTek beat the top of its NT$ range about 5-6 times, landed inside 2-3 times, and I found no miss (the two oldest ranges are from memory). Key update up: guidance was struck at 31.7 NT$/US$ but spot averaged ~32.2 in Oct, ~32.9 in Nov and ~33.0 in Dec, so delivering the USD low end implies ~NT$217bn, the midpoint ~NT$223bn and the high end ~NT$229bn. Management said it was confident of US$2.5bn Q4 ASIC revenue; local brokers after the November print still had Q4 at NT$218.3bn and NT$220bn. Key update down: December must be 17% above a record November just to reach the low end, November undershot one broker's estimate, consumer/phone demand is soft, and a back-end-loaded single-customer ramp carries shipment-timing risk. Central December estimate ~NT$91-92bn, SD ~NT$9bn. No human prediction market found.",
+   "sources": [
+    "https://www.mediatek.com/investor-relations/financial-information",
+    "https://gloom.sh/stocks/2454:twse/transcripts/q3-2026",
+    "https://gloom.sh/stocks/2454:twse/transcripts/q1-2026",
+    "https://gloom.sh/stocks/2454:twse/transcripts/q4-2025",
+    "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q2/Prepared%20remarks.pdf",
+    "https://www.vlsi.kr/en/mediatek-november-revenue-flash-en/",
+    "https://tw.stock.yahoo.com/news/tpu%E6%98%8E%E5%B9%B4%E8%BF%8E%E5%A4%A7%E7%88%86%E7%99%BC-%E9%80%99-ci%E8%A8%AD%E8%A8%88%E5%A4%A7%E5%BB%A0-%E7%8D%B2%E6%B3%95%E4%BA%BA%E5%88%97%E9%A6%96%E9%81%B8-%E6%BC%B2%E5%83%B9-101300664.html",
+    "https://wantrich.chinatimes.com/news/20261216900001-420101",
+    "https://udn.com/news/story/7252/9933172",
+    "https://uanalyze.com.tw/articles/6705163698",
+    "https://vocus.cc/article/6b2a314cfd8978000153a28a",
+    "https://theinference.org/article/mediatek-needs-november-and-december-to-jump-41-52-over-october-to-cash-its-q4-guide",
+    "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=6mo&interval=1d"
+   ],
+   "facts": "- Resolves off MediaTek's monthly revenue table; Oct 55,026 + Nov 71,505 = NT$126,531m, so December must be 83,569-95,269 for within. December figure not published as of 29 Dec 2026; release scheduled 8 Jan 2027 (mediatek.com; question text).\n- Q4 guidance NT$210.1-221.8bn was struck at NT$31.7/US$ (Q3 call, 30 Oct 2026).\n- USD/TWD daily average: Oct ~32.21, Nov ~32.89, Dec to date ~33.02 (Yahoo Finance TWD=X); 28 Dec Taipei close 33.031 (CNA, via search result).\n- Computed: guidance in USD is ~6.63-7.00bn; Oct+Nov is ~US$3.88bn; the USD low end, midpoint and high end convert to about NT$217bn, 223bn and 229bn with December at 33.0.\n- Guidance vs actual (NT$bn): Q2'25 147.2-159.4, actual 150.4 (within); Q3'25 130.1-140.0, actual 142.1 (above); Q4'25 142.1-150.1, actual 150.2 (marginally above); Q1'26 141.2-150.2, actual 149.2 (within); Q2'26 140.2-149.2, actual 152.2 (above); Q3'26 152.2-159.8, actual 168.1 (above). Transcripts and press reports.\n- Management credited favourable FX for part of the Q4'25 and Q1'26 results (Q4'25 and Q1'26 calls).\n- CEO on 30 Oct: confident of US$2.5bn Q4 AI accelerator revenue, raised from slightly above US$2bn, citing better substrate supply; also cited seasonal softness in consumer electronics. The US$2.5bn confidence line was repeated in 11 Dec coverage (Economic Daily News).\n- Broker cited 13 Dec (FTNN/Yahoo): November was below its estimate because flagship phone stocking had peaked and TPU volume was still small; expects December TPU shipments to accelerate; keeps Q4 at NT$218.3bn.\n- Another local broker, 16 Dec (China Times Wantrich): December around NT$85bn, Q4 estimate kept at NT$220bn; consumer chip demand still weak.\n- November-to-December change in past years, from the company table: 2025 +9.3%, 2024 -7.9%, 2023 +1.4%, 2022 +7.1%, 2021 +2.6%, 2020 -3.3%; none reached +17%.\n- If December merely equals November, Q4 is about NT$198bn (UAnalyze, 16 Dec).\n- Inventory was NT$153.5bn, 127 days, at end-September versus 102 days in Q2 (VLSI Korea, 10 Dec).\n- Searched, not found: any late-December report of TPU v8t shipment delay or pull-in, the original Bernstein or Third Moment notes, or a Polymarket, Kalshi or Manifold market.",
+   "reference_class": "MediaTek quarterly revenue versus its own NT$ guidance range, last ~8 quarters (Q4 2024-Q3 2026), tempered for a first-time back-end-loaded ASIC ramp"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1054,
+   "seconds": 12.6,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 144035,
+    "cache_write": 5837,
+    "cache_write_1h": 5837,
+    "output": 1494,
+    "thinking": 78,
+    "web_search": 0,
+    "cost_usd_envelope": 0.105391,
+    "duration_api_ms": 159918,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Below NT$210.1bn": 0.24,
+    "Within NT$210.1–221.8bn (inclusive)": 0.51,
+    "Above NT$221.8bn": 0.25
+   },
+   "reasoning": "Base rate: over 18 quarters (2Q22-3Q26) MediaTek never finished below its guided range, with about 9 quarters within and 9 above, though 3Q22 and 4Q22 barely cleared the floor. FX helps: guidance used 31.7 per USD against about 32.2, 32.9 and 33.0 in October, November and December, so the USD guidance converts to roughly NT$217-229bn, and December needs about US$2.53bn for the low end and US$2.89bn to exceed the high end. Management said it was confident of US$2.5bn of Q4 accelerator revenue, and two local brokers kept Q4 at NT$218-220bn after November, although one of them cited December of about NT$85bn, which implies only about NT$211.5bn. Against that, October and November reached 58.6% of the midpoint, below one broker's estimate; December must grow at least 16.9% from a record month, consumer and phone demand is soft, and accelerator shipments could slip past year-end. My December distribution has a median of about NT$89-90bn and an SD of about NT$9bn. No human prediction market was found.",
+   "sources": [
+    "https://www.mediatek.com/investor-relations/financial-information",
+    "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q3/Transcript.pdf",
+    "https://www.ftnn.com.tw/news/604836",
+    "https://wantrich.chinatimes.com/news/20261216900001-420101",
+    "https://www.chinatimes.com/realtimenews/20261214001627-260410",
+    "https://www.chinatimes.com/realtimenews/20261210004143-260410",
+    "https://www.vlsi.kr/en/mediatek-november-revenue-flash-en/",
+    "https://uanalyze.com.tw/articles/6705163698",
+    "https://vocus.cc/article/6b2a314cfd8978000153a28a",
+    "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=1y&interval=1d"
+   ],
+   "reference_class": "MediaTek quarterly revenue versus its own NT$ guidance range, 2Q22-3Q26 (18 quarters), widened for a quarter that depends on a back-loaded new-product ramp"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1214,
+   "seconds": 15.9,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 161501,
+    "cache_write": 6493,
+    "cache_write_1h": 6493,
+    "output": 1857,
+    "thinking": 59,
+    "web_search": 0,
+    "cost_usd_envelope": 0.121392,
+    "duration_api_ms": 195068,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Below NT$210.1bn": 0.24,
+    "Within NT$210.1–221.8bn (inclusive)": 0.45,
+    "Above NT$221.8bn": 0.31
+   },
+   "reasoning": "Base rate: across 18 quarters (2Q22-3Q26) MediaTek never finished below its NT$ guidance range; about half finished inside and about half above, often helped by a favourable exchange rate (the 4Q23 range is from memory). Update up: guidance assumed NT$31.7/US$, while the rate averaged about 32.2 in October, 32.9 in November and 33.0 in December, so meeting guidance in US$ terms implies about NT$217-229bn, with the midpoint near NT$223bn, slightly above the top of the range. Management raised its Q4 accelerator target to US$2.5bn in late October and a mid-December US broker report still used that figure. Update down: December must beat a record month by 16.9% just to reach the floor, a rise not seen in any November-to-December move since 2020; it depends on a first-time, single-customer ramp with substrate constraints; November was below local analysts' expectations, with TPU volume still small and phone and consumer demand soft. Local broker estimates after the November print were NT$218.3bn and NT$220bn, both inside the range, though one cited December of only about NT$85bn, near the floor. No late-December report of delay or pull-in and no Polymarket, Kalshi or Manifold market was found. The colleagues' facts agreed with mine, so the estimate is unchanged.",
+   "sources": [
+    "https://www.mediatek.com/investor-relations/financial-information",
+    "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Monthly%20Reports/2026/Monthly%20Sales%20Revenue%20November%2c%202026.pdf",
+    "https://www.mediatek.com/hubfs/MediaTek-Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q3/Transcript.pdf",
+    "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q2/Transcript.pdf",
+    "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q1/Transcript.pdf",
+    "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Quarterly%20Earnings%20Release/2025/Quarterly%20Earnings%20Release-2025Q4/Transcript.pdf",
+    "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=6mo&interval=1d",
+    "https://query1.finance.yahoo.com/v8/finance/chart/2454.TW?range=2mo&interval=1d",
+    "https://www.ftnn.com.tw/news/604836",
+    "https://wantrich.chinatimes.com/news/20261216900001-420101",
+    "https://www.aiposthub.com/mediatek-2454-nov-2026-revenue-715b-ai-asic-ramp-20261210/",
+    "https://uanalyze.com.tw/articles/6705163698",
+    "https://www.vlsi.kr/en/mediatek-november-revenue-flash-en/",
+    "https://finance.biggo.com/news/TW_2454.TW_2026-10-30",
+    "https://vocus.cc/article/6b2a314cfd8978000153a28a",
+    "https://theinference.org/article/mediatek-needs-november-and-december-to-jump-41-52-over-october-to-cash-its-q4-guide"
+   ],
+   "reference_class": "MediaTek quarterly consolidated NT$ revenue versus its own guidance range, 2Q22-3Q26 (18 quarters)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1125,
+   "seconds": 14.6,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 150034,
+    "cache_write": 5836,
+    "cache_write_1h": 5836,
+    "output": 1789,
+    "thinking": 101,
+    "web_search": 0,
+    "cost_usd_envelope": 0.112483,
+    "duration_api_ms": 209738,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Below NT$210.1bn": 0.16,
+    "Within NT$210.1–221.8bn (inclusive)": 0.47,
+    "Above NT$221.8bn": 0.37
+   },
+   "reasoning": "Base rate: over 18 quarters (2Q22-3Q26) MediaTek had no misses against its NT$ guidance, with about half inside and half above; two weak 2022 quarters only just cleared the floor. Up: guidance was struck at 31.7 NT$/US$, while spot averaged ~32.2 in Oct, ~32.9 in Nov and ~33.0 in Dec, and revenue is almost all in USD, so meeting guidance in USD implies ~NT$217-229bn. Management was confident of US$2.5bn Q4 accelerator revenue, and local brokers kept Q4 at NT$218.3bn and NT$220bn after the November print. Down: December must be 17% above a record November just to reach the low end; November undershot one broker's estimate and the shares fell ~8% the next day; consumer and phone demand is soft; one broker's ~NT$85bn December figure implies only ~NT$211.5bn; and a first-time, back-end-loaded, substrate-constrained ramp carries timing risk that the track record does not capture. Central December estimate ~NT$92bn (Q4 ~NT$218-219bn), SD ~NT$9bn. No human prediction market found.",
+   "sources": [
+    "https://www.mediatek.com/investor-relations/financial-information",
+    "https://gloom.sh/stocks/2454:twse/transcripts/q3-2026",
+    "https://gloom.sh/stocks/2454:twse/transcripts/q1-2026",
+    "https://gloom.sh/stocks/2454:twse/transcripts/q4-2025",
+    "https://www.mediatek.com/hubfs/MediaTek%20Assets/Pdfs/Quarterly%20Earnings%20Release/2026/Quarterly%20Earnings%20Release-2026Q2/Prepared%20remarks.pdf",
+    "https://www.vlsi.kr/en/mediatek-november-revenue-flash-en/",
+    "https://tw.stock.yahoo.com/news/tpu%E6%98%8E%E5%B9%B4%E8%BF%8E%E5%A4%A7%E7%88%86%E7%99%BC-%E9%80%99-ci%E8%A8%AD%E8%A8%88%E5%A4%A7%E5%BB%A0-%E7%8D%B2%E6%B3%95%E4%BA%BA%E5%88%97%E9%A6%96%E9%81%B8-%E6%BC%B2%E5%83%B9-101300664.html",
+    "https://wantrich.chinatimes.com/news/20261216900001-420101",
+    "https://udn.com/news/story/7252/9933172",
+    "https://uanalyze.com.tw/articles/6705163698",
+    "https://vocus.cc/article/6b2a314cfd8978000153a28a",
+    "https://theinference.org/article/mediatek-needs-november-and-december-to-jump-41-52-over-october-to-cash-its-q4-guide",
+    "https://query1.finance.yahoo.com/v8/finance/chart/TWD=X?range=6mo&interval=1d"
+   ],
+   "reference_class": "MediaTek quarterly revenue versus its own NT$ guidance range, 18 quarters 2Q22-3Q26, tempered for a first-time back-end-loaded ASIC ramp"
+  }
+ ]
+}
