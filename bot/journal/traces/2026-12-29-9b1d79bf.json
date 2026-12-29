@@ -1,0 +1,407 @@
+{
+ "record_id": "2026-12-29-9b1d79bf",
+ "question": "Will the System Average Price (SAP) of gas in Great Britain exceed 5.10 p/kWh on 7 January 2027?",
+ "question_id": 47631,
+ "url": "https://www.metaculus.com/questions/47386/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-29T04:34:31+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 2.8534,
+ "pools": {
+  "pooled_runs": 0.7070831472256395,
+  "phase1": 0.7305259979401766,
+  "spread_phase1": 0.05,
+  "phase2": 0.7070831472256395,
+  "spread_phase2": 0.05
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T04:34:31+00:00",
+  "values_sha256": "0257d16cdaade0d9e1e988c2942bbc0cab1baaaa174fb390345686df3e1e68ba",
+  "spot_scoring_time": "2026-12-29T07:28:55+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.7070831472256395
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.8689,
+   "seconds": 110.5,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat > w.py <<'E'\nimport requests,pandas as pd\nfor n,la,lo in [(\"London\",51.5,-0.1),(\"Manchester\",53.5,-2.2),(\"Glasgow\",55.9,-4.2),(\"Essen\",51.5,7)]:\n  for m in [\"ecmwf_ifs025\",\"gfs_seamless\",\"icon_seamless\"]:\n    try:\n      r=requests.get(\"https://api.open-meteo.com/v1/forecast\",params=dict(latitude=la,longitude=lo,daily=\"temperature_2m_mean,wind_speed_10m_mean\",forecast_days=15,past_days=10,models=m,timezone=\"UTC\"),timeout=30).json()\n      d=r[\"daily\"];print(n,m);print([(a[5:],t,w) for a,t,w in zip(d[\"time\"],d[\"temperature_2m_mean\"],d[\"wind_speed_10m_mean\"])])\n    except Exception as e: print(n,m,e,str(r)[:200])\nfor m in [\"ecmwf_ifs025\",\"gfs025\"]:\n  try:\n    r=requests.get(\"https://ensemble-api.open-meteo.com/v1/ensemble\",params=dict(latitude=52.5,longitude=-1.5,hourly=\"temperature_2m,wind_speed_100m\",forecast_days=15,models=m),timeout=60).json()\n    h=pd.DataFrame(r[\"hourly\"]);h[\"d\"]=h.time.str[:10];g=h.drop(columns=\"time\").groupby(\"d\").mean()\n    for v in [\"temperature_2m\",\"wind_speed_100m\"]:\n      print(m,v);print(g[[c for c in g if c.startswith(v)]].T.describe().T.round(1))\n  except Exception as e: print(m,e,str(r)[:200])\nE\npython3 w.py; curl -sI https://www.businessenerg [..]",
+     "output": "London ecmwf_ifs025\n[('12-19', 8.3, 16.1), ('12-20', 7.1, 12.1), ('12-21', 7.3, 10.9), ('12-22', 5.8, 11.0), ('12-23', 9.2, 14.5), ('12-24', 11.2, 16.4), ('12-25', 12.3, 12.4), ('12-26', 10.6, 18.7), ('12-27', 7.7, 12.9), ('12-28', 9.8, 13.7), ('12-29', 8.2, 13.6), ('12-30', 8.0, 15.2), ('12-31', 4.0, 14.1), ('01-01', 2.7, 16.8), ('01-02', 0.6, 7.9), ('01-03', 0.6, 8.1), ('01-04', 3.5, 14.4), ('01-05', 4.1, 10.3), ('01-06', 4.4, 8.1), ('01-07', 1.6, 3.7), ('01-08', 7.0, 13.0), ('01-09', 9.0, 10.2), ('01-10', 6.4, 10.1), ('01-11', 6.8, 10.9), ('01-12', None, None)]\nLondon gfs_seamless\n[('12-19', 9.1, 18.9), ('12-20', 7.8, 15.7), ('12-21', 7.5, 13.0), ('12-22', 6.2, 12.8), ('12-23', 9.5, 18.7), ('12-24', 11.7, 18.6), ('12-25', 12.1, 14.1), ('12-26', 10.7, 22.2), ('12-27', 8.3, 15.8), (' [..]"
+    },
+    {
+     "ok": true,
+     "code": "mkdir -p d; curl -s https://www.businessenergyexpert.com/data/wholesale-gas-daily.csv -o d/g.csv; head -3 d/g.csv; tail -5 d/g.csv; cat > a.py <<'E'\nimport pandas as pd,numpy as np\nd=pd.read_csv('d/g.csv',comment='#');print(d.columns.tolist(),len(d))\ns=d.set_index(pd.to_datetime(d.iloc[:,0])).iloc[:,1].astype(float)\nl=np.log(s)\nfor h in (10,11,12):\n  r=(l.shift(-h)-l).dropna()\n  for nm,x in [('all',r),('1y',r['2025-12-27':]),('since Sep26',r['2026-09-01':]),('winters',r[r.index.month.isin([11,12,1,2])])]:\n    print(h,nm,len(x),x.quantile([.1,.25,.5,.75,.9]).round(3).tolist(),'sd',round(x.std(),3),'P>thr',round((x>np.log(5.10/5.066)).mean(),3))\nfor y in (2023,2024,2025):\n  k=s[f'{y}-12-20':f'{y+1}-01-12'];print(k.round(2).to_dict().values())\nE\npython3 -I a.py",
+     "output": "gas_day,sap_p_kwh,sap_p_therm\n2023-01-01,5.7764,169.29\n2023-01-02,5.9978,175.78\n2026-12-23,5.195,152.25\n2026-12-24,5.0466,147.9\n2026-12-25,4.8466,142.04\n2026-12-26,4.9882,146.19\n2026-12-27,5.0659,148.47\n['gas_day', 'sap_p_kwh', 'sap_p_therm'] 1457\n10 all 1447 [-0.145, -0.076, -0.002, 0.065, 0.136] sd 0.123 P>thr 0.464\n10 1y 356 [-0.139, -0.082, 0.011, 0.098, 0.167] sd 0.143 P>thr 0.511\n10 since Sep26 108 [-0.145, -0.101, -0.016, 0.078, 0.128] sd 0.103 P>thr 0.417\n10 winters 467 [-0.17, -0.105, -0.016, 0.062, 0.126] sd 0.137 P>thr 0.435\n11 all 1446 [-0.151, -0.076, -0.003, 0.068, 0.143] sd 0.128 P>thr 0.465\n11 1y 355 [-0.151, -0.082, 0.014, 0.108, 0.18] sd 0.15 P>thr 0.524\n11 since Sep26 107 [-0.15, -0.107, -0.027, 0.085, 0.133] sd 0.109 P>thr 0.421\n11 winters 466 [-0.181, -0.108, -0.0 [..]"
+    },
+    {
+     "ok": true,
+     "code": "for s in TTF=F NBP=F TTFG27.NYM; do curl -s -A \"Mozilla/5.0\" \"https://query1.finance.yahoo.com/v8/finance/chart/$s?range=2mo&interval=1d\" | python3 -c \"\nimport sys,json,datetime as D\ntry:\n  r=json.load(sys.stdin)['chart']['result'][0];print(r['meta']['symbol'],r['meta'].get('regularMarketPrice'),r['meta'].get('currency'))\n  print([(D.datetime.utcfromtimestamp(t).strftime('%m-%d'),round(c,2) if c else None) for t,c in zip(r['timestamp'],r['indicators']['quote'][0]['close'])][-25:])\nexcept Exception as e: print(e)\"; done",
+     "output": "TTF=F 65.95 EUR\n<string>:5: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).\n[('11-20', 88.45), ('11-23', 89.74), ('11-24', 91.67), ('11-25', 87.3), ('11-27', 83.2), ('11-30', 85.83), ('12-01', 83.74), ('12-02', 87.53), ('12-03', 81.45), ('12-04', 80.2), ('12-07', 74.51), ('12-08', 79.44), ('12-09', 75.95), ('12-10', 78.14), ('12-11', 74.67), ('12-14', 70.39), ('12-15', 71.68), ('12-16', 67.0), ('12-17', 69.79), ('12-18', 71.69), ('12-21', 68.42), ('12-22', 70.09), ('12-23', 66.51), ('12-24', 63.84), ('12-28', 65.95)]\nNBP=F None None\n<string>:5: DeprecationWarning: datetime.datetime.utcfromtimestamp() i [..]"
+    },
+    {
+     "ok": true,
+     "code": "cat > b.py <<'E'\nimport pandas as pd,numpy as np\nd=pd.read_csv('d/g.csv');s=d.set_index(pd.to_datetime(d.gas_day)).sap_p_therm\nt={'11-20':88.45,'11-23':89.74,'11-24':91.67,'11-25':87.3,'11-27':83.2,'11-30':85.83,'12-01':83.74,'12-02':87.53,'12-03':81.45,'12-04':80.2,'12-07':74.51,'12-08':79.44,'12-09':75.95,'12-10':78.14,'12-11':74.67,'12-14':70.39,'12-15':71.68,'12-16':67.0,'12-17':69.79,'12-18':71.69,'12-21':68.42,'12-22':70.09,'12-23':66.51,'12-24':63.84}\nt=pd.Series(t);t.index=pd.to_datetime('2026-'+t.index)\nr=(s.reindex(t.index)/t);print(r.round(3).to_dict().values());print('mean,sd',r.mean(),r.std())\nv=np.log(t).diff().std();print('TTF daily sd',v)\nrng=np.random.default_rng(0);n=400000\nfor ttf in (66,67.5):\n  for ratio in (2.28,2.34,2.40):\n    for dv in (.035,.045):\n      x=np.log(ttf*ratio)+rng.standard_t(5,n)/np.sqrt(5/3)*dv*np.sqrt(7)+rng.normal(0,.05,n)\n      print(ttf,ratio,dv,round((x>np.log(5.10*29.3071)).mean(),3))\nE\npython3 -I b.py",
+     "output": "dict_values([2.48, 2.533, 2.497, 2.532, 2.547, 2.46, 2.483, 2.422, 2.552, 2.47, 2.609, 2.387, 2.418, 2.336, 2.423, 2.41, 2.367, 2.467, 2.402, 2.371, 2.391, 2.309, 2.289, 2.317])\nmean,sd 2.436301629839462 0.08415238395551791\nTTF daily sd 0.04372173993061537\n66 2.28 0.035 0.529\n66 2.28 0.045 0.524\n66 2.34 0.035 0.637\n66 2.34 0.045 0.615\n66 2.4 0.035 0.732\n66 2.4 0.045 0.697\n67.5 2.28 0.035 0.624\n67.5 2.28 0.045 0.603\n67.5 2.34 0.035 0.722\n67.5 2.34 0.045 0.688\n67.5 2.4 0.035 0.801\n67.5 2.4 0.045 0.761"
+    }
+   ],
+   "usage": {
+    "num_turns": 28,
+    "input": 16,
+    "cache_read": 325896,
+    "cache_write": 67592,
+    "cache_write_1h": 67592,
+    "output": 8396,
+    "thinking": 1096,
+    "web_search": 8,
+    "cost_usd_envelope": 0.8688749,
+    "duration_api_ms": 113341,
+    "refused": 0,
+    "fetch_raw": 11,
+    "fetch_raw_text": 10,
+    "feed_lookups": 1,
+    "fetch_raw_no_match": 1,
+    "fetch_raw_sharp": 2,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_404": 1,
+    "fetch_raw_browser_failed": 1,
+    "bash": 4
+   },
+   "estimate": 0.7,
+   "reasoning": "Latest SAP is 5.066 p/kWh (27 Dec), just under the 5.10 threshold (149.5 p/therm). Unconditional 10-12 day SAP changes give about 40-52% above the threshold. Update upward: spot was depressed by very mild, windy holiday weather, while Jan/Feb NBP settled about 157 p/th on 24 Dec; TTF then rose from 63.84 to about 66-67.6 EUR/MWh and a UK gas CFD shows about 164 p/th. Forecasts show a marked cold turn from 31 Dec to about 6 Jan. A simulation using the SAP/TTF ratio, 3.5-4.5% daily TTF vol over 7 trading days and 5% basis noise gives about 52-80%. Counterarguments: a six-week downtrend, record LNG arrivals, possible milder and windier weather around 7-10 Jan, and spot trading at a discount to the front month. No matching human market found; only thin Kalshi TTF contracts for 31 Dec in USD, not used as an anchor.",
+   "sources": [
+    "https://www.businessenergyexpert.com/market-data/wholesale-gas-prices/",
+    "https://www.businessenergyexpert.com/data/wholesale-gas-daily.csv",
+    "https://www.purelyenergy.co.uk/tools/market-data",
+    "https://www.purelyenergy.co.uk/tools/gas/nbp",
+    "https://tradingeconomics.com/commodity/uk-natural-gas",
+    "https://tradingeconomics.com/commodity/eu-natural-gas",
+    "https://www.bloomberg.com/news/articles/2026-12-28/european-natural-gas-prices-rise-as-weather-set-to-turn-colder",
+    "https://sfg.media/en/a/european-gas-prices-rise-on-colder-weather-forecasts/",
+    "Yahoo Finance chart API TTF=F",
+    "Open-Meteo forecast and ensemble APIs (ECMWF, GFS, ICON)",
+    "https://public.com/prediction-markets/dutch-ttf-gas-price-on-december-31-2026-at-4-59-59-pm-est-3ure5da"
+   ],
+   "facts": "- Resolves on the first-published National Gas SAP for gas day 7 Jan 2027 (05:00 UTC 7 Jan to 05:00 UTC 8 Jan); the threshold 5.10 p/kWh = 149.5 p/therm. As of 29 Dec none of the window has passed.\n- Daily SAP p/kWh (businessenergyexpert, from National Gas): 21 Dec 5.582, 22 Dec 5.522, 23 Dec 5.195, 24 Dec 5.047, 25 Dec 4.847, 26 Dec 4.988, 27 Dec 5.066. A 28 Dec value was not yet on the tracker.\n- Base rate, computed from the daily SAP CSV since Jan 2023: share of 10-12 day changes that would take 5.066 above 5.10 was 46-47% (all), 51-52% (last year), 39-42% (since Sep 2026), 44% (Nov-Feb starts). SD of 11-day log changes: 0.128 all, 0.150 last year, 0.109 since Sep 2026.\n- Purely Energy: NBP Jan-27 156.99 and Feb-27 156.91 p/therm, shown unchanged between 24 and 28 Dec; day-ahead 149.00 (24 Dec) and 145.75 (28 Dec). The 28 Dec forwards look like carried-over holiday values.\n- Trading Economics CFD, 29 Dec: UK gas 164.0 p/therm (+3.3% on the day, previous 158.77); TTF about 67.5 EUR/MWh.\n- Yahoo TTF front month closes, EUR/MWh: 18 Dec 71.69, 21 Dec 68.42, 22 Dec 70.09, 23 Dec 66.51, 24 Dec 63.84, 28 Dec 65.95. Daily log-change SD since 20 Nov about 4.4%.\n- Ratio of SAP (p/therm) to TTF (EUR/MWh) since 20 Nov averaged 2.44; it was 2.29-2.39 during 21-24 Dec.\n- Bloomberg, 28 Dec: European gas rose as much as 3.6% on colder forecasts through 6 Jan, with temperatures still largely above seasonal norms.\n- ECMWF ensemble mean temperature for central England (Open-Meteo, 29 Dec): 7.4C on 29 Dec, 2.9C on 31 Dec, 0.8C on 3 Jan, 3.9C on 6 Jan, 5.0C on 7 Jan (interquartile range 2.3-8.6C), 6.4C on 8 Jan. The GFS ensemble mean for 7 Jan is 6.7C.\n- ECMWF ensemble mean 100m wind: about 35 km/h on 29 Dec, 26 on 3 Jan, 27.5 on 7 Jan with a wide spread.\n- Supply: heavy LNG arrivals and record NW Europe deliveries (Trading Economics, Dec); EU storage about 54.8% on 27 Dec; UK storage 46.3% on 25 Dec; EU ban on Russian LNG starts 1 Jan.\n- Middle East: tanker attacks continue and talks were reported stalled in late Dec; Trump said there were no immediate plans to resume attacks on Iran (Trading Economics).\n- Searched and not found: any prediction market on SAP or NBP. Kalshi lists thin TTF contracts in USD for 31 Dec (about $7.5k event volume), which differ in hub, date and unit.",
+   "reference_class": "10-12 day log changes in GB SAP since Jan 2023 (n about 1,446), starting from 5.066 p/kWh and needing to exceed 5.10"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.7962,
+   "seconds": 111.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-6hty34t9; curl -s -m 40 'https://data.nationalgas.com/api/find-gas-data-download?applicableFor=Y&dateFrom=2025-10-01&dateTo=2026-12-29&dateType=GASDAY&latestFlag=Y&ids=PUBOB693,PUBOB4567&type=CSV' | head -50; curl -s -m 40 https://www.businessenergyexpert.com/market-data/wholesale-gas-prices -A Mozilla/5.0 -o bee.html; ls -la bee.html",
+     "output": "Applicable At,Applicable For,Data Item,Value,Generated Time,Quality Indicator\n29/12/2026 04:00:00,28/12/2026,\"Entry Capacity Auction, Daily Firm, Highest Accepted Timestamp, Theddlethorpe Zone\",29-Dec-2026 00:16:21,29/12/2026 04:00:06,\n28/12/2026 11:40:00,28/12/2026,\"Opening linepack, actual\",353.8061547442332,28/12/2026 11:45:00,\n28/12/2026 04:00:00,27/12/2026,\"Entry Capacity Auction, Daily Firm, Highest Accepted Timestamp, Theddlethorpe Zone\",28-Dec-2026 00:16:21,28/12/2026 04:00:06,\n27/12/2026 11:40:00,27/12/2026,\"Opening linepack, actual\",360.3741835767786,27/12/2026 11:45:00,\n27/12/2026 04:00:00,26/12/2026,\"Entry Capacity Auction, Daily Firm, Highest Accepted Timestamp, Theddlethorpe Zone\",26-Dec-2026 21:16:30,27/12/2026 04:00:06,\n26/12/2026 11:40:00,26/12/2026,\"Opening linepack, [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-6hty34t9; for r in \"600 640\" \"641 700\"; do set -- $r; ids=$(seq -f 'PUBOB%g' -s, $1 $2); curl -s -m 60 \"https://data.nationalgas.com/api/find-gas-data-download?applicableFor=Y&dateFrom=2026-12-24&dateTo=2026-12-29&dateType=GASDAY&latestFlag=Y&ids=$ids&type=CSV\" | grep -iE \"SAP|average price|SMP\" ; sleep 1; done | head -80; cat bee.html",
+     "output": "28/12/2026 11:40:00,24/12/2026,\"SAP, 30 day rolling average\",6.462,28/12/2026 11:41:00,L\n28/12/2026 11:40:00,25/12/2026,\"SAP, 30 day rolling average\",6.3699,28/12/2026 11:41:00,L\n28/12/2026 11:40:00,26/12/2026,\"SAP, 30 day rolling average\",6.28,28/12/2026 11:41:00,L\n28/12/2026 11:40:00,27/12/2026,\"SAP, 30 day rolling average\",6.1944,28/12/2026 11:41:00,L\n28/12/2026 11:40:00,24/12/2026,\"SAP, 7 Day rolling average\",5.6462,28/12/2026 11:41:00,L\n28/12/2026 11:40:00,25/12/2026,\"SAP, 7 Day rolling average\",5.5501,28/12/2026 11:41:00,L\n28/12/2026 11:40:00,26/12/2026,\"SAP, 7 Day rolling average\",5.4138,28/12/2026 11:41:00,L\n28/12/2026 11:40:00,27/12/2026,\"SAP, 7 Day rolling average\",5.2918,28/12/2026 11:41:00,L\n28/12/2026 11:40:00,24/12/2026,\"SAP, Actual Day\",5.0466,28/12/2026 11:41:00,L\n28/1 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-6hty34t9; \ncurl -s -m 60 \"https://data.nationalgas.com/api/find-gas-data-download?applicableFor=Y&dateFrom=2022-09-01&dateTo=2026-12-28&dateType=GASDAY&latestFlag=Y&ids=PUBOB603,PUBOB606,PUBOB649,PUBOB650,PUBOB651,PUBOB637&type=CSV\" > s.csv; cut -d, -f3 s.csv | sort | uniq -c\nfor m in ecmwf_ifs025 gfs_seamless; do echo $m; curl -s -m 30 \"https://api.open-meteo.com/v1/forecast?latitude=52.5,51.5,53.5,52.4,54.5&longitude=-1.9,-0.1,-2.2,13.4,3&daily=temperature_2m_mean,wind_speed_10m_max&hourly=wind_speed_100m&forecast_days=16&past_days=14&models=$m&timezone=UTC\" > w_$m.json; python3 -I -c \"\nimport json,sys\nd=json.load(open('w_$m.json'))\nfor i in range(30):\n  print(d[0]['daily']['time'][i],[x['daily']['temperature_2m_mean'][i] for x in d], [round(sum(v or 0 for v in x['hourly']['wind_speed_100m'][24*i:24*i+24])/24) for x in d])\n\"; done",
+     "output": "   6301 \"Demand Actual\n   3158 \"SAP\n      1 Data Item\necmwf_ifs025\n2026-12-15 [12.3, 12.4, 12.4, 6.4, 10.9] [33, 29, 28, 25, 48]\n2026-12-16 [8.0, 10.9, 7.7, 7.5, 10.1] [24, 29, 15, 24, 44]\n2026-12-17 [5.8, 7.0, 6.0, 5.4, 8.7] [33, 25, 30, 24, 40]\n2026-12-18 [7.6, 9.0, 7.7, 3.5, 9.5] [31, 29, 29, 19, 52]\n2026-12-19 [6.6, 8.3, 6.6, 4.1, 9.3] [27, 29, 22, 21, 44]\n2026-12-20 [5.2, 7.1, 4.2, 3.7, 9.2] [24, 23, 16, 18, 17]\n2026-12-21 [4.7, 7.3, 4.4, 4.2, 8.2] [24, 21, 20, 15, 29]\n2026-12-22 [4.5, 5.8, 5.0, 1.8, 8.5] [23, 21, 19, 12, 23]\n2026-12-23 [9.0, 9.2, 9.2, 1.8, 9.3] [36, 29, 35, 17, 55]\n2026-12-24 [10.7, 11.2, 10.8, 7.1, 10.2] [31, 31, 27, 33, 45]\n2026-12-25 [11.7, 12.3, 12.4, 5.8, 10.5] [29, 23, 27, 14, 45]\n2026-12-26 [8.9, 10.6, 9.3, 8.2, 9.8] [36, 33, 33, 21, 58]\n2026-12-27 [7.3,  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-6hty34t9; cat > a.py <<'E'\nimport pandas as pd,numpy as np\nd=pd.read_csv('s.csv');d.columns=['at','g','item','v','gen','q']\nprint(d.item.unique())\ns=d[d.item=='SAP, Actual Day'].copy();s['g']=pd.to_datetime(s.g,dayfirst=True);s['v']=pd.to_numeric(s.v)\ns=s.drop_duplicates('g').set_index('g').v.sort_index();print(s.tail(12),len(s))\nl=np.log(s)\nfor h in (9,10,11):\n  r=(l.shift(-h)-l).dropna()\n  for n,x in (('all',r),('2y',r['2025-01':]),('sep26+',r['2026-08':]),('mar-dec26',r['2026-03':])):\n    print(h,n,len(x),x.std().round(3),x.quantile([.1,.25,.5,.75,.9]).round(3).tolist(),'P>0.67%%: %.2f'%(x>np.log(5.10/5.066)).mean())\nfor y in range(2022,2027):\n  try:print(y,s[f'{y}-12-20':f'{y+1}-01-12'].round(2).tolist())\n  except Exception as e:print(e)\nE\npython3 -I a.py\ncurl -s -m 60 \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=52.5&longitude=-1.5&hourly=temperature_2m,wind_speed_100m&forecast_days=13&models=ecmwf_ifs025&timezone=UTC\" > e1.json\ncurl -s -m 60 \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=52.5&longitude=-1.5&hourly=temperature_2m,wind_speed_100m&forecast_days=13&models=gfs025&timezone=UTC\" > e2.json\ncat > e.py <<'E'\nimport json [..]",
+     "output": "<StringArray>\n[     'Demand Actual, NTS, D+1',   'SAP, 7 Day rolling average',\n              'SAP, Actual Day', 'Demand Actual, LDZ (WM), D+6',\n 'Demand Actual, LDZ (WN), D+6', 'Demand Actual, LDZ (WS), D+6']\nLength: 6, dtype: str\ng\n2026-12-16    5.6408\n2026-12-17    5.7191\n2026-12-18    5.8009\n2026-12-19    5.8423\n2026-12-20    5.8623\n2026-12-21    5.5815\n2026-12-22    5.5223\n2026-12-23    5.1950\n2026-12-24    5.0466\n2026-12-25    4.8466\n2026-12-26    4.9882\n2026-12-27    5.0659\nName: v, dtype: float64 1579\n9 all 1570 0.193 [-0.159, -0.076, -0.004, 0.064, 0.14] P>0.67%: 0.46\n9 2y 717 0.112 [-0.128, -0.063, -0.001, 0.06, 0.129] P>0.67%: 0.47\n9 sep26+ 140 0.098 [-0.136, -0.071, 0.016, 0.092, 0.132] P>0.67%: 0.54\n9 mar-dec26 293 0.101 [-0.13, -0.074, 0.008, 0.085, 0.141] P>0.67%: 0.50\n1 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-6hty34t9; curl -s -A Mozilla/5.0 \"https://query1.finance.yahoo.com/v8/finance/chart/TTF=F?range=3mo&interval=1d\" > t.json; python3 -I -c \"\nimport json,datetime as D\nr=json.load(open('t.json'))['chart']['result'][0]\nfor t,c in list(zip(r['timestamp'],r['indicators']['quote'][0]['close'])): print(D.datetime.utcfromtimestamp(t).date(),c)\nprint(r['meta'].get('regularMarketPrice'),r['meta'].get('regularMarketTime'))\" 2>/dev/null; python3 -I -c \"\nimport json\n\" ; date -u",
+     "output": "2026-09-28 73.43699645996094\n2026-09-29 69.80500030517578\n2026-09-30 72.35700225830078\n2026-10-01 73.93800354003906\n2026-10-02 74.76000213623047\n2026-10-05 73.51300048828125\n2026-10-06 75.69100189208984\n2026-10-07 78.08000183105469\n2026-10-08 78.8489990234375\n2026-10-09 81.43399810791016\n2026-10-12 84.35099792480469\n2026-10-13 87.2229995727539\n2026-10-14 87.13800048828125\n2026-10-15 86.43199920654297\n2026-10-16 87.5469970703125\n2026-10-19 88.04000091552734\n2026-10-20 85.06199645996094\n2026-10-21 87.4260025024414\n2026-10-22 90.04299926757812\n2026-10-23 93.85299682617188\n2026-10-26 96.68099975585938\n2026-10-27 96.06099700927734\n2026-10-28 100.72000122070312\n2026-10-29 98.58799743652344\n2026-10-30 103.94400024414062\n2026-11-02 94.86100006103516\n2026-11-03 91.60199737548828\n2026-11-04 88. [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-6hty34t9; cat > b.py <<'E'\nimport json,datetime as D,pandas as pd,numpy as np\nr=json.load(open('t.json'))['chart']['result'][0]\nt=pd.Series(r['indicators']['quote'][0]['close'],index=pd.to_datetime([D.datetime.fromtimestamp(x,D.timezone.utc).date() for x in r['timestamp']])).dropna()\nd=pd.read_csv('s.csv');d.columns=['at','g','item','v','gen','q']\ns=d[d.item=='SAP, Actual Day'].copy();s['g']=pd.to_datetime(s.g,dayfirst=True);s['v']=pd.to_numeric(s.v)\ns=s.drop_duplicates('g').set_index('g').v.sort_index()\nb=pd.DataFrame({'ttf':t,'sap':s}).dropna();b['ratio']=b.sap*10/(b.ttf*0.8346)\nprint(b.tail(20).round(3));print(b.ratio.describe().round(3))\nth=5.10\nfor h in (6,7,8):\n  # SAP h trading days ahead relative to today's TTF\n  x=(b.sap.shift(-h)*10/(b.ttf*0.8346)).dropna()\n  for p in (65.95,67.5): print(h,p,'need',round(51/(p*0.8346),3),'P',round((x>51/(p*0.8346)).mean(),2),'med',round(x.median(),3),'sd',round(np.log(x).std(),3),len(x))\nE\npython3 -I b.py",
+     "output": "               ttf    sap  ratio\n2026-11-27  83.196  7.231  1.041\n2026-11-30  85.831  7.203  1.006\n2026-12-01  83.737  7.095  1.015\n2026-12-02  87.529  7.234  0.990\n2026-12-03  81.450  7.094  1.044\n2026-12-04  80.203  6.758  1.010\n2026-12-07  74.510  6.633  1.067\n2026-12-08  79.440  6.471  0.976\n2026-12-09  75.954  6.267  0.989\n2026-12-10  78.141  6.228  0.955\n2026-12-11  74.666  6.173  0.991\n2026-12-14  70.394  5.788  0.985\n2026-12-15  71.681  5.788  0.968\n2026-12-16  67.001  5.641  1.009\n2026-12-17  69.794  5.719  0.982\n2026-12-18  71.694  5.801  0.969\n2026-12-21  68.420  5.582  0.977\n2026-12-22  70.093  5.522  0.944\n2026-12-23  66.506  5.195  0.936\n2026-12-24  63.840  5.047  0.947\ncount    63.000\nmean      1.004\nstd       0.029\nmin       0.936\n25%       0.986\n50%       1.006\n75%    [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 22,
+    "input": 16,
+    "cache_read": 326755,
+    "cache_write": 61060,
+    "cache_write_1h": 61060,
+    "output": 7928,
+    "thinking": 1035,
+    "web_search": 7,
+    "cost_usd_envelope": 0.7961994,
+    "duration_api_ms": 111231,
+    "refused": 0,
+    "fetch_raw": 5,
+    "fetch_raw_text": 5,
+    "fetch_raw_failed": 2,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_http_404": 1,
+    "fetch_raw_browser_failed": 1,
+    "bash": 6
+   },
+   "estimate": 0.75,
+   "reasoning": "Status quo: SAP was 5.066 p/kWh on 27 Dec, just under the 5.10 threshold (149.5 p/therm), so an unadjusted 10-day random walk gives about 48-55% Yes. Key update: the forward curve sits above the threshold. Jan-27 NBP settled at 156.99 p/th on 24 Dec, and the UK front-month quote was about 164 p/th early on 29 Dec with TTF near EUR 66-67.6. SAP has averaged parity with TTF since late September but is at a 5-6% discount in the current mild, windy spell. Forecasts show Midlands temperatures falling from about 8C to 1-5C in early January, which should narrow that discount and lift SAP to a central estimate of about 5.4-5.5. The empirical SD of 10-day log changes is about 10.5%, and applying SAP/TTF ratios 6-8 trading days ahead to current TTF gives 65-77% Yes. Counterarguments: six weekly falls in a row, near-record LNG arrivals, the 28 Dec day-ahead at only 145.75 p/th, and a GFS/ECMWF split on how mild and windy 7 Jan will be. No matching human prediction market was found; the Nord Pool and WA SWIS Manifold markets are unrelated, and Kalshi daily TTF contracts cover a different hub and date and the page could not be opened.",
+   "sources": [
+    "https://data.nationalgas.com/api/find-gas-data-download",
+    "https://www.businessenergyexpert.com/market-data/wholesale-gas-prices/",
+    "https://tradingeconomics.com/commodity/uk-natural-gas",
+    "https://tradingeconomics.com/commodity/eu-natural-gas",
+    "https://www.purelyenergy.co.uk/tools/market-data",
+    "https://query1.finance.yahoo.com/v8/finance/chart/TTF=F",
+    "https://api.open-meteo.com/v1/forecast",
+    "https://ensemble-api.open-meteo.com/v1/ensemble"
+   ],
+   "facts": "- Resolves on the first-published National Gas SAP for gas day 7 Jan 2027, strictly above 5.10 p/kWh (about 149.5 p/therm); none of the event window has passed as of 29 Dec 04:30 UTC.\n- Daily SAP (National Gas data portal): 21 Dec 5.582, 22 Dec 5.522, 23 Dec 5.195, 24 Dec 5.047, 25 Dec 4.847, 26 Dec 4.988, 27 Dec 5.066. The 28 Dec value was not yet published.\n- Purely Energy table (28 Dec): NBP day-ahead 145.75 p/th, down from 149.00 on 24 Dec; Jan-27 156.99 and Feb-27 156.91 p/th (the 28 Dec forward values are unchanged from 24 Dec).\n- Trading Economics (29 Dec, early): UK gas 164.0 p/th, up 3.3% from 158.77; EU gas EUR 67.6/MWh.\n- Yahoo TTF front-month closes: 63.84 on 24 Dec, 65.95 on 28 Dec; the recent peak was 103.94 on 30 Oct.\n- Computed 10-day log changes in SAP: SD about 10.5% since Aug 2026 and 11.8% over two years. The share of windows rising more than 0.67% was 55% since Aug 2026, 48% over two years and 46% since Sept 2022.\n- Computed SAP/TTF ratio (fixed EURGBP 0.8346, late Sep to 24 Dec): mean 1.00, SD 0.03, but 0.94-0.95 on 22-24 Dec during mild weather.\n- ECMWF ensemble, English Midlands (29 Dec, Open-Meteo): mean about 7.4C on 29 Dec, 0.8C on 3 Jan, 3.9C on 6 Jan, 5.0C on 7 Jan (10th-90th percentile 0.2 to 10.0C).\n- GFS ensemble for the same point: mean 2.9C on 3-4 Jan and 6.7C on 7 Jan, median 7.8C; the GFS deterministic run is milder and windier than ECMWF in early January.\n- Bloomberg (28 Dec, via search summary): benchmark futures rose as much as 3.6%, with temperatures dipping through 6 Jan but staying largely above seasonal norms.\n- Trading Economics (24-28 Dec): six consecutive weekly TTF falls, near-record LNG imports, recovering Middle East flows and weaker Asian demand; tanker attacks continue.\n- Storage: EU 54.8% full on 27 Dec against a 73% five-year average (FinScans, via search summary); UK sites 46.3% full on 25 Dec (Purely Energy).\n- SAP around past New Years: from 27 Dec to 7 Jan it went from 6.46 to 5.65 in 2022/23, 2.69 to 3.02 in 2023/24, 4.08 to 4.03 in 2024/25 and 2.54 to 2.62 in 2025/26.\n- Searched and not found: a human prediction market on NBP or SAP for this date, and any 28 Dec report of a specific new Norwegian outage. The Met Office long-range page returned a 404.",
+   "reference_class": "10-day-ahead log changes in daily GB SAP from the current level, Aug-Dec 2026 and the last two years, needing a rise of more than 0.67%"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.9199,
+   "seconds": 137.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-hhb7hxd8; curl -sL https://www.businessenergyexpert.com/market-data/wholesale-gas-prices/ | grep -oiE 'href=\"[^\"]*(csv|json)[^\"]*\"' | head\ncurl -s \"https://api.open-meteo.com/v1/ecmwf?latitude=52.5,53.5,51.5&longitude=-1.9,-1.5,-0.1&hourly=temperature_2m,wind_speed_100m&forecast_days=15\" | head -c 300; echo\ncurl -s \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=52.5&longitude=-1.5&hourly=temperature_2m,wind_speed_100m&models=ecmwf_ifs025&forecast_days=15\" -o ens.json; head -c 300 ens.json\ncurl -s \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=52.5&longitude=-1.5&hourly=temperature_2m,wind_speed_100m&models=gfs025&forecast_days=10\" -o ens2.json; head -c 300 ens2.json",
+     "output": "href=\"/data/wholesale-gas-daily.csv\"\nhref=\"/data/wholesale-gas-daily.json\"\n[{\"latitude\":52.5,\"longitude\":-2.0,\"generationtime_ms\":0.15556812286376953,\"utc_offset_seconds\":0,\"timezone\":\"GMT\",\"timezone_abbreviation\":\"GMT\",\"elevation\":125.0,\"hourly_units\":{\"time\":\"iso8601\",\"temperature_2m\":\"°C\",\"wind_speed_100m\":\"km/h\"},\"hourly\":{\"time\":[\"2026-12-29T00:00\",\"2026-12-29T01:00\"\n{\"latitude\":52.5,\"longitude\":-1.5,\"generationtime_ms\":5.21695613861084,\"utc_offset_seconds\":0,\"timezone\":\"GMT\",\"timezone_abbreviation\":\"GMT\",\"elevation\":105.0,\"hourly_units\":{\"time\":\"iso8601\",\"temperature_2m\":\"°C\",\"temperature_2m_member01\":\"°C\",\"temperature_2m_member02\":\"°C\",\"temperature_2m_membe{\"latitude\":52.5,\"longitude\":-1.5,\"generationtime_ms\":1.2816190719604492,\"utc_offset_seconds\":0,\"timezone\":\"GMT\",\"timezone_ [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-hhb7hxd8; curl -sL https://www.businessenergyexpert.com/data/wholesale-gas-daily.csv -o d.csv; head -5 d.csv; tail -4 d.csv; wc -l d.csv\ncat > a.py <<'E'\nimport pandas as pd,numpy as np,json\nd=pd.read_csv('d.csv',comment='#');print(d.columns.tolist())\nc=[x for x in d.columns if 'kwh' in x.lower()][0]\ns=pd.Series(d[c].values,index=pd.to_datetime(d.iloc[:,0])).sort_index()\nl=np.log(s)\nfor h in (10,11):\n  r=(l.shift(-h)-l).dropna()\n  for n,x in (('all',r),('2026-03+',r['2026-03':]),('Aug26+',r['2026-08':]),('Nov26+',r['2026-11':])):\n    print(h,n,len(x),x.std().round(3),x.quantile([.1,.25,.5,.75,.9]).round(3).tolist(),'P(>+0.7%)',(x>np.log(5.1/5.066)).mean().round(3))\n# holidays\nfor y in (2023,2024,2025,2026):\n  print(s[f'{y-1}-12-20':f'{y}-01-12'].round(2).to_string().replace('\\n',' | '))\nfor f in ('ens.json','ens2.json'):\n  j=json.load(open(f))['hourly'];t=pd.to_datetime(j['time']);D=pd.DataFrame({k:v for k,v in j.items() if k!='time'},index=t).astype(float)\n  T=D[[k for k in D if k.startswith('temp')]].resample('D').mean();W=D[[k for k in D if k.startswith('wind')]].resample('D').mean()\n  print(f);print(pd.DataFrame({'Tm':T.mean(axis=1),'T10':T.quantile(.1 [..]",
+     "output": "gas_day,sap_p_kwh,sap_p_therm\n2023-01-01,5.7764,169.29\n2023-01-02,5.9978,175.78\n2023-01-03,5.6898,166.75\n2023-01-04,5.0746,148.72\n2026-12-24,5.0466,147.9\n2026-12-25,4.8466,142.04\n2026-12-26,4.9882,146.19\n2026-12-27,5.0659,148.47\n1458 d.csv\n['gas_day', 'sap_p_kwh', 'sap_p_therm']\n10 all 1447 0.123 [-0.145, -0.076, -0.002, 0.065, 0.136] P(>+0.7%) 0.464\n10 2026-03+ 292 0.107 [-0.135, -0.082, 0.008, 0.093, 0.149] P(>+0.7%) 0.507\n10 Aug26+ 139 0.105 [-0.137, -0.082, 0.021, 0.1, 0.144] P(>+0.7%) 0.547\n10 Nov26+ 47 0.069 [-0.162, -0.135, -0.085, -0.012, 0.018] P(>+0.7%) 0.149\n11 all 1446 0.128 [-0.151, -0.076, -0.003, 0.068, 0.143] P(>+0.7%) 0.465\n11 2026-03+ 291 0.113 [-0.146, -0.084, 0.013, 0.093, 0.154] P(>+0.7%) 0.519\n11 Aug26+ 138 0.112 [-0.143, -0.094, 0.026, 0.11, 0.151] P(>+0.7%) 0.5 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-hhb7hxd8; for u in \"https://data.nationalgas.com/api/find-gas-data-download?applicableFor=Y&dateFrom=2026-12-24&dateTo=2026-12-30&dateType=GASDAY&latestFlag=Y&ids=PUBOB643,PUBOBJ2603,PUBOB2060&type=CSV\" \"https://data.nationalgas.com/api/system-prices\" \"https://api.nationalgas.com/operationaldata/v1/publications/catalogue\"; do echo \"== $u\"; curl -sL -m 30 \"$u\" | head -c 2500; done",
+     "output": "== https://data.nationalgas.com/api/find-gas-data-download?applicableFor=Y&dateFrom=2026-12-24&dateTo=2026-12-30&dateType=GASDAY&latestFlag=Y&ids=PUBOB643,PUBOBJ2603,PUBOB2060&type=CSV\n\n== https://data.nationalgas.com/api/system-prices\n== https://api.nationalgas.com/operationaldata/v1/publications/catalogue\n{\n  \"catalogueVersion\": \"API Data Item List v2.3.7\",\n  \"lastChangeDate\": \"05-05-2026\",\n  \"meta\": {\n    \"title\": \"National Gas Transmission Operational Data\",\n    \"creator\": \"National Gas Transmission\",\n    \"subject\": \"National Gas Transmission Operational Data\",\n    \"description\": \"Gas transmission operational data for industry analysts, including operational data for all industry stakeholders. We provide this information to reduce market uncertainty, ensure equal access to informa [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-hhb7hxd8; cat > b.py <<'E'\nimport json,urllib.request as u,pandas as pd,numpy as np\nlocs={'Lon':(51.5,-.1),'Bham':(52.5,-1.9),'Manc':(53.5,-2.2),'Glas':(55.9,-4.2)}\nfor m in ('ecmwf_ifs025','gfs025','icon_global','ecmwf_aifs025'):\n  out=[]\n  for k,(a,b) in locs.items():\n    try:\n      j=json.load(u.urlopen(f\"https://ensemble-api.open-meteo.com/v1/ensemble?latitude={a}&longitude={b}&hourly=temperature_2m&models={m}&forecast_days=12\"))['hourly']\n      t=pd.to_datetime(j.pop('time'));out.append(pd.DataFrame(j,index=t).astype(float).resample('D').mean())\n    except Exception as e: print(m,k,e)\n  if out:\n    x=sum(out)/len(out);print(m);print(pd.DataFrame({'m':x.mean(axis=1),'p10':x.quantile(.1,axis=1),'p50':x.median(axis=1),'p90':x.quantile(.9,axis=1)}).round(1).T.to_string())\n# normals\nx=0\nfor k,(a,b) in locs.items():\n  j=json.load(u.urlopen(f\"https://archive-api.open-meteo.com/v1/archive?latitude={a}&longitude={b}&start_date=2011-01-01&end_date=2026-12-28&daily=temperature_2m_mean\"))['daily']\n  x=x+pd.Series(j['temperature_2m_mean'],index=pd.to_datetime(j['time']))/4\nn=x[(x.index.month==1)&(x.index.day<=14)];print('normal 1-14 Jan',n.mean());print(x['2026-11 [..]",
+     "output": "ecmwf_ifs025\n     2026-12-29  2026-12-30  2026-12-31  2027-01-01  2027-01-02  2027-01-03  2027-01-04  2027-01-05  2027-01-06  2027-01-07  2027-01-08  2027-01-09\nm           7.2         4.6         2.6         1.9         1.3         0.6         3.1         4.4         3.8         4.9         6.1         6.2\np10         6.8         4.2         2.1         0.8        -0.3        -0.7         0.8         1.4         0.7         0.6         1.8         2.1\np50         7.1         4.7         2.6         1.6         0.8         0.3         3.0         4.6         4.0         4.0         6.8         6.4\np90         7.6         5.1         3.1         3.7         4.8         2.8         5.7         6.6         5.9         9.3         9.9         9.3\ngfs025\n     2026-12-29  2026-12-30  2026-1 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-hhb7hxd8; curl -s -m 25 -X POST https://api.nationalgas.com/operationaldata/v1/publications/gasday -H 'Content-Type: application/json' -d '{\"fromDate\":\"2026-12-27\",\"toDate\":\"2026-12-29\",\"publicationIds\":[\"PUBOB47\",\"PUBOB603\"],\"latestValue\":\"N\"}' -o sap.json\npython3 -I - <<'E'\nimport json\nfor p in json.load(open('/tmp/forecast-run-hhb7hxd8/sap.json')):\n    print(p['publicationName'],len(p['publications']))\n    for q in sorted(p['publications'],key=lambda q:(q['applicableFor'],q['applicableAt']))[-40:]: print(q['applicableFor'],q['applicableAt'],q['value'])\nE",
+     "output": "SAP, Actual Day 1\n2026-12-27 2026-12-28T11:40:00+00:00 5.0659\nSAP, hourly actual 24\n2026-12-27 2026-12-27T00:01:12+00:00 4.9885\n2026-12-27 2026-12-27T01:00:48+00:00 4.9885\n2026-12-27 2026-12-27T02:02:11+00:00 4.9885\n2026-12-27 2026-12-27T03:02:04+00:00 4.9885\n2026-12-27 2026-12-27T04:01:23+00:00 4.9885\n2026-12-27 2026-12-27T05:04:28+00:00 4.9885\n2026-12-27 2026-12-27T06:01:11+00:00 4.9885\n2026-12-27 2026-12-27T07:00:12+00:00 4.9887\n2026-12-27 2026-12-27T08:00:32+00:00 4.9857\n2026-12-27 2026-12-27T09:02:35+00:00 4.977\n2026-12-27 2026-12-27T10:00:33+00:00 4.9793\n2026-12-27 2026-12-27T11:04:16+00:00 4.9826\n2026-12-27 2026-12-27T12:01:24+00:00 4.9987\n2026-12-27 2026-12-27T13:01:11+00:00 4.9938\n2026-12-27 2026-12-27T14:00:48+00:00 4.9987\n2026-12-27 2026-12-27T15:01:12+00:00 5.0001\n2026-12- [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-hhb7hxd8; cat > c.py <<'E'\nimport json,urllib.request as u,pandas as pd,numpy as np\nfrom concurrent.futures import ThreadPoolExecutor as P\nL=[(51.5,-.1),(52.5,-1.9),(53.5,-2.2),(55.9,-4.2)]\ndef g(a): return json.load(u.urlopen(f\"https://archive-api.open-meteo.com/v1/archive?latitude={a[0]}&longitude={a[1]}&start_date=2022-12-25&end_date=2026-12-28&daily=temperature_2m_mean,wind_speed_10m_mean\",timeout=25))['daily']\nwith P(4) as p: R=list(p.map(g,L))\ni=pd.to_datetime(R[0]['time']);T=pd.Series(np.mean([r['temperature_2m_mean'] for r in R],axis=0),i);W=pd.Series(np.mean([r['wind_speed_10m_mean'] for r in R],axis=0),i)\nd=pd.read_csv('d.csv');s=np.log(pd.Series(d.sap_p_kwh.values,pd.to_datetime(d.gas_day)))\nfor h in (3,10,11):\n  X=pd.DataFrame({'r':s-s.shift(h),'dT':T-T.shift(h),'dW':W-W.shift(h)}).dropna();X=X[X.index.month.isin([11,12,1,2])]\n  A=np.c_[np.ones(len(X)),X.dT,X.dW];b,*_=np.linalg.lstsq(A,X.r,rcond=None);e=X.r-A@b\n  print(h,len(X),b.round(4),'resid sd',e.std().round(3),'raw',X.r.std().round(3))\n  y=X.r[X.dT<-1.5];print('  cooler by >1.5C: n',len(y),'P(up>0.7%)',(y>.0067).mean().round(3),'median',y.median().round(3))\nE\ntimeout 60 python3 c.py",
+     "output": "3 474 [-0.0095 -0.0033 -0.0013] resid sd 0.063 raw 0.065\n  cooler by >1.5C: n 156 P(up>0.7%) 0.532 median 0.012\n10 467 [-0.0307 -0.0063 -0.001 ] resid sd 0.106 raw 0.11\n  cooler by >1.5C: n 180 P(up>0.7%) 0.561 median 0.02\n11 466 [-0.0334 -0.0065 -0.0008] resid sd 0.111 raw 0.115\n  cooler by >1.5C: n 188 P(up>0.7%) 0.511 median 0.008"
+    }
+   ],
+   "usage": {
+    "num_turns": 26,
+    "input": 16,
+    "cache_read": 338435,
+    "cache_write": 75144,
+    "cache_write_1h": 75144,
+    "output": 8945,
+    "thinking": 940,
+    "web_search": 6,
+    "cost_usd_envelope": 0.9198927,
+    "duration_api_ms": 109412,
+    "refused": 0,
+    "fetch_raw": 8,
+    "fetch_raw_text": 8,
+    "feed_lookups": 1,
+    "fetch_raw_failed": 3,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_http_404": 1,
+    "bash": 6
+   },
+   "estimate": 0.74,
+   "reasoning": "Base rate: SAP was 5.066 on 27 Dec, 0.7% below the threshold; 11-day SAP changes exceeded +0.7% in ~47% of windows since 2023 (52% since Mar 2026, 11% since Nov 2026 during the downtrend).\nKey update: Jan-27 and Feb-27 NBP last settled ~157 p/therm (5.36 p/kWh), with an indicative 29 Dec quote ~164 (5.60) after TTF rose ~3% on 28 Dec; the threshold is 149.5 p/therm.\nWeather: late-December lows coincided with 9-11C holiday weather; ensembles show ~1-4C for 31 Dec-5 Jan, then ~5-7C on 7 Jan with a wide spread.\nCounter: day-ahead was only 145.75 p/therm on 28 Dec, there is a six-week downtrend, strong LNG, and a possibly mild and windy 7 Jan.\nCentre ~5.35-5.40 with 8-9% SD gives ~73-75%. No matching human market found on Polymarket, Kalshi or Manifold; the listed Manifold candidates are electricity contracts and Kalshi's TTF weekly is a different benchmark.",
+   "sources": [
+    "https://www.businessenergyexpert.com/market-data/wholesale-gas-prices/",
+    "https://www.businessenergyexpert.com/data/wholesale-gas-daily.csv",
+    "https://api.nationalgas.com/operationaldata/v1/publications/gasday",
+    "https://www.purelyenergy.co.uk/tools/market-data",
+    "https://www.purelyenergy.co.uk/tools/gas/nbp",
+    "https://tradingeconomics.com/commodity/uk-natural-gas",
+    "https://tradingeconomics.com/commodity/eu-natural-gas",
+    "https://www.tradingview.com/symbols/ICEEUR-GWM1!/",
+    "https://sfg.media/en/a/european-gas-prices-rise-on-colder-weather-forecasts/",
+    "https://ensemble-api.open-meteo.com/v1/ensemble",
+    "https://archive-api.open-meteo.com/v1/archive"
+   ],
+   "facts": "- SAP daily (National Gas via businessenergyexpert.com): 5.522 on 22 Dec, 5.195 on 23 Dec, 5.047 on 24 Dec, 4.847 on 25 Dec, 4.988 on 26 Dec, 5.066 on 27 Dec 2026; the 27 Dec value is confirmed on the National Gas API (item PUBOB603, published about 11:40 UTC on 28 Dec).\n- Threshold 5.10 p/kWh = 149.5 p/therm.\n- Purely Energy settlements dated 28 Dec 2026: day-ahead 145.75 p/therm (149.00 on 24 Dec); Jan-27 156.99, Feb-27 156.91, Q1-27 155.02; forward contracts unchanged from 24 Dec.\n- Trading Economics, early 29 Dec: UK gas 164.0 p/therm (+3.3%, indicative CFD); TTF about EUR 67.5/MWh.\n- TTF front month rose 3.2% to EUR 65.91 on the morning of 28 Dec on forecasts of colder weather through 6 Jan, though above seasonal averages in much of Europe (SFG Media citing Bloomberg).\n- Base rate, all 11-day SAP changes since Jan 2023 (n=1446): 46.5% exceeded +0.7%, SD 12.8%; since Mar 2026 52% (n=291); since Nov 2026 11% (n=46).\n- Nov-Feb 11-day windows ending more than 1.5C cooler than they began (n=188): 51% rose more than 0.7%.\n- Four-city GB mean temperature (Open-Meteo): about 9-11C on 23-26 Dec, 8.1C on 28 Dec; 1-14 Jan average since 2011 is 4.4C.\n- Ensembles run 29 Dec, four-city mean: ECMWF 2.6C on 31 Dec, 1.3C on 2 Jan, 0.6C on 3 Jan, 4.9C on 7 Jan (10-90 range 0.6-9.3C); GFS 5.9C and ECMWF-AIFS 7.5C on 7 Jan.\n- EU storage about 54.8% full on 27 Dec, versus a 73% five-year average (search summary of news reports); UK storage 46.3% on 25 Dec (Purely Energy).\n- Near-record LNG imports and weaker Asian demand; EU halt to Russian LNG imports from 1 Jan 2027; continuing Gulf tanker attacks (Trading Economics, 24-28 Dec).\n- Event window: gas day 7 Jan 2027, 05:00 UTC 7 Jan to 05:00 UTC 8 Jan; none of it has elapsed. First-published value counts.\n- Searched, not found: SAP for 28 Dec, the Met Office long-range page itself, Norwegian nominations for early January, any human prediction market on NBP or SAP.",
+   "reference_class": "11-day-ahead changes in daily GB SAP since January 2023, share exceeding the +0.7% needed from the latest reading"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0915,
+   "seconds": 13.3,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 80527,
+    "cache_write": 5430,
+    "cache_write_1h": 5430,
+    "output": 1597,
+    "thinking": 157,
+    "web_search": 0,
+    "cost_usd_envelope": 0.091493,
+    "duration_api_ms": 125483,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.68,
+   "reasoning": "Latest SAP is 5.066 p/kWh (27 Dec), just under the 5.10 threshold (149.5 p/therm). Unconditional 10-12 day SAP changes give about 46% above the threshold (range 40-55% by sample). Update upward: spot was depressed by very mild holiday weather, Jan/Feb NBP settled near 157 p/th on 24 Dec, and TTF has since risen from 63.84 to about 66-67.5 EUR/MWh. At the recent mild-weather SAP/TTF ratio (0.94-0.95) up to its usual parity, that implies SAP of about 152-165 p/th, above the threshold. A cold turn is forecast from 31 Dec to about 6 Jan. Counterarguments: a six-week downtrend, near-record LNG arrivals, GFS and AIFS showing milder weather on 7 Jan itself, and past cooling windows clearing the required rise only 51% of the time. With about 11-13% volatility over the horizon, the forward cushion gives roughly two in three. No matching human market on SAP or NBP was found; thin Kalshi TTF contracts differ in hub, date and unit and were not used as an anchor.",
+   "sources": [
+    "https://www.businessenergyexpert.com/market-data/wholesale-gas-prices/",
+    "https://www.businessenergyexpert.com/data/wholesale-gas-daily.csv",
+    "https://www.purelyenergy.co.uk/tools/market-data",
+    "https://www.purelyenergy.co.uk/tools/gas/nbp",
+    "https://tradingeconomics.com/commodity/uk-natural-gas",
+    "https://tradingeconomics.com/commodity/eu-natural-gas",
+    "https://www.bloomberg.com/news/articles/2026-12-28/european-natural-gas-prices-rise-as-weather-set-to-turn-colder",
+    "https://sfg.media/en/a/european-gas-prices-rise-on-colder-weather-forecasts/",
+    "Yahoo Finance chart API TTF=F",
+    "Open-Meteo forecast and ensemble APIs (ECMWF, GFS, ICON)",
+    "https://public.com/prediction-markets/dutch-ttf-gas-price-on-december-31-2026-at-4-59-59-pm-est-3ure5da"
+   ],
+   "reference_class": "10-12 day log changes in GB SAP since Jan 2023 (n about 1,446), starting from 5.066 p/kWh and needing to exceed 5.10"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0816,
+   "seconds": 12.4,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 73995,
+    "cache_write": 5135,
+    "cache_write_1h": 5135,
+    "output": 1288,
+    "thinking": 60,
+    "web_search": 0,
+    "cost_usd_envelope": 0.081647,
+    "duration_api_ms": 122413,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.73,
+   "reasoning": "Status quo: SAP was 5.066 p/kWh on 27 Dec, just under the 5.10 threshold (149.5 p/therm). Unadjusted 10-12 day changes clear the threshold about 46-55% of the time depending on the sample. Key update: forwards sit above the threshold. Jan-27 NBP last settled at 156.99 p/th on 24 Dec, TTF then rebounded from 63.84 to about 66-67.5 EUR/MWh, and an indicative UK front-month quote was about 164 p/th on 29 Dec. SAP has averaged about parity with TTF since late September and is now at a 5-6% discount in mild, windy weather. Colder weather in early January should narrow that discount, giving a central estimate of about 5.35-5.45 with a 10-day SD near 10.5%. Counterarguments: the day-ahead was only 145.75 p/th on 28 Dec, prices have fallen six weeks running on near-record LNG, past winter windows that turned colder saw the needed rise only 51% of the time, and GFS and AIFS show milder conditions by 7 Jan (about 6-7.5C). The 28 Dec forward settlements look like stale holiday values and the 164 quote is an indicative CFD. No matching human prediction market was found; Kalshi TTF contracts differ in hub, date and unit.",
+   "sources": [
+    "https://data.nationalgas.com/api/find-gas-data-download",
+    "https://www.businessenergyexpert.com/market-data/wholesale-gas-prices/",
+    "https://tradingeconomics.com/commodity/uk-natural-gas",
+    "https://tradingeconomics.com/commodity/eu-natural-gas",
+    "https://www.purelyenergy.co.uk/tools/market-data",
+    "https://query1.finance.yahoo.com/v8/finance/chart/TTF=F",
+    "https://api.open-meteo.com/v1/forecast",
+    "https://ensemble-api.open-meteo.com/v1/ensemble"
+   ],
+   "reference_class": "10-12 day log changes in daily GB SAP from the current level, over the last two years and since Aug 2026, needing a rise of more than 0.67%"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0953,
+   "seconds": 15.3,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 88079,
+    "cache_write": 5471,
+    "cache_write_1h": 5471,
+    "output": 1693,
+    "thinking": 213,
+    "web_search": 0,
+    "cost_usd_envelope": 0.095252,
+    "duration_api_ms": 123506,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.71,
+   "reasoning": "Base rate: SAP was 5.066 on 27 Dec, 0.7% below the threshold; about 47% of 11-day windows since 2023 rose by more than that (about 40-55% in recent subsamples, but 11% since Nov 2026 during the downtrend).\nKey update: Jan-27 and Feb-27 NBP settled ~157 p/therm on 24 Dec, TTF then rose to EUR 65.95 on 28 Dec, and an indicative NBP quote on 29 Dec was ~164, against a threshold of 149.5 p/therm. TTF of 66-67.5 times SAP/TTF ratios of 2.29-2.44 implies about 151-165 p/therm.\nWeather: holiday lows came at 9-11C; ensembles show ~1-4C for 31 Dec-5 Jan, then ~5-7C on 7 Jan with a wide spread.\nCounter: day-ahead was only 145.75 on 28 Dec, there is a six-week downtrend, strong LNG, and a possibly mild and windy 7 Jan. Volatility is higher than I first assumed (TTF daily SD ~4.4%, 11-day SAP SD ~11%).\nCentre ~158 p/therm (5.39 p/kWh) with ~11% SD gives ~69-70%, nudged up slightly for the cold spell. No matching human prediction market was found.",
+   "sources": [
+    "https://www.businessenergyexpert.com/market-data/wholesale-gas-prices/",
+    "https://www.businessenergyexpert.com/data/wholesale-gas-daily.csv",
+    "https://api.nationalgas.com/operationaldata/v1/publications/gasday",
+    "https://www.purelyenergy.co.uk/tools/market-data",
+    "https://www.purelyenergy.co.uk/tools/gas/nbp",
+    "https://tradingeconomics.com/commodity/uk-natural-gas",
+    "https://tradingeconomics.com/commodity/eu-natural-gas",
+    "https://www.tradingview.com/symbols/ICEEUR-GWM1!/",
+    "https://sfg.media/en/a/european-gas-prices-rise-on-colder-weather-forecasts/",
+    "https://ensemble-api.open-meteo.com/v1/ensemble",
+    "https://archive-api.open-meteo.com/v1/archive"
+   ],
+   "reference_class": "11-day-ahead changes in daily GB SAP since January 2023, share exceeding the +0.7% needed from the latest reading"
+  }
+ ]
+}
