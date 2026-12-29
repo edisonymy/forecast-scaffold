@@ -1,0 +1,444 @@
+{
+ "record_id": "2026-12-29-e85e4f71",
+ "question": "Which danger level will the Euregio avalanche bulletin assign to the Upper Ahr Valley (Hinteres Ahrntal) for 8 January 2027?",
+ "question_id": 47640,
+ "url": "https://www.metaculus.com/questions/47395/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "multiple_choice",
+ "forecast_at": "2026-12-29T10:45:39+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_mc(shared_evidence, angles=P,P,P)",
+ "cost_usd": 2.0769,
+ "pools": {
+  "pooled_runs": {
+   "Level 1 — Low": 0.004004971639396019,
+   "Level 2 — Moderate": 0.22478660768213507,
+   "Level 3 — Considerable": 0.6891365670542755,
+   "Level 4 — High": 0.0771812834914893,
+   "Level 5 — Very High": 0.0020024858196980074,
+   "No danger rating published for the region for 8 January 2027": 0.0028880843130061327
+  },
+  "phase1": {
+   "Level 1 — Low": 0.0036440876228129777,
+   "Level 2 — Moderate": 0.20575306472798607,
+   "Level 3 — Considerable": 0.7087809198944427,
+   "Level 4 — High": 0.07650563572082147,
+   "Level 5 — Very High": 0.002005418703187636,
+   "No danger rating published for the region for 8 January 2027": 0.003310873330749092
+  },
+  "spread_phase1": 0.062,
+  "phase2": {
+   "Level 1 — Low": 0.004004971639396019,
+   "Level 2 — Moderate": 0.22478660768213507,
+   "Level 3 — Considerable": 0.6891365670542755,
+   "Level 4 — High": 0.0771812834914893,
+   "Level 5 — Very High": 0.0020024858196980074,
+   "No danger rating published for the region for 8 January 2027": 0.0028880843130061327
+  },
+  "spread_phase2": 0.02
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T10:45:39+00:00",
+  "values_sha256": "6e7223c2ab226f0deb47248ee896e3ccbac6a9852e1066e9896319fe51a855b6",
+  "spot_scoring_time": "2026-12-29T13:33:38+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probabilities": {
+   "Level 1 — Low": 0.004004971639396019,
+   "Level 2 — Moderate": 0.22478660768213507,
+   "Level 3 — Considerable": 0.6891365670542755,
+   "Level 4 — High": 0.0771812834914893,
+   "Level 5 — Very High": 0.0020024858196980074,
+   "No danger rating published for the region for 8 January 2027": 0.0028880843130061327
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.5746,
+   "seconds": 163.8,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-enkewobx; mkdir -p d; cd d; for u in \"https://static.avalanche.report/bulletins/latest/EUREGIO_en_CAAMLv6.json\" \"https://static.avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json\" \"https://static.avalanche.report/bulletins/2026-12-29/2026-12-29_en_CAAMLv6.json\" \"https://static.avalanche.report/bulletins/2026-12-29/2026-12-29.ratings.json\" \"https://static.avalanche.report/eaws_bulletins/2026-12-29/2026-12-29-IT-32-BZ.ratings.json\"; do curl -s -o t -w \"%{http_code} %{size_download} $u\\n\" \"$u\"; done\ncurl -s \"https://api.open-meteo.com/v1/forecast?latitude=47.05&longitude=12.12&elevation=2200&daily=snowfall_sum,precipitation_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max&past_days=7&forecast_days=16&timezone=Europe/Rome\" | python3 -I -c \"\nimport json,sys\nd=json.load(sys.stdin)['daily']\nfor r in zip(*d.values()): print(r)\"",
+     "output": "301 0 https://static.avalanche.report/bulletins/latest/EUREGIO_en_CAAMLv6.json\n301 0 https://static.avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json\n301 0 https://static.avalanche.report/bulletins/2026-12-29/2026-12-29_en_CAAMLv6.json\n301 0 https://static.avalanche.report/bulletins/2026-12-29/2026-12-29.ratings.json\n200 7509 https://static.avalanche.report/eaws_bulletins/2026-12-29/2026-12-29-IT-32-BZ.ratings.json\n('2026-12-22', 0.0, 0.0, -5.9, -9.0, 22.0)\n('2026-12-23', 0.0, 0.0, -4.7, -8.4, 24.8)\n('2026-12-24', 27.23, 39.2, -2.9, -6.3, 28.8)\n('2026-12-25', 37.1, 53.3, -1.4, -3.9, 56.9)\n('2026-12-26', 0.0, 1.0, 3.4, -1.9, 38.2)\n('2026-12-27', 2.66, 3.9, 3.0, -7.0, 27.4)\n('2026-12-28', 0.28, 0.5, -1.8, -6.7, 29.9)\n('2026-12-29', 0.0, 0.0, 0.7, -3.8, 24.8)\n('202 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-enkewobx/d\ncat > ../hist.py <<'E'\nimport requests,datetime as dt,json,concurrent.futures as cf\nS=requests.Session()\ndef g(d):\n    u=f\"https://static.avalanche.report/eaws_bulletins/{d}/{d}-IT-32-BZ.ratings.json\"\n    try:\n        r=S.get(u,timeout=30)\n        if r.status_code!=200: return d,None\n        m=r.json().get('maxDangerRatings',{})\n        return d,{k:v for k,v in m.items() if k.startswith('IT-32-BZ-05-03')}\n    except Exception as e: return d,str(e)[:80]\ndays=[]\nfor y in range(2018,2027):\n    a=dt.date(y,11,15)\n    while a<=min(dt.date(y+1,4,20),dt.date(2026,12,30)): days.append(str(a)); a+=dt.timedelta(1)\nwith cf.ThreadPoolExecutor(4) as ex: R=dict(ex.map(g,days))\njson.dump(R,open('hist.json','w'))\nfrom collections import Counter\nfor y in range(2018,2027):\n    k=[d for d in days if (int(d[:4])-(int(d[5:7])<8))==y]\n    print(y,''.join(str((R[d] or {}).get('IT-32-BZ-05-03','.')) if isinstance(R[d],dict) else '.' for d in k))\nfor d in days[-18:]: print(d,R[d])\nE\npython3 -I ../hist.py\ncurl -sL \"https://static.avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json\" -o c.json; head -c 300 c.json; ls -la",
+     "output": "2018 .............................................................................................................................................................\n2019 ..............................................................................................................................................................\n2020 .............................................................................................................................................................\n2021 .............................................................................................................................................................\n2022 .........................3333332322222333222222222222223333333333333333322223334444333333222222222222222222111111222222333222222333233333 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-enkewobx/d\ncat > ../ens.py <<'E'\nimport requests,numpy as np\nfor m in [\"ecmwf_ifs025\",\"gfs025\",\"icon_seamless\",\"ecmwf_aifs025\",\"gem_global\"]:\n    try:\n        d=requests.get(\"https://ensemble-api.open-meteo.com/v1/ensemble\",params=dict(latitude=47.05,longitude=12.12,elevation=2200,models=m,daily=\"snowfall_sum,precipitation_sum,wind_gusts_10m_max,temperature_2m_mean\",forecast_days=12,timezone=\"Europe/Rome\"),timeout=60).json()\n        if 'daily' not in d: print(m,d);continue\n        D=d['daily'];print(m)\n        for v in [\"precipitation_sum\",\"temperature_2m_mean\"]:\n            A=np.array([[np.nan if x is None else x for x in D[k]] for k in D if k.startswith(v)],float)\n            print(v,A.shape)\n            for i,t in enumerate(D['time']): print(t,np.nanpercentile(A[:,i],[10,25,50,75,90]).round(1), end=' | ')\n            print()\n            if v.startswith('prec'):\n                for a,b in [(2,5),(5,8),(7,10),(2,10)]: print('sum',D['time'][a],D['time'][b-1],np.nanpercentile(np.nansum(A[:,a:b],1),[10,25,50,75,90]).round(1))\n    except Exception as e: print(m,e)\nE\npython3 -I ../ens.py",
+     "output": "/opt/hostedtoolcache/forecast-research/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1396: RuntimeWarning: All-NaN slice encountered\n  return _nanquantile_unchecked(\necmwf_ifs025\nprecipitation_sum (51, 12)\n2026-12-29 [0.1 0.2 0.3 0.4 0.7] | 2026-12-30 [0.  0.  0.  0.  0.1] | 2026-12-31 [ 8.8 10.9 12.8 14.4 16.3] | 2027-01-01 [0.2 0.6 1.6 3.4 5.4] | 2027-01-02 [ 1.7  3.   5.9  8.4 12.1] | 2027-01-03 [ 0.2  1.6  4.1 10.2 14.8] | 2027-01-04 [0.2 0.8 1.8 4.3 6.4] | 2027-01-05 [0.  0.2 1.2 2.4 6.6] | 2027-01-06 [0.4 1.7 3.4 5.9 9. ] | 2027-01-07 [ 0.2  1.9  4.4 10.5 20. ] | 2027-01-08 [ 0.   1.2  3.4  6.3 15. ] | 2027-01-09 [0.  0.  0.8 3.8 8.4] | \nsum 2026-12-31 2027-01-02 [16.3 18.2 21.  23.4 28.4]\nsum 2027-01-03 2027-01-05 [ 4.5  7.  10.6 15.6 19.9]\nsum 2027-01-05 2027-01 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-enkewobx/d\ncat > ../an.py <<'E'\nimport json,datetime as dt,requests,numpy as np\nfrom collections import Counter\nR=json.load(open('hist.json'))\nr={d:v['IT-32-BZ-05-03'] for d,v in R.items() if isinstance(v,dict) and 'IT-32-BZ-05-03' in v}\nD=lambda s,n:str(dt.date.fromisoformat(s)+dt.timedelta(n))\nsub=lambda d:d[5:7] in('12','01','02')\nprint('lag10 from 3 DJF',Counter(r[D(d,10)] for d in r if r[d]==3 and sub(d) and D(d,10) in r))\nprint('3 now and a 4 in prior 6d',[(d,r[D(d,10)]) for d in r if r[d]==3 and any(r.get(D(d,-k))==4 for k in range(1,6)) and D(d,10) in r])\nprint('Jan8',{y:r.get(f'{y}-01-08') for y in range(2023,2027)})\no=requests.get(\"https://archive-api.open-meteo.com/v1/archive\",params=dict(latitude=47.05,longitude=12.12,elevation=2200,start_date=\"2022-11-01\",end_date=\"2026-12-28\",daily=\"precipitation_sum,temperature_2m_mean,wind_gusts_10m_max\",timezone=\"Europe/Rome\"),timeout=50).json()['daily']\np=dict(zip(o['time'],o['precipitation_sum']))\ndef s(d,a,b):\n    v=[p.get(D(d,-k)) for k in range(a,b+1)]\n    return None if None in v else sum(v)\nrows=[(d,r[d],s(d,0,2),s(d,3,8),r.get(D(d,-10))) for d in r if sub(d) and s(d,0,8) is not None]\nprint('by p3 b [..]",
+     "output": "lag10 from 3 DJF Counter({3: 50, 2: 46, 4: 15, 1: 5})\n3 now and a 4 in prior 6d [('2023-02-06', 2), ('2023-02-07', 2), ('2023-02-08', 2), ('2023-02-09', 2), ('2023-02-10', 2), ('2023-12-04', 3), ('2023-12-05', 3), ('2023-12-06', 3), ('2023-12-24', 2), ('2023-12-25', 2), ('2024-02-25', 3), ('2024-02-26', 3), ('2024-02-27', 3), ('2024-02-28', 3), ('2025-01-30', 2), ('2025-01-31', 2), ('2025-02-01', 2), ('2025-02-02', 2), ('2025-02-03', 2), ('2026-02-26', 2), ('2026-02-27', 2), ('2026-02-28', 2), ('2026-03-01', 2), ('2026-03-02', 2), ('2026-03-28', 3), ('2026-03-31', 3), ('2026-04-01', 3)]\nJan8 {2023: 2, 2024: 3, 2025: 3, 2026: 2}\nby p3 bin x p(3-8d) bin\n(0, 2) (0, 10) 66 [(1, 22), (2, 44)]\n(0, 2) (10, 25) 50 [(1, 5), (2, 38), (3, 7)]\n(0, 2) (25, 200) 34 [(2, 21), (3, 13)]\n(2, 6) (0, 10) [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 14,
+    "input": 8,
+    "cache_read": 125599,
+    "cache_write": 45669,
+    "cache_write_1h": 45669,
+    "output": 6783,
+    "thinking": 572,
+    "web_search": 4,
+    "cost_usd_envelope": 0.5745796,
+    "duration_api_ms": 81083,
+    "refused": 0,
+    "fetch_raw": 4,
+    "fetch_raw_render_requested": 1,
+    "fetch_raw_browser": 2,
+    "fetch_raw_text": 4,
+    "bash": 4
+   },
+   "estimate": {
+    "Level 1 — Low": 0.003,
+    "Level 2 — Moderate": 0.2,
+    "Level 3 — Considerable": 0.7,
+    "Level 4 — High": 0.092,
+    "Level 5 — Very High": 0.002,
+    "No danger rating published for the region for 8 January 2027": 0.003
+   },
+   "reasoning": "Status quo is Level 3 with wind slabs and a deep persistent weak layer; the region has been at 3 or 4 since at least 10 December. Lag-10 transitions from Level 3 in Dec-Feb (seasons 2022/23 on) are roughly 43% L3, 40% L2, 13% L4, 4% L1. Ensembles give about 42-46 mm water equivalent (median) from 31 Dec to 7 Jan, cold and very windy; days with similar 9-day precipitation and L3 ten days earlier were 11/16 L3, 4/16 L4, 1/16 L2, though autocorrelated. Main counterargument: snowfall concentrates on 31 Dec-4 Jan and a quieter 5-8 Jan could allow easing to L2, as after several past L4 spells. A wet tail around 7-8 Jan leaves some room for L4. No matching prediction market found.",
+   "sources": [
+    "https://avalanche.report/bulletin/2026-12-29?region=IT-32-BZ-05-03",
+    "https://static.avalanche.report/eaws_bulletins/2026-12-29/2026-12-29-IT-32-BZ.ratings.json (and same daily series back to 2022/23)",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS, AIFS, GFS, ICON, GEM)",
+    "https://api.open-meteo.com/v1/forecast",
+    "https://archive-api.open-meteo.com/v1/archive",
+    "https://weather.provinz.bz.it/en/mountain-weather",
+    "https://blog.avalanche.report/it-32-bz/",
+    "https://blog.avalanche.report/at-07/"
+   ],
+   "facts": "- Resolves on the highest elevation-band rating in the final bulletin valid to 17:00 CET 8 Jan 2027 (issued 17:00 CET 7 Jan, possible morning update); at 29 Dec 10:41 UTC that bulletin is not yet issued.\n- Region max rating, 13-29 Dec 2026 (avalanche.report ratings JSON): 3,3,3,3,3,3,3,4,3,3,3,3,4,4,3,3,3. Low band is 2 on the Level 3 days.\n- 29 Dec bulletin (updated 07:00 UTC): Level 3; wind slab above ~2400 m on all aspects; persistent weak layer above ~2300 m W/N/E and ~2600 m S; avalanches in old snow can reach large size; remote triggering possible in isolated cases; medium gliding avalanches below ~2400 m.\n- Same bulletin: strong crust below ~2200 m on all aspects and below ~2400 m on very steep sunny slopes.\n- Lag-10 transitions from a Level 3 day, Dec-Feb, 2022/23 on (own count from ratings JSON, n=116, autocorrelated): L1 5, L2 46, L3 50, L4 15.\n- Level 3 days with a Level 4 in the prior 5 days, rating 10 days later (all months, n=27, about 8 episodes): L2 17, L3 10.\n- Rating on 8 January: 2023 L2, 2024 L3, 2025 L3, 2026 L2.\n- Days with L3 ten days earlier and 30-65 mm precipitation in the preceding 9 days (Open-Meteo archive, Dec-Feb, n=16): L3 11, L4 4, L2 1.\n- Dec-Feb days with 25+ mm in days 3-8 before: 3-day precip 0-2 mm gave L2 21, L3 13; 6-12 mm gave L2 5, L3 8; 20-35 mm gave L3 11, L4 6.\n- Ensemble medians for 31 Dec-7 Jan total (Open-Meteo, fetched 29 Dec, 2200 m): ECMWF IFS 42 mm (10-90%: 31-61), AIFS 44 mm (30-68), GEM 46 mm (33-55), GFS 45 mm (37-61).\n- ECMWF IFS daily: 7 Jan median 4.4 mm, p90 20 mm; 8 Jan median 3.4 mm, p90 15 mm; daily mean temperature medians about -9 to -14 C at 2200 m for 1-8 Jan.\n- Open-Meteo deterministic run: gusts 74-123 km/h on 1-4 Jan, 53-62 km/h on 5-7 Jan; dry on 9-10 Jan.\n- South Tyrol weather service 29 Dec: temporary ridge, settled weather, 0 mm on 29 and 30 Dec.\n- Search for a prediction market on this event (Kalshi, Polymarket): none found. Provincial outlook reaching 8 January: not found.",
+   "reference_class": "Rating 10 days after a Level 3 day for IT-32-BZ-05-03, December-February, seasons 2022/23 to 2026/27 (n=116 autocorrelated days)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.6185,
+   "seconds": 210.7,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-do9778yi; for d in 2026-12-29 2026-12-30 2026-12-28 2025-01-15; do for r in EUREGIO IT-32-BZ; do for v in \"_en_CAAMLv6.json\" \"_CAAMLv6.json\"; do curl -s -o t.json -w \"$d $r $v %{http_code} %{size_download}\\n\" \"https://static.avalanche.report/bulletins/$d/${d}_$r$v\"; done; done; done; head -c 600 t.json; curl -s \"https://static.avalanche.report/eaws_ratings/2026-12-29.ratings.json\" | head -c 500\ncurl -s \"https://api.open-meteo.com/v1/forecast?latitude=47.05&longitude=12.12&elevation=2200&daily=snowfall_sum,precipitation_sum,temperature_2m_max,temperature_2m_min,wind_speed_10m_max&forecast_days=14&models=ecmwf_ifs025,gfs_seamless,icon_seamless,gem_seamless&timezone=Europe/Rome\"",
+     "output": "2026-12-29 EUREGIO _en_CAAMLv6.json 301 0\n2026-12-29 EUREGIO _CAAMLv6.json 301 0\n2026-12-29 IT-32-BZ _en_CAAMLv6.json 301 0\n2026-12-29 IT-32-BZ _CAAMLv6.json 301 0\n2026-12-30 EUREGIO _en_CAAMLv6.json 301 0\n2026-12-30 EUREGIO _CAAMLv6.json 301 0\n2026-12-30 IT-32-BZ _en_CAAMLv6.json 301 0\n2026-12-30 IT-32-BZ _CAAMLv6.json 301 0\n2026-12-28 EUREGIO _en_CAAMLv6.json 301 0\n2026-12-28 EUREGIO _CAAMLv6.json 301 0\n2026-12-28 IT-32-BZ _en_CAAMLv6.json 301 0\n2026-12-28 IT-32-BZ _CAAMLv6.json 301 0\n2025-01-15 EUREGIO _en_CAAMLv6.json 301 0\n2025-01-15 EUREGIO _CAAMLv6.json 301 0\n2025-01-15 IT-32-BZ _en_CAAMLv6.json 301 0\n2025-01-15 IT-32-BZ _CAAMLv6.json 301 0\n{\"latitude\":47.0,\"longitude\":12.0,\"generationtime_ms\":1.376032829284668,\"utc_offset_seconds\":3600,\"timezone\":\"Europe/Rome\",\"timezone_abbrev [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-do9778yi; curl -sI \"https://static.avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json\" | grep -i location; for d in 2026-12-29 2026-12-30; do curl -sL -o b$d.json -w \"%{http_code} %{size_download} %{url_effective}\\n\" \"https://static.avalanche.report/bulletins/$d/${d}_EUREGIO_en_CAAMLv6.json\"; done\npython3 -I - <<'E'\nimport json\ntry:\n  b=json.load(open('b2026-12-29.json'))\n  for x in b['bulletins']:\n    if any(r['regionID'].startswith('IT-32-BZ-05-03') for r in x['regions']): print(json.dumps(x,indent=0,ensure_ascii=False)[:6000])\nexcept Exception as e: print(e, open('b2026-12-29.json').read()[:300])\nE\ncurl -sL -w \"%{http_code}\\n\" \"https://static.avalanche.report/eaws_ratings/2026-12-29.ratings.json\" | head -c 400\ncurl -s \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=47.05&longitude=12.12&elevation=2200&daily=snowfall_sum,precipitation_sum&forecast_days=12&models=ecmwf_ifs025&timezone=Europe/Rome\" -o ens.json; head -c 300 ens.json",
+     "output": "location: https://avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json\r\n200 43601 https://avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json\n404 0 https://avalanche.report/bulletins/2026-12-30/2026-12-30_EUREGIO_en_CAAMLv6.json\n{\n\"publicationTime\": \"2026-12-29T07:00:00Z\",\n\"validTime\": {\n\"startTime\": \"2026-12-28T16:00:00Z\",\n\"endTime\": \"2026-12-29T16:00:00Z\"\n},\n\"unscheduled\": true,\n\"avalancheActivity\": {\n\"highlights\": \"Fresh wind slabs are to be evaluated critically. Weakly bonded old snow at higher altitudes.\",\n\"comment\": \"The fresh wind slabs can be released easily. or in isolated cases naturally, in all aspects above approximately 2400 m. Caution is to be exercised in particular in gullies and bowls, and behind abrupt changes in the terrain.  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-do9778yi; cat > get.py <<'E'\nimport requests,json,datetime as D,time\ns=requests.Session(); out={}; fail=0\nL={'low':1,'moderate':2,'considerable':3,'high':4,'very_high':5}\ndef day(d):\n    for reg in ('EUREGIO','IT-32-BZ'):\n        r=s.get(f\"https://avalanche.report/bulletins/{d}/{d}_{reg}_en_CAAMLv6.json\",timeout=20)\n        if r.status_code==200:\n            m=0\n            for x in r.json()['bulletins']:\n                if any('IT-32-BZ-05-03'==g['regionID'] or 'IT-32-BZ-05'==g['regionID'] for g in x['regions']):\n                    for q in x.get('dangerRatings',[]): m=max(m,L.get(q['mainValue'],0))\n            return m\n    return None\nt0=time.time()\nseasons=[(D.date(2026,11,20),D.date(2026,12,29))]+[(D.date(y,12,10),D.date(y+1,2,28)) for y in (2025,2024,2023,2022,2021,2020)]\nfor a,b in seasons:\n    d=a\n    while d<=b:\n        try: out[str(d)]=day(d)\n        except Exception as e: out[str(d)]=None\n        d+=D.timedelta(1)\n        if time.time()-t0>225: break\n    json.dump(out,open('hist.json','w'))\n    print(a,''.join('.' if out.get(str(a+D.timedelta(i))) is None else str(out[str(a+D.timedelta(i))]) for i in range((b-a).days+1)),flush=True)\nE\ntimeout 23 [..]",
+     "output": "2026-11-20 .......333322222222233333333334333344333\n2025-12-10 221111111111111111112222222112223222222222222232333333333333333333333334444444333\n2024-12-10 222222222233333322222222222233333333322222111222244333332222222222222222211111222\n2023-12-10 233333332222443322222222222233322222222222222233222222211111122222222222222443333\n2022-12-10 333333232222233322222222222222333333333333333332222333444433333322222222222222222\n2021-12-10 333333333222222222133322213322222222212212233322122233443334333332222333223333222\n2020-12-10 333332222222223333333333333333333233444333334333344333333333333333332222233333333"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-do9778yi; for m in ecmwf_ifs025 gfs025 icon_seamless ecmwf_aifs025; do curl -s \"https://ensemble-api.open-meteo.com/v1/ensemble?latitude=47.05&longitude=12.12&elevation=2200&daily=precipitation_sum,temperature_2m_max,wind_speed_10m_max&forecast_days=12&models=$m&timezone=Europe/Rome\" -o e_$m.json; python3 -I - $m <<'E'\nimport json,sys,numpy as np\nj=json.load(open(f'e_{sys.argv[1]}.json'))\nif 'daily' not in j: print(sys.argv[1],str(j)[:200]);sys.exit()\nd=j['daily'];P=np.array([[x if x is not None else np.nan for x in v] for k,v in d.items() if k.startswith('precipitation')],float)\nprint(sys.argv[1],P.shape)\nfor i,t in enumerate(d['time']): print(t,np.nanpercentile(P[:,i],[10,25,50,75,90]).round(1),np.nanmean(P[:,i]).round(1))\ni=d['time'].index('2027-01-05')\nfor a,b in ((i,i+3),(i+1,i+3)):\n  s=np.nansum(P[:,a:b],axis=1);print(d['time'][a],'..',d['time'][b-1],np.percentile(s,[10,25,50,75,90]).round(1),'P>20',(s>20).mean().round(2),'P>30',(s>30).mean().round(2),'P>40',(s>40).mean().round(2))\nT=np.array([[x if x is not None else np.nan for x in v] for k,v in d.items() if k.startswith('temperature')],float); print('tmax med',np.nanmedian(T,axis=0).round(0))\nE\ndone",
+     "output": "ecmwf_ifs025 (51, 12)\n2026-12-29 [0.1 0.2 0.3 0.4 0.7] 0.3\n2026-12-30 [0.  0.  0.  0.  0.1] 0.0\n2026-12-31 [ 8.8 10.9 12.8 14.4 16.3] 12.6\n2027-01-01 [0.2 0.6 1.6 3.4 5.4] 2.4\n2027-01-02 [ 1.7  3.   5.9  8.4 12.1] 6.3\n2027-01-03 [ 0.2  1.6  4.1 10.2 14.8] 6.7\n2027-01-04 [0.2 0.8 1.8 4.3 6.4] 3.0\n2027-01-05 [0.  0.2 1.2 2.4 6.6] 2.1\n2027-01-06 [0.4 1.7 3.4 5.9 9. ] 4.4\n2027-01-07 [ 0.2  1.9  4.4 10.5 20. ] 7.3\n2027-01-08 [ 0.   1.2  3.4  6.3 15. ] 5.8\n2027-01-09 [0.  0.  0.8 3.8 8.4] 4.6\n2027-01-05 .. 2027-01-07 [ 2.6  5.9 10.4 21.1 27. ] P>20 0.29 P>30 0.06 P>40 0.02\n2027-01-06 .. 2027-01-07 [ 2.6  4.5  8.2 16.6 24.4] P>20 0.18 P>30 0.04 P>40 0.02\ntmax med [ -1.  -3.  -3.  -8.  -6.  -9. -11.  -7.  -7.  -6.  -3.  -2.]\n/opt/hostedtoolcache/forecast-research/lib/python3.12/site-packages/ [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-do9778yi; cat > an.py <<'E'\nimport json,datetime as D,requests\nfrom collections import Counter\nfrom concurrent.futures import ThreadPoolExecutor\nh=json.load(open('hist.json')); h={D.date.fromisoformat(k):v for k,v in h.items() if v}\ndef c(f):\n    x=Counter(h[d+D.timedelta(10)] for d in h if d+D.timedelta(10) in h and f(d)); n=sum(x.values()); return n,{k:round(v/n,2) for k,v in sorted(x.items())} if n else 0\nprint('lag10 from 3',c(lambda d:h[d]==3))\nprint('lag10 from 3, 4 within prior 5d',c(lambda d:h[d]==3 and any(h.get(d-D.timedelta(i))==4 for i in range(1,6))))\nprint('lag10 from 3, >=6 of last 7 >=3',c(lambda d:h[d]==3 and sum(h.get(d-D.timedelta(i),0)>=3 for i in range(1,8))>=6))\nprint('Jan 8 each yr',{str(d):v for d,v in h.items() if (d.month,d.day)==(1,8)})\ndef g(y):\n    r=requests.get('https://archive-api.open-meteo.com/v1/archive',params=dict(latitude=47.05,longitude=12.12,elevation=2200,start_date=f'{y}-11-25',end_date=f'{y+1}-02-28' if y<2026 else '2026-12-28',daily='precipitation_sum',timezone='Europe/Rome'),timeout=40).json()\n    return {D.date.fromisoformat(t):p or 0 for t,p in zip(r['daily']['time'],r['daily']['precipitation_sum'])}\nP={}\nwith [..]",
+     "output": "lag10 from 3 (190, {1: 0.04, 2: 0.39, 3: 0.45, 4: 0.12})\nlag10 from 3, 4 within prior 5d (34, {2: 0.5, 3: 0.44, 4: 0.06})\nlag10 from 3, >=6 of last 7 >=3 (95, {1: 0.02, 2: 0.27, 3: 0.53, 4: 0.18})\nJan 8 each yr {'2026-01-08': 2, '2025-01-08': 3, '2024-01-08': 3, '2023-01-08': 2, '2022-01-08': 2, '2021-01-08': 3}\nthis season [('11-27', 3, 0.2), ('11-28', 3, 0), ('11-29', 3, 0), ('11-30', 3, 1.8), ('12-01', 2, 0), ('12-02', 2, 0), ('12-03', 2, 0), ('12-04', 2, 0), ('12-05', 2, 0), ('12-06', 2, 0), ('12-07', 2, 0), ('12-08', 2, 0.6), ('12-09', 2, 13.1), ('12-10', 3, 17.0), ('12-11', 3, 19.9), ('12-12', 3, 2.8), ('12-13', 3, 6.2), ('12-14', 3, 14.7), ('12-15', 3, 5.7), ('12-16', 3, 0), ('12-17', 3, 0), ('12-18', 3, 6.1), ('12-19', 3, 4.2), ('12-20', 4, 40.9), ('12-21', 3, 2.8), ('12-22',  [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 14,
+    "input": 12,
+    "cache_read": 174189,
+    "cache_write": 47247,
+    "cache_write_1h": 47247,
+    "output": 7846,
+    "thinking": 541,
+    "web_search": 4,
+    "cost_usd_envelope": 0.6184739,
+    "duration_api_ms": 88382,
+    "refused": 0,
+    "fetch_raw": 3,
+    "fetch_raw_text": 3,
+    "fetch_raw_pdf": 1,
+    "bash": 5
+   },
+   "estimate": {
+    "Level 1 — Low": 0.004,
+    "Level 2 — Moderate": 0.18,
+    "Level 3 — Considerable": 0.742,
+    "Level 4 — High": 0.068,
+    "Level 5 — Very High": 0.002,
+    "No danger rating published for the region for 8 January 2027": 0.004
+   },
+   "reasoning": "Prior from own count of archived bulletins for IT-32-BZ-05-03 (winters 2020/21-2026/27): 10 days after a Level 3 day the region was at L3 45%, L2 39%, L4 12%, L1 4%; after a sustained run at >=3 it was 53/27/18/2. Update toward L3: current L3 with a reactive persistent weak layer, cold weather, ensembles showing repeated moderate snowfall (31 Dec, 2-4 Jan, weaker signal 6-8 Jan), about 45 mm ECMWF mean over 10 days. Analogous past windows starting at >=3 with 25-60 mm split about 27% L2, 63% L3, 10% L4. L2 is the main alternative if early January turns out drier; L4 needs roughly 30+ mm in the last 2-3 days, which about 5% of ECMWF members show. No human market found on Polymarket, Kalshi or Manifold.",
+   "sources": [
+    "https://avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json",
+    "avalanche.report CAAMLv6 daily bulletin archive, 10 Dec-28 Feb for winters 2020/21-2025/26 and 20 Nov-29 Dec 2026",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS, GFS, ICON, AIFS ensembles)",
+    "https://api.open-meteo.com/v1/forecast",
+    "https://archive-api.open-meteo.com/v1/archive",
+    "https://www.unwetter24.com/2026/12/26/start-in-2027-sehr-nass-bergland-grosse-schneemengen/",
+    "https://www.wetterprognose-wettervorhersage.de/wetter/januar/wetter-januar-2027/14046-sturm-und-grenzwetterlage-im-januar-polarluft-loest-kettenreaktion-aus.html",
+    "https://static-wetter.provinz.bz.it/web-data/pdf-forecast/mountain_bulletin_de.pdf"
+   ],
+   "facts": "- Resolves off the highest danger level for IT-32-BZ-05-03 in the final avalanche.report bulletin valid to 17:00 CET 8 Jan 2027; first edition is issued 17:00 CET 7 Jan. None of that window has elapsed as of 29 Dec 2026.\n- Region's recent ratings (avalanche.report CAAML files): L3 27-30 Nov, L2 1-9 Dec, L3 10-19 Dec, L4 20 Dec, L3 21-24 Dec, L4 25-26 Dec, L3 27-29 Dec. The 29 Dec bulletin's tendency for 30 Dec is 'steady'. A later progression field in the 29 Dec file is offset by one day from the per-day files.\n- 29 Dec morning update text: fresh wind slabs above about 2400 m easily released; reactive weak layers at the base above about 2300 m on W/N/E slopes and above 2600 m on S slopes; isolated remote triggering; medium gliding avalanches below 2400 m.\n- Own count, Dec 10-Feb 28 of winters 2020/21-2025/26 plus Nov-Dec 2026: 10 days after an L3 day (n=190) L1 4%, L2 39%, L3 45%, L4 12%.\n- Same count when at least 6 of the prior 7 days were L3 or higher (n=95): L1 2%, L2 27%, L3 53%, L4 18%. When an L4 occurred in the prior 5 days (n=34): L2 50%, L3 44%, L4 6%.\n- 8 January ratings by year: 2021 L3, 2022 L2, 2023 L2, 2024 L3, 2025 L3, 2026 L2.\n- Days starting at L3 or higher 10 days earlier, by 10-day precipitation (Open-Meteo archive, 47.05N 12.12E): 10-25 mm (n=56) L1 1, L2 26, L3 29; 25-40 mm (n=40) L2 12, L3 28; 40-60 mm (n=19) L2 4, L3 9, L4 6; 60+ mm (n=44) L2 2, L3 25, L4 17.\n- From L3 four days earlier, by precipitation in the prior 3 days: 0-3 mm (n=78) L1 2, L2 45, L3 31; 3-10 mm (n=56) L2 20, L3 35, L4 1; 10-20 mm (n=30) L2 5, L3 23, L4 2; 20-35 mm (n=23) L3 19, L4 4; 35+ mm (n=15) L3 7, L4 8.\n- ECMWF ensemble fetched 29 Dec, mean mm/day: 31 Dec 12.6, 1 Jan 2.4, 2 Jan 6.3, 3 Jan 6.7, 4 Jan 3.0, 5 Jan 2.1, 6 Jan 4.4, 7 Jan 7.3, 8 Jan 5.8. GFS and ICON ensembles show 18-20 mm on 31 Dec and about 13 mm on 3 Jan.\n- ECMWF 5-7 Jan total: median 10 mm, 10th-90th percentile 3-27 mm, 29% of members above 20 mm, 6% above 30 mm. GFS ensemble for the same days: median 5 mm, 3% above 20 mm.\n- Ensemble median daily maximum at 2200 m is about -6 to -11 C for 1-6 Jan (ECMWF).\n- South Tyrol weather service, 29 Dec: a ridge brings stable weather. unwetter24 (26 Dec): lows in the first third of January could bring large mountain snowfalls, with details uncertain.\n- Searched for human markets on Polymarket, Kalshi and Manifold: none found. No South Tyrol-specific forecast text for 5-8 Jan was found.",
+   "reference_class": "Danger level in Upper Ahr Valley 10 days after a day rated Level 3 following a sustained run at Level 3 or higher, avalanche.report archive, winters 2020/21-2026/27 (n=95 overlapping day pairs)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.6003,
+   "seconds": 134.5,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-x44lup_z; for d in 2026-12-27 2026-12-28 2026-12-29 2026-12-30; do for u in \"https://static.avalanche.report/bulletins/$d/EUREGIO_en_CAAMLv6.json\" \"https://static.avalanche.report/bulletins/$d/${d}_EUREGIO_en_CAAMLv6.json\" \"https://static.avalanche.report/eaws_bulletins/$d/$d-IT-32-BZ.ratings.json\"; do curl -s -o /dev/null -w \"%{http_code} %{size_download} $u\\n\" -L \"$u\"; done; done",
+     "output": "404 0 https://static.avalanche.report/bulletins/2026-12-27/EUREGIO_en_CAAMLv6.json\n200 35070 https://static.avalanche.report/bulletins/2026-12-27/2026-12-27_EUREGIO_en_CAAMLv6.json\n200 7509 https://static.avalanche.report/eaws_bulletins/2026-12-27/2026-12-27-IT-32-BZ.ratings.json\n404 0 https://static.avalanche.report/bulletins/2026-12-28/EUREGIO_en_CAAMLv6.json\n200 39842 https://static.avalanche.report/bulletins/2026-12-28/2026-12-28_EUREGIO_en_CAAMLv6.json\n200 7509 https://static.avalanche.report/eaws_bulletins/2026-12-28/2026-12-28-IT-32-BZ.ratings.json\n404 0 https://static.avalanche.report/bulletins/2026-12-29/EUREGIO_en_CAAMLv6.json\n200 43601 https://static.avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json\n200 7509 https://static.avalanche.report/eaws_bullet [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-x44lup_z; mkdir -p data work; cat > work/get.py <<'E'\nimport requests,json,datetime as D,sys\nfrom concurrent.futures import ThreadPoolExecutor as T\ns=requests.Session()\ndays=[]\nfor y in range(2020,2027):\n    d=D.date(y,12,1); e=min(D.date(y+1,3,31),D.date(2026,12,30))\n    while d<=e: days.append(d.isoformat()); d+=D.timedelta(1)\ndef f(d):\n    try:\n        r=s.get(f\"https://static.avalanche.report/eaws_bulletins/{d}/{d}-IT-32-BZ.ratings.json\",timeout=10)\n        return d,(r.json()[\"maxDangerRatings\"] if r.ok else None)\n    except Exception as ex: return d,None\nwith T(6) as p: res=dict(p.map(f,days))\nout={d:({k:v for k,v in r.items() if k.startswith(\"IT-32-BZ-05-03\") or k==\"IT-32-BZ-05\"} if r else None) for d,r in res.items()}\njson.dump(out,open(\"data/ratings.json\",\"w\"))\nprint(sum(v is not None for v in out.values()),len(out)); \nfor d in days[-30:]: print(d,out[d])\nE\ntimeout 100 python3 work/get.py",
+     "output": "499 757\n2026-12-01 {'IT-32-BZ-05-03': 2, 'IT-32-BZ-05-03:am': 2, 'IT-32-BZ-05-03:high': 2, 'IT-32-BZ-05-03:high:am': 2, 'IT-32-BZ-05-03:high:pm': 2, 'IT-32-BZ-05-03:low': 1, 'IT-32-BZ-05-03:low:am': 1, 'IT-32-BZ-05-03:low:pm': 1, 'IT-32-BZ-05-03:pm': 2}\n2026-12-02 {'IT-32-BZ-05-03': 2, 'IT-32-BZ-05-03:am': 2, 'IT-32-BZ-05-03:high': 2, 'IT-32-BZ-05-03:high:am': 2, 'IT-32-BZ-05-03:high:pm': 2, 'IT-32-BZ-05-03:low': 1, 'IT-32-BZ-05-03:low:am': 1, 'IT-32-BZ-05-03:low:pm': 1, 'IT-32-BZ-05-03:pm': 2}\n2026-12-03 {'IT-32-BZ-05-03': 2, 'IT-32-BZ-05-03:am': 2, 'IT-32-BZ-05-03:high': 2, 'IT-32-BZ-05-03:high:am': 2, 'IT-32-BZ-05-03:high:pm': 2, 'IT-32-BZ-05-03:low': 1, 'IT-32-BZ-05-03:low:am': 1, 'IT-32-BZ-05-03:low:pm': 1, 'IT-32-BZ-05-03:pm': 2}\n2026-12-04 {'IT-32-BZ-05-03': 2, 'IT-32-BZ-05-03: [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-x44lup_z; cat > work/b.py <<'E'\nimport requests,re\nfor d in [\"2026-12-28\",\"2026-12-29\"]:\n    j=requests.get(f\"https://static.avalanche.report/bulletins/{d}/{d}_EUREGIO_en_CAAMLv6.json\",timeout=15).json()\n    for b in j[\"bulletins\"]:\n        if any(r[\"regionID\"]==\"IT-32-BZ-05-03\" for r in b[\"regions\"]):\n            print(d,b[\"publicationTime\"],b[\"validTime\"],b[\"dangerRatings\"],b.get(\"avalancheProblems\"))\n            for k in(\"avalancheActivity\",\"snowpackStructure\",\"travelAdvisory\",\"weatherForecast\"): print(k,b.get(k))\n            print(b.get(\"tendency\"))\nE\npython3 work/b.py",
+     "output": "2026-12-28 2026-12-27T16:00:00Z {'startTime': '2026-12-27T16:00:00Z', 'endTime': '2026-12-28T16:00:00Z'} [{'mainValue': 'moderate', 'elevation': {'upperBound': '2200'}, 'validTimePeriod': 'all_day'}, {'mainValue': 'considerable', 'elevation': {'lowerBound': '2200'}, 'validTimePeriod': 'all_day'}] [{'problemType': 'persistent_weak_layers', 'elevation': {'lowerBound': '2200'}, 'validTimePeriod': 'all_day', 'snowpackStability': 'poor', 'frequency': 'some', 'avalancheSize': 3, 'dangerRatingValue': 'considerable', 'customData': {'ALBINA': {'avalancheType': 'slab'}}, 'aspects': ['W', 'E', 'NW', 'NE', 'N']}, {'problemType': 'gliding_snow', 'elevation': {'upperBound': '2400'}, 'validTimePeriod': 'all_day', 'snowpackStability': 'very_poor', 'frequency': 'few', 'avalancheSize': 2, 'dangerRating [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-x44lup_z; cat > work/w.py <<'E'\nimport requests,collections,statistics as S\nfrom concurrent.futures import ThreadPoolExecutor as T\nlat,lon=47.03,12.12\ndef g(m):\n    r=requests.get(\"https://ensemble-api.open-meteo.com/v1/ensemble\",params=dict(latitude=lat,longitude=lon,models=m,hourly=\"precipitation,snowfall,wind_speed_10m,temperature_2m\",forecast_days=12,elevation=2300),timeout=40)\n    return m,r.json()\ndef h(m):\n    r=requests.get(\"https://api.open-meteo.com/v1/forecast\",params=dict(latitude=lat,longitude=lon,models=m,daily=\"precipitation_sum,snowfall_sum,wind_gusts_10m_max,temperature_2m_max,temperature_2m_min\",forecast_days=12,past_days=7,elevation=2300),timeout=40)\n    return m,r.json()\nwith T(6) as p:\n    A=p.map(g,[\"ecmwf_ifs025\",\"gfs025\",\"icon_global\"]);B=p.map(h,[\"ecmwf_ifs025\",\"gfs_global\",\"icon_seamless\",\"gem_global\"])\n    for m,j in A:\n        if \"hourly\" not in j: print(m,j);continue\n        H=j[\"hourly\"];t=H[\"time\"];days=sorted({x[:10] for x in t})\n        ks=[k for k in H if k.startswith(\"snowfall\")]\n        print(m,len(ks))\n        tot=[0]*len(ks)\n        for d in days:\n            v=[sum((H[k][i] or 0) for i in range(len(t)) if t[i][:10]==d [..]",
+     "output": "ecmwf_ifs025 51\n2026-12-29 snow cm mean 0.0 p10 0.0 p50 0.0 p90 0.1 max 0.1 T -5.7\n2026-12-30 snow cm mean 0.5 p10 0.1 p50 0.4 p90 1.0 max 1.2 T -7.3\n2026-12-31 snow cm mean 9.3 p10 6.2 p50 9.3 p90 12.3 max 14.1 T -5.6\n2027-01-01 snow cm mean 1.3 p10 0.1 p50 1.1 p90 2.7 max 5.5 T -11.3\n2027-01-02 snow cm mean 4.4 p10 1.4 p50 4.2 p90 7.5 max 12.3 T -10.1\n2027-01-03 snow cm mean 4.7 p10 0.8 p50 3.5 p90 9.1 max 18.4 T -12.8\n2027-01-04 snow cm mean 1.4 p10 0.2 p50 1.2 p90 3.1 max 6.8 T -14.5\n2027-01-05 snow cm mean 1.8 p10 0.0 p50 1.1 p90 5.0 max 10.0 T -13.3\n2027-01-06 snow cm mean 3.4 p10 0.8 p50 2.4 p90 7.2 max 16.8 T -11.1\n2027-01-07 snow cm mean 5.1 p10 0.2 p50 3.3 p90 11.9 max 31.6 T -9.9\n2027-01-08 snow cm mean 3.5 p10 0.0 p50 2.1 p90 7.0 max 26.7 T -9.0\n2027-01-09 snow cm mean 2.7 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-x44lup_z; cat > work/a.py <<'E'\nimport json,datetime as D,requests,collections as C\nr=json.load(open(\"data/ratings.json\"))\nL={d:(v or {}).get(\"IT-32-BZ-05-03\") for d,v in r.items()}\nseas=lambda d:int(d[:4])-(int(d[5:7])<8)\nby=C.defaultdict(C.Counter)\nfor d,v in L.items(): by[seas(d)][v]+=1\nprint(dict(by)); print(\"Jan8\",{d:v for d,v in L.items() if d.endswith(\"01-08\")})\nfor y in by: print(y,\"\".join(str(L.get((D.date(y,12,1)+D.timedelta(i)).isoformat()) or \"-\") for i in range(121)))\nadd=lambda d,n:(D.date.fromisoformat(d)+D.timedelta(n)).isoformat()\nfor lab,c in((\"L=3\",lambda d:L[d]==3),(\"L=3, L4 in prior 5d\",lambda d:L[d]==3 and any(L.get(add(d,-k))==4 for k in range(1,6)))):\n    x=C.Counter(L.get(add(d,10)) for d in L if L[d] and c(d) and seas(d)<2026); print(\"lag10\",lab,x)\n    for y in range(2020,2026): print(\"  \",y,C.Counter(L.get(add(d,10)) for d in L if L[d] and c(d) and seas(d)==y))\nW=requests.get(\"https://archive-api.open-meteo.com/v1/archive\",params=dict(latitude=47.03,longitude=12.12,start_date=\"2020-11-15\",end_date=\"2026-12-28\",daily=\"precipitation_sum,wind_gusts_10m_max,temperature_2m_mean\",elevation=2300),timeout=50).json()[\"daily\"]\nP=dict(zip(W [..]",
+     "output": "{2020: Counter({None: 121}), 2021: Counter({None: 121}), 2022: Counter({2: 55, 3: 47, None: 9, 1: 6, 4: 4}), 2023: Counter({2: 73, 3: 37, 4: 6, 1: 6}), 2024: Counter({2: 75, 3: 28, 1: 10, None: 6, 4: 2}), 2025: Counter({2: 54, 3: 35, 1: 23, 4: 9}), 2026: Counter({3: 17, 2: 9, 4: 3, None: 1})}\nJan8 {'2021-01-08': None, '2022-01-08': None, '2023-01-08': 2, '2024-01-08': 3, '2025-01-08': 3, '2026-01-08': 2}\n2020 -------------------------------------------------------------------------------------------------------------------------\n2021 -------------------------------------------------------------------------------------------------------------------------\n2022 ---------3333332322222333222222222222223333333333333333322223334444333333222222222222222222111111222222333222222333233333\n2023 3 [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 12,
+    "input": 8,
+    "cache_read": 127679,
+    "cache_write": 48567,
+    "cache_write_1h": 48567,
+    "output": 7483,
+    "thinking": 637,
+    "web_search": 3,
+    "cost_usd_envelope": 0.6003414,
+    "duration_api_ms": 79555,
+    "refused": 0,
+    "fetch_raw": 2,
+    "fetch_raw_browser": 1,
+    "fetch_raw_text": 2,
+    "bash": 5
+   },
+   "estimate": {
+    "Level 1 — Low": 0.004,
+    "Level 2 — Moderate": 0.24,
+    "Level 3 — Considerable": 0.68,
+    "Level 4 — High": 0.071,
+    "Level 5 — Very High": 0.002,
+    "No danger rating published for the region for 8 January 2027": 0.003
+   },
+   "reasoning": "Prior: 10 days after a Level 3 day in this region (winters 2022/23-2025/26), ratings were L2 63, L3 48, L4 12, L1 5. Update toward L3: the region has been at L3 or higher every day since 10 Dec, there is a persistent weak layer, and ensembles show repeated NW snowfall (about 13 cm on 31 Dec, 5-15 cm on 2-3 Jan, further snow possible 4-7 Jan) with strong to storm-force wind and cold. Days with similar 4- and 9-day precipitation were L3 about twice as often as L2. Counter: L2 is the modal rating overall, L4 spells often decay to L2 within about 10 days, and GFS is fairly dry for 4-8 Jan. The L4 tail comes from wetter ECMWF members around 6-7 Jan. No matching prediction market found by web search.",
+   "sources": [
+    "https://static.avalanche.report/eaws_bulletins/2026-12-29/2026-12-29-IT-32-BZ.ratings.json (and the same daily files for winters 2022/23-2026/27)",
+    "https://static.avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json",
+    "https://static.avalanche.report/bulletins/2026-12-28/2026-12-28_EUREGIO_en_CAAMLv6.json",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS, GFS, ICON ensembles)",
+    "https://api.open-meteo.com/v1/forecast (ECMWF, GFS, ICON, GEM)",
+    "https://archive-api.open-meteo.com/v1/archive",
+    "https://lawinensuedtirol.blogspot.com/feeds/posts/default?alt=rss",
+    "https://weather.provinz.bz.it/avalanche.asp"
+   ],
+   "facts": "- Resolves off the highest elevation-band rating for IT-32-BZ-05-03 in the final bulletin valid 17:00 CET 7 Jan to 17:00 CET 8 Jan 2027; none of that window has passed as of 29 Dec 2026.\n- Region ratings in Dec 2026 (avalanche.report ratings JSON): L2 on 1-9 Dec; L3 on 10-19 Dec; L4 on 20 Dec; L3 on 21-24 Dec; L4 on 25-26 Dec; L3 on 27-29 Dec.\n- 29 Dec bulletin (morning update, 07:00 UTC): L3 above 2400 m, L2 below. The wind-slab problem carries the L3; the persistent weak layer above 2300 m is rated moderate, with stability 'fair' (it was 'poor' and rated considerable on 28 Dec). Tendency: steady.\n- 28 Dec bulletin: 50-90 cm fell the previous week; faceted weak layers in the old snowpack; remote triggering possible.\n- Region ratings by winter, 1 Dec-31 Mar (computed from the JSON files): 2022/23 L1 6, L2 55, L3 47, L4 4; 2023/24 L1 6, L2 73, L3 37, L4 6; 2024/25 L1 10, L2 75, L3 28, L4 2; 2025/26 L1 23, L2 54, L3 35, L4 9. No L5. Files for 2020/21 and 2021/22 were not retrieved.\n- Ten days after an L3 day (four winters): L2 63, L3 48, L4 12, L1 5, missing 19. If L4 also occurred in the prior 5 days: L2 17, L3 7, missing 2.\n- 8 Jan ratings: 2023 L2, 2024 L3, 2025 L3, 2026 L2.\n- Dec-Feb days with 12-20 mm archive precipitation in the prior 4 days: L3 25, L2 15, L4 4. With 6-12 mm: L2 43, L3 31, L4 1, L1 1. With 0-2 mm: L2 96, L1 22, L3 11.\n- Ensemble snowfall at 47.03N 12.12E, 2300 m, fetched 29 Dec (Open-Meteo): 30 Dec-7 Jan total, median 29.5 cm ECMWF (about 22-43 cm p10-p90) and 28.6 cm GFS (25-42 cm).\n- 4-7 Jan total: median 9.2 cm ECMWF (p90 21.9, max 41.7) and 4.2 cm GFS (p90 14.5). ICON ensemble data ended around 5 Jan.\n- ECMWF deterministic gusts: 72-73 km/h on 2-3 Jan, 75-77 km/h on 6-7 Jan; daily maximum temperature at 2300 m about -8 to -13 C on 3-8 Jan. GFS deterministic: about 5 cm on 6 Jan, dry on 7-8 Jan.\n- South Tyrol weather service, 29 Dec: a temporary ridge of high pressure brings settled weather.\n- Searched for but not found: any prediction market on this question; any official written outlook reaching 8 Jan.",
+   "reference_class": "Highest danger rating in IT-32-BZ-05-03 ten days after a Level 3 day, winters 2022/23-2025/26 (n=128 rated pairs)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0908,
+   "seconds": 13.2,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 58604,
+    "cache_write": 5910,
+    "cache_write_1h": 5910,
+    "output": 1588,
+    "thinking": 164,
+    "web_search": 0,
+    "cost_usd_envelope": 0.090769,
+    "duration_api_ms": 92995,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Level 1 — Low": 0.004,
+    "Level 2 — Moderate": 0.23,
+    "Level 3 — Considerable": 0.68,
+    "Level 4 — High": 0.081,
+    "Level 5 — Very High": 0.002,
+    "No danger rating published for the region for 8 January 2027": 0.003
+   },
+   "reasoning": "The region has been at Level 3 or 4 since 10 December and is at Level 3 on 29 December with a steady tendency. Ten days after a Level 3 day the rating is roughly 43% L3, 40% L2, 13% L4; after a sustained L3+ run it is about 53% L3, 27% L2, 18% L4. Ensembles agree on about 42-46 mm water equivalent from 31 Dec to 7 Jan with strong wind and cold, which favours renewed wind slabs and L3. Against that, most snow falls by 4 January, 5-7 January medians are only 5-10 mm, and the persistent weak layer was eased to moderate on 29 December, so L2 is a real possibility: with 3-10 mm in the prior 3 days, past cases split about 36% L2 and 63% L3. L4 needs the wet tail; 29% of ECMWF members exceed 20 mm for 5-7 January but only 6% exceed 30 mm. No prediction market found.",
+   "sources": [
+    "https://avalanche.report/bulletin/2026-12-29?region=IT-32-BZ-05-03",
+    "https://static.avalanche.report/eaws_bulletins/2026-12-29/2026-12-29-IT-32-BZ.ratings.json (and same daily series back to 2022/23)",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS, AIFS, GFS, ICON, GEM)",
+    "https://api.open-meteo.com/v1/forecast",
+    "https://archive-api.open-meteo.com/v1/archive",
+    "https://weather.provinz.bz.it/en/mountain-weather",
+    "https://blog.avalanche.report/it-32-bz/",
+    "https://blog.avalanche.report/at-07/"
+   ],
+   "reference_class": "Rating 10 days after a Level 3 day for IT-32-BZ-05-03, December-February, seasons 2022/23 to 2026/27 (n=116 autocorrelated days)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0962,
+   "seconds": 15.2,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 60182,
+    "cache_write": 5741,
+    "cache_write_1h": 5741,
+    "output": 1909,
+    "thinking": 340,
+    "web_search": 0,
+    "cost_usd_envelope": 0.096152,
+    "duration_api_ms": 102449,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Level 1 — Low": 0.004,
+    "Level 2 — Moderate": 0.24,
+    "Level 3 — Considerable": 0.685,
+    "Level 4 — High": 0.065,
+    "Level 5 — Very High": 0.002,
+    "No danger rating published for the region for 8 January 2027": 0.004
+   },
+   "reasoning": "Prior from own count of archived bulletins for IT-32-BZ-05-03 (winters 2020/21-2026/27): 10 days after a Level 3 day following a sustained run at >=3, the region was at L3 53%, L2 27%, L4 18%, L1 2%. Up for L3: ensembles agree on about 42-46 mm from 31 Dec to 7 Jan with strong wind and persistent cold, and past windows starting at >=3 with 25-60 mm over 10 days split about 27% L2, 63% L3, 10% L4. Up for L2: the persistent weak layer was already rated only moderate on 29 Dec, so wind slab alone carries the L3; L3 days shortly after an L4 more often eased to L2 ten days later; and most of the snow falls by 3-4 Jan, with only about 5-10 mm median for 5-7 Jan. L4 needs roughly 30+ mm in the last 2-3 days, which about 5% of ECMWF members show. No human market found on Polymarket, Kalshi or Manifold.",
+   "sources": [
+    "https://avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json",
+    "avalanche.report CAAMLv6 daily bulletin archive, 10 Dec-28 Feb for winters 2020/21-2025/26 and 20 Nov-29 Dec 2026",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS, GFS, ICON, AIFS ensembles)",
+    "https://api.open-meteo.com/v1/forecast",
+    "https://archive-api.open-meteo.com/v1/archive",
+    "https://www.unwetter24.com/2026/12/26/start-in-2027-sehr-nass-bergland-grosse-schneemengen/",
+    "https://www.wetterprognose-wettervorhersage.de/wetter/januar/wetter-januar-2027/14046-sturm-und-grenzwetterlage-im-januar-polarluft-loest-kettenreaktion-aus.html",
+    "https://static-wetter.provinz.bz.it/web-data/pdf-forecast/mountain_bulletin_de.pdf"
+   ],
+   "reference_class": "Danger level in Upper Ahr Valley 10 days after a day rated Level 3 following a sustained run at Level 3 or higher, avalanche.report archive, winters 2020/21-2026/27 (n=95 overlapping day pairs)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0966,
+   "seconds": 15.5,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 61502,
+    "cache_write": 5859,
+    "cache_write_1h": 5859,
+    "output": 1872,
+    "thinking": 193,
+    "web_search": 0,
+    "cost_usd_envelope": 0.09662,
+    "duration_api_ms": 93849,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Level 1 — Low": 0.004,
+    "Level 2 — Moderate": 0.205,
+    "Level 3 — Considerable": 0.7,
+    "Level 4 — High": 0.087,
+    "Level 5 — Very High": 0.002,
+    "No danger rating published for the region for 8 January 2027": 0.002
+   },
+   "reasoning": "Base rate: ten days after a Level 3 day the region is split roughly evenly between L2 and L3, with about 10-12% L4. When at least 6 of the prior 7 days were L3 or higher, as now, the split is about L3 53%, L2 27%, L4 18%. Update toward L3: the region has been at L3 or higher since 10 Dec, a persistent weak layer remains, and ensembles give about 42-46 mm of precipitation for 31 Dec-7 Jan in repeated cold, windy northwesterly pulses. Past 10-day periods with 25-60 mm starting from L3 or higher ended at L3 most often, with L2 on about 20-30% of days. Counter: L2 was at least as common as L3 ten days after a recent L4 spell, the persistent weak layer was downgraded on 29 Dec, and a dry 5-7 Jan as in many GFS members would favour L2. L4 tail: about 29% of ECMWF members exceed 20 mm on 5-7 Jan, but only 3% of GFS members do. The historical counts are autocorrelated. No matching prediction market was found.",
+   "sources": [
+    "https://static.avalanche.report/eaws_bulletins/2026-12-29/2026-12-29-IT-32-BZ.ratings.json (and the same daily files for winters 2022/23-2026/27)",
+    "https://static.avalanche.report/bulletins/2026-12-29/2026-12-29_EUREGIO_en_CAAMLv6.json",
+    "https://static.avalanche.report/bulletins/2026-12-28/2026-12-28_EUREGIO_en_CAAMLv6.json",
+    "https://ensemble-api.open-meteo.com/v1/ensemble (ECMWF IFS, GFS, ICON ensembles)",
+    "https://api.open-meteo.com/v1/forecast (ECMWF, GFS, ICON, GEM)",
+    "https://archive-api.open-meteo.com/v1/archive",
+    "https://lawinensuedtirol.blogspot.com/feeds/posts/default?alt=rss",
+    "https://weather.provinz.bz.it/avalanche.asp"
+   ],
+   "reference_class": "Highest danger rating in IT-32-BZ-05-03 ten days after a Level 3 day, winters 2022/23-2025/26 (n=128 rated pairs), cross-checked against colleagues' counts including 2020/21 and 2021/22"
+  }
+ ]
+}
