@@ -1,0 +1,468 @@
+{
+ "record_id": "2026-12-29-58d471ca",
+ "question": "What will EIP-8560's status be on eips.ethereum.org on 9 January 2027: Final, Last Call, Review, or other?",
+ "question_id": 47633,
+ "url": "https://www.metaculus.com/questions/47388/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "multiple_choice",
+ "forecast_at": "2026-12-29T05:48:01+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_mc(shared_evidence, angles=P,P,P)",
+ "cost_usd": 2.3563,
+ "pools": {
+  "pooled_runs": {
+   "Final": 0.03729075300252383,
+   "Last Call": 0.9503366864304924,
+   "Review": 0.007370742347872185,
+   "Any other status, or EIP-8560 no longer listed on eips.ethereum.org": 0.005001818219111593
+  },
+  "phase1": {
+   "Final": 0.04000967493651379,
+   "Last Call": 0.9475602398284736,
+   "Review": 0.007115507244825487,
+   "Any other status, or EIP-8560 no longer listed on eips.ethereum.org": 0.005314577990187138
+  },
+  "spread_phase1": 0.005,
+  "phase2": {
+   "Final": 0.03729075300252383,
+   "Last Call": 0.9503366864304924,
+   "Review": 0.007370742347872185,
+   "Any other status, or EIP-8560 no longer listed on eips.ethereum.org": 0.005001818219111593
+  },
+  "spread_phase2": 0.01
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T05:48:01+00:00",
+  "values_sha256": "2b38de21e2ea24e6a78d8c37406eb79e948b61e3b58d0135dd0da3d44bc816f1",
+  "spot_scoring_time": "2026-12-29T08:39:01+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probabilities": {
+   "Final": 0.03729075300252383,
+   "Last Call": 0.9503366864304924,
+   "Review": 0.007370742347872185,
+   "Any other status, or EIP-8560 no longer listed on eips.ethereum.org": 0.005001818219111593
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.6967,
+   "seconds": 73.8,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "mkdir -p r; cd r; curl -s https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-8560.md | head -80; echo ======; curl -s https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7773.md | head -150; echo =====; curl -s \"https://api.github.com/repos/ethereum/EIPs/commits?path=EIPS/eip-8560.md\" | grep -E '\"date\"|\"message\"'; curl -s \"https://api.github.com/search/issues?q=repo:ethereum/EIPs+8560&sort=updated\" | python3 -c \"\nimport json,sys\nd=json.load(sys.stdin)\nfor i in d.get('items',[]): print(i['number'],i['title'],i['state'],i['user']['login'],i['created_at'],i['updated_at'],i['closed_at'])\"",
+     "output": "---\neip: 8560\ntitle: Temporarily Disable Attester Slashings\ndescription: Reject blocks that contain an attester slashing and ignore attester slashings received outside a block\nauthor: Nico Flaig (@nflaig), Enrico Del Fante (@tbenr), Potuz (@potuz)\ndiscussions-to: https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800\nstatus: Last Call\nlast-call-deadline: 2027-01-06\ntype: Standards Track\ncategory: Core\ncreated: 2026-12-16\n---\n\n## Abstract\n\nFrom an activation epoch that each network sets, epoch 501248 on Ethereum mainnet, until the Izar upgrade, a node treats a beacon block as invalid if it contains an attester slashing, and ignores every attester slashing received outside a block. The state transition function and all data structures are unchanged, so th [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd r; (timeout 220 git clone -q --filter=blob:none --no-checkout https://github.com/ethereum/EIPs.git eips 2>&1; du -sh eips; git -C eips log -3 --format='%ci %s')",
+     "output": "/bin/bash: line 1: cd: r: No such file or directory\n9.4M\teips\n2026-12-28 22:32:50 +0000 Add EIP: PQ Light Client Verification\n2026-12-28 15:29:43 -0700 Add EIP: Application Code for Keyed Accounts\n2026-12-28 15:29:05 -0700 Add EIP: Codeless Post-Quantum EOAs"
+    },
+    {
+     "ok": true,
+     "code": "cd ..; ls; timeout 230 git clone -q https://github.com/ethereum/EIPs.git full 2>&1; du -sh full",
+     "output": "r\nskills\n212M\tfull"
+    },
+    {
+     "ok": true,
+     "code": "cat > an.py <<'E'\nimport subprocess,re,collections,datetime as D\nout=subprocess.run(['git','-C','full','log','--reverse','-p','-U0','--no-renames','--since=2021-06-01','--format=@@C %cI %s','-G^(status|last-call-deadline):','--','EIPS/'],capture_output=True,text=True,errors='replace').stdout\nH=collections.defaultdict(list);d=None;f=None\nfor l in out.split('\\n'):\n    if l.startswith('@@C '): d=l[4:29];s=l[30:]\n    elif l.startswith('+++ '): f=re.sub(r'\\D','',l.split('/')[-1]); \n    elif l.startswith('--- '):pass\n    elif re.match(r'\\+(status|last-call-deadline):',l): H[f].append((d,l[1:].strip()))\nrows=[]\nfor e,h in H.items():\n    lc=None;dl=None;fin=None;end=None\n    for d,x in h:\n        k,v=x.split(':',1);v=v.strip()\n        if k=='last-call-deadline': dl=v[:10]\n        elif v=='Last Call': lc=lc or d; end=None\n        elif lc and not end: end=(d,v)\n    if lc: rows.append((lc,e,dl,end))\nrows.sort()\nfor lc,e,dl,end in rows:\n    lag=None\n    try: lag=(D.date.fromisoformat(end[0][:10])-D.date.fromisoformat(dl)).days\n    except Exception: pass\n    print(e,lc[:10],dl,end and (end[0][:16],end[1]),lag)\nE\npython3 -I an.py; cd full; echo; echo CURRENT LC; grep -l '^status: Last Call' [..]",
+     "output": "2228 2021-06-24 None ('2021-07-22T16:41', 'Final') None\n2981 2021-07-08 None ('2021-07-24T17:48', 'Final') None\n1271 2021-07-09 2021-07-26 ('2022-01-28T14:16', 'Final') 186\n2481 2021-07-28 2021-08-11 ('2022-12-19T00:58', 'Final') 495\n2535 2021-08-01 2022-10-03 ('2022-10-19T15:12', 'Final') 16\n2982 2021-08-27 2021-09-09 ('2022-09-19T22:17', 'Final') 375\n2976 2021-09-26 2021-10-06 ('2022-06-26T13:08', 'Final') 263\n3076 2021-10-19 2021-11-03 None None\n2364 2021-11-11 2021-11-19 ('2022-06-07T07:14', 'Final') 200\n2464 2021-11-11 2021-11-19 ('2022-06-04T06:07', 'Final') 197\n4345 2021-12-04 2021-12-08 ('2021-12-16T07:48', 'Final') 8\n3668 2022-01-11 2022-01-24 ('2022-02-08T19:46', 'Final') 15\n3607 2022-01-11 2022-01-25 ('2022-02-08T16:47', 'Final') 14\n3448 2022-01-11 2022-01-25 ('2022-02-04T2 [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -s \"https://api.github.com/repos/ethereum/EIPs/pulls?state=open&sort=created&direction=desc&per_page=100\" | python3 -c \"\nimport json,sys\nfor i in json.load(sys.stdin): print(i['number'],i['title'],i['user']['login'],i['created_at'])\"",
+     "output": "13059 Update EIP-8559: Canonical used_leaf_ranges and optional hardware-agnostic handover_attestation kannon007 2026-12-29T05:24:49Z\n13058 Update EIP-8483: remove constructor value check and update predeploy addresses jsign 2026-12-28T20:15:32Z\n13057 Update EIP-8288: aggregate leanSPHINCS proof frames manusw7 2026-12-28T20:07:42Z\n13056 CI: Group eth-bot trigger runs by PR raunak2007 2026-12-28T19:17:31Z\n13054 Update EIP-8141: make transient storage transaction-scoped jochem-brouwer 2026-12-28T13:41:52Z\n13053 Add EIP: System Registry frisitano 2026-12-28T13:35:19Z\n13052 Update EIP-8141: correct the figures of the proof floor nerolation 2026-12-28T11:10:41Z\n13046 Add EIP: eth/XX - Anchored Frame Transaction Relay forshtat 2026-12-28T00:33:40Z\n13039 Update EIP-8571: security consideratio [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-hx3ois43; curl -s \"https://api.github.com/search/issues?q=org:ethereum+8560+updated:%3E=2026-12-20&sort=updated&per_page=40\" | python3 -c \"\nimport json,sys\nfor i in json.load(sys.stdin).get('items',[]): print(i['html_url'],i['title'],i['state'],i['updated_at'])\"; git -C full log --author=flaig --format='%cI %s' | head -40; grep -n -iE 'last call|final' full/EIPS/eip-1.md | head -40; git -C full show HEAD:EIPS/eip-1.md | grep -n -i 'normative'; curl -s \"https://api.github.com/repos/ethereum/pm/issues?state=open&per_page=30\" | python3 -c \"\nimport json,sys\nfor i in json.load(sys.stdin): print(i['number'],i['title'],i['updated_at'])\"",
+     "output": "https://github.com/ethereum/EthLib/pull/7540 fix(fork-choice)!: pause standalone attester slashings in honest stores closed 2026-12-28T23:15:35Z\nhttps://github.com/ethereum/consensus-specs/pull/6049 Ignore attester slashings targeting a future fork open 2026-12-28T22:00:29Z\nhttps://github.com/ethereum/pq-website/pull/170 Content: sync 28 December PQ updates open 2026-12-28T21:42:30Z\nhttps://github.com/ethereum/pq-website/pull/169 i18n: sync zh es 2026-12-28 (b) open 2026-12-28T20:58:13Z\nhttps://github.com/ethereum/pq-website/pull/163 Content: node operator guidance for the 7 January attester slashing pause closed 2026-12-28T19:21:50Z\nhttps://github.com/ethereum/pm/issues/2354 All Core Devs - Testing (ACDT) #109, Dec 28, 2026 closed 2026-12-28T16:17:44Z\nhttps://github.com/ethereum/EIPs [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 16,
+    "input": 10,
+    "cache_read": 195433,
+    "cache_write": 64926,
+    "cache_write_1h": 64926,
+    "output": 5716,
+    "thinking": 842,
+    "web_search": 2,
+    "cost_usd_envelope": 0.6967492,
+    "duration_api_ms": 65361,
+    "refused": 0,
+    "fetch_raw": 6,
+    "fetch_raw_text": 6,
+    "bash": 6
+   },
+   "estimate": {
+    "Final": 0.04,
+    "Last Call": 0.947,
+    "Review": 0.008,
+    "Any other status, or EIP-8560 no longer listed on eips.ethereum.org": 0.005
+   },
+   "reasoning": "Status is Last Call on master as of 29 Dec with deadline 2027-01-06. Git history of ethereum/EIPs shows fork-bundled EIPs (Dencun, Pectra, Fusaka) went Final 28-99 days after their deadlines and only after mainnet activation, the fastest about 6 days after the fork. About 25 Glamsterdam EIPs with 1 or 4 Nov 2026 deadlines are all still in Last Call. No Move-to-Final PR is open. The main upside for Final is that the EIP has its own 7 Jan activation and a very active author, but only about 54 hours remain between activation and cutoff and an editor must approve. Reversion to Review is very rare (1 case found since 2021), and spec changes in Last Call have been merged without a status change. No prediction market found.",
+   "sources": [
+    "https://github.com/ethereum/EIPs (full git clone, status and deadline history computed)",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-8560.md",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7773.md",
+    "https://github.com/ethereum/EIPs/pull/13006",
+    "https://github.com/ethereum/EIPs/pull/13023",
+    "https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800",
+    "https://github.com/ethereum/consensus-specs/pull/6072",
+    "https://api.github.com/repos/ethereum/EIPs/pulls?state=open"
+   ],
+   "facts": "- Master on 29 Dec 2026: eip-8560.md has status Last Call, deadline 2027-01-06; last commit 23 Dec 20:43 UTC (GitHub).\n- No open PR to change EIP-8560's status among the 100 newest open EIPs PRs or in a search for 8560 (GitHub API, 29 Dec).\n- PR #13023 adding EIP-8560 to EIP-7773 merged 28 Dec 15:31 UTC after about 5 days open; Move-to-Last-Call PR #13006 took about 28 hours and was approved by editor jochem-brouwer.\n- About 25 Glamsterdam EIPs with last-call deadlines of 1 or 4 Nov 2026 are all still Last Call on 29 Dec (git clone).\n- Fusaka EIPs: deadline 28 Oct 2025, moved to Final 17 Dec 2025 to 4 Feb 2026, 50-99 days after deadline.\n- Pectra EIPs: moved to Final from 13 May 2025, 42-84 days after deadline; mainnet fork was 7 May 2025.\n- Dencun EIPs: moved to Final about 28-30 Mar 2024, 28-44 days after deadline.\n- Non-fork EIPs/ERCs often go Final 0-3 days after deadline; recent examples are EIP-8134 and EIP-8135, Final on their deadline day, 31 Mar 2026.\n- Only one Last Call to Review reversion found since mid-2021 (EIP-7432, Sept 2023).\n- EIP-8560 activates on mainnet 7 Jan 2027 06:27 UTC, separately from Gloas on 26 Jan; about 54 hours lie between activation and the cutoff.\n- PR #13022 made a normative activation change on 23 Dec while the EIP stayed in Last Call.\n- EIP-1: Final needs a status PR; necessary normative changes revert an EIP to Review.\n- News reports up to 28 Dec say Lighthouse, Lodestar, Teku and Nimbus have releases with the pause; no report of a postponement found.\n- A doppelganger-incentive concern was posted on Ethereum Magicians on 27 Dec, with no reply when read.\n- Calls: EIP editing office hour 29 Dec, PQ-CL breakout 5 Jan, ACDC #195 on 7 Jan.\n- No Polymarket, Kalshi or Manifold market found.",
+   "reference_class": "Network-upgrade (Dencun/Pectra/Fusaka/Glamsterdam) EIPs in Last Call: status about 3 days after last-call-deadline and about 2 days after activation, from ethereum/EIPs git history"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.7034,
+   "seconds": 95.8,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mf9apo51; curl -s https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-8560.md; echo ======; curl -s https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7773.md | head -120; curl -s \"https://api.github.com/repos/ethereum/EIPs/commits?path=EIPS/eip-8560.md\" | head -80; curl -s \"https://api.github.com/search/issues?q=repo:ethereum/EIPs+8560&sort=updated\" | python3 -c \"\nimport json,sys\nfor i in json.load(sys.stdin).get('items',[]): print(i['number'],i['title'],i['state'],i['created_at'],i['updated_at'],i['user']['login'])\"",
+     "output": "---\neip: 8560\ntitle: Temporarily Disable Attester Slashings\ndescription: Reject blocks that contain an attester slashing and ignore attester slashings received outside a block\nauthor: Nico Flaig (@nflaig), Enrico Del Fante (@tbenr), Potuz (@potuz)\ndiscussions-to: https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800\nstatus: Last Call\nlast-call-deadline: 2027-01-06\ntype: Standards Track\ncategory: Core\ncreated: 2026-12-16\n---\n\n## Abstract\n\nFrom an activation epoch that each network sets, epoch 501248 on Ethereum mainnet, until the Izar upgrade, a node treats a beacon block as invalid if it contains an attester slashing, and ignores every attester slashing received outside a block. The state transition function and all data structures are unchanged, so th [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mf9apo51; mkdir -p data; cd data; (time timeout 220 git clone -q --filter=blob:none --no-checkout https://github.com/ethereum/EIPs.git) 2>&1 | tail -5; cd EIPs && git log --since=2026-12-15 --format='%h %cI %an %s' | head -80\ncurl -s \"https://api.github.com/search/issues?q=repo:ethereum/EIPs+is:pr+final+in:title+created:>2026-09-01&sort=created&per_page=100\" | python3 -c \"\nimport json,sys\nfor i in json.load(sys.stdin).get('items',[]): print(i['number'],i['title'],i['state'],i['created_at'],i['closed_at'],i['user']['login'])\"",
+     "output": "real\t0m1.452s\nuser\t0m1.013s\nsys\t0m0.135s\n0c6b1c1a 2026-12-28T22:32:50Z Simon Jentzsch Add EIP: PQ Light Client Verification\nd375b0ce 2026-12-28T15:29:43-07:00 babelkushal Add EIP: Application Code for Keyed Accounts\n5e82b4c1 2026-12-28T15:29:05-07:00 babelkushal Add EIP: Codeless Post-Quantum EOAs\nc1c3ff4a 2026-12-28T15:29:00-07:00 satushh Add EIP: Post-Quantum Validator Key Rotation\n38758e0c 2026-12-28T08:31:40-07:00 Nico Flaig Update EIP-7773: Add EIP-8560 to Glamsterdam\n7463adec 2026-12-28T06:41:15-07:00 nezu511 Update EIP-7851: note EIP-8141's DEFAULT_ACCOUNT delegate\n61e1cfdc 2026-12-28T06:20:10-07:00 Toni Wahrstätter Add EIP: Disable Post-Quantum Material Registration\n59cd5a73 2026-12-28T05:35:37-07:00 Francesco D'Amato Update EIP-8558: remove the attestation packing order\n71070 [..]"
+    },
+    {
+     "ok": true,
+     "code": "for n in 13023 13006 13030 13022; do echo \"#### $n\"; curl -s https://api.github.com/repos/ethereum/EIPs/pulls/$n | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d.get('title'),d.get('merged_at'),d.get('body'))\"; curl -s https://api.github.com/repos/ethereum/EIPs/issues/$n/comments | python3 -c \"import json,sys\nfor c in json.load(sys.stdin): print(c['user']['login'],c['created_at'],c['body'][:900]);print('-')\"; curl -s https://api.github.com/repos/ethereum/EIPs/pulls/$n/reviews | python3 -c \"import json,sys\nfor c in json.load(sys.stdin): print('REV',c['user']['login'],c['submitted_at'],c['state'],c['body'][:600])\"; done",
+     "output": "#### 13023\nUpdate EIP-7773: Add EIP-8560 to Glamsterdam 2026-12-28T15:31:41Z EIP-8560 was scheduled for inclusion (SFI) in Glamsterdam on [ACDC #194](https://github.com/ethereum/pm/issues/2346).\n\njochem-brouwer 2026-12-23T22:00:25Z @eth-bot rerun\n-\neth-bot 2026-12-23T22:00:59Z 🛑 `eip-review-bot` failed for an unknown reason. Please see logs for more details, and report this issue at the [`eip-review-bot` repository](https://github.com/ethereum/eip-review-bot).\n-\nparithosh 2026-12-28T15:30:31Z @eth-bot rerun\n\n-\nREV parithosh 2026-12-28T15:17:50Z APPROVED \nREV eth-bot 2026-12-28T15:31:38Z APPROVED All Reviewers Have Approved; Performing Automatic Merge...\n#### 13006\nUpdate EIP-8560: Move to Last Call 2026-12-23T16:24:15Z EIP-8560 was scheduled for inclusion (SFI) in Glamsterdam on [ACDC [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mf9apo51/data; (time timeout 230 git clone -q --no-checkout --single-branch https://github.com/ethereum/EIPs.git full) 2>&1 | tail -3; cd full; timeout 200 git log --reverse --since=2021-01-01 -U0 --format='@@@%h|%ct|%s' -G'^(status|last-call-deadline):' -p -- EIPS > /tmp/forecast-run-mf9apo51/st.txt; wc /tmp/forecast-run-mf9apo51/st.txt",
+     "output": "real\t0m3.815s\nuser\t0m4.526s\nsys\t0m0.913s\n  276481  2265071 16136492 /tmp/forecast-run-mf9apo51/st.txt"
+    },
+    {
+     "ok": true,
+     "code": "curl -s \"https://api.github.com/search/issues?q=repo:ethereum/EIPs+is:pr+is:open+final&sort=created&per_page=50\" | python3 -c \"\nimport json,sys\nfor i in json.load(sys.stdin).get('items',[]): print(i['number'],i['title'],i['state'],i['created_at'],i['user']['login'])\"; curl -s \"https://api.github.com/repos/ethereum/EIPs/pulls?state=open&sort=created&direction=desc&per_page=40\" | python3 -c \"\nimport json,sys\nfor i in json.load(sys.stdin): print(i['number'],i['title'],i['created_at'],i['user']['login'])\"",
+     "output": "13032 Update EIP-7851: vouch for a hash without a signature open 2026-12-24T17:36:13Z lightclient\n13027 Config: check proposal links with fragments in markdown-link-status open 2026-12-24T14:22:37Z martrunny\n13018 Update EIP-8272: add a state root source and max_age open 2026-12-22T23:32:48Z nconsigny\n12993 Add EIP: System Contract For Default Frame Transaction Account Delegation open 2026-12-20T12:12:01Z forshtat\n12961 Add EIP: Keccak-f[1600] Permutation Opcode open 2026-12-17T15:09:25Z kevaundray\n12940 Update EIP-7981: note the EIP-8038 access list cost values open 2026-12-16T13:17:11Z CLANKAK-DEV\n12845 Update EIP-8141: Use SSZ tree hashes open 2026-12-07T14:00:42Z etan-status\n12803 Update EIP-8141: set a key for the default code open 2026-12-03T19:35:55Z nerolation\n12732 Update EIP [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mf9apo51; cat > p.py <<'E'\nimport re,datetime as D,collections\nf=None;c=None;ev=collections.defaultdict(list)\nfor l in open('st.txt',errors='replace'):\n    if l.startswith('@@@'):\n        h,t,s=l[3:].rstrip('\\n').split('|',2);c=(h,D.datetime.utcfromtimestamp(int(t)),s)\n    elif l.startswith('diff --git'):\n        m=re.search(r' b/EIPS/eip-(\\d+)\\.md',l);f=int(m[1]) if m else None;hd=0\n    elif f and re.match(r'\\+(status|last-call-deadline):',l):\n        k,v=l[1:].strip().split(':',1);ev[f].append((c[1],k,v.strip(),c[0],c[2]))\nrows=[]\nnow=D.datetime(2026,12,29)\nfor e,x in ev.items():\n    lc=None;dl=None\n    for t,k,v,h,s in x:\n        if k=='status':\n            if v=='Last Call' and not lc: lc=t;dl=None\n            elif v!='Last Call' and lc:\n                rows.append((lc,e,dl,v,t,s));lc=None\n        elif lc:\n            try: dl=D.datetime.strptime(v,'%Y-%m-%d')\n            except: pass\n    if lc: rows.append((lc,e,dl,'(open)',None,''))\nrows.sort()\nn=0;ok=0\nfor lc,e,dl,v,t,s in rows:\n    print(e,lc.date(),dl and dl.date(),v,t and t.date(),(t-dl).days if t and dl else '',s[:60])\nfor y in (2022,2024,2025,2026):\n    r=[x for x in rows if x[2] and x[0].year>= [..]",
+     "output": "681 2021-01-23 None Review 2021-02-19  ERC-681 back to Review (#3275)\n3156 2021-02-03 None Final 2021-02-24  3156: Final\n2678 2021-03-09 None Final 2021-04-15  Finalize 2678 (#3490)\n3338 2021-03-11 None Withdrawn 2021-08-20  #2681 won. (#3751)\n681 2021-03-30 None Final 2021-04-26  ERC681 change status to Final (#3513)\n2929 2021-04-01 None Final 2021-04-16  EIP 2929 -> final (#3501)\n2930 2021-04-01 None Final 2021-04-16  EIP 2930 -> Final (#3500)\n2718 2021-04-02 None Final 2021-04-20  2718: Final (#3504)\n191 2021-04-16 None Final 2021-05-19  make 191 and 234 final (#3580)\n1559 2021-05-15 None Final 2021-08-06  Promote EIP-1559 to Final (#3699)\n3198 2021-05-15 None Final 2021-08-06  Promote EIP-3198 to Final. (#3700)\n3529 2021-05-15 None Final 2021-08-06  Promote EIP-3529 to Final (#370 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mf9apo51/data/full; for f in 2780 7495 7688 7708 7732 7778 7843 7916 7928 7954 7976 7981 7997 8024 8037 8038 8045 8061 8246 8282 8560 7975 8070 8136 8159 8189 7904 8261 7773 7607 8081; do echo $f $(git show HEAD:EIPS/eip-$f.md | grep -E '^(status|last-call-deadline)'); done; git show HEAD:EIPS/eip-1.md | grep -n -i -A3 \"last call\\|move to final\\|Final\\*\\*\" | head -80; curl -s https://api.github.com/repos/ethereum/EIPs/pulls/12986 | python3 -c \"import json,sys;d=json.load(sys.stdin);print(d['title'],d['state'],d['body'])\"; curl -s https://api.github.com/repos/ethereum/EIPs/issues/12986/comments | python3 -c \"import json,sys\nfor c in json.load(sys.stdin): print(c['user']['login'],c['created_at'],c['body'][:600])\"; curl -s \"https://api.github.com/search/issues?q=repo:ethereum/pm+ACDC+195\" | python3 -c \"\nimport json,sys\nfor i in json.load(sys.stdin)['items'][:3]: print(i['number'],i['title'],i['body'][:1500])\"",
+     "output": "2780 status: Last Call last-call-deadline: 2026-11-01\n7495 status: Last Call last-call-deadline: 2026-12-31\n7688 status: Last Call last-call-deadline: 2026-12-31\n7708 status: Last Call last-call-deadline: 2026-11-01\n7732 status: Last Call last-call-deadline: 2026-11-01\n7778 status: Last Call last-call-deadline: 2026-11-01\n7843 status: Last Call last-call-deadline: 2026-11-01\n7916 status: Last Call last-call-deadline: 2026-12-31\n7928 status: Last Call last-call-deadline: 2026-11-01\n7954 status: Last Call last-call-deadline: 2026-11-01\n7976 status: Last Call last-call-deadline: 2026-11-01\n7981 status: Last Call last-call-deadline: 2026-11-01\n7997 status: Last Call last-call-deadline: 2026-11-01\n8024 status: Last Call last-call-deadline: 2026-11-01\n8037 status: Last Call last-call-deadli [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-mf9apo51/data/full; git log --format='%h %cI %an %s' -- EIPS/eip-8134.md EIPS/eip-8135.md | head; git show HEAD:EIPS/eip-8134.md | head -14; git grep -l nflaig HEAD -- EIPS; curl -s https://api.github.com/repos/ethereum/pm/issues/2354 | python3 -c \"import json,sys;print(json.load(sys.stdin)['body'][1200:5000])\"; curl -s https://api.github.com/repos/ethereum/pm/issues/2353 | python3 -c \"import json,sys;print(json.load(sys.stdin)['body'][:2500])\"\ncurl -s \"https://gamma-api.polymarket.com/public-search?q=EIP-8560\" | head -c 500; curl -s \"https://api.manifold.markets/v0/search-markets?term=EIP-8560\" | head -c 500",
+     "output": "b6987717 2026-03-31T16:14:06Z Pooja Ranjan Update EIP-8134: Move to Final\nd0077d30 2026-03-31T12:13:39-04:00 Pooja Ranjan Update EIP-8135: Move to Final (#11471)\n19afac4a 2026-03-17T16:33:00Z Pooja Ranjan Update EIP-8135: Move to Last Call\nc6547c90 2026-03-18T00:14:03+08:00 Pooja Ranjan Update EIP-8134: Move to Last Call\n93a4e8d2 2026-03-04T06:58:49+08:00 Pooja Ranjan Update EIP-8135: Move to Review\n1588dcc8 2026-03-04T00:09:10+08:00 Pooja Ranjan Update EIP-8134: Move to Review\n4614df45 2026-02-18T00:21:32+08:00 Pooja Ranjan Add EIP: Hardfork Meta - BPO2\naca04c82 2026-02-11T09:35:56-05:00 Sam Wilson Update eip-8134.md\nc05d3cad 2026-02-06T16:16:00Z Pooja Ranjan Add EIP: Hardfork Meta - BPO1\n---\neip: 8134\ntitle: Hardfork Meta - BPO1\ndescription: Blob parameter changes with BPO1 on Ether [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 13,
+    "input": 14,
+    "cache_read": 265002,
+    "cache_write": 62060,
+    "cache_write_1h": 62060,
+    "output": 6490,
+    "thinking": 476,
+    "web_search": 2,
+    "cost_usd_envelope": 0.7034188,
+    "duration_api_ms": 70726,
+    "refused": 0,
+    "fetch_raw": 1,
+    "fetch_raw_text": 1,
+    "bash": 8
+   },
+   "estimate": {
+    "Final": 0.04,
+    "Last Call": 0.95,
+    "Review": 0.005,
+    "Any other status, or EIP-8560 no longer listed on eips.ethereum.org": 0.005
+   },
+   "reasoning": "Status quo is Last Call (deadline 2027-01-06), confirmed on master on 29 Dec 2026. I parsed the EIPs git history for all Last Call exits. Of 57 last-call spells entered since 2025 with a passed deadline, only 2 reached Final within 3 days, and both were retrospective BPO meta EIPs by an active author. Fork-bundled core EIPs (Dencun, Pectra, Fusaka) went Final roughly 2-14 weeks after mainnet activation. In 2022-23, when individual ERC authors dominated, about 13% finalized within 3 days. Around two dozen Glamsterdam EIPs with a 1 Nov deadline are still in Last Call before the 26 Jan fork. Path to Final: the pause activates separately on 7 Jan, and the author (nflaig) is fast and active, so a PR on 7-8 Jan could merge. Path to Review or other: a normative change or a client-rollout problem, but edits such as #13022 were made while staying in Last Call. No Polymarket, Manifold or Kalshi market found.",
+   "sources": [
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-8560.md",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7773.md",
+    "https://api.github.com/repos/ethereum/EIPs/commits?path=EIPS/eip-8560.md",
+    "https://github.com/ethereum/EIPs.git (full git history, status changes parsed)",
+    "https://github.com/ethereum/EIPs/pull/13006",
+    "https://github.com/ethereum/EIPs/pull/13022",
+    "https://github.com/ethereum/EIPs/pull/13023",
+    "https://github.com/ethereum/EIPs/pull/13030",
+    "https://github.com/ethereum/EIPs/pull/12986",
+    "https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800",
+    "https://github.com/ethereum/pm/issues/2354",
+    "https://github.com/ethereum/pm/issues/2358"
+   ],
+   "facts": "- EIP-8560 front matter on master at 2026-12-29 05:45 UTC: status Last Call, last-call-deadline 2027-01-06; last commit to the file 2026-12-23 20:43 UTC (raw GitHub file and commits API).\n- Resolves off the status in the latest master commit at or before 2027-01-09 12:00 UTC, about 11 days from now and about 2.5-3.5 days after the last-call deadline.\n- No open PR to move EIP-8560 to Final or Review was found on 2026-12-29 (GitHub PR search and the 40 newest open PRs).\n- PR #13023 adding EIP-8560 to the EIP-7773 SFI list merged 2026-12-28 15:31 UTC after an approval by parithosh; it had been opened 2026-12-23.\n- PR #13006 (move to Last Call) took about 28 hours and needed editor jochem-brouwer's approval; they noted that the Review stage was skipped.\n- PR #13022 changed the activation epoch normatively while the EIP stayed in Last Call (2026-12-23). PR #13030 (gossip clock disparity) was closed unmerged 2026-12-24.\n- Base rate, computed from git history: of 57 Last Call spells entered since 2025 with a passed deadline, 2 were Final within 3 days (EIP-8134 and EIP-8135, BPO meta EIPs by Pooja Ranjan) and 3 within 14 days. For spells since 2022: 21 of 168 Final within 3 days, mostly 2022-23 ERCs; 3 of 168 left for another status within 3 days.\n- Fork precedents: Dencun EIPs (fork 13 Mar 2024) went Final 14-29 Mar 2024; Pectra EIPs (fork 7 May 2025) 12 May-9 Jun 2025; Fusaka EIPs (fork 3 Dec 2025) 16 Dec 2025-4 Feb 2026.\n- The other Glamsterdam EIPs, mostly with a 2026-11-01 deadline, are all still Last Call on master on 2026-12-29; Gloas mainnet is 2027-01-26.\n- EIP-8560's mainnet activation is separate from the fork: epoch 501248, 2027-01-07 06:27:35 UTC (EIP text).\n- Client readiness per the ACDT #109 agenda (28 Dec): released in Lighthouse v9.0.0, Lodestar v2.1.1, Nimbus v26.12.1, Teku 26.12.1; pending in Prysm (v7.5.0-rc.2), Grandine and Caplin.\n- ACDC #195 is 2027-01-07 14:00 UTC, agenda Glamsterdam, Hegota, Misc (ethereum/pm #2358).\n- An Ethereum Magicians comment on 2026-12-27 raised a doppelganger double-attesting incentive concern; no author reply seen.\n- Market check: none found on Polymarket, Manifold or via a web search covering Kalshi.",
+   "reference_class": "EIPs in Last Call in ethereum/EIPs, status about 3 days after last-call-deadline, weighted to 2024-2026 fork-bundled core EIPs"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.714,
+   "seconds": 337.8,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-xmsjciea; curl -s https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-8560.md | head -80; echo ----; curl -s https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7773.md | head -140; curl -s \"https://api.github.com/repos/ethereum/EIPs/commits?path=EIPS/eip-8560.md\" | python3 -I -c \"import json,sys\nfor c in json.load(sys.stdin): print(c['commit']['committer']['date'],c['commit']['message'][:200])\"; (timeout 200 git clone -q --filter=blob:none --no-checkout https://github.com/ethereum/EIPs.git eips; ls)",
+     "output": "---\neip: 8560\ntitle: Temporarily Disable Attester Slashings\ndescription: Reject blocks that contain an attester slashing and ignore attester slashings received outside a block\nauthor: Nico Flaig (@nflaig), Enrico Del Fante (@tbenr), Potuz (@potuz)\ndiscussions-to: https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800\nstatus: Last Call\nlast-call-deadline: 2027-01-06\ntype: Standards Track\ncategory: Core\ncreated: 2026-12-16\n---\n\n## Abstract\n\nFrom an activation epoch that each network sets, epoch 501248 on Ethereum mainnet, until the Izar upgrade, a node treats a beacon block as invalid if it contains an attester slashing, and ignores every attester slashing received outside a block. The state transition function and all data structures are unchanged, so th [..]"
+    },
+    {
+     "ok": false,
+     "code": "cd /tmp/forecast-run-xmsjciea/eips; git log -5 --format='%ci %s'; mkdir -p ../w\ncat > ../w/a.py <<'E'\nimport subprocess,re,json,datetime as D\ndef g(*a): return subprocess.run(['git',*a],capture_output=True,text=True).stdout\nout=g('log','--since=2021-06-01','--reverse','-p','-U0','--format=@@C %H %cI %s','-G','^(status|last-call-deadline):','--','EIPS')\ncur=None;f=None;ev={}\nfor l in out.splitlines():\n    if l.startswith('@@C '):\n        p=l.split(' ',3);cur=(p[2],p[3])\n    elif l.startswith('+++ '): f=l[6:]\n    else:\n        m=re.match(r'^\\+(status|last-call-deadline): *(.*)',l)\n        if m: ev.setdefault(f,[]).append((cur[0],m[1],m[2],cur[1]))\njson.dump(ev,open('../w/ev.json','w'))\nrows=[]\nfor f,e in ev.items():\n    st=None;dl=None;lc=None\n    for t,k,v,s in e:\n        if k=='last-call-deadline':\n            dl=v\n            if lc: lc['dl']=v\n        else:\n            if v=='Last Call': lc=lc or dict(f=f,start=t,dl=dl); lc['dl']=dl if dl else lc['dl']\n            elif lc: lc['end']=t;lc['to']=v;lc['s']=s;rows.append(lc);lc=None\n    if lc: lc['end']=None;lc['to']='(LC)';rows.append(lc)\nrows.sort(key=lambda r:r['start'])\nfor r in rows:\n    try:\n        d=D.date.fromisoformat(r [..]",
+     "output": "Exit code 143\nCommand timed out after 4m 0s\n2026-12-28 22:32:50 +0000 Add EIP: PQ Light Client Verification\n2026-12-28 15:29:43 -0700 Add EIP: Application Code for Keyed Accounts\n2026-12-28 15:29:05 -0700 Add EIP: Codeless Post-Quantum EOAs\n2026-12-28 15:29:00 -0700 Add EIP: Post-Quantum Validator Key Rotation\n2026-12-28 08:31:40 -0700 Update EIP-7773: Add EIP-8560 to Glamsterdam"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-xmsjciea; curl -s \"https://api.github.com/search/issues?q=repo:ethereum/EIPs+is:pr+8560&sort=updated&per_page=30\" | python3 -I -c \"import json,sys\nfor c in json.load(sys.stdin).get('items',[]): print(c['number'],c['state'],c['created_at'],c['updated_at'],c['user']['login'],c['title'])\"\ncurl -s \"https://api.github.com/search/issues?q=repo:ethereum/EIPs+is:pr+is:open+Final+in:title&sort=updated&per_page=30\" | python3 -I -c \"import json,sys\nfor c in json.load(sys.stdin).get('items',[]): print(c['number'],c['state'],c['created_at'],c['updated_at'],c['user']['login'],c['title'])\"\ncurl -s \"https://api.github.com/repos/ethereum/EIPs/pulls?state=open&sort=updated&direction=desc&per_page=60\" | python3 -I -c \"import json,sys\nfor c in json.load(sys.stdin): print(c['number'],c['created_at'],c['updated_at'],c['user']['login'],c['title'])\"",
+     "output": "13023 closed 2026-12-23T21:46:17Z 2026-12-28T15:33:53Z nflaig Update EIP-7773: Add EIP-8560 to Glamsterdam\n13030 closed 2026-12-24T15:25:22Z 2026-12-24T16:00:15Z raxhvl 🧹 chore(EIP-8560): Account for gossip clock disparity\n13022 closed 2026-12-23T17:59:21Z 2026-12-23T20:43:27Z nflaig Update EIP-8560: Activate at an epoch set per network\n13006 closed 2026-12-22T12:04:58Z 2026-12-23T16:24:15Z nflaig Update EIP-8560: Move to Last Call\n13010 closed 2026-12-22T14:18:25Z 2026-12-22T14:42:20Z nflaig Update EIP-8560: Move to Standards Track Core\n13008 closed 2026-12-22T13:58:54Z 2026-12-22T14:19:09Z nflaig Update EIP-8560: List the block rules like the other rules\n12985 closed 2026-12-18T19:54:55Z 2026-12-18T20:10:45Z nflaig Update EIP-8560: Reword description\n12982 closed 2026-12-18T15:38:05 [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-xmsjciea/eips; timeout 50 git log --since=2023-01-01 --no-renames --format='%cI %h %s' -i -E --grep='(last call|to final|final)' | cut -c1-150 | head -300",
+     "output": "2026-12-23T09:24:14-07:00 e9ce5c34 Update EIP-8560: Move to Last Call\n2026-11-30T10:38:36-07:00 bc0e57f1 Update EIP-7688: Move to Last Call (#12780)\n2026-11-30T10:38:23-07:00 8df5e3ce Update EIP-7773: Move to Last Call (#12779)\n2026-11-30T10:32:10-07:00 5502c342 Update EIP-7495: Move to Last Call (#12777)\n2026-11-30T10:31:56-07:00 544d66ab Update EIP-7916: Move to Last Call (#12778)\n2026-11-29T07:01:21Z 228d5ae3 Update EIP-8252: retain the last finalized block's post-state\n2026-11-28T07:25:03Z 1626e1f5 Update EIP-8252: require processing the reorg, consider finality\n2026-10-06T15:57:47-06:00 5ef38012 Update EIP-2780: Move to Last Call (#12442)\n2026-09-15T10:33:37-06:00 2db02af3 Update EIP-8246: Move to Last Call\n2026-08-14T14:54:24-06:00 9c915ee4 Update EIP-8141: statically disallow a [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-xmsjciea; time timeout 170 git clone -q --single-branch --no-checkout --shallow-since=2023-01-01 https://github.com/ethereum/EIPs.git full; cd full && sed 's/2021-06-01/2023-01-15/; s#\\.\\./w/#../w/#g' ../w/a.py > ../w/b.py && time timeout 55 python3 -I ../w/b.py",
+     "output": "real\t0m4.353s\nuser\t0m3.131s\nsys\t0m0.832s\nEIPS/eip-2135.md 2023-01-18 2023-02-01 2023-08-02 Final 182\nEIPS/eip-6150.md 2023-01-24 2023-01-25 2023-02-08 Final 14\nEIPS/eip-4955.md 2023-01-25 2023-02-01 2023-02-02 Final 1\nEIPS/eip-6147.md 2023-02-21 2023-03-08 2023-03-06 Final -2\nEIPS/eip-747.md 2023-02-23 2023-03-13 2023-04-13 Final 31\nEIPS/eip-5380.md 2023-02-23 2023-03-08 2023-03-30 Final 22\nEIPS/eip-4804.md 2023-02-24 2023-02-14 2023-03-01 Final 15\nEIPS/eip-1046.md 2023-02-27 2023-03-13 2023-03-17 Final 4\nEIPS/eip-2255.md 2023-03-03 2023-03-17 2023-03-21 Final 4\nEIPS/eip-5773.md 2023-03-08 2023-04-07 2023-04-14 Final 7\nEIPS/eip-6059.md 2023-03-08 2023-04-07 2023-04-14 Final 7\nEIPS/eip-5219.md 2023-03-13 2023-03-22 2023-04-04 Final 13\nEIPS/eip-4910.md 2023-03-13 2023-03-31 2023-07-12 F [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-xmsjciea; for n in 2780 7495 7688 7708 7732 7778 7843 7916 7928 7954 7976 7981 7997 8024 8037 8038 8045 8061 8246 8282 8560 7975 8070 8136 8159 8189 7904 8261 8081 7723 8530; do (echo \"$n $(curl -s --max-time 20 https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-$n.md | head -14 | grep -E '^(status|last-call|author)' | cut -c1-120| tr '\\n' ' ')\")  ; done\nfor p in 13006 13022 13023 12986; do echo \"== $p\"; curl -s https://api.github.com/repos/ethereum/EIPs/issues/$p | python3 -I -c \"import json,sys;print(json.load(sys.stdin).get('body'))\"; curl -s https://api.github.com/repos/ethereum/EIPs/issues/$p/comments | python3 -I -c \"import json,sys\nfor c in json.load(sys.stdin): print(c['created_at'],c['user']['login'],c['body'][:600])\"; curl -s https://api.github.com/repos/ethereum/EIPs/pulls/$p/reviews | python3 -I -c \"import json,sys\nfor c in json.load(sys.stdin): print(c['submitted_at'],c['user']['login'],c['state'],c['body'][:400])\"; done",
+     "output": "2780 author: Matt Garnett (@lightclient), Uri Klarman (@uriklarman), Ben Adams (@benaadams), Maria Inês Silva (@misilva73), A status: Last Call last-call-deadline: 2026-11-01 \n7495 author: Etan Kissling (@etan-status), Cayman (@wemeetagain) status: Last Call last-call-deadline: 2026-12-31 \n7688 author: Etan Kissling (@etan-status), Cayman (@wemeetagain) status: Last Call last-call-deadline: 2026-12-31 \n7708 author: Vitalik Buterin (@vbuterin), Peter Davies (@petertdavies), Etan Kissling (@etan-status), Gajinder Singh (@g11tec status: Last Call last-call-deadline: 2026-11-01 \n7732 author: Francesco D'Amato <francesco.damato@ethereum.org>, Nico Flaig <nflaig@protonmail.com>, Barnabé Monnot <barnabe.m status: Last Call last-call-deadline: 2026-11-01 \n7778 author: Ben Adams (@benaadams),  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-xmsjciea; curl -s https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-8560.md > w/8560.md; sed -n '95,400p' w/8560.md; grep -noE 'eip-[0-9]+\\.md' w/8560.md | sort -u -t: -k3; echo; curl -s https://raw.githubusercontent.com/ethereum/EIPs/master/config/eipw.toml | grep -n -B2 -A25 'status'; curl -s \"https://api.github.com/repos/ethereum/EIPs/commits?path=EIPS/eip-8560.md&per_page=3\" | grep '\"date\"' | head -2\ncurl -s https://api.github.com/repos/ethereum/EIPs/pulls/13030 | python3 -I -c \"import json,sys;d=json.load(sys.stdin);print(d['merged_at'],d['body'])\"; curl -s https://api.github.com/repos/ethereum/EIPs/issues/13030/comments | python3 -I -c \"import json,sys\nfor c in json.load(sys.stdin): print(c['created_at'],c['user']['login'],c['body'][:600])\"",
+     "output": "The rule guards against a weakness of BLS signatures, and the Izar upgrade replaces the BLS signatures of validators with post-quantum signatures. The rule therefore ends there, and attester slashings are accepted again. Lifting the rule makes blocks valid that enforcing nodes reject, so it has to take effect at an epoch shared by all nodes. Tying the end to Izar means that lifting the rule needs no upgrade of its own, and it tells validators from the start that the penalty returns. Lifting the rule needs no state migration.\n\n### Block Invalidity\n\nDeclining to gossip or include attester slashings would not be enough, because a proposer that does not follow the rule, or an adversary that proposes a block itself, could still include one. Making the block invalid means that an attester s [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 14,
+    "input": 12,
+    "cache_read": 192388,
+    "cache_write": 62838,
+    "cache_write_1h": 62838,
+    "output": 6851,
+    "thinking": 831,
+    "web_search": 3,
+    "cost_usd_envelope": 0.7140114,
+    "duration_api_ms": 72826,
+    "refused": 0,
+    "fetch_raw": 2,
+    "fetch_raw_text": 2,
+    "bash": 6,
+    "bash_failed": 1
+   },
+   "estimate": {
+    "Final": 0.04,
+    "Last Call": 0.945,
+    "Review": 0.009,
+    "Any other status, or EIP-8560 no longer listed on eips.ethereum.org": 0.006
+   },
+   "reasoning": "Status is Last Call (deadline 2027-01-06) with no PR to change it, and nothing advances status automatically. In the git history since 2023, no Dencun, Pectra or Fusaka EIP went Final within 3 days of its last-call deadline; hard-fork EIPs went Final only after mainnet activation, usually a week to months later. About 20 Glamsterdam EIPs are still in Last Call about 8 weeks past their 2026-11-01 deadline. Counterargument: EIP-8560 activates separately on 7 January, its author is quick with PRs, no link-status lint blocks Final, and a few non-fork EIPs (7636, 8134, 8135) went Final on deadline day. Only about 2.5 days are available after the deadline. Review or withdrawal would need a normative change or a cancelled pause, and no sign of either was found. No prediction market found.",
+   "sources": [
+    "https://github.com/ethereum/EIPs (git history since 2023-01, status-field transitions computed)",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-8560.md",
+    "https://eips.ethereum.org/EIPS/eip-8560",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7773.md",
+    "https://github.com/ethereum/EIPs/pull/13006",
+    "https://github.com/ethereum/EIPs/pull/13022",
+    "https://github.com/ethereum/EIPs/pull/13023",
+    "https://github.com/ethereum/EIPs/pull/13030",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/config/eipw.toml",
+    "https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800"
+   ],
+   "facts": "- Status: EIPS/eip-8560.md on master and the rendered page both showed 'Last Call', deadline 2027-01-06 (checked 2026-12-29). The last commit to the file was 2026-12-23T20:43Z (PR #13022).\n- PR search on 2026-12-29: no open PR mentions 8560 and none proposes moving it to Final or Review. PR #13030 (gossip clock disparity wording) was closed unmerged on 2026-12-24.\n- PR #13023, adding EIP-8560 to EIP-7773, merged 2026-12-28. EIP-7773 is itself in Last Call with deadline 2026-12-31 and its mainnet row is still blank.\n- PR #13006 (move to Last Call): the approving editor noted that EIPs normally pass through Review first and waived it. Opened 12-22, merged 12-23.\n- Glamsterdam comparison (git/raw files, 2026-12-29): about 20 EIPs with last-call deadline 2026-11-01, including 7732, 7928, 8045, 8061 and 8282, are all still in Last Call. nflaig is an author on 7732 and 8282.\n- Lag from last-call deadline to Final in git history: Fusaka EIPs 50-99 days, Pectra 42-84, Dencun about 28-45, Shapella 7-22.\n- Fast cases: non-fork EIPs 7636 (2024-07-09), 8134 and 8135 (2026-03-31) moved to Final on their deadline day; several 2023 EIPs/ERCs did so within 0-7 days.\n- Reversions from Last Call to Review since 2023: EIP-5792 (twice), 7329 and 7432; none were hard-fork EIPs. EIPs 7523, 7610, 7723 and 3155 have stayed in Last Call for over a year.\n- The only EIP link in the 8560 file is to EIP-7549, which is Final, so the eipw link-status lint would not block a move to Final.\n- Event window: pause activates on mainnet 2027-01-07 06:27 UTC; the governing commit is the latest at or before 2027-01-09 12:00 UTC. That is about 2.5 days after the deadline date ends.\n- Forum thread: one post on 2026-12-27 raised a doppelganger/double-attesting incentive concern; no author reply was shown.\n- Clients: Lighthouse v9.0.0 released 2026-12-25 with the pause; a search summary reported Teku 26.12.1 on 12-26 (not verified). No report of a postponement found.\n- Searched for Polymarket, Kalshi and Manifold markets: none found.",
+   "reference_class": "Core/hard-fork EIPs in ethereum/EIPs that entered Last Call since 2023: status about 3 days after the last-call deadline"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0811,
+   "seconds": 13.1,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 77861,
+    "cache_write": 4642,
+    "cache_write_1h": 4642,
+    "output": 1419,
+    "thinking": 133,
+    "web_search": 0,
+    "cost_usd_envelope": 0.081096,
+    "duration_api_ms": 76715,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Final": 0.04,
+    "Last Call": 0.945,
+    "Review": 0.01,
+    "Any other status, or EIP-8560 no longer listed on eips.ethereum.org": 0.005
+   },
+   "reasoning": "EIP-8560 is in Last Call on master as of 29 Dec 2026 with deadline 2027-01-06, and no PR to change its status is open. Since 2025 only 2 of 57 Last Call spells went Final within 3 days of the deadline, and both were BPO meta EIPs. Fork-bundled EIPs usually go Final weeks after the deadline and only after mainnet activation, and about 25 Glamsterdam EIPs with early-November deadlines are all still in Last Call, including two co-authored by nflaig. The main route to Final is the EIP's own 7 Jan activation plus a very active author; at least one Dencun EIP went Final a day after its fork. But only about 54 hours separate activation from the cutoff, an editor must approve, and Glamsterdam mainnet is not until 26 Jan. Reversion to Review has happened a few times (EIPs 5792, 7329, 7432) but not for hard-fork EIPs, and a normative change to this EIP was already merged without leaving Last Call. No prediction market found.",
+   "sources": [
+    "https://github.com/ethereum/EIPs (full git clone, status and deadline history computed)",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-8560.md",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7773.md",
+    "https://github.com/ethereum/EIPs/pull/13006",
+    "https://github.com/ethereum/EIPs/pull/13023",
+    "https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800",
+    "https://github.com/ethereum/consensus-specs/pull/6072",
+    "https://api.github.com/repos/ethereum/EIPs/pulls?state=open"
+   ],
+   "reference_class": "Network-upgrade (Dencun/Pectra/Fusaka/Glamsterdam) EIPs in Last Call: status about 3 days after last-call-deadline and about 2 days after activation, from ethereum/EIPs git history"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0804,
+   "seconds": 11.9,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 74995,
+    "cache_write": 4627,
+    "cache_write_1h": 4627,
+    "output": 1417,
+    "thinking": 0,
+    "web_search": 0,
+    "cost_usd_envelope": 0.080363,
+    "duration_api_ms": 81020,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Final": 0.035,
+    "Last Call": 0.955,
+    "Review": 0.005,
+    "Any other status, or EIP-8560 no longer listed on eips.ethereum.org": 0.005
+   },
+   "reasoning": "Status quo is Last Call (deadline 2027-01-06), confirmed on master on 29 Dec 2026, with no open PR to change it. Fork-bundled core EIPs move to Final slowly: Dencun, Pectra and Fusaka EIPs took about 28-99 days after their last-call deadline, and always after the mainnet fork; Shapella took 7-22 days. Only about 2.5 days separate this deadline from the cutoff. About two dozen Glamsterdam EIPs with early-November deadlines are still in Last Call before the 26 Jan fork, including EIP-7732 and EIP-8282, which nflaig co-authors. Of 57 last-call spells entered since 2025 with a passed deadline, 2 reached Final within 3 days, both retrospective BPO meta EIPs. Path to Final: the pause activates separately on 7 Jan, and nflaig merges PRs quickly, so a status PR on 7-8 Jan could land, though it would need approval. Path to Review or other: a normative change or rollout problem, but PR #13022 changed activation normatively while the EIP stayed in Last Call, and no hard-fork EIP reversion was found in recent years. No prediction market found.",
+   "sources": [
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-8560.md",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7773.md",
+    "https://api.github.com/repos/ethereum/EIPs/commits?path=EIPS/eip-8560.md",
+    "https://github.com/ethereum/EIPs.git (full git history, status changes parsed)",
+    "https://github.com/ethereum/EIPs/pull/13006",
+    "https://github.com/ethereum/EIPs/pull/13022",
+    "https://github.com/ethereum/EIPs/pull/13023",
+    "https://github.com/ethereum/EIPs/pull/13030",
+    "https://github.com/ethereum/EIPs/pull/12986",
+    "https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800",
+    "https://github.com/ethereum/pm/issues/2354",
+    "https://github.com/ethereum/pm/issues/2358"
+   ],
+   "reference_class": "EIPs in Last Call in ethereum/EIPs, status about 3 days after last-call-deadline, weighted to 2024-2026 fork-bundled core EIPs"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.0806,
+   "seconds": 12.7,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 75773,
+    "cache_write": 4764,
+    "cache_write_1h": 4764,
+    "output": 1368,
+    "thinking": 96,
+    "web_search": 0,
+    "cost_usd_envelope": 0.080635,
+    "duration_api_ms": 83713,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "Final": 0.037,
+    "Last Call": 0.95,
+    "Review": 0.008,
+    "Any other status, or EIP-8560 no longer listed on eips.ethereum.org": 0.005
+   },
+   "reasoning": "EIP-8560 is in Last Call with a 2027-01-06 deadline, no PR to change its status was found, and nothing advances status automatically. Dencun, Pectra and Fusaka EIPs went Final only after mainnet activation and weeks to months after their last-call deadlines. Of 57 Last Call spells since 2025 with a passed deadline, only 2 were Final within 3 days, both non-core meta EIPs. About 20-25 Glamsterdam EIPs are still in Last Call about 8 weeks past their deadlines. Main counterargument: EIP-8560 activates separately on 7 January, major clients have shipped it, its author is quick with PRs, and at least one Dencun EIP went Final about a day after its fork. Only about 54 hours separate activation from the cutoff, and a PR would need editor or reviewer approval. Review or withdrawal would need a cancelled pause or a normative reversal; an earlier normative change did not trigger a move to Review. No prediction market found.",
+   "sources": [
+    "https://github.com/ethereum/EIPs (git history since 2023-01, status-field transitions computed)",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-8560.md",
+    "https://eips.ethereum.org/EIPS/eip-8560",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/EIPS/eip-7773.md",
+    "https://github.com/ethereum/EIPs/pull/13006",
+    "https://github.com/ethereum/EIPs/pull/13022",
+    "https://github.com/ethereum/EIPs/pull/13023",
+    "https://github.com/ethereum/EIPs/pull/13030",
+    "https://raw.githubusercontent.com/ethereum/EIPs/master/config/eipw.toml",
+    "https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800"
+   ],
+   "reference_class": "Core/hard-fork EIPs in ethereum/EIPs that entered Last Call since 2023: status about 3 days after the last-call deadline"
+  }
+ ]
+}
