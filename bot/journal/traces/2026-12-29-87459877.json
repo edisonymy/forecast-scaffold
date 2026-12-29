@@ -1,0 +1,376 @@
+{
+ "record_id": "2026-12-29-87459877",
+ "question": "Will Taiz city be under Houthi control at 00:00 UTC on 9 January 2027?",
+ "question_id": 47645,
+ "url": "https://www.metaculus.com/questions/47400/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "binary",
+ "forecast_at": "2026-12-29T14:43:53+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_odds(shared_evidence, angles=P,P,P)",
+ "cost_usd": 4.0237,
+ "pools": {
+  "pooled_runs": 0.03635461836932566,
+  "phase1": 0.04309973944733707,
+  "spread_phase1": 0.01,
+  "phase2": 0.03635461836932566,
+  "spread_phase2": 0.01
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-29T14:43:53+00:00",
+  "values_sha256": "66a275815933782972f7637da1115f11ac64ebef852475b94999d02d854bc5a1",
+  "spot_scoring_time": "2026-12-29T17:38:53+00:00",
+  "project_ids": [
+   33234
+  ]
+ },
+ "submitted": {
+  "probability": 0.03635461836932566
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.3808,
+   "seconds": 101.4,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-ggbbctty/skills/forecast/references; cat research.md reasoning.md | head -c 30000",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    },
+    {
+     "ok": true,
+     "code": "for t in 773635540590373677497917761984705759485977007166583220220928175419083744756 11970986922994015226187497805761829291530410946263635096929745507538736805676; do curl -s \"https://clob.polymarket.com/prices-history?market=$t&interval=1m&fidelity=720\" | python3 -c \"\nimport json,sys,datetime as d\nfor x in json.load(sys.stdin)['history']: print(d.datetime.utcfromtimestamp(x['t']).strftime('%m-%d %H'),x['p'],end=' | ')\"; echo; echo; done",
+     "output": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nKeyError: 'history'\n\n\nTraceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nKeyError: 'history'"
+    },
+    {
+     "ok": true,
+     "code": "for t in 773635540590373677497917761984705759485977007166583220220928175419083744756 11970986922994015226187497805761829291530410946263635096929745507538736805676; do curl -s \"https://clob.polymarket.com/prices-history?market=$t&interval=1w&fidelity=360\" | head -c 2500; echo; echo; done",
+     "output": "{\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}\n\n{\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}"
+    }
+   ],
+   "usage": {
+    "num_turns": 34,
+    "input": 14,
+    "cache_read": 469460,
+    "cache_write": 127745,
+    "cache_write_1h": 127745,
+    "output": 7840,
+    "thinking": 340,
+    "web_search": 9,
+    "cost_usd_envelope": 1.3808119,
+    "duration_api_ms": 125640,
+    "refused": 0,
+    "fetch_raw": 19,
+    "fetch_raw_text": 19,
+    "fetch_raw_failed": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "bash": 3
+   },
+   "estimate": 0.04,
+   "reasoning": "Status quo: on 29 Dec the city is still contested, with government forces reported holding the eastern front. About eight 10-day windows since encirclement in early October produced no capture (smoothed 5-10%). Upward: Houthis likely hold most of Jabal Sabr, defenders are cut off from resupply, there are unverified claims of the castle and southeastern neighbourhoods falling, and amnesty/safe-passage offers make a sudden collapse possible. Downward: YES needs the whole three-district urban area plus an end to organised resistance, credibly corroborated, within 10.4 days; CTP-ISW had not seen a descent from Jabal Sabr into the city by 28 Dec; Saudi air support is heavy and a relief offensive is under way. Polymarket's contract covers only Al-Qahira Castle (about 17% by 31 Dec, 61.5% by 31 Jan), a much lower bar; I interpolate about 30% for the castle by 9 Jan times about 12-15% for full control given that, or about 4%. No market matching this question's terms was found.",
+   "sources": [
+    "https://www.criticalthreats.org/analysis/iran-update-december-28-2026",
+    "https://www.aljazeera.com/news/2026/12/28/yemeni-government-forces-advance-in-taiz-lahij-whats-the-latest",
+    "https://www.aljazeera.net/news/liveblog/2026/12/29/%D8%A7%D9%84%D9%8A%D9%85%D9%86-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-4",
+    "https://aawsat.com/%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A/5358110-%D8%A5%D9%81%D8%B4%D8%A7%D9%84-%D9%87%D8%AC%D9%85%D8%A7%D8%AA-%D8%AD%D9%88%D8%AB%D9%8A%D8%A9-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AC%D8%A8%D9%87%D8%A9-%D8%A7%D9%84%D8%B4%D8%B1%D9%82%D9%8A%D8%A9-%D9%85%",
+    "https://aa.com.tr/en/middle-east/yemeni-army-says-at-least-260-houthi-fighters-killed-in-taiz/4174323",
+    "https://english.news.cn/20261227/9480fa0c060041debf62c23375fe91eb/c.html",
+    "https://en.majalla.com/node/334782/politics/siege-taiz-and-battle-yemens-republican-heart",
+    "https://www.khlaasa.net/1562667",
+    "https://hamerintel.com/data/articles/27738",
+    "https://middle-east-online.com/en/reported-us-houthi-contacts-put-taiz-crisis-back-agenda",
+    "https://en.wikipedia.org/wiki/Operation_Dawn_of_Yemen",
+    "https://gamma-api.polymarket.com/markets?slug=houthis-capture-taiz-city-by-december-31",
+    "https://gamma-api.polymarket.com/markets?slug=houthis-capture-taiz-city-by-january-31-2027",
+    "https://api.manifold.markets/v0/slug/by-when-will-houthis-control-taizz"
+   ],
+   "facts": "- Resolution: status at 00:00 UTC 9 Jan 2027; YES needs Houthi control of the urban area (Al-Qahira, Al-Mudhaffar, Salh districts) and an end to organised government resistance, per credible sources; the castle, Jabal Sabir or single neighbourhoods do not suffice. About 10.4 days remained at 29 Dec 14:41 UTC.\n- Status 29 Dec: Al Jazeera Arabic live blog and Asharq Al-Awsat report clashes on the eastern front (Thaabat, Al-Damgha); government says attacks there and in Mashraa wa Hadnan were repelled.\n- Taiz Axis command claimed 260 Houthis killed, 400+ wounded and 47+ airstrikes on 28 Dec; it reported no territorial gains and the Houthis did not comment (Anadolu, 29 Dec).\n- CTP-ISW, 28 Dec: Houthis likely secured a majority of Jabal Sabr; they did not appear to have attempted to descend into the city from it; attacks and infiltration continue at the northwestern and eastern edges; defenders described as exhausted and cut off from resupply since mid-October.\n- CTP-ISW, 28 Dec: multi-pronged government counteroffensive in Qutaybah, Hayfan, Tur al Bahah and Maqatirah threatens the supply line at Rahidah; few signs of unified command; earlier counteroffensives failed for that reason. Fourth Military Region commander Hamdi Shukri was killed 27 Dec.\n- Mocha news agency, 26 Dec, citing field sources (uncorroborated): Houthis took Salah, Thaabat, Al-Qahira Castle and Al-Damgha and reached the edge of 26 September Street; some government units in Mashraa surrendered out of ammunition. An OSINT aggregator carried similar Telegram claims the same day.\n- Xinhua, 26 Dec: a local military official said fighting was drawing closer to the castle and called the Houthi gains a setback; a Houthi official said mediation was under way for defenders to disarm under amnesty with safe passage to Aden.\n- Window count (hand-built): about eight 10-day windows since early-October encirclement, none with a city capture.\n- Comparison case: El Fasher fell in Oct 2025 after about 18 months of siege, following loss of the army base and garrison withdrawal (search summary, not opened).\n- Humanitarian: Al Jazeera, 29 Dec, citing OCHA: commercial supplies down about 80% since September, food stocks at 10% of need, medicine supply down about 90%.\n- Diplomacy: Al Jazeera, 28 Dec: no active direct talks; Houthi proposal sent via Oman in late November without a positive Saudi reply. Unconfirmed reports on 16 Dec of US-Houthi contact in Muscat.\n- Polymarket, 29 Dec 14:40 UTC, resolves on Al-Qahira Castle control only: 0.1685 by 31 Dec (volume about $678k), 0.615 by 31 Jan (volume about $149k; up 0.37 on the week, down 0.065 on the day).\n- Manifold city-core market is very thin (4 traders); last bet dated from mid-December.\n- Searched and not found: independent confirmation of who holds the castle, a Kalshi or bookmaker market, or a market matching these exact terms. Polymarket price history could not be retrieved.",
+   "reference_class": "10-day windows since the early-October 2026 encirclement of Taiz city (about 8 windows, 0 captures, Laplace-smoothed), cross-checked against besieged provincial capitals in a final assault phase such as El Fasher 2025"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.3511,
+   "seconds": 123.1,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-ih_nbkx6; ls skills/forecast/references; for s in houthis-capture-taiz-city-by-december-31 houthis-capture-taiz-city-by-january-31-2027 houthis-capture-taiz-city-by-march-31-2027; do curl -s \"https://gamma-api.polymarket.com/markets?slug=$s\" | head -c 5000; echo; echo; done",
+     "output": "aggregate.md\ndecompose.md\nquestion-hygiene.md\nquestion-types.md\nreasoning.md\nresearch-angles.md\nresearch.md\n[{\"id\":\"6018065\",\"question\":\"Houthis capture Taiz city by December 31?\",\"conditionId\":\"0x719da011baed5f543e28d07c9ce08dc8d0ea946b64f9a4609176b1c969bd4a45\",\"slug\":\"houthis-capture-taiz-city-by-december-31\",\"resolutionSource\":\"\",\"endDate\":\"2027-01-01T04:59:00Z\",\"liquidity\":\"47539.426626935\",\"startDate\":\"2026-10-21T17:37:30Z\",\"image\":\"https://polymarket-upload.s3.us-east-2.amazonaws.com/houthis-capture-taiz-city-by-XdSIuismb5Oq.jpg\",\"icon\":\"https://polymarket-upload.s3.us-east-2.amazonaws.com/houthis-capture-taiz-city-by-XdSIuismb5Oq.jpg\",\"description\":\"This market will resolve to “Yes” if the Houthis capture Taiz, Yemen between market creation and the specified date, 11:59 PM ET.  [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-ih_nbkx6; python3 - <<'E'\nimport json,urllib.request,datetime as d\nfor n,t in [(\"dec\",\"773635540590373677497917761984705759485977007166583220220928175419083744756\"),(\"jan\",\"11970986922994015226187497805761829291530410946263635096929745507538736805676\")]:\n    r=urllib.request.Request(f\"https://clob.polymarket.com/prices-history?market={t}&interval=1w&fidelity=180\",headers={\"User-Agent\":\"Mozilla/5.0\"})\n    h=json.load(urllib.request.urlopen(r))[\"history\"]\n    print(n,[(d.datetime.utcfromtimestamp(x[\"t\"]).strftime(\"%d %Hh\"),x[\"p\"]) for x in h])\nE\ncurl -s \"https://gamma-api.polymarket.com/public-search?q=taiz\" | python3 -c \"\nimport json,sys\nfor e in json.load(sys.stdin)['events']:\n  for m in e['markets']: print(e['title'],'|',m['question'],m.get('outcomePrices'),m.get('volume'),m['closed'])\"",
+     "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 4, in <module>\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/op [..]"
+    },
+    {
+     "ok": true,
+     "code": "curl -s \"https://gamma-api.polymarket.com/comments?parent_entity_type=Event&parent_entity_id=1230652&limit=60&order=createdAt&ascending=false\" | python3 -c \"\nimport json,sys\nfor c in json.load(sys.stdin): print(c['createdAt'][:16],c['body'][:400].replace('\\n',' '))\"\nfor t in 773635540590373677497917761984705759485977007166583220220928175419083744756 11970986922994015226187497805761829291530410946263635096929745507538736805676; do curl -s \"https://clob.polymarket.com/prices-history?market=$t&interval=1w&fidelity=360\" | head -c 3000; echo; curl -s \"https://clob.polymarket.com/prices-history?market=$t&startTs=1797800000&endTs=1798600000&fidelity=360\" | head -c 3000; echo; done\ndate -u; curl -s \"https://gamma-api.polymarket.com/markets?slug=houthis-capture-taiz-city-by-december-31\" | python3 -c \"\nimport json,sys\nm=json.load(sys.stdin)[0]\nprint({k:m.get(k) for k in m if 'Change' in k or 'best' in k or 'last' in k})\"",
+     "output": "{\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}\n{\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}\n{\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}\n{\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}\nTue Dec 29 14:42:19 UTC 2026\n{'oneDayPriceChange': -0.0205, 'oneHourPriceCh [..]"
+    },
+    {
+     "ok": true,
+     "code": "for t in 773635540590373677497917761984705759485977007166583220220928175419083744756 11970986922994015226187497805761829291530410946263635096929745507538736805676; do for q in \"market=$t&interval=1w&fidelity=360\" \"token_id=$t&interval=1w&fidelity=360\" \"asset=$t&interval=1w&fidelity=360\"; do curl -s \"https://data-api.polymarket.com/v2/prices-history?$q\" | head -c 2500; echo; done; done; date -d @1797800000",
+     "output": "{\"error\":\"'market' is not a query param on this API, and this endpoint has no condition filter to move it to; it accepts 'tokenId', 'token_id', 'start', 'end', 'interval', 'bucketSeconds', 'bucket_seconds', 'asOf', 'as_of', 'limit', 'cursor'\",\"code\":\"invalid_request\",\"retryable\":false,\"trace_id\":\"0c80393aae9b4109acd82af81aa26456\"}\n{\"data\":[{\"timestamp\":1797950700,\"price\":0.08,\"resolution_seconds\":300},{\"timestamp\":1797951000,\"price\":0.085,\"resolution_seconds\":300},{\"timestamp\":1797951300,\"price\":0.08,\"resolution_seconds\":300},{\"timestamp\":1797951600,\"price\":0.08,\"resolution_seconds\":300},{\"timestamp\":1797951900,\"price\":0.085,\"resolution_seconds\":300},{\"timestamp\":1797952200,\"price\":0.085,\"resolution_seconds\":300},{\"timestamp\":1797952500,\"price\":0.075,\"resolution_seconds\":300},{\"timest [..]"
+    },
+    {
+     "ok": true,
+     "code": "python3 - <<'E'\nimport json,subprocess,datetime as d\nfor n,t in [(\"dec\",\"773635540590373677497917761984705759485977007166583220220928175419083744756\"),(\"jan\",\"11970986922994015226187497805761829291530410946263635096929745507538736805676\")]:\n    pts={};s=1797950700\n    while s<1798555400:\n        e=min(s+86400,1798555400)\n        o=subprocess.run([\"curl\",\"-s\",f\"https://data-api.polymarket.com/v2/prices-history?token_id={t}&start={s}&end={e}&bucketSeconds=3600&limit=1000\"],capture_output=True,text=True).stdout\n        try:\n            for x in json.loads(o).get(\"data\",[]): pts[x[\"timestamp\"]]=x[\"price\"]\n        except Exception as ex: print(o[:200])\n        s=e\n    last=None\n    print(n,len(pts))\n    for k in sorted(pts):\n        h=k//21600\n        if h!=last: print(d.datetime.fromtimestamp(k,d.timezone.utc).strftime(\"%m-%d %H:%M\"),pts[k]); last=h\nE",
+     "output": "dec 174\n12-22 15:00 0.08\n12-22 18:00 0.08\n12-23 00:00 0.0485\n12-23 06:00 0.0375\n12-23 12:00 0.049\n12-23 18:00 0.0335\n12-24 00:00 0.073\n12-24 06:00 0.07\n12-24 12:00 0.0665\n12-24 18:00 0.0915\n12-25 00:00 0.1185\n12-25 06:00 0.153\n12-25 12:00 0.1595\n12-25 18:00 0.184\n12-26 00:00 0.4175\n12-26 06:00 0.402\n12-26 12:00 0.3825\n12-26 18:00 0.8445\n12-27 00:00 0.741\n12-27 06:00 0.6625\n12-27 12:00 0.4425\n12-27 18:00 0.2775\n12-28 00:00 0.2375\n12-28 06:00 0.254\n12-28 12:00 0.2585\n12-28 18:00 0.1675\n12-29 00:00 0.232\n12-29 06:00 0.1605\n12-29 12:00 0.1825\njan 165\n12-22 15:00 0.245\n12-22 18:00 0.245\n12-23 09:00 0.24\n12-23 12:00 0.24\n12-23 18:00 0.29\n12-24 00:00 0.37\n12-24 06:00 0.355\n12-24 12:00 0.35\n12-24 18:00 0.39\n12-25 00:00 0.42\n12-25 06:00 0.525\n12-25 12:00 0.54\n12-25 18:00 0.54\n12-26 00:00 0.82\n [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 32,
+    "input": 16,
+    "cache_read": 425454,
+    "cache_write": 118038,
+    "cache_write_1h": 118038,
+    "output": 8251,
+    "thinking": 350,
+    "web_search": 13,
+    "cost_usd_envelope": 1.3510535,
+    "duration_api_ms": 161517,
+    "refused": 0,
+    "fetch_raw": 9,
+    "fetch_raw_text": 9,
+    "fetch_raw_failed": 3,
+    "fetch_raw_sharp_failed": 2,
+    "fetch_raw_http_other": 2,
+    "fetch_raw_http_404": 1,
+    "bash": 5
+   },
+   "estimate": 0.04,
+   "reasoning": "Status quo: government forces hold the urban core of Taiz; Houthis hold the Jabal al-Arous summit and the eastern fringe (Salah palace, Makalkal, Sallal, Kuraifat). About 10.4 days remain. Base rate, judged from known cases rather than a published dataset: large defended besieged cities rarely fall completely in a given 10-11 day window (about 3-6%), with a tail for sudden collapse such as Mokha in September 2026.\nUpward: high ground lost, no ground resupply since October, Houthi forces concentrated on Taiz, relief-offensive commander killed. Downward: intense Saudi air support, defenders experienced in dense terrain, no descent into the city from Jabal Sabr as of 28 Dec, and a relief offensive approaching Rahidah (full capture claimed only by pro-government outlets).\nThe criteria require control of the whole urban area and an end to organised resistance; the castle or individual districts are not enough.\nMarkets: Polymarket about 17% by 31 Dec and about 62% by 31 Jan, but those contracts resolve on Al-Qahira Castle alone. Interpolated castle risk by 9 Jan is about 30-35%, times about 10-20% for full city control given the castle, which gives roughly 3-7%. No market on full city control was found.",
+   "sources": [
+    "https://www.criticalthreats.org/analysis/iran-update-december-28-2026",
+    "https://www.aljazeera.com/news/2026/12/28/yemeni-government-forces-advance-in-taiz-lahij-whats-the-latest",
+    "https://www.aljazeera.net/politics/2026/12/27/%D8%AA%D8%B5%D8%B9%D9%8A%D8%AF-%D9%85%D8%AA%D8%B3%D8%A7%D8%B1%D8%B9-%D9%85%D8%A7%D8%B0%D8%A7-%D8%AA%D8%BA%D9%8A%D8%B1-%D9%81%D9%8A-%D8%AE%D8%A7%D8%B1%D8%B7%D8%A9",
+    "https://aa.com.tr/en/middle-east/yemeni-army-says-nearly-250-houthis-killed-in-taiz-as-thousands-protest-siege/4173596",
+    "https://www.alsahil.net/last52663.html",
+    "https://www.yemenmonitor.com/en/Details/ArtMID/908/ArticleID/192376",
+    "https://thedefensepost.com/2026/12/29/yemen-commander-killed-taiz/",
+    "https://en.wikipedia.org/wiki/Operation_Dawn_of_Yemen",
+    "https://polymarket.com/market/houthis-capture-taiz-city-by-december-31",
+    "https://polymarket.com/market/houthis-capture-taiz-city-by-january-31-2027",
+    "https://polymarket.com/market/houthis-capture-taiz-city-by-march-31-2027"
+   ],
+   "facts": "- Status quo: Anadolu (28 Dec 2026) says government forces control the provincial capital while Houthis hold most of the province, and its correspondent reported no major shifts in territorial control.\n- Al Jazeera Arabic front map (27 Dec): Houthis hold Jabal al-Arous summit, Salah palace area, Al-Makalkal, Al-Sallal and Al-Kuraifat; the last three were lost by the government over the preceding two days. Government holds Al-Damgha, Al-Askari, Wadi Salah, Thaabat, Tashrifat camp, Al-Kamb and Aqabat Munif. Northern and western fronts unchanged.\n- ISW/CTP (28 Dec): Houthis likely control a majority of Jabal Sabr, giving direct fire into the city and road access down to it, but do not appear to have attempted to descend into the city from the mountain. Houthis have repeatedly called on city officials to surrender.\n- ISW/CTP (28 Dec): Taiz defenders described as exhausted and without ground resupply since mid-October; Houthis have moved in hundreds of reinforcements and largely paused other southwestern offensives since mid-December.\n- Relief offensive: ISW/CTP (28 Dec) says government-aligned units seized high ground overlooking Rahidah on a main Houthi supply line; it sees few signs of effective coordination and notes earlier counteroffensives failed for lack of unified command.\n- Pro-government outlets (Alsahil, Khlaasa, 28-29 Dec) claim Rahidah was fully captured with an advance toward Warazan. Yemen Monitor (29 Dec) reported only an approach to its outskirts. No Reuters/AFP confirmation found.\n- Maj. Gen. Hamdi Shukri, 4th Military Region commander leading the relief offensive, was killed on 27 Dec (Defense Post, ISW/CTP).\n- Taiz Axis (29 Dec, via Alsahil) says it broke a Houthi attack on the eastern front, with more than 47 air strikes and 260 Houthis killed on 28 Dec; government claims, unverified.\n- Al-Qahira Castle: Houthi-aligned outlets claimed its capture on 26 Dec; government side denied it, and no independent confirmation found.\n- Diplomacy: Al Jazeera (28 Dec) reports no active direct peace talks; a Houthi truce proposal sent via Oman in late November had no positive Saudi reply.\n- Precedent for fast collapse: Mokha, Hays and Khawkhah fell on 10 Sept 2026, a week after the offensive began on 3 Sept (Wikipedia). Counter-precedent: Taiz has been encircled since early-to-mid October without falling.\n- Resolution: needs Houthi control of the urban area (Al-Qahira, Al-Mudhaffar, Salh districts) and the end of organised government resistance at 00:00 UTC on 9 Jan 2027; about 10.4 days remained at 29 Dec 14:41 UTC. Castle, Jabal Sabir or individual neighbourhoods do not suffice.\n- Polymarket (29 Dec, about 14:40 UTC): 'Houthis capture Taiz city' at 0.17 by 31 Dec (volume about $678k), 0.615 by 31 Jan and 0.83 by 31 Mar. These resolve on Al-Qahira Castle control only. The 31 Dec contract peaked near 0.84 on 26 Dec, then fell back.\n- Searched and not found: any market on full city control, any analyst timeline in days or weeks for the city's fall, and any published garrison size or ammunition estimate.",
+   "reference_class": "Large, besieged, actively defended cities with outer defences under assault: chance of complete capture within a given 10-11 day window (judgmental, from known cases)"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.9536,
+   "seconds": 92.9,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp; curl -s \"https://gamma-api.polymarket.com/events?slug=houthis-capture-taiz-byptptpt-castle\" | python3 -c \"\nimport json,sys,urllib.request,datetime\nfor m in json.load(sys.stdin)[0]['markets'][2:4]:\n  t=json.loads(m['clobTokenIds'])[0]\n  r=urllib.request.Request(f'https://clob.polymarket.com/prices-history?market={t}&interval=1w&fidelity=360',headers={'User-Agent':'Mozilla/5.0'})\n  h=json.load(urllib.request.urlopen(r))['history']\n  print(m['question'],[(datetime.datetime.utcfromtimestamp(x['t']).strftime('%d %Hh'),x['p']) for x in h])\n\"; curl -s \"https://gamma-api.polymarket.com/public-search?q=taiz\" | python3 -c \"\nimport json,sys\nfor e in json.load(sys.stdin)['events']: print(e['title'],[(m['question'],m.get('outcomePrices')) for m in e['markets']])\"; curl -s \"https://api.manifold.markets/v0/search-markets?term=taiz\" | python3 -c \"\nimport json,sys\nfor e in json.load(sys.stdin): print(e['question'],e.get('probability'),e.get('volume'))\"",
+     "output": "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/o [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-qu_xgyg3; for iv in \"interval=max&fidelity=720\" \"interval=1w&fidelity=60\"; do for t in 11970986922994015226187497805761829291530410946263635096929745507538736805676; do curl -s -A \"Mozilla/5.0\" \"https://clob.polymarket.com/prices-history?market=$t&$iv\" | tail -c 1500; echo; done; done",
+     "output": "{\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}\n{\"error\":\"CLOB price history has been retired\",\"migration\":\"https://data-api.polymarket.com/v2/prices-history\",\"docs\":\"https://docs.polymarket.com/market-data/prices-order-books\"}"
+    }
+   ],
+   "usage": {
+    "num_turns": 26,
+    "input": 16,
+    "cache_read": 367880,
+    "cache_write": 81291,
+    "cache_write_1h": 81291,
+    "output": 6663,
+    "thinking": 339,
+    "web_search": 8,
+    "cost_usd_envelope": 0.9536060999999999,
+    "duration_api_ms": 110417,
+    "refused": 0,
+    "fetch_raw": 12,
+    "fetch_raw_text": 12,
+    "fetch_raw_failed": 2,
+    "fetch_raw_sharp_failed": 2,
+    "fetch_raw_http_other": 2,
+    "bash": 2
+   },
+   "estimate": 0.05,
+   "reasoning": "Status quo is NO: on 29 Dec government forces still hold the urban core, with fighting on the eastern edge (Thaabat, Salh, Damgha) and on Jabal Sabr. YES needs the entire three-district urban area AND the end of organised resistance within ~10.4 days. Base rate for besieged large cities with active defenders falling completely in a given 10-day window is low, around 3-5%. Upward: the Houthis likely hold most of Jabal Sabr, the defenders have been cut off from ground resupply since mid-October, eastern positions were recently lost, and sudden collapses like Mokha do happen. Downward: heavy Saudi air support, repelled assaults, a relief counteroffensive toward Rahidah, dense urban terrain, and CTP seeing no attempt yet to descend into the city from the mountain. Polymarket prices only the capture of Al-Qahira Castle (0.1685 by 31 Dec, 0.615 by 31 Jan), a much weaker condition that this question's fine print says is insufficient; it implies roughly 30% for the castle by 9 Jan, and only a small part of that would come with full city control by then.",
+   "sources": [
+    "https://www.criticalthreats.org/analysis/iran-update-december-28-2026",
+    "https://www.aljazeera.com/news/2026/12/28/yemeni-government-forces-advance-in-taiz-lahij-whats-the-latest",
+    "https://www.aljazeera.com/news/2026/12/27/chk-houthis-launch-14-ballistic-missiles-drones-towards-yemens-taiz",
+    "https://www.aljazeera.net/politics/2026/12/27/%D8%AA%D8%B5%D8%B9%D9%8A%D8%AF-%D9%85%D8%AA%D8%B3%D8%A7%D8%B1%D8%B9-%D9%85%D8%A7%D8%B0%D8%A7-%D8%AA%D8%BA%D9%8A%D8%B1-%D9%81%D9%8A-%D8%AE%D8%A7%D8%B1%D8%B7%D8%A9",
+    "https://aljazeera.net/news/liveblog/2026/12/29/%D8%A7%D9%84%D9%8A%D9%85%D9%86-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-4",
+    "https://en.wikipedia.org/wiki/Operation_Dawn_of_Yemen",
+    "https://gamma-api.polymarket.com/events?slug=houthis-capture-taiz-byptptpt-castle"
+   ],
+   "facts": "- Resolution: YES needs Houthi control of the urban area (Al-Qahira, Al-Mudhaffar and Salh districts) and the end of organised government resistance at 00:00 UTC 9 Jan 2027; castle, Jabal Sabir or neighbourhood control alone is insufficient. About 10.4 days remain from 29 Dec 14:41 UTC.\n- CTP-ISW 28 Dec: the Houthis likely control a majority of Jabal Sabr; they keep attacking the northwestern and eastern city edges but do not appear to have attempted to descend into the city from the mountain.\n- CTP-ISW 28 Dec: defenders described as exhausted and cut off from ground resupply since mid-October; the Houthis have repeatedly called on city officials to surrender and paused most other southwestern fronts to concentrate on Taiz.\n- Al Jazeera Arabic front-line map, 27 Dec: Houthis hold the Jabal al-Arous summit, the Zayed Park surroundings, Salh palace, Makalkal, Sallal and Kuraifat; government holds Damgha, Askari, Wadi Salh, Thaabat, Tashrifat camp and Hadnan. Northern and western lines unchanged.\n- Al Jazeera Arabic live blog, 29 Dec: renewed heavy-weapons fighting on the eastern front; government says it foiled attacks on the Mashraa wa Hadnan and eastern fronts; three simultaneous air strikes on eastern Jabal Sabr.\n- Taiz military axis claim, 28-29 Dec: about 246-260 Houthis killed and 400+ wounded in 24 hours around Thaabat and Damgha, with about 47 air strikes; not independently verified.\n- CTP-ISW 28 Dec: government counteroffensive in Hayfan, Qutaybah, Tur al-Bahah and Maqatirah threatens the Houthi supply town of Rahidah; earlier counteroffensives failed for lack of unified command, and Fourth Military Region commander Hamdi Shukri was killed on 27 Dec.\n- Al Jazeera 29 Dec citing OCHA: commercial supplies down about 80% since September, food stocks at 10% of need, medicine supplies down about 90%.\n- Al Jazeera 28 Dec: no active direct peace talks; a Houthi ceasefire proposal sent via Oman in late November has had no positive Saudi response.\n- Wikipedia: Mokha was captured on 10 Sep, one week after the offensive began on 3 Sep; Jabal al-Arous was recaptured by government forces on 20 Dec, then lost again on 23-24 Dec.\n- Polymarket, 29 Dec 14:39 UTC, castle-only contracts: 0.1685 by 31 Dec, 0.615 by 31 Jan (one-week change +0.37, one-day change -0.065), 0.8305 by 31 Mar; the October and November contracts resolved No. Event volume about $1.04M, liquidity about $163k. The contract requires primary control of Al-Qahira Castle only, not the city.\n- Searched and not found: 29 Dec Reuters, AP or AFP confirmation of Houthi entry into the city centre or castle; any figures on defender ammunition; any market matching full-city control by 9 Jan.",
+   "reference_class": "Besieged large cities with active organised defenders and air support: chance of complete capture within a given ~10-day window during an active assault phase (judgmental estimate, not a counted dataset)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.124,
+   "seconds": 17.2,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 140680,
+    "cache_write": 6566,
+    "cache_write_1h": 6566,
+    "output": 2166,
+    "thinking": 80,
+    "web_search": 0,
+    "cost_usd_envelope": 0.123992,
+    "duration_api_ms": 141477,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.03,
+   "reasoning": "Status quo: the city was still government-held and contested on 29 Dec. About eight 10-day windows since the early-October encirclement produced no capture (smoothed 5-10%). Al Jazeera's 27 Dec front-line map has the government still holding Damgha, Askari and Thaabat, contradicting 26 Dec partisan claims that these areas and the castle had fallen; CTP-ISW on 28 Dec had not seen a descent from Jabal Sabr into the city. YES needs the eastern line, the castle and three dense urban districts to fall and organised resistance to end, with credible corroboration, in about 10.4 days, against heavy Saudi air support and a relief offensive. The main YES path is sudden collapse or negotiated withdrawal: defenders are exhausted and cut off, lost ground on the southeastern edge in late December, amnesty and safe passage are on offer, and Mokha fell in a week in September. Polymarket's castle-only contract (about 17% by 31 Dec, 61.5% by 31 Jan) is a much lower bar; about 25-30% for the castle by 9 Jan times about 10-12% for full control given that is about 3%. No market matching these terms was found.",
+   "sources": [
+    "https://www.criticalthreats.org/analysis/iran-update-december-28-2026",
+    "https://www.aljazeera.com/news/2026/12/28/yemeni-government-forces-advance-in-taiz-lahij-whats-the-latest",
+    "https://www.aljazeera.net/news/liveblog/2026/12/29/%D8%A7%D9%84%D9%8A%D9%85%D9%86-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-4",
+    "https://aawsat.com/%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A/5358110-%D8%A5%D9%81%D8%B4%D8%A7%D9%84-%D9%87%D8%AC%D9%85%D8%A7%D8%AA-%D8%AD%D9%88%D8%AB%D9%8A%D8%A9-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AC%D8%A8%D9%87%D8%A9-%D8%A7%D9%84%D8%B4%D8%B1%D9%82%D9%8A%D8%A9-%D9%85%",
+    "https://aa.com.tr/en/middle-east/yemeni-army-says-at-least-260-houthi-fighters-killed-in-taiz/4174323",
+    "https://english.news.cn/20261227/9480fa0c060041debf62c23375fe91eb/c.html",
+    "https://en.majalla.com/node/334782/politics/siege-taiz-and-battle-yemens-republican-heart",
+    "https://www.khlaasa.net/1562667",
+    "https://hamerintel.com/data/articles/27738",
+    "https://middle-east-online.com/en/reported-us-houthi-contacts-put-taiz-crisis-back-agenda",
+    "https://en.wikipedia.org/wiki/Operation_Dawn_of_Yemen",
+    "https://gamma-api.polymarket.com/markets?slug=houthis-capture-taiz-city-by-december-31",
+    "https://gamma-api.polymarket.com/markets?slug=houthis-capture-taiz-city-by-january-31-2027",
+    "https://api.manifold.markets/v0/slug/by-when-will-houthis-control-taizz"
+   ],
+   "reference_class": "10-day windows since the early-October 2026 encirclement of Taiz city (about 8 windows, 0 captures, Laplace-smoothed), cross-checked against besieged provincial capitals in a final assault phase such as El Fasher 2025"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1123,
+   "seconds": 16.1,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 130973,
+    "cache_write": 6195,
+    "cache_write_1h": 6195,
+    "output": 1825,
+    "thinking": 50,
+    "web_search": 0,
+    "cost_usd_envelope": 0.112263,
+    "duration_api_ms": 176323,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.04,
+   "reasoning": "Status quo: government forces hold the urban core of Taiz; Houthis hold the Jabal al-Arous summit, most of Jabal Sabr and the eastern fringe (Salah palace, Makalkal, Sallal, Kuraifat). Reporting on 29 Dec still puts fighting at Thaabat and Al-Damgha on the eastern edge. About 10.4 days remain.\nBase rate, judged from known cases rather than a published dataset: large defended besieged cities rarely fall completely in a given 10-11 day window (about 3-6%). None of about eight such windows since the October encirclement saw a capture, and El Fasher took about 18 months.\nUpward: high ground lost, no ground resupply since October, severe food and medicine shortages, uncorroborated reports of some units surrendering, a Houthi claim of mediation for defenders to disarm, and the relief-offensive commander killed. A sudden collapse or negotiated handover is the main YES path, as Mokha's fast fall shows.\nDownward: intense Saudi air support, defenders experienced in dense terrain, no observed descent into the city from the mountain as of 28 Dec, and a relief offensive approaching Rahidah.\nThe criteria require control of the whole urban area and an end to organised resistance; the castle or individual districts are not enough.\nMarkets: Polymarket about 17% by 31 Dec and about 62% by 31 Jan, but those contracts resolve on Al-Qahira Castle alone. Interpolated castle risk by 9 Jan is about 30-35%, times about 10-20% for full city control given the castle, which gives roughly 3-7%.",
+   "sources": [
+    "https://www.criticalthreats.org/analysis/iran-update-december-28-2026",
+    "https://www.aljazeera.com/news/2026/12/28/yemeni-government-forces-advance-in-taiz-lahij-whats-the-latest",
+    "https://www.aljazeera.net/politics/2026/12/27/%D8%AA%D8%B5%D8%B9%D9%8A%D8%AF-%D9%85%D8%AA%D8%B3%D8%A7%D8%B1%D8%B9-%D9%85%D8%A7%D8%B0%D8%A7-%D8%AA%D8%BA%D9%8A%D8%B1-%D9%81%D9%8A-%D8%AE%D8%A7%D8%B1%D8%B7%D8%A9",
+    "https://aa.com.tr/en/middle-east/yemeni-army-says-nearly-250-houthis-killed-in-taiz-as-thousands-protest-siege/4173596",
+    "https://www.alsahil.net/last52663.html",
+    "https://www.yemenmonitor.com/en/Details/ArtMID/908/ArticleID/192376",
+    "https://thedefensepost.com/2026/12/29/yemen-commander-killed-taiz/",
+    "https://en.wikipedia.org/wiki/Operation_Dawn_of_Yemen",
+    "https://polymarket.com/market/houthis-capture-taiz-city-by-december-31",
+    "https://polymarket.com/market/houthis-capture-taiz-city-by-january-31-2027",
+    "https://polymarket.com/market/houthis-capture-taiz-city-by-march-31-2027"
+   ],
+   "reference_class": "Large, besieged, actively defended cities with outer defences under assault: chance of complete capture within a given 10-11 day window (judgmental, from known cases)"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.102,
+   "seconds": 15.3,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 94226,
+    "cache_write": 5867,
+    "cache_write_1h": 5867,
+    "output": 1811,
+    "thinking": 92,
+    "web_search": 0,
+    "cost_usd_envelope": 0.102009,
+    "duration_api_ms": 124135,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": 0.04,
+   "reasoning": "Status quo is NO: on 28-29 Dec government forces still held the urban core, with fighting on the eastern edge (Thaabat, Damgha) and on Jabal Sabr. YES needs Houthi control of the whole three-district urban area AND the end of organised resistance within ~10.4 days, credibly reported. None of about eight 10-day windows since the early-October encirclement saw the city captured, and dense cities with active defenders and air support rarely fall completely that fast. Upward: Houthis likely hold most of Jabal Sabr, defenders are exhausted and without ground resupply since mid-October, there are uncorroborated reports of units surrendering and of mediation for a disarmament deal, and Mokha and El Fasher show collapses can be abrupt. Downward: the 26 Dec claims of the castle's fall were not borne out by later reporting, CTP-ISW saw no attempt yet to descend into the city from the mountain, Saudi air support is heavy, and a relief offensive threatens the Rahidah supply line. Polymarket prices only control of Al-Qahira Castle (about 0.17 by 31 Dec, 0.615 by 31 Jan), a much weaker condition; I read it as roughly 30% for the castle by 9 Jan, with full city control by then a small fraction of that.",
+   "sources": [
+    "https://www.criticalthreats.org/analysis/iran-update-december-28-2026",
+    "https://www.aljazeera.com/news/2026/12/28/yemeni-government-forces-advance-in-taiz-lahij-whats-the-latest",
+    "https://www.aljazeera.com/news/2026/12/27/chk-houthis-launch-14-ballistic-missiles-drones-towards-yemens-taiz",
+    "https://www.aljazeera.net/politics/2026/12/27/%D8%AA%D8%B5%D8%B9%D9%8A%D8%AF-%D9%85%D8%AA%D8%B3%D8%A7%D8%B1%D8%B9-%D9%85%D8%A7%D8%B0%D8%A7-%D8%AA%D8%BA%D9%8A%D8%B1-%D9%81%D9%8A-%D8%AE%D8%A7%D8%B1%D8%B7%D8%A9",
+    "https://aljazeera.net/news/liveblog/2026/12/29/%D8%A7%D9%84%D9%8A%D9%85%D9%86-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9-%D8%AA%D8%B9%D9%84%D9%86-4",
+    "https://en.wikipedia.org/wiki/Operation_Dawn_of_Yemen",
+    "https://gamma-api.polymarket.com/events?slug=houthis-capture-taiz-byptptpt-castle"
+   ],
+   "reference_class": "10-day windows for a besieged large city with active organised defenders and air support, including the roughly eight windows since Taiz was encircled in early October 2026 (none with a capture), adjusted by judgment for the active assault phase"
+  }
+ ]
+}
