@@ -1,0 +1,431 @@
+{
+ "record_id": "2026-12-30-3a1b21ad",
+ "question": "How many additional US states will enact bans on cultivated meat before July 2027?",
+ "question_id": 43334,
+ "url": "https://www.metaculus.com/questions/43329/",
+ "source": {
+  "platform": "metaculus"
+ },
+ "question_type": "multiple_choice",
+ "forecast_at": "2026-12-30T19:49:46+00:00",
+ "effort": "medium",
+ "model": "claude-opus-5-6",
+ "provider": "subscription",
+ "blind": false,
+ "dry_run": false,
+ "architecture": "angle",
+ "angles": [
+  "P",
+  "P",
+  "P"
+ ],
+ "aggregation": "geo_mean_mc(shared_evidence, angles=P,P,P)",
+ "cost_usd": 4.7415,
+ "pools": {
+  "pooled_runs": {
+   "0": 0.19865173204043501,
+   "1": 0.3020055789505909,
+   "2": 0.2483622630950573,
+   "3": 0.14038686171281572,
+   "4+": 0.11059356420110114
+  },
+  "phase1": {
+   "0": 0.18905641954202812,
+   "1": 0.2946832449343552,
+   "2": 0.2512413212127787,
+   "3": 0.14692681595964027,
+   "4+": 0.11809219835119765
+  },
+  "spread_phase1": 0.03,
+  "phase2": {
+   "0": 0.19865173204043501,
+   "1": 0.3020055789505909,
+   "2": 0.2483622630950573,
+   "3": 0.14038686171281572,
+   "4+": 0.11059356420110114
+  },
+  "spread_phase2": 0.04
+ },
+ "submission": {
+  "state": "acknowledged",
+  "response_at": "2026-12-30T19:49:47+00:00",
+  "values_sha256": "f61191695714efbe2a40ae0cfba8150236861faa3c80f60cb9d94a59854857d7",
+  "spot_scoring_time": "2026-06-14T13:31:00+00:00",
+  "project_ids": [
+   33016
+  ]
+ },
+ "submitted": {
+  "probabilities": {
+   "0": 0.19865173204043501,
+   "1": 0.3020055789505909,
+   "2": 0.2483622630950573,
+   "3": 0.14038686171281572,
+   "4+": 0.11059356420110114
+  }
+ },
+ "calls": [
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.5813,
+   "seconds": 157.3,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-m7gm93jd/skills/forecast/references; cat research.md question-types.md | head -c 30000",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-m7gm93jd; curl -s -A \"Mozilla/5.0\" https://www.scstatehouse.gov/sess127_2027-2028/bills/3088.htm | grep -n -i -E \"retail sales|misleading or deceptive|Reserved|ins|strike|<style\" | cut -c1-900 | head -40; echo; curl -s -A \"Mozilla/5.0\" \"https://www.arkleg.state.ar.us/Bills/Detail?id=HB1032&ddBienniumSession=2027%2F2027R\" | grep -i -o 'href=\"[^\"]*HB1032[^\"]*\"' | head; for y in 2026; do curl -s -A \"Mozilla/5.0\" \"https://www.wvlegislature.gov/Bill_Status/bills_history.cfm?INPUT=4462&year=2026&sessiontype=RS\" | sed 's/<[^>]*>//g' | grep -v '^\\s*$' | tail -60; done",
+     "output": "href=\"/Home/FTPDocument?path=%2FBills%2F2027R%2FPublic%2FHB1032.pdf\"\n        q += '';\r\n    });\r\n    $('#theform').append(q);\r\n    $('.printbill').on('click',function(e){\r\n        e.preventDefault();\r\n        $('#pod-popup').bPopup({\r\n            follow: [false, false],\r\n            position: [500, 200]\r\n        });\r\n        $('#theform').submit();\r\n    });\r\n    Building House Bill 4462 PDF\r\n    Please wait for the document to be created. This may take a few seconds.\r\n(function() {\r\n    var btn = document.getElementById('watchlist-btn');\r\n    if (!btn) return;\r\n    btn.addEventListener('click', function() {\r\n        var billurl = window.location.origin + btn.getAttribute('data-billurl');\r\nvar loginurl = '/bill-track/login.cfm?returnurl=' + encodeURIComponent(billurl);\r\n        var hous [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-m7gm93jd; mkdir -p dl; curl -s -A \"Mozilla/5.0\" https://www.scstatehouse.gov/sess127_2027-2028/bills/3088.htm -o dl/sc.html; wc -c dl/sc.html; grep -n -i -E \"retail|deceptive practice\" dl/sc.html | cut -c1-700\ncurl -s -A \"Mozilla/5.0\" \"https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FBills%2F2027R%2FPublic%2FHB1032.pdf\" -o dl/ar.pdf; pdftotext -layout dl/ar.pdf - | head -130\nfor u in \"https://web3.wyoleg.gov/LsoService/api/BillInformation/2026/HB0061\" \"https://wyoleg.gov/LsoService/api/BillInformation/2025/HB0168\" \"https://web3.wyoleg.gov/LsoService/api/BillInformation/2025/HB0168\"; do echo; echo $u; curl -s -m 30 -A \"Mozilla/5.0\" \"$u\" | python3 -I -c \"\nimport sys,json\ntry:\n d=json.load(sys.stdin)\n for a in d.get('billActions',[]): print(a.get('statusDate'),a.get('statusMessage'))\nexcept Exception as e: print(e)\"; done\ncurl -s -m 30 -A \"Mozilla/5.0\" \"http://webserver1.lsb.state.ok.us/cf_pdf/2027-28%20INT/SB/SB8%20INT.PDF\" -o dl/ok.pdf; file dl/ok.pdf; pdftotext -layout dl/ok.pdf - 2>/dev/null| head -80",
+     "output": "162 dl/sc.html\n          Stricken language would be deleted from and underlined language would be added to present law.\n\n\n\n 1   State of Arkansas\n 2   96th General Assembly                         A Bill\n 3   Regular Session, 2027                                                              HOUSE BILL 1032\n 4\n 5   By: Representative Vaught\n 6\n 7\n 8                                     For An Act To Be Entitled\n 9                   AN ACT TO CREATE THE ARKANSAS FARM AND FOOD\n10                   PROTECTION ACT; TO PROHIBIT CULTIVATED FOOD PRODUCTS;\n11                   AND FOR OTHER PURPOSES.\n12\n13\n14                                                 Subtitle\n15                           TO CREATE THE ARKANSAS FARM AND FOOD\n16                           PROTECTION ACT; AND TO PROHIBIT\n17   [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-m7gm93jd; curl -sL -A \"Mozilla/5.0\" https://www.scstatehouse.gov/sess127_2027-2028/bills/3088.htm -o dl/sc.html; wc -c dl/sc.html; grep -n -i -E \"retail|deceptive practice|<style|line-through\" dl/sc.html | cut -c1-1200",
+     "output": "13676 dl/sc.html\n6:<style>\r\n122:\ttext-decoration:line-through;}\r\n179:CERTAIN DECEPTIVE PRACTICES AND FOOD PRODUCT PACKAGE LABELING, TO DELETE THE\r\n217:&#8220;sells, or holds or offers for sale&#8221; does not include retail sales except under\r\n218:the circumstances where a retailer is also the manufacturer.</p>\r\n234:shall engage in a misleading or deceptive practice related to an artificial or"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-m7gm93jd; sed -n 110,125p dl/sc.html; sed -n 205,240p dl/sc.html",
+     "output": "\ttext-align:center;\r\n\tfont-size:11.0pt;\r\n\tfont-family:\"Times New Roman\",serif;}\r\np.scbillwhereasclause, li.scbillwhereasclause, div.scbillwhereasclause\r\n\t{mso-style-name:sc_bill_whereas_clause;\r\n\tmargin:0in;\r\n\ttext-align:justify;\r\n\tline-height:150%;\r\n\tfont-size:11.0pt;\r\n\tfont-family:\"Times New Roman\",serif;}\r\nspan.scstrike\r\n\t{mso-style-name:sc_strike;\r\n\ttext-decoration:line-through;}\r\nspan.scinsert\r\n\t{mso-style-name:sc_insert;\r\n\tfont-variant:normal !important;\r\n<p class=\"sccodifiedsection\">&#160;</p>\r\n\r\n<p class=\"sccodifiedsection\">&#160;&#160;&#160; <a name=\"cs_T47C17N510_db2bc1776\">S</a>ection\r\n<a href=\"../../code/t47c017.php#47-17-510\">47&#8209;17&#8209;510</a>. <a name=\"ss_T47C17N510SA_lv1_2c290576f\">(</a>A) For the purposes of\r\nthis section:</p>\r\n\r\n<p class=\"sccodifiedsection\">&# [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 49,
+    "input": 22,
+    "cache_read": 806725,
+    "cache_write": 110822,
+    "cache_write_1h": 110822,
+    "output": 10621,
+    "thinking": 1678,
+    "web_search": 27,
+    "cost_usd_envelope": 1.5813485,
+    "duration_api_ms": 263710,
+    "refused": 0,
+    "fetch_raw": 11,
+    "fetch_raw_text": 11,
+    "fetch_raw_failed": 4,
+    "fetch_raw_sharp_failed": 4,
+    "fetch_raw_http_other": 4,
+    "bash": 5
+   },
+   "estimate": {
+    "0": 0.23,
+    "1": 0.31,
+    "2": 0.24,
+    "3": 0.13,
+    "4+": 0.09
+   },
+   "reasoning": "Reference class: unconditional state sale bans enacted per year were 2 (2024), 5 (2025) and 1 (2026). The easiest states are already excluded, and in 2026 at least 8 other states' ban bills stalled despite some lopsided chamber votes. For 2027, clean bans are prefiled in Arkansas (HB1032) and Oklahoma (SB 8), and South Carolina has H.3088, though it keeps a retail-sales exclusion that adds resolution risk. The USDA Secretary urged state bans on Dec 9, 2026, and odd-year general sessions add chances in WY and ND. Summing rough state odds (AR ~40%, SC/OK/WV ~20-25% each, long tail of TN, KY, MO, GA, WY, ND, IA and others at 3-15%) and shrinking for the poor 2026 conversion rate gives a mean of about 1.6, with overdispersion for correlated national momentum. No human prediction market was found.",
+   "sources": [
+    "https://www.scstatehouse.gov/sess127_2027-2028/bills/3088.htm",
+    "https://www.scstatehouse.gov/sess126_2025-2026/bills/5096.htm",
+    "https://www.arkleg.state.ar.us/Bills/Detail?id=HB1032&ddBienniumSession=2027%2F2027R",
+    "http://webserver1.lsb.state.ok.us/cf_pdf/2027-28%20INT/SB/SB8%20INT.PDF",
+    "https://www.wvlegislature.gov/Bill_Status/bills_history.cfm?INPUT=4462&year=2026&sessiontype=RS",
+    "https://apps.legislature.ky.gov/record/26rs/hb309.html",
+    "https://csgmidwest.org/2026/05/04/though-not-yet-on-grocery-shelves-lab-grown-meat-is-focus-of-new-laws-and-legislation/",
+    "https://nationalaglawcenter.org/state-compilations/alternative-protein-laws-state-compilation/",
+    "https://www.flavorist.com/usda-cultivated-meat-regulations-rollback/",
+    "https://www.chilichili.net/533665/state-lawmakers-bite-on-cultivated-controversy-over-lab-grown-meat/",
+    "https://www.live5news.com/2026/12/23/lowcountry-farmers-back-bill-ban-lab-grown-meat-milk-south-carolina/"
+   ],
+   "facts": "- Status quo: as of late Dec 2026, press counts still list eight ban states (AL, FL, MS, IN, TX, NE, MT, SD), all excluded by the question; no additional qualifying state found (Flavorist, Dec 26 2026; Arkansas reporting, Dec 19 2026).\n- Enactments by year, unconditional sale bans: 2024 = 2 (FL, AL); 2025 = 5 (MS, IN, TX, NE, MT); 2026 = 1 (SD SB 124, signed Mar 12 2026) (CSG Midwest, May 4 2026; Flavorist).\n- Louisiana SB 152 was signed June 1 2026 as Act 742 but takes effect only on a US Supreme Court ruling upholding such bans, so it does not count unless triggered (question text; search summary of legis.la.gov). No cert petition was found.\n- Arkansas HB1032 (Vaught) was filed Dec 17 2026. Its text bans manufacture, sale, holding for sale and distribution, as a Class A misdemeanor. The session starts Jan 11 2027 (arkleg.state.ar.us bill page and PDF).\n- South Carolina H.3088 (Haddon) was prefiled Dec 10 2026 and sits in House Agriculture. The 2026 predecessor H.5096 passed the House 110-0 on Feb 19 2026, then sat in Senate Agriculture with no further action (scstatehouse.gov).\n- South Carolina wording: H.3088 keeps existing text saying 'sells, or holds or offers for sale' does not include retail sales unless the retailer is also the manufacturer, while adding a ban on manufacture, sale and distribution (HTML strike/insert markup checked, scstatehouse.gov).\n- Oklahoma SB 8 (Hamilton) is prefiled for 2027 and bans manufacture and sale, with a research exemption (bill PDF). HB 2829 passed the House 72-18 in 2025, and SB 2121 passed Senate committee 9-3 on Feb 9 2026 and then died without a floor vote (search summaries of news and LegiScan).\n- West Virginia HB 4462 passed the House Feb 13 2026 and its last action was referral to Senate Agriculture on Feb 16 2026 (wvlegislature.gov).\n- Kentucky HB 309 cleared House committee Feb 4 2026, got no floor vote and was recommitted Apr 15 2026 (apps.legislature.ky.gov).\n- Other 2026 ban bills that did not become law: Georgia HB 201/SB 415, Tennessee SB 568, Missouri HB 2501 and HB 1652, Wyoming HB 61 (search summaries of trade-group recap and bill trackers). South Dakota's governor also vetoed a permanent ban in 2026 before signing a 5-year one (CSG Midwest).\n- North Dakota's 2025 law (HB 1151) replaced a proposed ban with an interim study reporting to the 2027 legislature; no study report or 2027 draft was found (CSG Midwest; search).\n- Arizona's governor vetoed a ban in 2025, signed a labeling law in 2026 and was re-elected in Nov 2026 (search summaries).\n- USDA Secretary Rollins publicly urged states to ban the products on Dec 9 2026 and said USDA would revise its FDA agreement (Flavorist, Dec 26 2026).\n- The Eleventh Circuit declined to block Florida's ban on Mar 23 2026; the suit against Texas's ban is pending (Flavorist).\n- Event window: enactment before July 1 2027, signing date counts rather than effective date; about six months remain, covering most 2027 regular sessions. No Polymarket, Kalshi, Manifold or Metaculus market was found by search; no 2027 prefiled bans were found for MO, TN, KY, GA, WV, WY or ND.",
+   "reference_class": "Number of new US states enacting unconditional cultivated-meat sale bans per annual legislative cycle, 2024-2026 (2, 5, 1), adjusted for depletion of the most willing states"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.4386,
+   "seconds": 117.5,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cat /tmp/forecast-run-rj1l3oxe/skills/forecast/references/research.md | head -150",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    },
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-rj1l3oxe; UA=\"Mozilla/5.0\"\ncurl -sL -A \"$UA\" \"https://documents.house.mo.gov/billtracking/bills271/BillList.xml\" -m 30 | head -c 500; echo\ncurl -sL -A \"$UA\" \"https://house.mo.gov/billlist.aspx?year=2027&code=R\" -m 40 -o mo.html; wc -c mo.html; python3 -I - <<'E'\nimport re\nt=open('mo.html',errors='ignore').read();t=re.sub('<[^>]+>',' ',t)\nfor m in re.finditer(r'(?i)cultivated|lab-grown|cell-cultur|laborator',t): print(re.sub(r'\\s+',' ',t[max(0,m.start()-200):m.end()+200]))\nE\ncurl -sL -A \"$UA\" \"https://www.wvlegislature.gov/Bill_Status/bills_history.cfm?INPUT=4462&year=2026&sessiontype=RS\" -m 30 | sed 's/<[^>]*>//g' | grep -v '^\\s*$' | grep -iE \"senate|house|passed|refer|/26\" | head -40",
+     "output": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\r\n \r\n<html xmlns=\"https://www.w3.org/1999/xhtml\" >\r\n<head>\r\n<title>Missouri House of Representatives - Error</title>\r\n</head>\r\n<body>\r\n<h2>Missouri House of Representatives</h2>\r\n\r\n<div>You have reached this page as the result of either an incorrect link or an application error. \r\n<br />If the problem persists, please send an email to the <a href=\"mailto:webmaster&#64;house.m\n1233 mo.html\nSENATE\nSENATE CLERK\nSENATE RULES\nHOUSE\nHOUSE CLERK\nHOUSE RULES\nHOUSE STAFF\nSENATE ROSTER\nHOUSE ROSTER\n            var houseorig  = opt.ho;\n                    + '&houseorig=' + encodeURIComponent((houseorig || '').toLowerCase());\n        House Bill 4462 \r\n    data-houseorig=\"H\"\r\n  [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 44,
+    "input": 18,
+    "cache_read": 477750,
+    "cache_write": 106787,
+    "cache_write_1h": 106787,
+    "output": 9515,
+    "thinking": 1986,
+    "web_search": 25,
+    "cost_usd_envelope": 1.4385997000000004,
+    "duration_api_ms": 234663,
+    "refused": 0,
+    "fetch_raw": 12,
+    "fetch_raw_text": 12,
+    "fetch_raw_failed": 3,
+    "fetch_raw_sharp_failed": 2,
+    "fetch_raw_http_other": 3,
+    "bash": 2
+   },
+   "estimate": {
+    "0": 0.17,
+    "1": 0.28,
+    "2": 0.25,
+    "3": 0.15,
+    "4+": 0.15
+   },
+   "reasoning": "Base rate: 2 new state bans in 2024, 5 in 2025, 1 in 2026 (mean ~2.7/yr), nearly all signed between March and June. None added since April 2026, so the count starts at zero with the whole 2027 session season ahead. Upward: USDA's Dec 9 2026 call for state bans, UPSIDE's restaurant launch, the 11th Circuit upholding Florida's ban, odd-year sessions including Arkansas, and bills already filed in AR, SC and OK. Downward: easy states already used, only 1 of ~17 states converted to a counting ban in 2026, bills repeatedly stall in second chambers (SC, WV) or before floor votes (OK, WY) or are diluted to labeling, study or trigger laws, and SC's text has a retail carve-out. Rough state-by-state sum is about 2, shaded slightly down with overdispersion for correlation. No live matching prediction market found; only expired Kalshi 2025 state contracts that resolved No.",
+   "sources": [
+    "https://arktimes.com/arkansas-blog/2026/12/18/state-lawmakers-bite-on-cultivated-controversy-over-lab-grown-meat",
+    "https://arkleg.state.ar.us/Bills/Detail?id=HB1032&ddBienniumSession=2027%2F2027R",
+    "https://www.scstatehouse.gov/sess127_2027-2028/bills/3088.htm",
+    "https://www.oklegislature.gov/BillInfo.aspx?Bill=SB8&Session=2700",
+    "https://www.oklegislature.gov/BillInfo.aspx?Bill=SB2121&Session=2600",
+    "https://www.wvlegislature.gov/Bill_Status/bills_history.cfm?INPUT=4462&year=2026&sessiontype=RS",
+    "https://csgmidwest.org/2026/05/04/though-not-yet-on-grocery-shelves-lab-grown-meat-is-focus-of-new-laws-and-legislation/",
+    "https://nationalaglawcenter.org/alternative-proteins-2025-legislative-update/",
+    "https://organicauthority.com/buzz-news/lab-grown-meat",
+    "https://www.proteinproductiontechnology.com/post/south-carolina-h3088-cultivated-food-milk-bill"
+   ],
+   "facts": "- Status quo: Arkansas Times (Dec 18 2026) and Organic Authority (Dec 28 2026) still list only the 8 excluded states; no new ban found since April 2026.\n- Yearly count of enacted bans: 2024 = 2 (FL, AL); 2025 = 5 (MS Mar 21, MT May 1, IN May 6, NE May 20, TX in June); 2026 = 1 (SD, March) (National Ag Law Center; CSG Midwest).\n- GFI year-end summary (search excerpt; page itself blocked): 17 states had active ban bills in 2026 and 15 defeated them; the other two were South Dakota (5-year moratorium) and Louisiana (trigger law).\n- USDA Secretary Rollins on Dec 9 2026 urged states to ban cultivated meat; UPSIDE launched in California restaurants in Nov 2026.\n- Arkansas HB1032 (Vaught) filed Dec 17 2026, prohibits cultivated food products; session starts Jan 11 2027 (arkleg).\n- South Carolina H.3088 (Haddon) prefiled Dec 10 2026, in House Agriculture. Its text says 'sells' excludes retail sales unless the retailer is also the manufacturer, though distribution is banned. Predecessor H.5096 passed the House 110-0 in Feb 2026 and was referred to Senate Agriculture; no later action found (scstatehouse).\n- Oklahoma SB8 (Hamilton) filed Nov 30 2026 for the session starting Feb 1 2027. SB2121 (2026) cleared Senate Agriculture but got no floor vote; HB2829 passed the House 72-18 in 2025 and shows no Senate committee action (oklegislature).\n- West Virginia HB4462 passed the House 64-25 on Feb 13 2026 and stopped in Senate Agriculture (WV Legislature); no 2027 bill checked.\n- Wyoming HB0061 (2026) cleared introduction 49-12 and committee 7-2 but was not considered in Committee of the Whole; a 2025 version also died (search excerpts of wyoleg).\n- North Dakota's 2025 ban bill was converted to an interim study of the feasibility of a prohibition ahead of the 2027 session; no 2027 draft found.\n- Arizona passed a ban in 2025 but Gov. Hobbs vetoed it; Hobbs was re-elected Nov 2026.\n- The 11th Circuit on Mar 23 2026 affirmed denial of a preliminary injunction against Florida's ban; no cert petition found. Louisiana's law activates only on a US Supreme Court ruling.\n- Searched, not found: 2027 bills in MO, TN, KS, KY, UT, ID, IA, OH; any live Polymarket, Manifold or Kalshi market. Kalshi's 2025 contracts on AZ, TN and NH resolved No.\n- The window closes July 1 2027 and counts signing, not effective date.",
+   "reference_class": "Number of new US states enacting full cultivated-meat sale bans per annual legislative season, 2024-2026 (2, 5, 1), adjusted for depletion of receptive states"
+  },
+  {
+   "phase": 1,
+   "stage": "angle_research",
+   "mode": "research",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 1.3994,
+   "seconds": 114.1,
+   "calculations": [
+    {
+     "ok": true,
+     "code": "cd /tmp/forecast-run-b2bzx4v1/skills/forecast/references; cat research.md | head -150",
+     "output": "# research.md — hunt the evidence that would change the number\n\nRetrieval quality is the largest single scaffold gain measured; multi-source research is the\nstrongest correlate of tournament performance.\n\nUse the host's search to discover sources. In the bot, open URLs with `fetch_raw`.\nIt chooses the reader. Try `links=true` to find downloads, `find` to locate a figure\nor `render=true` for a missing script-built table. Use `fetch_raw(url=\"feeds\", find=\"GDP\")`\nto locate a data feed. Adapt example URLs to the question's geography, dates and IDs.\nUse `clicks` for up to three exact public navigation labels and `download` for the\nfinal data button. When unavailable, use `links=true` or look for a publisher feed.\nOn hosts without `fetch_raw`, use the available page reader.\nVerify the actua [..]"
+    }
+   ],
+   "usage": {
+    "num_turns": 41,
+    "input": 14,
+    "cache_read": 372355,
+    "cache_write": 109867,
+    "cache_write_1h": 109867,
+    "output": 8582,
+    "thinking": 1368,
+    "web_search": 23,
+    "cost_usd_envelope": 1.3994478,
+    "duration_api_ms": 217866,
+    "refused": 0,
+    "fetch_raw": 14,
+    "fetch_raw_text": 14,
+    "fetch_raw_failed": 1,
+    "fetch_raw_sharp_failed": 1,
+    "fetch_raw_http_other": 1,
+    "fetch_raw_render_requested": 1,
+    "fetch_raw_browser": 1,
+    "bash": 1
+   },
+   "estimate": {
+    "0": 0.17,
+    "1": 0.29,
+    "2": 0.26,
+    "3": 0.16,
+    "4+": 0.12
+   },
+   "reasoning": "Prior: new qualifying state bans per year were 2 (2024), 5 (2025) and 1 (2026, plus Louisiana's non-counting trigger law). Odd years are richer because more legislatures hold full sessions. Upward: USDA Secretary Rollins publicly urged state bans on Dec 9 2026, the 11th Circuit left Florida's ban in place in March 2026, and ban bills are prefiled in AR, SC, OK and MO. Downward: the most willing states have already acted, and bills repeatedly died in OK, WY, WV, GA and the SC Senate or were diluted to labeling, study or trigger laws. Rough state estimates (AR ~45%, SC ~25%, OK ~25%, WY ~18%, WV and ND ~15%, MO and TN ~10%, GA ~8%, others ~0.3 combined) give a mean a little under 2 after shading, with extra spread for correlated national momentum. No human prediction market was found (harness title search of Polymarket and Manifold, plus one web search naming Kalshi and Metaculus; the market sites were not queried directly).",
+   "sources": [
+    "https://arktimes.com/arkansas-blog/2026/12/18/state-lawmakers-bite-on-cultivated-controversy-over-lab-grown-meat",
+    "https://arkleg.state.ar.us/Bills/Detail?id=hb1032&ddBienniumSession=2027%2F2027R",
+    "https://www.scstatehouse.gov/sess127_2027-2028/bills/3088.htm",
+    "https://www.scstatehouse.gov/billsearch.php?billnumbers=5096&session=126&summary=B",
+    "https://www.live5news.com/2026/12/23/lowcountry-farmers-back-bill-ban-lab-grown-meat-milk-south-carolina/?outputType=amp",
+    "https://www.flavorist.com/usda-cultivated-meat-regulations-rollback/",
+    "https://nationalaglawcenter.org/food-law-in-the-states-2026-update/",
+    "https://nationalaglawcenter.org/state-compilations/alternative-protein-laws-state-compilation/",
+    "https://csgmidwest.org/2026/05/04/though-not-yet-on-grocery-shelves-lab-grown-meat-is-focus-of-new-laws-and-legislation/",
+    "https://fastdemocracy.com/bill-search/mo/2027/bills/MOB00029433/",
+    "https://fastdemocracy.com/bill-search/ok/2026/bills/OKB00039506",
+    "https://wyoleg.gov/Legislation/2026/HB0061",
+    "https://www.wylr.net/2026/02/06/lawmakers-introduce-bill-to-prohibit-lab-grown-meat-sales/"
+   ],
+   "facts": "- Status quo: eight states have enacted sale bans (AL, FL, IN, MS, MT, NE, SD, TX), all excluded from the count; no ninth qualifying state found as of late Dec 2026 (Arkansas Times 2026-12-18; Flavorist 2026-12-26).\n- Hand count of new bans by year: 2024 = 2 (FL, AL); 2025 = 5 (MS, MT, IN, NE, TX); 2026 = 1 (SD, five-year moratorium signed March 2026).\n- Resolution: number of additional states whose full sale ban is signed into law before 2027-07-01; labeling laws, partial bans and untriggered trigger laws do not count; temporary bans do count.\n- Louisiana SB 152 was signed June 2026 per a bill tracker but takes effect only on a US Supreme Court ruling; no such ruling was found.\n- USDA Secretary Rollins urged states to ban the products on 2026-12-09 (USDA press release listing; Arkansas Times).\n- Arkansas HB1032 (Rep. Vaught) filed 2026-12-17, status 'House -- Filed' (arkleg); session reported to start 2027-01-11.\n- South Carolina H.3088 prefiled 2026-12-10 and referred to House Agriculture. Predecessor H.5096 passed second reading 110-0 on 2026-02-19 and had no recorded action after Senate Agriculture referral on 2026-02-24 (scstatehouse.gov). H.3088's text says 'sells' does not include retail sales unless the retailer is also the manufacturer, which could matter for the full-ban test.\n- Oklahoma SB 8 (Sen. Hamilton) is listed for 2027 as prohibiting manufacture and sale (LegiScan search summary; page itself blocked). HB 2829 passed the House 72-18 in 2025 but did not become law; SB 2121 passed Senate committee 9-3 in Feb 2026 and shows no floor vote (FastDemocracy).\n- Missouri HB 287 (Rep. Van Schoiack), prohibiting sale of cell-cultured protein, prefiled 2026-12-01 (FastDemocracy).\n- Wyoming: 2025 HB 168 passed the House and did not become law (search summary); 2026 HB 61 died 2026-02-23, not considered in Committee of the Whole (wyoleg.gov).\n- North Dakota HB 1151 (2025) was converted from a ban to an interim study; no committee recommendation or 2027 draft was found (CSG Midwest 2026-05-04).\n- South Dakota's governor vetoed a permanent ban in 2026 and signed a five-year moratorium; Ohio, Virginia and Idaho laws covered in the 2026 update were labeling laws (CSG Midwest; NALC 2026-05-05).\n- Courts: the 11th Circuit declined to block Florida's ban on 2026-03-23; the Texas challenge is pending (Flavorist 2026-12-26).\n- Searched, not found: 2027 ban bills in TN, KY, WY, ND, WV, GA, KS, IA or UT; any human prediction market on this question.",
+   "reference_class": "New US states enacting full cultivated-meat sale bans per annual legislative cycle, 2024-2026 (2, 5, 1), hand-counted from state lists"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 1,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1053,
+   "seconds": 14.7,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 123757,
+    "cache_write": 5729,
+    "cache_write_1h": 5729,
+    "output": 1735,
+    "thinking": 147,
+    "web_search": 0,
+    "cost_usd_envelope": 0.105291,
+    "duration_api_ms": 276849,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "0": 0.25,
+    "1": 0.32,
+    "2": 0.23,
+    "3": 0.12,
+    "4+": 0.08
+   },
+   "reasoning": "Reference class: unconditional state sale bans enacted per year were 2 (2024), 5 (2025) and 1 (2026). The easiest states are already excluded, and a GFI summary says 15 of 17 states with active ban bills in 2026 defeated them, with only South Dakota enacting a ban that would count. For 2027, bans are prefiled in Arkansas (HB1032), Oklahoma (SB 8), Missouri (HB 287) and South Carolina (H.3088, which keeps a retail-sales exclusion that adds resolution risk). West Virginia's House passed a ban in 2026, and Wyoming and North Dakota hold 2027 general sessions. The USDA Secretary's Dec 9, 2026 call for state bans adds momentum, but Senates and floor calendars have repeatedly killed these bills. Rough odds of ~40% for Arkansas, ~20-25% each for SC, OK and WV, and 3-15% for a long tail, shrunk for the weak 2026 conversion rate, give a mean of about 1.5 with overdispersion for correlated momentum. No human prediction market was found.",
+   "sources": [
+    "https://www.scstatehouse.gov/sess127_2027-2028/bills/3088.htm",
+    "https://www.scstatehouse.gov/sess126_2025-2026/bills/5096.htm",
+    "https://www.arkleg.state.ar.us/Bills/Detail?id=HB1032&ddBienniumSession=2027%2F2027R",
+    "http://webserver1.lsb.state.ok.us/cf_pdf/2027-28%20INT/SB/SB8%20INT.PDF",
+    "https://www.wvlegislature.gov/Bill_Status/bills_history.cfm?INPUT=4462&year=2026&sessiontype=RS",
+    "https://apps.legislature.ky.gov/record/26rs/hb309.html",
+    "https://csgmidwest.org/2026/05/04/though-not-yet-on-grocery-shelves-lab-grown-meat-is-focus-of-new-laws-and-legislation/",
+    "https://nationalaglawcenter.org/state-compilations/alternative-protein-laws-state-compilation/",
+    "https://www.flavorist.com/usda-cultivated-meat-regulations-rollback/",
+    "https://www.chilichili.net/533665/state-lawmakers-bite-on-cultivated-controversy-over-lab-grown-meat/",
+    "https://www.live5news.com/2026/12/23/lowcountry-farmers-back-bill-ban-lab-grown-meat-milk-south-carolina/"
+   ],
+   "reference_class": "Number of new US states enacting unconditional cultivated-meat sale bans per annual legislative cycle, 2024-2026 (2, 5, 1), adjusted for depletion of the most willing states"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 2,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1012,
+   "seconds": 11.6,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 119722,
+    "cache_write": 6082,
+    "cache_write_1h": 6082,
+    "output": 1429,
+    "thinking": 0,
+    "web_search": 0,
+    "cost_usd_envelope": 0.101188,
+    "duration_api_ms": 245003,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "0": 0.17,
+    "1": 0.28,
+    "2": 0.25,
+    "3": 0.15,
+    "4+": 0.15
+   },
+   "reasoning": "Base rate: new full sale bans were 2 in 2024, 5 in 2025 and 1 in 2026 (mean ~2.7/yr), mostly signed March to June. No ninth state has been added as of late Dec 2026, so the count starts at zero with nearly all 2027 regular sessions ahead. Upward: USDA's Dec 9 2026 call for state bans, UPSIDE's restaurant launch, the 11th Circuit leaving Florida's ban in place, and 2027 bills already filed in Arkansas, South Carolina, Oklahoma and Missouri. Downward: the most receptive states are already excluded, only 1 of ~17 states with bills enacted a counting ban in 2026, and bills repeatedly stall (SC, WV, OK, WY, KY) or are diluted into labeling, study or trigger laws. SC's text also has a retail carve-out that may fail the full-ban test. Rough state judgments (Arkansas ~40%, Oklahoma and South Carolina 20-25%, WV, WY, ND, TN and MO ~10-17% each, plus a long tail) sum to about 2, shaded slightly down and widened for correlation. No live matching market found; Kalshi's 2025 contracts on AZ, TN and NH resolved No.",
+   "sources": [
+    "https://arktimes.com/arkansas-blog/2026/12/18/state-lawmakers-bite-on-cultivated-controversy-over-lab-grown-meat",
+    "https://arkleg.state.ar.us/Bills/Detail?id=HB1032&ddBienniumSession=2027%2F2027R",
+    "https://www.scstatehouse.gov/sess127_2027-2028/bills/3088.htm",
+    "https://www.oklegislature.gov/BillInfo.aspx?Bill=SB8&Session=2700",
+    "https://www.oklegislature.gov/BillInfo.aspx?Bill=SB2121&Session=2600",
+    "https://www.wvlegislature.gov/Bill_Status/bills_history.cfm?INPUT=4462&year=2026&sessiontype=RS",
+    "https://csgmidwest.org/2026/05/04/though-not-yet-on-grocery-shelves-lab-grown-meat-is-focus-of-new-laws-and-legislation/",
+    "https://nationalaglawcenter.org/alternative-proteins-2025-legislative-update/",
+    "https://organicauthority.com/buzz-news/lab-grown-meat",
+    "https://www.proteinproductiontechnology.com/post/south-carolina-h3088-cultivated-food-milk-bill"
+   ],
+   "reference_class": "Number of new US states enacting full cultivated-meat sale bans per annual legislative season, 2024-2026 (2, 5, 1), adjusted for depletion of receptive states"
+  },
+  {
+   "phase": 2,
+   "stage": "shared_evidence",
+   "mode": "shared",
+   "run_index": 3,
+   "angle": "P",
+   "blind": false,
+   "ok": true,
+   "model": "claude-opus-5-6",
+   "cost_usd": 0.1156,
+   "seconds": 16.0,
+   "calculations": [],
+   "usage": {
+    "num_turns": 1,
+    "input": 2,
+    "cache_read": 122802,
+    "cache_write": 6383,
+    "cache_write_1h": 6383,
+    "output": 2000,
+    "thinking": 191,
+    "web_search": 0,
+    "cost_usd_envelope": 0.115632,
+    "duration_api_ms": 232705,
+    "refused": 0,
+    "fetch_raw": 0,
+    "bash": 0
+   },
+   "estimate": {
+    "0": 0.18,
+    "1": 0.3,
+    "2": 0.26,
+    "3": 0.15,
+    "4+": 0.11
+   },
+   "reasoning": "Prior: new qualifying state bans per year were 2 (2024), 5 (2025) and 1 (2026, plus Louisiana's non-counting trigger law). Odd years are richer because more legislatures hold full sessions, and about six months covering most 2027 regular sessions remain. Upward: USDA Secretary Rollins urged state bans on Dec 9 2026, UPSIDE reportedly launched in California restaurants in Nov 2026, the 11th Circuit left Florida's ban in place, and ban bills are prefiled in AR, SC, OK and MO. Downward: the most willing states have already acted; a GFI summary excerpt says 15 of 17 states with 2026 ban bills defeated them; bills stalled in OK, WY, KY, GA and the SC Senate; Arizona's vetoing governor was re-elected; and SC's bill text has a retail carve-out that could complicate counting. Rough state estimates (AR ~45%, SC and OK ~20-25%, WY ~15-18%, WV and ND ~12-15%, MO and TN ~10%, GA ~7%, others ~0.25 combined) give a mean of about 1.75 after shading, with extra spread for correlated national momentum. No live human prediction market was found.",
+   "sources": [
+    "https://arktimes.com/arkansas-blog/2026/12/18/state-lawmakers-bite-on-cultivated-controversy-over-lab-grown-meat",
+    "https://arkleg.state.ar.us/Bills/Detail?id=hb1032&ddBienniumSession=2027%2F2027R",
+    "https://www.scstatehouse.gov/sess127_2027-2028/bills/3088.htm",
+    "https://www.scstatehouse.gov/billsearch.php?billnumbers=5096&session=126&summary=B",
+    "https://www.live5news.com/2026/12/23/lowcountry-farmers-back-bill-ban-lab-grown-meat-milk-south-carolina/?outputType=amp",
+    "https://www.flavorist.com/usda-cultivated-meat-regulations-rollback/",
+    "https://nationalaglawcenter.org/food-law-in-the-states-2026-update/",
+    "https://nationalaglawcenter.org/state-compilations/alternative-protein-laws-state-compilation/",
+    "https://csgmidwest.org/2026/05/04/though-not-yet-on-grocery-shelves-lab-grown-meat-is-focus-of-new-laws-and-legislation/",
+    "https://fastdemocracy.com/bill-search/mo/2027/bills/MOB00029433/",
+    "https://fastdemocracy.com/bill-search/ok/2026/bills/OKB00039506",
+    "https://wyoleg.gov/Legislation/2026/HB0061",
+    "https://www.wylr.net/2026/02/06/lawmakers-introduce-bill-to-prohibit-lab-grown-meat-sales/"
+   ],
+   "reference_class": "New US states enacting full cultivated-meat sale bans per annual legislative cycle, 2024-2026 (2, 5, 1), hand-counted from state lists"
+  }
+ ]
+}
