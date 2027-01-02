@@ -114,3 +114,17 @@ def test_a_live_curve_is_compared_with_what_its_runs_said(
     journal.write_text(json.dumps(good) + "\n" + json.dumps(moved) + "\n", encoding="utf-8")
     assert main(["--journal", str(journal)]) == 1
     assert "2 number curves in the last 2 days, 1 bent" in capsys.readouterr().out
+
+
+def test_the_platform_cap_on_one_bin_is_not_our_bend() -> None:
+    # q43601 (2026-12-30): all three runs put ~73% of the mass in one bin, which the platform
+    # caps at 20%. The curve the bot posted is the closest the platform allows, not a bend.
+    runs = [[v + s for v in normal(50.2, 0.05)] for s in (-0.02, 0, 0.02)]
+    assert check(row(runs, submitted(runs))) is None
+
+
+def test_a_short_discrete_curve_has_a_looser_cap() -> None:
+    # q47384: 13 outcomes, where the platform allows a bin far more than 20%.
+    from bench.curve_shapes import within_cap
+    cdf = [0.0, 0.05, 0.6, 0.9, *([0.95] * 9), 1.0]
+    assert within_cap(cdf) == pytest.approx(cdf)
