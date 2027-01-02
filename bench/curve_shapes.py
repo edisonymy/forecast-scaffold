@@ -27,7 +27,13 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from forecast_scaffold.core import SILENT_ESCAPE_MASS, _scale_location  # noqa: E402
+from forecast_scaffold.core import (  # noqa: E402
+    CDF_CAP_MARGIN,
+    MAX_PMF_VALUE,
+    SILENT_ESCAPE_MASS,
+    _cap_pmf,
+    _scale_location,
+)
 
 JOURNAL = ROOT / "bot" / "journal" / "forecasts.jsonl"
 #: How many times more, or less, probability than intended a stretch may get.
@@ -73,7 +79,19 @@ def meant_by_runs(row: dict[str, Any]) -> list[float]:
             step = xs[k] - xs[k - 1]
             share = ys[k - 1] + (ys[k] - ys[k - 1]) * ((i / bins - xs[k - 1]) / step if step else 1)
             total[i] += (below + share * max(0.0, 1 - below - above)) / len(runs)
-    return total
+    return within_cap(total)
+
+
+def within_cap(cdf: list[float]) -> list[float]:
+    """The curve the platform allows closest to ``cdf``: no bin above its per-bin cap, spread
+    the way the builder spreads it. A spike narrower than a bin (q43601) is the runs' own."""
+    steps = [b - a for a, b in zip(cdf, cdf[1:], strict=False)]
+    cap = min(1.0, MAX_PMF_VALUE * (200.0 / len(steps))) * CDF_CAP_MARGIN  # as the builder
+    steps = _cap_pmf(steps, cap, sum(steps))
+    out = [cdf[0]]
+    for step in steps:
+        out.append(out[-1] + step)
+    return out
 
 
 def check(row: dict[str, Any]) -> str | None:
